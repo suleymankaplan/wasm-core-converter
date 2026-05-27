@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import './Navbar.css';
-import { useState } from 'react';
-import { Capacitor } from '@capacitor/core';
+import { useMobile } from '../hooks/useMobile';
 
 const Navbar = () => {
-  const [isMobile] = useState(() => Capacitor.isNativePlatform());
+  const isMobile = useMobile();
   return (
     <nav className="navbar">
       <div className="navbar-brand">

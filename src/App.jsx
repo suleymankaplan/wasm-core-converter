@@ -1,15 +1,15 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense} from 'react';
 import { BrowserRouter, Routes, Route,NavLink } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import { Capacitor } from '@capacitor/core';
 import HowItWorks from './pages/HowItWorks';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import BottomNav from './components/BottomNav';
 import History from './pages/History'
+import { useMobile } from './hooks/useMobile';
 const Converter = lazy(() => import('./components/Converter'));
 
 function App() {
-  const [isMobile] = useState(() => Capacitor.isNativePlatform());
+  const isMobile = useMobile();
   return (
     <div className={`App ${isMobile?'is-mobile':''}`}>
       <BrowserRouter basename={import.meta.env.BASE_URL}> 

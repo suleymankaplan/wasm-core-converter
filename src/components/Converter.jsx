@@ -344,39 +344,38 @@ const convertFile = async () => {
 
 const triggerDownload = async (url, filename) => {
   setStatus("Done");
+  
+  // Basit mobil tespiti (Touch desteği veya ekran genişliği üzerinden)
+  const isMobileBrowser = window.innerWidth <= 768 || /Mobi|Android/i.test(navigator.userAgent);
 
-  // MOBİL KONTROLÜ
-  if (Capacitor.isNativePlatform()) {
+  // 1. Durum: Mobilsek ve Web Share API dosya paylaşımını destekliyorsa (Native hissi verir)
+  if (isMobileBrowser && navigator.canShare) {
     try {
       const response = await fetch(url);
       const blob = await response.blob();
-      
-      const reader = new FileReader();
-      reader.readAsDataURL(blob);
-      reader.onloadend = async () => {
-        const base64Data = reader.result;
+      const shareFile = new File([blob], `converted_${filename}`, { type: blob.type });
 
-        const savedFile = await Filesystem.writeFile({
-          path: filename,
-          data: base64Data,
-          directory: Directory.Cache
-        });
-
-        await Share.share({
+      if (navigator.canShare({ files: [shareFile] })) {
+        await navigator.share({
           title: 'Dosyan Hazır!',
-          url: savedFile.uri,
+          text: 'Dönüştürülen dosyanız ektedir.',
+          files: [shareFile],
         });
-      };
+        return; // Paylaşım (native pencere) başarılı olduysa klasik indirmeye geçme
+      }
     } catch (error) {
-      console.error("Mobil paylaşım hatası:", error);
+      console.warn("Kullanıcı paylaşımı iptal etti veya bir hata oluştu, klasik indirmeye geçiliyor:", error);
     }
-  } else {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `converted_${filename}`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  // 2. Durum: Masaüstündeyiz, cihaz Web Share API desteklemiyor veya kullanıcı paylaşımı reddetti
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `converted_${filename}`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
   const resetConverter = () => {
     setFile(null);

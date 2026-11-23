@@ -1,83 +1,76 @@
-import React from 'react';
+import './Pages.css';
 
 const HowItWorks = () => {
   return (
-    <div style={{ padding: '40px', maxWidth: '850px', margin: '0 auto', lineHeight: '1.6', color: '#333'}}>
-      
-      <header style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <h2 style={{ fontSize: '2rem', color: '#2c3e50' }}>Sistem Nasıl Çalışır? ⚙️</h2>
-        <p style={{ fontSize: '1.1rem', color: '#7f8c8d' }}>
+    <div className="page-container">
+      <header className="page-header">
+        <h1 className="page-title">Sistem Nasıl Çalışır? ⚙️</h1>
+        <p className="page-subtitle">
           Geleneksel Bulut (Cloud) mimarisinden, Modern Uç Bilişim (Edge Computing) mimarisine geçiş.
         </p>
       </header>
 
-      <section style={{ marginBottom: '30px' }}>
-        <h3 style={{ color: '#2980b9', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>
-          1. Paradigmada Değişim: WebAssembly (Wasm) Nedir?
-        </h3>
+      <section className="page-section">
+        <h2 className="page-section-title">1. Paradigmada Değişim: WebAssembly (WASM) Nedir?</h2>
         <p>
-          Geleneksel dosya dönüştürücüler (örneğin popüler çevrimiçi araçlar), dosyalarınızı uzak bir sunucuya yüklemenizi gerektirir. 
-          Bu proje ise <strong>WebAssembly (WASM)</strong> teknolojisini kullanarak bu paradigmayı tamamen değiştirir. 
-          WASM, C/C++ veya Rust gibi yüksek performanslı dillerle yazılmış karmaşık yazılımların (FFmpeg gibi) 
-          doğrudan internet tarayıcınızın içinde, neredeyse <strong>doğal (native) hızda</strong> çalışmasına olanak tanıyan modern bir web standardıdır.
+          Geleneksel çevrimiçi dosya dönüştürücüler, dosyalarınızı uzak bir sunucuya yüklemenizi gerektirir.
+          Bu proje ise <strong>WebAssembly (WASM)</strong> teknolojisini kullanarak karmaşık C/C++
+          kütüphanelerinin doğrudan tarayıcınızın içinde, neredeyse doğal (native) hızda çalışmasını sağlar.
         </p>
       </section>
 
-      <section style={{ marginBottom: '30px' }}>
-        <h3 style={{ color: '#2980b9', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>
-          2. Uç Bilişim (Edge Computing) ve Çoklu Çekirdek
-        </h3>
+      <section className="page-section">
+        <h2 className="page-section-title">2. İstemci Taraflı İşleme ve Çoklu Çekirdek</h2>
         <p>
-          Siz "İşlemi Başlat" butonuna bastığınızda, sistem dosyayı herhangi bir internet sunucusuna göndermez. 
-          Bunun yerine, tarayıcınızın barındırdığı lokal işlemci gücünü kullanır. Sistemimiz, 
-          <code> SharedArrayBuffer</code> ve <code>Cross-Origin Isolation</code> standartlarını destekleyerek 
-          bilgisayarınızın veya telefonunuzun <strong>çoklu çekirdek (multi-threading)</strong> mimarisini kullanır. 
-          Bu sayede devasa video dosyaları bile tarayıcı sekmeniz çökmadan, arka planda (Web Workers) işlenir.
+          Dönüştürmeyi başlattığınızda dosyanız internete gönderilmez; cihazınızın yerel işlemci gücü
+          kullanılır. <code>Cross-Origin Isolation</code> ve <code>SharedArrayBuffer</code> destekleyen
+          ortamlarda çoklu çekirdek (multi-threading) otomatik olarak devreye girer; desteklemeyen statik
+          barındırma ortamlarında ise tek çekirdekli uyumlu moda sorunsuz şekilde geçiş yapılır.
         </p>
       </section>
 
-      <section style={{ marginBottom: '30px' }}>
-        <h3 style={{ color: '#2980b9', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>
-          3. Tasarım Gereği Gizlilik (Privacy by Design)
-        </h3>
+      <section className="page-section">
+        <h2 className="page-section-title">3. Tasarım Gereği Gizlilik (Privacy by Design)</h2>
         <p>
-          Akademik vizyonumuzun temel taşlarından biri <strong>Sıfır Güven (Zero-Trust)</strong> modelidir. 
-          Verileriniz (özel videolarınız, kişisel ses kayıtlarınız veya gizli belgeleriniz) cihazınızı asla terk etmez. 
-          İnternet bağlantınızı kesseniz dahi sistem çalışmaya devam eder. Sunucuya veri transferi olmadığı için:
+          Dosyalarınız cihazınızı asla terk etmez. Service Worker önbelleklemesi sayesinde uygulama
+          çevrimdışı ortamda da çalışabilir:
         </p>
-        <ul style={{ marginLeft: '20px', listStyleType: 'disc' }}>
-          <li style={{ marginBottom: '10px' }}>KVKK ve GDPR gibi veri koruma kanunlarına tam uyumluluk sağlanır.</li>
-          <li style={{ marginBottom: '10px' }}>Yükleme (Upload) ve İndirme (Download) süreleri tamamen ortadan kalkar, işlem anında başlar.</li>
-          <li style={{ marginBottom: '10px' }}>Siber saldırganların araya girip (Man-in-the-Middle) dosyalarınızı çalma ihtimali teknik olarak sıfırdır.</li>
+        <ul className="page-list">
+          <li>KVKK ve GDPR ilkeleriyle uyumlu, sıfır sunucu veri transferi mimarisi.</li>
+          <li>Yükleme (upload) bekleme süresi olmadan anında dönüşüm.</li>
+          <li>Üçüncü parti sunucu veri sızıntısı riski olmadan güvenli işlem.</li>
         </ul>
       </section>
 
-      <section style={{ marginBottom: '30px' }}>
-        <h3 style={{ color: '#2980b9', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>
-          4. Hibrit İşleme Motorları
-        </h3>
+      <section className="page-section">
+        <h2 className="page-section-title">4. Hibrit İşleme Motorları</h2>
         <p>
-          Uygulama sadece FFmpeg ile sınırlı kalmaz, dosya tipine göre en verimli motoru dinamik olarak seçer:
+          Uygulama dosya türüne göre en hafif ve verimli motoru otomatik olarak seçer:
         </p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '15px' }}>
-          <div style={{ padding: '15px', backgroundColor: '#f8f9fa', borderRadius: '8px', borderLeft: '4px solid #e74c3c' }}>
-            <strong>🎥 Medya Motoru (FFmpeg.wasm):</strong> Video ve ses dosyaları için WebAssembly üzerinden derlenmiş medya işleme kütüphanesi.
+        <div className="engine-cards">
+          <div className="engine-card engine-card-ffmpeg">
+            <strong>🎥 Medya Motoru (FFmpeg.wasm):</strong> Video, ses ve GIF dosyalarını WebAssembly
+            üzerinden derlenmiş FFmpeg ile dönüştürür.
           </div>
-          <div style={{ padding: '15px', backgroundColor: '#f8f9fa', borderRadius: '8px', borderLeft: '4px solid #f1c40f' }}>
-            <strong>🖼️ Görsel Motoru (HTML5 Canvas):</strong> Resim dosyalarını dış bir kütüphaneye ihtiyaç duymadan, tarayıcının donanım hızlandırmalı (GPU-accelerated) doğal API'leri ile işler.
+          <div className="engine-card engine-card-canvas">
+            <strong>🖼️ Görsel Motoru (HTML5 Canvas):</strong> PNG, JPG, WebP, BMP ve AVIF görsellerini
+            ek kütüphane indirmeden tarayıcının donanım hızlandırmalı Canvas API&apos;si ile işler.
           </div>
-          <div style={{ padding: '15px', backgroundColor: '#f8f9fa', borderRadius: '8px', borderLeft: '4px solid #2ecc71' }}>
-            <strong>📄 Doküman Motoru (PDF.js):</strong> PDF belgelerini piksel tabanlı rasterize ederek yüksek çözünürlüklü görsellere dönüştürür.
+          <div className="engine-card engine-card-heic">
+            <strong>🍏 Apple HEIC/HEIF Motoru (heic2any):</strong> iOS cihazlardan gelen HEIC/HEIF
+            fotoğraflarını yerel WASM çözücü ile JPG, PNG veya WebP&apos;ye dönüştürür.
+          </div>
+          <div className="engine-card engine-card-pdf">
+            <strong>📄 Doküman Motoru (PDF.js + JSZip):</strong> PDF sayfalarını seçilen ölçekte
+            yüksek çözünürlüklü görsellere çevirir; çok sayfalı belgeleri ZIP olarak paketler.
           </div>
         </div>
       </section>
 
-      <footer style={{ marginTop: '50px', padding: '20px', backgroundColor: '#eef2f5', borderRadius: '8px', textAlign: 'center' }}>
-        <p style={{ margin: 0, fontWeight: '500', color: '#34495e' }}>
-          🌱 <strong>Yeşil Bilişim (Green Computing):</strong> Bu proje, geleneksel sunucuların tükettiği devasa elektrik enerjisi ve soğutma maliyetlerini sıfıra indirerek, çevreci bir teknoloji mimarisi sunar.
-        </p>
+      <footer className="page-footer-note">
+        🌱 <strong>Yeşil Bilişim (Green Computing):</strong> Uzak sunucu transferi ve sunucu taraflı
+        dönüşüm yükünü ortadan kaldırarak enerji tüketimini azaltır.
       </footer>
-
     </div>
   );
 };

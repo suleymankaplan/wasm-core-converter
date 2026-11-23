@@ -1,504 +1,705 @@
-import { useState, useRef,useEffect } from "react";
-import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile, toBlobURL } from "@ffmpeg/util";
-import './Converter.css'
-import heic2any from "heic2any";
-import { Share } from '@capacitor/share';
-import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Capacitor } from '@capacitor/core';
-import OfflineManager from "./OfflineManager";
+import { useState, useRef, useEffect, useCallback } from 'react';
+import OfflineManager from './OfflineManager';
+import {
+  ENGINE_LABELS,
+  LARGE_FILE_WARNING_BYTES,
+  formatBytes,
+  resolveFileConfig,
+} from '../utils/formats';
+import { deliverConvertedBlob } from '../utils/download';
+import { addHistoryEntry } from '../utils/historyStore';
+import {
+  cancelFFmpeg,
+  convertWithFFmpeg,
+  ensureFFmpegLoaded,
+  isFFmpegLoaded,
+} from '../engines/ffmpegEngine';
+import { convertWithCanvas } from '../engines/canvasEngine';
+import { convertWithHeic } from '../engines/heicEngine';
+import {
+  convertWithPdf,
+  ensurePdfEngineLoaded,
+  isPdfEngineLoaded,
+} from '../engines/pdfEngine';
+import './Converter.css';
 
-const FORMAT_MAP = {
-  // --- VİDEO FORMATLARI ---
-  'video/mp4': { formats: ['mp4', 'mkv', 'mov', 'avi', 'flv', 'wmv', 'webm', 'mp3', 'gif'], engine: 'ffmpeg' },
-  'video/x-matroska': { formats: ['mp4', 'mkv', 'mov', 'avi', 'mp3', 'gif'], engine: 'ffmpeg' }, // MKV
-  'video/quicktime': { formats: ['mov', 'mp4', 'mkv', 'avi', 'mp3', 'gif'], engine: 'ffmpeg' }, // MOV
-  'video/x-msvideo': { formats: ['avi', 'mp4', 'mkv', 'mp3', 'gif'], engine: 'ffmpeg' }, // AVI
-  'video/x-flv': { formats: ['mp4', 'flv', 'avi'], engine: 'ffmpeg' },
-  'video/webm': { formats: ['mp4', 'webm', 'gif'], engine: 'ffmpeg' },
+const QUALITY_FORMATS = new Set(['jpg', 'jpeg', 'webp']);
+const AUDIO_BITRATE_FORMATS = new Set(['mp3', 'aac', 'ogg', 'm4a']);
 
-  // --- SES FORMATLARI ---
-  'audio/mpeg': { formats: ['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a'], engine: 'ffmpeg' }, // MP3
-  'audio/wav': { formats: ['wav', 'mp3', 'ogg', 'flac', 'm4a'], engine: 'ffmpeg' },
-  'audio/x-m4a': { formats: ['m4a', 'mp3', 'wav', 'flac'], engine: 'ffmpeg' },
-  'audio/ogg': { formats: ['ogg', 'mp3', 'wav', 'flac'], engine: 'ffmpeg' },
-  'audio/aac': { formats: ['aac', 'mp3', 'wav'], engine: 'ffmpeg' },
-
-  // --- RESİM & ANİMASYON ---
-  'image/gif': { formats: ['mp4', 'webp', 'png', 'mov'], engine: 'ffmpeg' },
-  'image/png': { formats: ['webp', 'jpg', 'png'], engine: 'canvas' },
-  'image/jpeg': { formats: ['webp', 'png', 'jpg'], engine: 'canvas' },
-  'image/webp': { formats: ['jpg', 'png', 'webp'], engine: 'canvas' },
-
-  // --- APPLE FORMATLARI ---
-  'image/heic': { formats: ['jpg', 'png', 'webp'], engine: 'heic2any' },
-  'image/heif': { formats: ['jpg', 'png', 'webp'], engine: 'heic2any' },
-
-  // --- DOKÜMAN ---
-  'application/pdf': { formats: ['jpg', 'png'], engine: 'pdfjs' }
-};
-const formatBytes = (bytes, decimals = 2) => {
-  if (bytes === 0) return '0 Bayt';
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['Bayt', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-};
 const Converter = () => {
   const [file, setFile] = useState(null);
+  const [sourceFormat, setSourceFormat] = useState('');
+  const [requiredEngine, setRequiredEngine] = useState(null);
+  const [engineReady, setEngineReady] = useState(false);
+  const [engineLoading, setEngineLoading] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [loadingMsg, setLoadingMsg] = useState('');
+
   const [allowedFormats, setAllowedFormats] = useState([]);
-  const [selectedOutput, setSelectedOutput] = useState("");
-  const [activeEngine, setActiveEngine] = useState(null);
-  const [loadingMsg, setLoadingMsg] = useState("");
+  const [selectedOutput, setSelectedOutput] = useState('');
+
+  // Dönüşüm ayarları
+  const [quality, setQuality] = useState(90);
+  const [pdfScale, setPdfScale] = useState(2);
+  const [gifFps, setGifFps] = useState(10);
+  const [gifWidth, setGifWidth] = useState(360);
+  const [audioBitrate, setAudioBitrate] = useState('192k');
+
   const [processing, setProcessing] = useState(false);
-  const [progress,setProgress] = useState(0);
-  const [status, setStatus] = useState("");
-  const ffmpegRef = useRef(new FFmpeg());
-  const [loadProgress,setLoadProgress]=useState(0);
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState(''); // '' | 'Processing' | 'Downloading' | 'Done' | 'Error' | 'Cancelled'
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
 
-const loadSpecificEngine = async (type) => {
-  if (activeEngine === type) return;
+  // Önizleme ve tekrar indirme için son çıktı
+  const [outputResult, setOutputResult] = useState(null); // { blob, url, fileName, mimeType, size, pageCount }
 
-  setLoadingMsg(`${type.toUpperCase()} kütüphanesi indiriliyor...`);
-  setLoadProgress(0);
+  const abortControllerRef = useRef(null);
+  const loadTokenRef = useRef(0);
+  const fileInputRef = useRef(null);
 
-  if (type === "ffmpeg") {
-    const baseURL = import.meta.env.BASE_URL + 'ffmpeg';
-    const ffmpeg = ffmpegRef.current;
+  const revokeOutputPreview = useCallback((result) => {
+    if (result?.url) {
+      URL.revokeObjectURL(result.url);
+    }
+  }, []);
 
-    const downloadWithProgress = async (url) => {
-      const response = await fetch(url);
-      const reader = response.body.getReader();
-      const contentLength = +response.headers.get('Content-Length');
-      
-      let receivedLength = 0;
-      let chunks = [];
-      
-      while(true) {
-        const {done, value} = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        receivedLength += value.length;
-        
-        const percent = Math.round((receivedLength / contentLength) * 100);
-        setLoadProgress(percent);
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
       }
-      
-      let chunksAll = new Uint8Array(receivedLength);
-      let position = 0;
-      for(let chunk of chunks) {
-        chunksAll.set(chunk, position);
-        position += chunk.length;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      revokeOutputPreview(outputResult);
+    };
+  }, [outputResult, revokeOutputPreview]);
+
+  const prepareEngine = useCallback(async (engineType) => {
+    const token = ++loadTokenRef.current;
+    setRequiredEngine(engineType);
+    setErrorMsg('');
+
+    if (engineType === 'canvas') {
+      setEngineReady(true);
+      setEngineLoading(false);
+      setLoadProgress(100);
+      setLoadingMsg('Görsel Motoru Hazır (HTML5 Canvas)');
+      return;
+    }
+
+    if (engineType === 'heic2any') {
+      setEngineReady(true);
+      setEngineLoading(false);
+      setLoadProgress(100);
+      setLoadingMsg('Apple HEIC Motoru Hazır (WASM)');
+      return;
+    }
+
+    if (engineType === 'ffmpeg') {
+      if (isFFmpegLoaded()) {
+        setEngineReady(true);
+        setEngineLoading(false);
+        setLoadProgress(100);
+        setLoadingMsg('Medya Motoru Hazır (FFmpeg.wasm)');
+        return;
       }
-      
-      return URL.createObjectURL(new Blob([chunksAll], { type: url.endsWith('.wasm') ? 'application/wasm' : 'text/javascript' }));
+
+      setEngineReady(false);
+      setEngineLoading(true);
+      setLoadProgress(0);
+      setLoadingMsg('FFmpeg.wasm motoru hazırlanıyor...');
+
+      try {
+        const { mode } = await ensureFFmpegLoaded({
+          onProgress: (pct) => {
+            if (loadTokenRef.current === token) {
+              setLoadProgress(pct);
+            }
+          },
+        });
+        if (loadTokenRef.current !== token) return;
+        setEngineReady(true);
+        setLoadingMsg(
+          mode === 'mt'
+            ? 'Medya Motoru Hazır (FFmpeg Çoklu Çekirdek) 🚀'
+            : 'Medya Motoru Hazır (FFmpeg Tek Çekirdek Uyumlu Mod) ⚡'
+        );
+      } catch (err) {
+        if (loadTokenRef.current !== token) return;
+        setEngineReady(false);
+        setLoadingMsg('');
+        setErrorMsg(`FFmpeg motoru yüklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+      } finally {
+        if (loadTokenRef.current === token) {
+          setEngineLoading(false);
+        }
+      }
+      return;
+    }
+
+    if (engineType === 'pdfjs') {
+      if (isPdfEngineLoaded()) {
+        setEngineReady(true);
+        setEngineLoading(false);
+        setLoadProgress(100);
+        setLoadingMsg('PDF & ZIP Motoru Hazır 📄');
+        return;
+      }
+
+      setEngineReady(false);
+      setEngineLoading(true);
+      setLoadProgress(0);
+      setLoadingMsg('PDF & ZIP motoru yükleniyor...');
+
+      try {
+        await ensurePdfEngineLoaded();
+        if (loadTokenRef.current !== token) return;
+        setEngineReady(true);
+        setLoadProgress(100);
+        setLoadingMsg('PDF & ZIP Motoru Hazır 📄');
+      } catch (err) {
+        if (loadTokenRef.current !== token) return;
+        setEngineReady(false);
+        setLoadingMsg('');
+        setErrorMsg(`PDF motoru yüklenemedi: ${err.message || 'Kütüphane dosyaları bulunamadı'}`);
+      } finally {
+        if (loadTokenRef.current === token) {
+          setEngineLoading(false);
+        }
+      }
+    }
+  }, []);
+
+  const selectFile = useCallback(
+    (selectedFile) => {
+      if (!selectedFile) return;
+
+      const resolved = resolveFileConfig(selectedFile);
+      if (!resolved) {
+        setErrorMsg(
+          `"${selectedFile.name}" dosya türü desteklenmiyor. Video, ses, görsel (HEIC dahil) veya PDF dosyası seçebilirsiniz.`
+        );
+        return;
+      }
+
+      setOutputResult((prev) => {
+        revokeOutputPreview(prev);
+        return null;
+      });
+      setFile(selectedFile);
+      setSourceFormat(resolved.sourceFormat);
+      setAllowedFormats(resolved.allowedFormats);
+      setSelectedOutput(resolved.allowedFormats[0] || '');
+      setProcessing(false);
+      setProgress(0);
+      setStatus('');
+      setErrorMsg('');
+
+      prepareEngine(resolved.engine);
+    },
+    [prepareEngine, revokeOutputPreview]
+  );
+
+  const handleFileInputChange = (e) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      selectFile(selectedFile);
+    }
+    e.target.value = '';
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    if (!processing) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (processing) return;
+    const droppedFile = e.dataTransfer?.files?.[0];
+    if (droppedFile) {
+      selectFile(droppedFile);
+    }
+  };
+
+  const handleCancel = () => {
+    if (!processing) return;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    if (requiredEngine === 'ffmpeg') {
+      cancelFFmpeg();
+      setEngineReady(false);
+      setLoadingMsg('İşlem iptal edildi. Tekrar başlatmak için dosya seçebilirsiniz.');
+    }
+    setProcessing(false);
+    setStatus('Cancelled');
+    setProgress(0);
+  };
+
+  const convertFile = async () => {
+    if (!file || !selectedOutput || !requiredEngine || processing) return;
+
+    setProcessing(true);
+    setProgress(0);
+    setStatus('Processing');
+    setErrorMsg('');
+    setOutputResult((prev) => {
+      revokeOutputPreview(prev);
+      return null;
+    });
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const options = {
+      quality: quality / 100,
+      pdfScale,
+      gifFps,
+      gifWidth,
+      audioBitrate,
     };
 
     try {
-      const coreURL = await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript');
-      const workerURL = await toBlobURL(`${baseURL}/ffmpeg-core.worker.js`, 'text/javascript');
-      
-      const wasmURL = await downloadWithProgress(`${baseURL}/ffmpeg-core.wasm`);
+      let result;
 
-      await ffmpeg.load({ coreURL, wasmURL, workerURL });
-      setActiveEngine("ffmpeg");
-      setLoadingMsg("Motor Hazır! 🚀");
-      URL.revokeObjectURL(coreURL);
-      URL.revokeObjectURL(workerURL);
-      URL.revokeObjectURL(wasmURL);
-    } catch (e) {
-      console.log("Yükleme başarısız: ",e);
-      setLoadingMsg("Yükleme başarısız ❌");
-    }
-  }
-  else if(type==="canvas"){
-    setActiveEngine("canvas");
-    setLoadingMsg("Resim Motoru Hazır! 🖼️ (Native Edge)");
-  }
-  else if (type === "heic2any") {
-      setActiveEngine("heic2any");
-      setLoadingMsg("HEIC Apple Motoru Hazır! 🍏 (WASM)");
-    }
-  else if (type === "pdfjs") {
-    try {
-      // Vite'ın base URL'ini alıyoruz (Örn: /wasm-core-converter/ veya /)
-      const baseUrl = import.meta.env.BASE_URL;
-      
-      const scripts = [
-        `${baseUrl}pdfjs/pdf.min.js`,
-        `${baseUrl}pdfjs/jszip.min.js`
-      ];
+      if (requiredEngine === 'ffmpeg') {
+        result = await convertWithFFmpeg(file, selectedOutput, options, setProgress);
+      } else if (requiredEngine === 'canvas') {
+        result = await convertWithCanvas(file, selectedOutput, options, setProgress);
+      } else if (requiredEngine === 'heic2any') {
+        result = await convertWithHeic(file, selectedOutput, options, setProgress);
+      } else if (requiredEngine === 'pdfjs') {
+        result = await convertWithPdf(file, selectedOutput, options, setProgress, controller.signal);
+      } else {
+        throw new Error('Geçersiz dönüştürme motoru.');
+      }
 
-      const loadScript = (src) => {
-        return new Promise((resolve, reject) => {
-          if (document.querySelector(`script[src="${src}"]`)) {
-            resolve();
-            return;
-          }
-          const script = document.createElement('script');
-          script.src = src;
-          script.onload = resolve;
-          script.onerror = reject;
-          document.body.appendChild(script);
-        });
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      const previewUrl = URL.createObjectURL(result.blob);
+      const nextOutput = {
+        blob: result.blob,
+        url: previewUrl,
+        fileName: result.outputFileName,
+        mimeType: result.mimeType,
+        size: result.blob.size,
+        pageCount: result.pageCount,
       };
+      setOutputResult(nextOutput);
 
-      Promise.all(scripts.map(loadScript)).then(() => {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = `${baseUrl}pdfjs/pdf.worker.min.js`;
-          setActiveEngine("pdfjs");
-          setLoadingMsg("PDF & ZIP Motoru Hazır! 📄📦");
-        }
-      }).catch(() => {
-        setLoadingMsg("Kütüphane dosyaları bulunamadı ❌");
+      addHistoryEntry({
+        fileName: file.name,
+        sourceFormat,
+        targetFormat: result.mimeType === 'application/zip' ? `${selectedOutput} (zip)` : selectedOutput,
+        inputSize: file.size,
+        outputSize: result.blob.size,
+        engine: requiredEngine,
       });
 
+      setStatus('Downloading');
+      await deliverConvertedBlob(result.blob, result.outputFileName);
+      setProgress(100);
+      setStatus('Done');
     } catch (error) {
-      console.error("PDF Motoru hatası:", error);
-      setLoadingMsg("PDF Motoru yüklenemedi ❌");
-    }
-  }
-};
-const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0];
-    if (!selectedFile) return;
-
-    setFile(selectedFile);
-    setProcessing(false);
-    setProgress(0);
-    setStatus("");
-
-    let type = selectedFile.type;
-    const inputExtension = selectedFile.name.split('.').pop().toLowerCase();
-    if (!type || type === '' || type === 'application/octet-stream') {
-      if (inputExtension === 'heic' || inputExtension === 'heif') {
-        type = 'image/heic';
+      if (error?.name === 'AbortError' || controller.signal.aborted) {
+        setStatus('Cancelled');
+        return;
       }
+      console.error('Dönüştürme hatası:', error);
+      setStatus('Error');
+      setErrorMsg(error?.message || 'İşlem sırasında beklenmeyen bir hata oluştu.');
+    } finally {
+      abortControllerRef.current = null;
+      setProcessing(false);
     }
-    let config = FORMAT_MAP[type];
-    if (!config) {
-      if (type.startsWith('video/') || type.startsWith('audio/')) {
-        config = { formats: ['mp4', 'mkv', 'mp3'], engine: 'ffmpeg' };
-      } else if (type.startsWith('image/')) {
-        config = { formats: ['webp', 'jpg', 'png'], engine: 'canvas' };
-      } else if (type === 'application/pdf') {
-        config = { formats: ['jpg', 'png'], engine: 'pdfjs' };
-      } else {
-        alert("Üzgünüm, bu dosya türünü desteklemiyoruz.");
-        setFile(null);
-        return; 
-      }
-    }
-    const filteredFormats = config.formats.filter(fmt => fmt !== inputExtension);
-    setAllowedFormats(filteredFormats);
-    setSelectedOutput(filteredFormats[0] || "");
-    loadSpecificEngine(config.engine);
   };
-const convertFile = async () => {
-  if (!file || !selectedOutput) return;
 
-  setProcessing(true);
-  setProgress(0);
-  setStatus("Processing");
-  
-  const ffmpeg = ffmpegRef.current;
-  let inputName = '';
-  let outputName = '';
-  
-  try {
-    const cleanFileName = file.name.replace(/[^\w.-]/g, '_');
-    inputName = `input_${Date.now()}_${cleanFileName}`;
-    outputName = `output_${Date.now()}.${selectedOutput}`;
-
-    if (activeEngine === "ffmpeg") {
-      ffmpeg.off('progress');
-      ffmpeg.on('progress', ({ progress }) => {
-        if (progress >= 0 && progress <= 1) setProgress(Math.round(progress * 100));
-      });
-      
-      console.log("Dosya yazılıyor...");
-      await ffmpeg.writeFile(inputName, await fetchFile(file));
-      
-      let command = [];
-      if (selectedOutput === 'png' || selectedOutput === 'jpg') {
-        command = ['-i', inputName, '-vframes', '1', outputName];
-      } else if (selectedOutput === 'gif') {
-        command = ['-i', inputName, '-vf', 'fps=10,scale=320:-1:flags=lanczos', outputName];
-      } else {
-        command = ['-i', inputName, outputName];
-      }
-      
-      console.log("FFmpeg başlatılıyor:", command);
-      const result = await ffmpeg.exec(command);
-      if (result !== 0) throw new Error("FFmpeg işlemi başarısız oldu.");
-      
-      setStatus("Downloading");
-      const data = await ffmpeg.readFile(outputName);
-      
-      let mimeType = "";
-    switch (selectedOutput) {
-      case 'gif': mimeType = 'image/gif'; break;
-      case 'mp3': mimeType = 'audio/mpeg'; break;
-      case 'png': mimeType = 'image/png'; break;
-      case 'jpg': mimeType = 'image/jpeg'; break;
-      case 'webp': mimeType = 'image/webp'; break;
-    default: mimeType = `video/${selectedOutput}`;
-  }
-      
-      const url = URL.createObjectURL(new Blob([data.buffer], { type: mimeType }));
-      triggerDownload(url, outputName);
-
-    } else if (activeEngine === "canvas") {
-      setProgress(50);
-      const img = new Image();
-      img.src = URL.createObjectURL(file);
-      
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        
-        const targetMime = selectedOutput === 'jpg' ? 'image/jpeg' : `image/${selectedOutput}`;
-        
-        canvas.toBlob((blob) => {
-          const url = URL.createObjectURL(blob);
-          triggerDownload(url, outputName);
-          setProgress(100);
-          URL.revokeObjectURL(img.src);
-        }, targetMime, 0.9);
-      };
-      
-    } else if (activeEngine === "heic2any") {
-        setProgress(30);
-        const targetMime = selectedOutput === 'jpg' ? 'image/jpeg' : `image/${selectedOutput}`;
-        
-        const conversionResult = await heic2any({
-          blob: file,
-          toType: targetMime,
-          quality: 0.9,
-        });
-
-        setProgress(80);
-        
-        const finalBlob = Array.isArray(conversionResult) ? conversionResult[0] : conversionResult;
-        
-        const url = URL.createObjectURL(finalBlob);
-        triggerDownload(url, outputName);
-        setProgress(100);
-
-      } else if (activeEngine === "pdfjs") {
-      const fileReader = new FileReader();
-      fileReader.onload = async function() {
-        const typedarray = new Uint8Array(this.result);
-        const pdf = await window.pdfjsLib.getDocument(typedarray).promise;
-        const totalPages = pdf.numPages;
-        const zip = new window.JSZip();
-        
-        console.log(`${totalPages} sayfa işleniyor...`);
-
-        for (let i = 1; i <= totalPages; i++) {
-          const page = await pdf.getPage(i);
-          const viewport = page.getViewport({ scale: 2.0 });
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          canvas.height = viewport.height;
-          canvas.width = viewport.width;
-          
-          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-          const imgBlob = await new Promise(resolve => 
-            canvas.toBlob(resolve, selectedOutput === 'jpg' ? 'image/jpeg' : 'image/png', 0.9)
-          );
-          
-          zip.file(`sayfa_${i}.${selectedOutput}`, imgBlob);
-          
-          setProgress(Math.round((i / totalPages) * 100));
-        }
-
-        const zipContent = await zip.generateAsync({ type: "blob" });
-        const url = URL.createObjectURL(zipContent);
-        triggerDownload(url, `tum_sayfalar.zip`);
-        
-        setStatus("Done");
-        setProgress(100);
-      };
-      fileReader.readAsArrayBuffer(file);
-    }
-
-  } catch (error) {
-    console.error("DETAYLI HATA:", error);
-    setStatus("Error");
-    alert("İşlem sırasında bir hata oluştu.");
-  } finally {
-    setProcessing(false);
-    if (activeEngine === "ffmpeg") {
-      try {
-        if (inputName) await ffmpeg.deleteFile(inputName);
-        if (outputName) await ffmpeg.deleteFile(outputName);
-      } catch { /* */ }
-    }
-  }
-};
-
-const triggerDownload = async (url, filename) => {
-  setStatus("Done");
-  
-  // Basit mobil tespiti (Touch desteği veya ekran genişliği üzerinden)
-  const isMobileBrowser = window.innerWidth <= 768 || /Mobi|Android/i.test(navigator.userAgent);
-
-  // 1. Durum: Mobilsek ve Web Share API dosya paylaşımını destekliyorsa (Native hissi verir)
-  if (isMobileBrowser && navigator.canShare) {
+  const handleRedownload = async () => {
+    if (!outputResult) return;
     try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const shareFile = new File([blob], `converted_${filename}`, { type: blob.type });
-
-      if (navigator.canShare({ files: [shareFile] })) {
-        await navigator.share({
-          title: 'Dosyan Hazır!',
-          text: 'Dönüştürülen dosyanız ektedir.',
-          files: [shareFile],
-        });
-        return; // Paylaşım (native pencere) başarılı olduysa klasik indirmeye geçme
-      }
-    } catch (error) {
-      console.warn("Kullanıcı paylaşımı iptal etti veya bir hata oluştu, klasik indirmeye geçiliyor:", error);
+      await deliverConvertedBlob(outputResult.blob, outputResult.fileName);
+    } catch (err) {
+      setErrorMsg(`Dosya indirilemedi: ${err.message}`);
     }
-  }
+  };
 
-  // 2. Durum: Masaüstündeyiz, cihaz Web Share API desteklemiyor veya kullanıcı paylaşımı reddetti
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `converted_${filename}`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
   const resetConverter = () => {
+    if (processing) handleCancel();
+    setOutputResult((prev) => {
+      revokeOutputPreview(prev);
+      return null;
+    });
     setFile(null);
-    setStatus("");
-    setProgress(0);
+    setSourceFormat('');
+    setRequiredEngine(null);
+    setEngineReady(false);
+    setEngineLoading(false);
+    setLoadProgress(0);
+    setLoadingMsg('');
     setAllowedFormats([]);
-    setSelectedOutput("");
+    setSelectedOutput('');
+    setStatus('');
+    setProgress(0);
+    setErrorMsg('');
   };
-  useEffect(() => {
-    if (!window.crossOriginIsolated) {
-    console.warn(
-      "DIKKAT: Uygulama Cross-Origin Isolated modunda DEĞİL. " +
-      "SharedArrayBuffer kullanılamaz, FFmpeg tek çekirdekte (yavaş) çalışacaktır. " +
-      "Lütfen COOP ve COEP başlıklarını ayarlayın."
-    );
-  } else {
-    console.log("Sistem Cross-Origin Isolated modunda. Multi-threading aktif edilebilir.");
-  }
-  return () => {
-    if (ffmpegRef.current) {
-      ffmpegRef.current.off('progress'); 
-      try {
-          ffmpegRef.current.terminate();
-        } catch {
-          console.warn("FFmpeg zaten kapalı veya sonlandırılamadı.");
-        }
-    }
-  };
-}, []);
+
+  const isLargeFile = file && file.size > LARGE_FILE_WARNING_BYTES;
+  const showQualityOption =
+    (requiredEngine === 'canvas' || requiredEngine === 'heic2any' || requiredEngine === 'pdfjs') &&
+    QUALITY_FORMATS.has(selectedOutput);
+  const showPdfScaleOption = requiredEngine === 'pdfjs';
+  const showGifOptions = requiredEngine === 'ffmpeg' && selectedOutput === 'gif';
+  const showAudioBitrateOption =
+    requiredEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
+  const hasAnyOptions =
+    showQualityOption || showPdfScaleOption || showGifOptions || showAudioBitrateOption;
+
+  const canConvert = Boolean(file && selectedOutput && engineReady && !engineLoading && !processing);
 
   return (
     <>
-    <OfflineManager/>
-    <div className="converter-container">
-      {file&&(
-          <button className="change-file-button" onClick={resetConverter}>
-                X
-          </button>
-      )}
-      <h2 className="converter-title">WebAssembly Converter</h2>
-        
-      {/* Giriş Alanı */}
-
-        {!file&&(
-          <div className="file-input-wrapper">
-          <input type="file" className="file-input" onChange={handleFileChange} disabled={processing} />
-      </div>)}
-      
-
-      {file && (
-        
-        <div className="processing-zone">
-          <p className="file-info">
-            Seçilen Dosya: <strong className="file-name">{file.name}</strong>
-            <span className="file-size"> ({formatBytes(file.size)})</span>
-          </p>
-          
-          <div className="format-selector-wrapper">
-            <label className="format-label">Dönüştürülecek Format: </label>
-            <select 
-              className="format-select"
-              value={selectedOutput} 
-              onChange={(e) => setSelectedOutput(e.target.value)}
-              disabled={processing}
-            >
-              {allowedFormats.map(fmt => (
-                <option key={fmt} value={fmt} className="format-option">{fmt.toUpperCase()}</option>
-              ))}
-            </select>
-          </div>
-          {!activeEngine && loadProgress > 0 && (
-            <div className="engine-load-status">
-              <p className="load-percentage">
-                Sistem Motoru İndiriliyor: %{loadProgress}
-              </p>
-              <div className="load-progress-bar-wrapper">
-                <div 
-                  className="load-progress-bar"
-                  style={{ width: `${loadProgress}%` }} 
-                />
-              </div>
-              <small className="load-note">Bu işlem internet hızınıza bağlı olarak bir kez yapılacaktır.</small>
-            </div>
-          )}
-          <p className="loading-message">{loadingMsg}</p>
-
-          <button 
-            className={`convert-button ${!activeEngine || processing ||status=='Done'? 'disabled' : 'active'}`}
-            onClick={convertFile} 
-            disabled={!activeEngine || processing||status=='Done'}
+      <OfflineManager />
+      <section className="converter-container" aria-labelledby="converter-heading">
+        {file && (
+          <button
+            type="button"
+            className="change-file-button"
+            onClick={resetConverter}
+            aria-label="Seçili dosyayı kaldır"
+            title="Dosyayı kaldır"
           >
-            
-            {processing ? 'Dönüştürülüyor...' : 'İşlemi Başlat'}
+            ✕
           </button>
-          <div className="operation-status-wrapper">
-            <p className="status-text">
-              {status==="Processing"&&`Dönüştürülüyor %${progress}`}
-              {status==="Finalizing"&&'Dosya hazırlanıyor...'}
-              {status==="Downloading"&&"İndirme başlatılıyor..."}
-              {status==="Done"&&"İndirme başarılı"}
-            </p>
-            {(status!='Done'&&status!="")&&(
-              <div className="operation-progress-bar-wrapper">
-              <div 
-                className={`operation-progress-bar ${status === "Done" ? 'done' : 'processing'}`}
-                style={{ width: `${progress}%` }} 
-              />
-            </div>
-            )}
-            
+        )}
+
+        <h1 id="converter-heading" className="converter-title">
+          WebAssembly Dosya Dönüştürücü
+        </h1>
+        <p className="converter-subtitle">
+          Video, ses, görsel, Apple HEIC ve PDF dosyalarını tamamen cihazınızda dönüştürün.
+        </p>
+
+        {errorMsg && (
+          <div className="alert-banner alert-error" role="alert">
+            <span>⚠️ {errorMsg}</span>
+            <button
+              type="button"
+              className="alert-close"
+              onClick={() => setErrorMsg('')}
+              aria-label="Hata mesajını kapat"
+            >
+              ✕
+            </button>
           </div>
-          {status==="Done"&&(
-            <button className="reset-button" onClick={resetConverter}>Daha fazla dönüştür</button>
-          )}
-          
-        </div>
-      )}
-      <footer className="converter-footer">
-        🔒 Dosyalarınız sunucuya gönderilmez, işlem tarayıcınızda yapılır.
-      </footer>
-    </div>
+        )}
+
+        {!file && (
+          <div
+            className={`file-dropzone ${isDragging ? 'dragging' : ''}`}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            aria-label="Dosya seçmek için tıklayın veya buraya sürükleyip bırakın"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+          >
+            <input
+              ref={fileInputRef}
+              id="file-upload-input"
+              type="file"
+              className="file-input-hidden"
+              onChange={handleFileInputChange}
+              disabled={processing}
+            />
+            <div className="dropzone-icon" aria-hidden="true">
+              📁
+            </div>
+            <p className="dropzone-title">
+              {isDragging ? 'Dosyayı buraya bırakın' : 'Dosya seçin veya sürükleyip bırakın'}
+            </p>
+            <p className="dropzone-hint">
+              MP4, MKV, MOV, WebM, MP3, WAV, FLAC, PNG, JPG, WebP, HEIC/HEIF, PDF
+            </p>
+            <span className="dropzone-cta">Dosya Seç</span>
+          </div>
+        )}
+
+        {file && (
+          <div className="processing-zone">
+            <div className="file-info">
+              <div className="file-info-main">
+                <span className="file-info-label">Seçilen Dosya</span>
+                <strong className="file-name">{file.name}</strong>
+              </div>
+              <div className="file-info-badges">
+                <span className="badge">{formatBytes(file.size)}</span>
+                {requiredEngine && (
+                  <span className="badge badge-engine">{ENGINE_LABELS[requiredEngine]}</span>
+                )}
+              </div>
+            </div>
+
+            {isLargeFile && (
+              <div className="alert-banner alert-warning" role="note">
+                <span>
+                  ⚡ Büyük dosya uyarısı ({formatBytes(file.size)}): Tarayıcı RAM sınırları nedeniyle
+                  işlem uzun sürebilir veya bellek dolabilir.
+                </span>
+              </div>
+            )}
+
+            <div className="format-selector-wrapper">
+              <label htmlFor="target-format-select" className="format-label">
+                Hedef Format
+              </label>
+              <select
+                id="target-format-select"
+                className="format-select"
+                value={selectedOutput}
+                onChange={(e) => {
+                  setSelectedOutput(e.target.value);
+                  if (status === 'Done' || status === 'Error' || status === 'Cancelled') {
+                    setStatus('');
+                    setProgress(0);
+                  }
+                }}
+                disabled={processing}
+              >
+                {allowedFormats.map((fmt) => (
+                  <option key={fmt} value={fmt}>
+                    {fmt.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {hasAnyOptions && (
+              <div className="options-panel">
+                {showQualityOption && (
+                  <div className="option-row">
+                    <label htmlFor="quality-range" className="option-label">
+                      Görsel Kalitesi: <strong>%{quality}</strong>
+                    </label>
+                    <input
+                      id="quality-range"
+                      type="range"
+                      min="20"
+                      max="100"
+                      step="5"
+                      value={quality}
+                      onChange={(e) => setQuality(Number(e.target.value))}
+                      disabled={processing}
+                    />
+                  </div>
+                )}
+
+                {showPdfScaleOption && (
+                  <div className="option-row">
+                    <label htmlFor="pdf-scale-select" className="option-label">
+                      PDF Çözünürlük Ölçeği
+                    </label>
+                    <select
+                      id="pdf-scale-select"
+                      className="option-select"
+                      value={pdfScale}
+                      onChange={(e) => setPdfScale(Number(e.target.value))}
+                      disabled={processing}
+                    >
+                      <option value={1}>1x (Hızlı / Düşük Boyut)</option>
+                      <option value={1.5}>1.5x (Dengeli)</option>
+                      <option value={2}>2x (Yüksek Çözünürlük)</option>
+                    </select>
+                  </div>
+                )}
+
+                {showGifOptions && (
+                  <>
+                    <div className="option-row">
+                      <label htmlFor="gif-fps-select" className="option-label">
+                        GIF Kare Hızı (FPS)
+                      </label>
+                      <select
+                        id="gif-fps-select"
+                        className="option-select"
+                        value={gifFps}
+                        onChange={(e) => setGifFps(Number(e.target.value))}
+                        disabled={processing}
+                      >
+                        <option value={8}>8 FPS (Küçük Boyut)</option>
+                        <option value={10}>10 FPS (Standart)</option>
+                        <option value={15}>15 FPS (Akıcı)</option>
+                      </select>
+                    </div>
+                    <div className="option-row">
+                      <label htmlFor="gif-width-select" className="option-label">
+                        GIF Genişliği
+                      </label>
+                      <select
+                        id="gif-width-select"
+                        className="option-select"
+                        value={gifWidth}
+                        onChange={(e) => setGifWidth(Number(e.target.value))}
+                        disabled={processing}
+                      >
+                        <option value={320}>320 px</option>
+                        <option value={480}>480 px</option>
+                        <option value={640}>640 px</option>
+                      </select>
+                    </div>
+                  </>
+                )}
+
+                {showAudioBitrateOption && (
+                  <div className="option-row">
+                    <label htmlFor="audio-bitrate-select" className="option-label">
+                      Ses Kalitesi (Bitrate)
+                    </label>
+                    <select
+                      id="audio-bitrate-select"
+                      className="option-select"
+                      value={audioBitrate}
+                      onChange={(e) => setAudioBitrate(e.target.value)}
+                      disabled={processing}
+                    >
+                      <option value="128k">128 kbps (Standart)</option>
+                      <option value="192k">192 kbps (Yüksek)</option>
+                      <option value="320k">320 kbps (Maksimum)</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {engineLoading && (
+              <div className="engine-load-status" role="status">
+                <p className="load-percentage">
+                  {requiredEngine === 'ffmpeg' && loadProgress > 0
+                    ? `Sistem Motoru İndiriliyor: %${loadProgress}`
+                    : 'Sistem Motoru Hazırlanıyor...'}
+                </p>
+                <div className="load-progress-bar-wrapper">
+                  <div
+                    className={`load-progress-bar ${loadProgress === 0 ? 'indeterminate' : ''}`}
+                    style={loadProgress > 0 ? { width: `${loadProgress}%` } : undefined}
+                  />
+                </div>
+                <small className="load-note">
+                  Motor bir kez yüklendikten sonra oturum boyunca tekrar indirilmez.
+                </small>
+              </div>
+            )}
+
+            {loadingMsg && !engineLoading && (
+              <p className="loading-message" role="status">
+                {loadingMsg}
+              </p>
+            )}
+
+            <div className="action-buttons">
+              <button
+                type="button"
+                className={`convert-button ${canConvert ? 'active' : 'disabled'}`}
+                onClick={convertFile}
+                disabled={!canConvert}
+              >
+                {processing ? `Dönüştürülüyor... %${progress}` : 'Dönüştürmeyi Başlat'}
+              </button>
+
+              {processing && (
+                <button
+                  type="button"
+                  className="cancel-button"
+                  onClick={handleCancel}
+                >
+                  İptal Et
+                </button>
+              )}
+            </div>
+
+            {status && (
+              <div className="operation-status-wrapper" role="status" aria-live="polite">
+                <p className={`status-text status-${status.toLowerCase()}`}>
+                  {status === 'Processing' && `Dönüştürülüyor... %${progress}`}
+                  {status === 'Downloading' && 'Dosya hazırlanıyor ve indiriliyor...'}
+                  {status === 'Done' && '✅ Dönüştürme tamamlandı!'}
+                  {status === 'Cancelled' && 'İşlem kullanıcı tarafından iptal edildi.'}
+                  {status === 'Error' && '❌ Dönüştürme başarısız oldu.'}
+                </p>
+
+                {(status === 'Processing' || status === 'Downloading') && (
+                  <div className="operation-progress-bar-wrapper">
+                    <div
+                      className="operation-progress-bar processing"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {outputResult && status === 'Done' && (
+              <div className="output-preview-card">
+                <div className="output-preview-meta">
+                  <span className="output-file-name">{outputResult.fileName}</span>
+                  <span className="badge">
+                    {formatBytes(outputResult.size)}
+                    {outputResult.pageCount > 1 ? ` · ${outputResult.pageCount} sayfa (ZIP)` : ''}
+                  </span>
+                </div>
+
+                {outputResult.mimeType.startsWith('image/') && (
+                  <img
+                    src={outputResult.url}
+                    alt="Dönüştürülen görsel önizlemesi"
+                    className="preview-media preview-image"
+                  />
+                )}
+                {outputResult.mimeType.startsWith('audio/') && (
+                  <audio controls src={outputResult.url} className="preview-media preview-audio" />
+                )}
+                {outputResult.mimeType.startsWith('video/') && (
+                  <video controls src={outputResult.url} className="preview-media preview-video" />
+                )}
+
+                <div className="output-actions">
+                  <button type="button" className="redownload-button" onClick={handleRedownload}>
+                    Tekrar İndir / Paylaş
+                  </button>
+                  <button type="button" className="reset-button" onClick={resetConverter}>
+                    Yeni Dosya Dönüştür
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <footer className="converter-footer">
+          🔒 Dosyalarınız hiçbir sunucuya gönderilmez, tüm işlemler tarayıcınızda gerçekleşir.
+        </footer>
+      </section>
     </>
-  );   
-}
+  );
+};
 
 export default Converter;

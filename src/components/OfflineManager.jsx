@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './OfflineManager.css';
 
@@ -9,88 +9,96 @@ function OfflineManager() {
     updateServiceWorker,
   } = useRegisterSW();
 
-  const [downloadProgress, setDownloadProgress] = useState(0);
   const [isVerifying, setIsVerifying] = useState(true);
+  const [swSupported] = useState(() => typeof navigator !== 'undefined' && 'serviceWorker' in navigator);
 
   useEffect(() => {
+    let active = true;
+
     async function verifyCache() {
+      if (!swSupported || typeof caches === 'undefined') {
+        if (active) setIsVerifying(false);
+        return;
+      }
+
       try {
         const cacheNames = await caches.keys();
-        const hasCache = cacheNames.some(name => name.includes('workbox-precache'));
-        
-        if (hasCache) {
-          const cache = await caches.open(cacheNames.find(n => n.includes('workbox-precache')));
+        const precacheName = cacheNames.find((name) => name.includes('workbox-precache'));
+        if (precacheName) {
+          const cache = await caches.open(precacheName);
           const requests = await cache.keys();
-          if (requests.length > 5) {
+          if (active && requests.length > 0) {
             setOfflineReady(true);
           }
         }
       } catch (err) {
-        console.warn("Önbellek kontrolünde hata:", err);
+        console.warn('Önbellek kontrolünde hata:', err);
       } finally {
-        setIsVerifying(false);
+        if (active) setIsVerifying(false);
       }
     }
+
     verifyCache();
-  }, [setOfflineReady]);
+    return () => {
+      active = false;
+    };
+  }, [swSupported, setOfflineReady]);
 
-  useEffect(() => {
-    let interval;
-    if (!isVerifying && !offlineReady && downloadProgress < 99) {
-      interval = setInterval(() => {
-        setDownloadProgress((prev) => (prev < 95 ? prev + 4 : 99));
-      }, 250);
-    } 
+  // Geliştirme ortamında SW kapalı olduğu için gereksiz yükleniyor kartı gösterme
+  if (import.meta.env.DEV && !needRefresh && !offlineReady) {
+    return null;
+  }
 
-    if (!isVerifying && !offlineReady && downloadProgress === 99) {
-      const forceCheck = setTimeout(async () => {
-        const cacheNames = await caches.keys();
-        if (cacheNames.some(name => name.includes('workbox-precache'))) {
-          setOfflineReady(true);
-        }
-      }, 2000); 
-      return () => clearTimeout(forceCheck);
-    }
-    
-    if (offlineReady) {
-      setDownloadProgress(100);
-    }
+  if (isVerifying || !swSupported) {
+    return null;
+  }
 
-    return () => clearInterval(interval);
-  }, [isVerifying, offlineReady, downloadProgress, setOfflineReady]);
+  if (needRefresh) {
+    return (
+      <div className="pwa-status-card pwa-update-card" role="status">
+        <span className="pwa-status-text">
+          ✨ Yeni bir sürüm hazır. Güncellemek için yenileyin.
+        </span>
+        <div className="pwa-update-actions">
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-primary"
+            onClick={() => updateServiceWorker(true)}
+          >
+            Güncelle
+          </button>
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-ghost"
+            onClick={() => setNeedRefresh(false)}
+          >
+            Sonra
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-  useEffect(() => {
-    if (needRefresh) {
-      updateServiceWorker(true);
-    }
-  }, [needRefresh, updateServiceWorker]);
-
-  if (isVerifying) return null;
+  if (offlineReady) {
+    return (
+      <div className="pwa-status-card pwa-ready-card" role="status">
+        <span className="pwa-status-text">
+          ✅ Çevrimdışı Mod Hazır! İnternetsiz çalışabilirsiniz.
+        </span>
+      </div>
+    );
+  }
 
   return (
-    <div className="pwa-status-card">
-      {!offlineReady ? (
-        <div className="pwa-progress-container">
-          <p className="pwa-description" style={{ marginBottom: '12px', fontWeight: '500' }}>
-            ⚙️ Dönüşüm motoru arka planda cihazınıza kuruluyor...
-          </p>
-          <div className="pwa-progress-bar-bg">
-            <div 
-              className="pwa-progress-bar-fill" 
-              style={{ width: `${downloadProgress}%` }}
-            ></div>
-          </div>
-          <p className="pwa-progress-text" style={{ marginTop: '8px', fontSize: '0.9em' }}>
-            {downloadProgress < 100 
-              ? `Kütüphaneler indiriliyor... %${downloadProgress}`
-              : "Kurulum tamamlanıyor..."}
-          </p>
-        </div>
-      ) : (
-        <div className="pwa-success-message">
-          ✅ Çevrimdışı Mod Hazır! İnternetsiz çalışabilirsiniz.
-        </div>
-      )}
+    <div className="pwa-status-card pwa-installing-card" role="status">
+      <div className="pwa-installing-header">
+        <span className="pwa-status-text">
+          ⚙️ Çevrimdışı çalışma dosyaları arka planda önbelleğe alınıyor...
+        </span>
+      </div>
+      <div className="pwa-indeterminate-bar" aria-hidden="true">
+        <div className="pwa-indeterminate-fill" />
+      </div>
     </div>
   );
 }

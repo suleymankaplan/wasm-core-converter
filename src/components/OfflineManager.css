@@ -1,76 +1,100 @@
 .pwa-status-card {
-  border: 1px solid #c9c9c9;
-  box-sizing: border-box;
-  max-width: 650px;
-  position: relative;
+  max-width: 680px;
   width: 100%;
-  margin: 50px auto;
-  margin-bottom: 0;
+  margin: 24px auto 0;
+  padding: 12px 16px;
   border-radius: 12px;
-  color: #ffffff;
-  margin-bottom: 24px;
-  background-color: #f2f2f2;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  transition: all 0.3s ease;
-  text-align: center;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pwa-description {
-  font-size: 0.7rem;
-  color: #adb5bd;
-  margin-bottom: 20px;
-  line-height: 1.5;
-}
-
-.pwa-progress-container {
-  margin-top: 15px;
-  width: 90%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
-}
-
-.pwa-progress-bar-bg {
-  width: 90%;
-  background-color: #adb5bd;
-  height: 12px;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid #9b9b9b;
-}
-
-.pwa-progress-bar-fill {
-  width: 90%;
-  background-color: rgb(72, 194, 72);
-  height: 100%;
-  border-radius: 6px;
-  transition: width 0.2s ease-out;
-}
-
-.pwa-progress-text {
-  font-size: 0.85rem;
-  color: #797979;
-  margin-top: 10px;
-  text-align: right;
-  font-weight: 500;
-  text-align: center;
-}
-
-.pwa-success-message {
-  color: #20c997;
-  font-weight: 600;
-  margin: 0 auto;
-  padding: 12px;
-  background-color: rgba(32, 201, 151, 0.1);
-  border: 1px solid rgba(32, 201, 151, 0.2);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
   gap: 10px;
+}
+
+.pwa-ready-card {
+  background-color: var(--bg-success);
+  border-color: var(--border-success);
+  color: var(--success-text);
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.pwa-update-card {
+  background-color: var(--bg-info);
+  border-color: var(--border-info);
+  color: var(--text-primary);
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.pwa-installing-card {
+  color: var(--text-secondary);
+}
+
+.pwa-status-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pwa-update-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pwa-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease;
+}
+
+.pwa-btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.pwa-btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.pwa-btn-ghost {
+  background-color: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.pwa-btn-ghost:hover {
+  background-color: var(--bg-subtle);
+}
+
+.pwa-indeterminate-bar {
   width: 100%;
+  height: 6px;
+  background-color: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pwa-indeterminate-fill {
+  width: 35%;
+  height: 100%;
+  background-color: var(--accent);
+  border-radius: 999px;
+  animation: pwaSlide 1.4s ease-in-out infinite;
+}
+
+@keyframes pwaSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
 }

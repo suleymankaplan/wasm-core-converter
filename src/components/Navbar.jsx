@@ -1,34 +1,64 @@
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import './Navbar.css';
 import { useMobile } from '../hooks/useMobile';
 
-const Navbar = () => {
+const Navbar = ({ theme, onToggleTheme }) => {
   const isMobile = useMobile();
+
   return (
-    <nav className="navbar">
-      <div className="navbar-brand">
-        <span className="logo-icon">⚡</span>
-        <h1 className="logo-text">WasmConvert</h1>
-      </div>
-      {!isMobile&&(
-        <>
+    <nav className="navbar" aria-label="Ana gezinme">
+      <Link to="/" className="navbar-brand">
+        <span className="logo-icon" aria-hidden="true">⚡</span>
+        <span className="logo-text">WasmConvert</span>
+      </Link>
+
+      {!isMobile && (
         <ul className="navbar-menu">
-        <li className="nav-item">
-          <Link to="/" className="nav-link">Dönüştürücü</Link>
-        </li>
-        <li className="nav-item">
-          <Link to="/nasil-calisir" className="nav-link">Nasıl Çalışır?</Link>
-        </li>
-        <li className="nav-item">
-          <Link to="/gizlilik" className="nav-link">Gizlilik</Link>
-        </li>
-      </ul>
-      <div className="navbar-actions">
-        <a className="github-btn" href='https://github.com/suleymankaplan/wasm-core-converter' target='_blank'>GitHub</a>
-      </div>
-      </>
+          <li className="nav-item">
+            <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              Dönüştürücü
+            </NavLink>
+          </li>
+          <li className="nav-item">
+            <NavLink to="/gecmis" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              Geçmiş
+            </NavLink>
+          </li>
+          <li className="nav-item">
+            <NavLink to="/nasil-calisir" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              Nasıl Çalışır?
+            </NavLink>
+          </li>
+          <li className="nav-item">
+            <NavLink to="/gizlilik" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              Gizlilik
+            </NavLink>
+          </li>
+        </ul>
       )}
-      
+
+      <div className="navbar-actions">
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
+          title={theme === 'dark' ? 'Açık tema' : 'Koyu tema'}
+        >
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+
+        {!isMobile && (
+          <a
+            className="github-btn"
+            href="https://github.com/suleymankaplan/wasm-core-converter"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        )}
+      </div>
     </nav>
   );
 };

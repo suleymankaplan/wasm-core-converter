@@ -143,20 +143,26 @@ export function resolveFileConfig(file) {
     }
   }
 
-  const allowedFormats = config.formats.filter(
+  const otherFormats = config.formats.filter(
     (fmt) => normalizeExtension(fmt) !== normalizedExt
   );
+  const sameFormats = config.formats.filter(
+    (fmt) => normalizeExtension(fmt) === normalizedExt
+  );
+  const allowedFormats = [...otherFormats, ...sameFormats];
 
   return {
     engine: config.engine,
     sourceFormat: rawExt || mime.split('/')[1] || 'dosya',
-    allowedFormats: allowedFormats.length > 0 ? allowedFormats : config.formats,
+    normalizedSourceFormat: normalizedExt,
+    allowedFormats,
   };
 }
 
-export function buildOutputFileName(originalName = 'file', targetExt = 'bin') {
+export function buildOutputFileName(originalName = 'file', targetExt = 'bin', options = {}) {
   const baseName = originalName.replace(/\.[^/.]+$/, '').replace(/[^\w.-]/g, '_') || 'dosya';
-  return `converted_${baseName}.${targetExt}`;
+  const prefix = options?.sameFormat ? 'cleaned' : 'converted';
+  return `${prefix}_${baseName}.${targetExt}`;
 }
 
 export function formatBytes(bytes, decimals = 2) {

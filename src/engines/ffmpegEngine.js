@@ -1,18 +1,68 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { fetchFile, toBlobURL } from '@ffmpeg/util';
-import { buildOutputFileName, getOutputMimeType } from '../utils/formats';
+import { fetchFile } from '@ffmpeg/util';
+import {
+  buildOutputFileName,
+  extractExtension,
+  getOutputMimeType,
+  normalizeExtension,
+} from '../utils/formats';
 
-const ST_CDN_BASE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+const VIDEO_FORMATS = new Set(['mp4', 'mkv', 'mov', 'avi', 'flv', 'wmv', 'webm']);
+const AUDIO_FORMATS = new Set(['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a']);
+const AUDIO_BITRATE_FORMATS = new Set(['mp3', 'aac', 'ogg', 'm4a']);
 
 let ffmpegInstance = null;
 let loadedMode = null; // 'mt' | 'st' | null
 let loadPromise = null;
+let activeBlobUrls = [];
+
+function safeRevokeObjectURL(url) {
+  if (!url) return;
+  try {
+    URL.revokeObjectURL(url);
+  } catch {
+    // yoksay
+  }
+}
+
+function revokeActiveBlobUrls() {
+  for (const url of activeBlobUrls) {
+    safeRevokeObjectURL(url);
+  }
+  activeBlobUrls = [];
+}
+
+export function supportsMultiThread() {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.crossOriginIsolated) &&
+    typeof SharedArrayBuffer !== 'undefined'
+  );
+}
+
+async function fetchWithCacheFallback(url) {
+  try {
+    const response = await fetch(url);
+    if (response.ok) return response;
+  } catch {
+    // Ağ kapalıysa aşağıda Cache Storage'dan doğrudan kontrol edilecek
+  }
+
+  if (typeof caches !== 'undefined') {
+    const absoluteUrl = new URL(url, window.location.origin).href;
+    const cached =
+      (await caches.match(absoluteUrl, { ignoreSearch: true })) ||
+      (await caches.match(url, { ignoreSearch: true }));
+    if (cached && cached.ok) {
+      return cached;
+    }
+  }
+
+  throw new Error(`Motor dosyası indirilemedi veya önbellekte bulunamadı: ${url}`);
+}
 
 async function fetchAsBlobURLWithProgress(url, mimeType, onProgress) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Motor dosyası indirilemedi (${response.status}): ${url}`);
-  }
+  const response = await fetchWithCacheFallback(url);
 
   const contentLengthHeader = response.headers.get('Content-Length');
   const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0;
@@ -30,22 +80,19 @@ async function fetchAsBlobURLWithProgress(url, mimeType, onProgress) {
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    chunks.push(value);
-    receivedLength += value.length;
-    if (onProgress) {
-      const percent = Math.min(100, Math.round((receivedLength / contentLength) * 100));
-      onProgress(percent);
+    if (value) {
+      chunks.push(value);
+      receivedLength += value.length;
+      if (onProgress) {
+        const percent = Math.min(100, Math.round((receivedLength / contentLength) * 100));
+        onProgress(percent);
+      }
     }
   }
 
-  const combined = new Uint8Array(receivedLength);
-  let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.length;
-  }
+  if (onProgress) onProgress(100);
 
-  return URL.createObjectURL(new Blob([combined], { type: mimeType }));
+  return URL.createObjectURL(new Blob(chunks, { type: mimeType }));
 }
 
 export function isFFmpegLoaded() {
@@ -68,52 +115,77 @@ export async function ensureFFmpegLoaded({ onProgress } = {}) {
 
   loadPromise = (async () => {
     const instance = new FFmpeg();
-    const isIsolated = typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
-    const localBase = `${import.meta.env.BASE_URL}ffmpeg`;
-
-    const blobUrlsToRevoke = [];
+    const useMultiThread = supportsMultiThread();
+    const baseUrl = import.meta.env.BASE_URL;
+    const persistentBlobUrls = [];
+    let wasmURL = null;
 
     try {
-      if (isIsolated) {
-        const coreURL = await toBlobURL(`${localBase}/ffmpeg-core.js`, 'text/javascript');
-        blobUrlsToRevoke.push(coreURL);
-        const workerURL = await toBlobURL(`${localBase}/ffmpeg-core.worker.js`, 'text/javascript');
-        blobUrlsToRevoke.push(workerURL);
-        const wasmURL = await fetchAsBlobURLWithProgress(
-          `${localBase}/ffmpeg-core.wasm`,
+      if (useMultiThread) {
+        const coreURL = await fetchAsBlobURLWithProgress(
+          `${baseUrl}ffmpeg/ffmpeg-core.js`,
+          'text/javascript'
+        );
+        persistentBlobUrls.push(coreURL);
+        const workerURL = await fetchAsBlobURLWithProgress(
+          `${baseUrl}ffmpeg/ffmpeg-core.worker.js`,
+          'text/javascript'
+        );
+        persistentBlobUrls.push(workerURL);
+        wasmURL = await fetchAsBlobURLWithProgress(
+          `${baseUrl}ffmpeg/ffmpeg-core.wasm`,
           'application/wasm',
           onProgress
         );
-        blobUrlsToRevoke.push(wasmURL);
 
         await instance.load({ coreURL, wasmURL, workerURL });
+
+        // Derlenmiş wasmModule PThread worker'larına postMessage ile aktarılır;
+        // wasmURL yükleme sonrası tekrar okunmayacağından RAM için hemen serbest bırakılır.
+        safeRevokeObjectURL(wasmURL);
+        wasmURL = null;
+
+        // Çoklu çekirdek (PThread) worker'ları ffmpeg.exec() sırasında coreURL ve workerURL'yi
+        // tekrar yükler; bu yüzden bu URL'ler motor sonlandırılana (cancelFFmpeg) kadar canlı tutulur.
+        revokeActiveBlobUrls();
+        activeBlobUrls = persistentBlobUrls;
         ffmpegInstance = instance;
         loadedMode = 'mt';
         return { mode: 'mt' };
       }
 
-      // Cross-Origin Isolation yoksa (örn. GitHub Pages) tek çekirdekli @ffmpeg/core'a düş
-      const coreURL = await toBlobURL(`${ST_CDN_BASE}/ffmpeg-core.js`, 'text/javascript');
-      blobUrlsToRevoke.push(coreURL);
-      const wasmURL = await fetchAsBlobURLWithProgress(
-        `${ST_CDN_BASE}/ffmpeg-core.wasm`,
+      // Cross-Origin Isolation veya SharedArrayBuffer yoksa yerel tek çekirdekli @ffmpeg/core fallback
+      // (Harici CDN kullanmaz; Cache Storage üzerinden çevrimdışı da çalışır)
+      const coreURL = await fetchAsBlobURLWithProgress(
+        `${baseUrl}ffmpeg/st/ffmpeg-core.js`,
+        'text/javascript'
+      );
+      persistentBlobUrls.push(coreURL);
+      wasmURL = await fetchAsBlobURLWithProgress(
+        `${baseUrl}ffmpeg/st/ffmpeg-core.wasm`,
         'application/wasm',
         onProgress
       );
-      blobUrlsToRevoke.push(wasmURL);
 
       await instance.load({ coreURL, wasmURL });
+
+      safeRevokeObjectURL(wasmURL);
+      wasmURL = null;
+
+      revokeActiveBlobUrls();
+      activeBlobUrls = persistentBlobUrls;
       ffmpegInstance = instance;
       loadedMode = 'st';
       return { mode: 'st' };
     } catch (err) {
+      safeRevokeObjectURL(wasmURL);
+      for (const url of persistentBlobUrls) {
+        safeRevokeObjectURL(url);
+      }
       ffmpegInstance = null;
       loadedMode = null;
       throw err;
     } finally {
-      for (const url of blobUrlsToRevoke) {
-        URL.revokeObjectURL(url);
-      }
       loadPromise = null;
     }
   })();
@@ -129,9 +201,71 @@ export function cancelFFmpeg() {
       // zaten sonlanmış olabilir
     }
   }
+  revokeActiveBlobUrls();
   ffmpegInstance = null;
   loadedMode = null;
   loadPromise = null;
+}
+
+function buildFFmpegCommands(inputName, tempOutputName, targetExt, options, sameFormat) {
+  const stripMetadata = options.stripMetadata !== false;
+  const metadataArgs = stripMetadata ? ['-map_metadata', '-1'] : [];
+
+  if (targetExt === 'png' || targetExt === 'jpg') {
+    return {
+      primary: ['-i', inputName, '-vframes', '1', ...metadataArgs, tempOutputName],
+      fallback: null,
+    };
+  }
+
+  if (targetExt === 'gif') {
+    const fps = Number(options.gifFps) || 10;
+    const width = Number(options.gifWidth) || 320;
+    return {
+      primary: [
+        '-i',
+        inputName,
+        '-vf',
+        `fps=${fps},scale=${width}:-1:flags=lanczos`,
+        ...metadataArgs,
+        tempOutputName,
+      ],
+      fallback: null,
+    };
+  }
+
+  if (sameFormat && VIDEO_FORMATS.has(targetExt)) {
+    return {
+      primary: ['-i', inputName, '-c', 'copy', ...metadataArgs, tempOutputName],
+      fallback: ['-i', inputName, ...metadataArgs, tempOutputName],
+    };
+  }
+
+  if (AUDIO_FORMATS.has(targetExt)) {
+    if (AUDIO_BITRATE_FORMATS.has(targetExt) && options.audioBitrate) {
+      return {
+        primary: ['-i', inputName, '-vn', '-b:a', options.audioBitrate, ...metadataArgs, tempOutputName],
+        fallback: null,
+      };
+    }
+
+    if (sameFormat) {
+      return {
+        primary: ['-i', inputName, '-vn', '-c:a', 'copy', ...metadataArgs, tempOutputName],
+        fallback: ['-i', inputName, '-vn', ...metadataArgs, tempOutputName],
+      };
+    }
+
+    return {
+      primary: ['-i', inputName, '-vn', ...metadataArgs, tempOutputName],
+      fallback: null,
+    };
+  }
+
+  return {
+    primary: ['-i', inputName, ...metadataArgs, tempOutputName],
+    fallback: null,
+  };
 }
 
 export async function convertWithFFmpeg(file, targetFormat, options = {}, onProgress) {
@@ -141,10 +275,14 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
     throw new Error('FFmpeg motoru başlatılamadı.');
   }
 
+  const targetExt = normalizeExtension(targetFormat);
+  const sourceExt = normalizeExtension(extractExtension(file.name));
+  const sameFormat = Boolean(sourceExt && sourceExt === targetExt);
+
   const cleanName = file.name.replace(/[^\w.-]/g, '_');
   const stamp = Date.now();
   const inputName = `in_${stamp}_${cleanName}`;
-  const tempOutputName = `out_${stamp}.${targetFormat}`;
+  const tempOutputName = `out_${stamp}.${targetExt}`;
 
   const progressHandler = ({ progress }) => {
     if (onProgress && Number.isFinite(progress) && progress >= 0 && progress <= 1) {
@@ -157,32 +295,37 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
   try {
     await ffmpeg.writeFile(inputName, await fetchFile(file));
 
-    let command;
-    if (targetFormat === 'png' || targetFormat === 'jpg') {
-      command = ['-i', inputName, '-vframes', '1', tempOutputName];
-    } else if (targetFormat === 'gif') {
-      const fps = Number(options.gifFps) || 10;
-      const width = Number(options.gifWidth) || 360;
-      command = ['-i', inputName, '-vf', `fps=${fps},scale=${width}:-1:flags=lanczos`, tempOutputName];
-    } else if (['mp3', 'aac', 'ogg', 'm4a'].includes(targetFormat) && options.audioBitrate) {
-      command = ['-i', inputName, '-b:a', options.audioBitrate, tempOutputName];
-    } else {
-      command = ['-i', inputName, tempOutputName];
+    const { primary, fallback } = buildFFmpegCommands(
+      inputName,
+      tempOutputName,
+      targetExt,
+      options,
+      sameFormat
+    );
+
+    let exitCode = await ffmpeg.exec(primary);
+
+    if (exitCode !== 0 && fallback) {
+      try {
+        await ffmpeg.deleteFile(tempOutputName);
+      } catch {
+        // yoksay
+      }
+      exitCode = await ffmpeg.exec(fallback);
     }
 
-    const exitCode = await ffmpeg.exec(command);
     if (exitCode !== 0) {
       throw new Error(`FFmpeg dönüştürme işlemi başarısız oldu (çıkış kodu: ${exitCode}).`);
     }
 
     const data = await ffmpeg.readFile(tempOutputName);
     const mimeType = getOutputMimeType(targetFormat);
-    const blob = new Blob([data.buffer], { type: mimeType });
+    const blob = new Blob([data], { type: mimeType });
 
     return {
       blob,
       mimeType,
-      outputFileName: buildOutputFileName(file.name, targetFormat),
+      outputFileName: buildOutputFileName(file.name, targetFormat, { sameFormat }),
     };
   } finally {
     try {

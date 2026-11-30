@@ -1,0 +1,7 @@
+# Cloudflare Pages ve Netlify bu dosyayı uygular.
+# GitHub Pages _headers dosyasını yoksayar; GitHub Pages üzerinde COOP/COEP/CORP
+# başlıkları Service Worker (src/sw.js) tarafından yanıt bazında enjekte edilir.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin

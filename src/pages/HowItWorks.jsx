@@ -4,72 +4,137 @@ const HowItWorks = () => {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1 className="page-title">Sistem Nasıl Çalışır? ⚙️</h1>
+        <h1 className="page-title">WasmDoc Nasıl Çalışır? ⚙️</h1>
         <p className="page-subtitle">
-          Geleneksel Bulut (Cloud) mimarisinden, Modern Uç Bilişim (Edge Computing) mimarisine geçiş.
+          Çevrimdışı Gizlilik Korumalı Belge İşleme ve Dönüştürme Mimarisi: Bulut bağımlılığından
+          yerel WebAssembly uç bilişim temeline.
         </p>
       </header>
 
       <section className="page-section">
-        <h2 className="page-section-title">1. Paradigmada Değişim: WebAssembly (WASM) Nedir?</h2>
+        <h2 className="page-section-title">
+          1. Sıfır Veri Çıkışlı WebAssembly (WASM) Mimarisi
+        </h2>
         <p>
-          Geleneksel çevrimiçi dosya dönüştürücüler, dosyalarınızı uzak bir sunucuya yüklemenizi gerektirir.
-          Bu proje ise <strong>WebAssembly (WASM)</strong> teknolojisini kullanarak karmaşık C/C++
-          kütüphanelerinin doğrudan tarayıcınızın içinde, neredeyse doğal (native) hızda çalışmasını sağlar.
+          Geleneksel çevrimiçi belge ve medya araçları, kimlik fotokopisi, sözleşme veya kişisel
+          fotoğraf gibi hassas dosyalarınızı uzak sunuculara yüklemenizi gerektirir.{' '}
+          <strong>WasmDoc</strong> ise <strong>WebAssembly (WASM)</strong> ve tarayıcı içi yerel
+          API&apos;leri kullanarak tüm dönüştürme ve üst veri temizleme işlemlerini doğrudan kendi
+          cihazınızın belleğinde gerçekleştirir.
         </p>
       </section>
 
       <section className="page-section">
-        <h2 className="page-section-title">2. İstemci Taraflı İşleme ve Çoklu Çekirdek</h2>
+        <h2 className="page-section-title">
+          2. Harici CDN Olmadan Yerel Çoklu Çekirdek (MT) ve Tek Çekirdek (ST) Çalışma
+        </h2>
         <p>
-          Dönüştürmeyi başlattığınızda dosyanız internete gönderilmez; cihazınızın yerel işlemci gücü
-          kullanılır. <code>Cross-Origin Isolation</code> ve <code>SharedArrayBuffer</code> destekleyen
-          ortamlarda çoklu çekirdek (multi-threading) otomatik olarak devreye girer; desteklemeyen statik
-          barındırma ortamlarında ise tek çekirdekli uyumlu moda sorunsuz şekilde geçiş yapılır.
+          Sistem, <code>Cross-Origin-Opener-Policy</code>, <code>Cross-Origin-Embedder-Policy</code>{' '}
+          ve <code>Cross-Origin-Resource-Policy: same-origin</code> güvenlik başlıklarıyla{' '}
+          <code>SharedArrayBuffer</code> destekleyen ortamlarda çoklu çekirdekli FFmpeg.wasm
+          motorunu çalıştırır. İzolasyonun veya <code>SharedArrayBuffer</code> desteğinin bulunmadığı
+          ortamlarda ise harici bir CDN&apos;e bağlanmadan aynı kaynak üzerinden sunulan yerel tek
+          çekirdekli (<code>ffmpeg/st/</code>) motora otomatik geçiş yapar.
+        </p>
+        <p>
+          İlk açılışta yalnızca hafif uygulama kabuğu önbelleğe alınır; ağır Wasm motorları talep
+          üzerine veya üstteki çevrimdışı durum çubuğundan tek tıkla <code>CacheFirst</code>{' '}
+          stratejisiyle yerel önbelleğe kaydedilerek tamamen çevrimdışı (Uçak Modu) çalışır.
         </p>
       </section>
 
       <section className="page-section">
-        <h2 className="page-section-title">3. Tasarım Gereği Gizlilik (Privacy by Design)</h2>
-        <p>
-          Dosyalarınız cihazınızı asla terk etmez. Service Worker önbelleklemesi sayesinde uygulama
-          çevrimdışı ortamda da çalışabilir:
-        </p>
+        <h2 className="page-section-title">
+          3. Tasarım Gereği Gizlilik (Privacy by Design) ve Üst Veri Temizliği
+        </h2>
         <ul className="page-list">
-          <li>KVKK ve GDPR ilkeleriyle uyumlu, sıfır sunucu veri transferi mimarisi.</li>
-          <li>Yükleme (upload) bekleme süresi olmadan anında dönüşüm.</li>
-          <li>Üçüncü parti sunucu veri sızıntısı riski olmadan güvenli işlem.</li>
+          <li>
+            <strong>Otomatik Üst Veri (Metadata / EXIF) Temizliği:</strong> FFmpeg dönüşümlerinde
+            varsayılan olarak <code>-map_metadata -1</code> uygulanarak GPS konumu, cihaz modeli,
+            oluşturma tarihi ve ID3 etiketleri temizlenir. Görsel (Canvas/HEIC) ve PDF çıktıları
+            yeniden piksellendiği için EXIF üst verileri otomatik olarak elenir.
+          </li>
+          <li>
+            <strong>Aynı Formatta Arındırma:</strong> Dosya biçimini değiştirmeden (ör.{' '}
+            <code>JPG → JPG</code> veya <code>MP4 → MP4</code>) yalnızca üst verileri temizlenmiş
+            kopyalar (<code>cleaned_...</code>) üretebilirsiniz.
+          </li>
+          <li>
+            <strong>Varsayılan Kapalı ve Anonim IndexedDB Geçmişi:</strong> Hassas belgelerin yerel
+            iz bırakmaması için işlem geçmişi varsayılan olarak kapalıdır. Yalnızca kullanıcı açıkça
+            etkinleştirirse maskelenmiş dosya adlarıyla yerel <code>IndexedDB</code> içinde saklanır.
+          </li>
+          <li>
+            <strong>KVKK ve GDPR Veri Minimizasyonu:</strong> Dosya içeriği hiçbir sunucuya
+            aktarılmadığı için üçüncü parti sunucu sızıntısı riski ortadan kalkar.
+          </li>
         </ul>
       </section>
 
       <section className="page-section">
-        <h2 className="page-section-title">4. Hibrit İşleme Motorları</h2>
+        <h2 className="page-section-title">4. Mevcut Doğrulanmış İşleme Motorları</h2>
         <p>
-          Uygulama dosya türüne göre en hafif ve verimli motoru otomatik olarak seçer:
+          WasmDoc, dosya türüne göre en hafif ve verimli yerel motoru otomatik olarak seçer; tüm
+          motorlar işlem iptali (<code>AbortSignal</code> / <code>terminate</code>) ve bellek
+          temizliğini destekler:
         </p>
         <div className="engine-cards">
           <div className="engine-card engine-card-ffmpeg">
-            <strong>🎥 Medya Motoru (FFmpeg.wasm):</strong> Video, ses ve GIF dosyalarını WebAssembly
-            üzerinden derlenmiş FFmpeg ile dönüştürür.
+            <strong>🎥 Yerel Medya Motoru (FFmpeg.wasm MT/ST):</strong> Video, ses ve GIF
+            dosyalarını harici CDN kullanmadan tamamen yerel Wasm çekirdekleriyle dönüştürür ve
+            varsayılan olarak üst verileri (<code>-map_metadata -1</code>) arındırır.
           </div>
           <div className="engine-card engine-card-canvas">
-            <strong>🖼️ Görsel Motoru (HTML5 Canvas):</strong> PNG, JPG, WebP, BMP ve AVIF görsellerini
-            ek kütüphane indirmeden tarayıcının donanım hızlandırmalı Canvas API&apos;si ile işler.
+            <strong>🖼️ Görsel Motoru (OffscreenCanvas / HTML5 Canvas):</strong> PNG, JPG, WebP, BMP
+            ve AVIF görsellerini ek Wasm indirmesi olmadan yerel olarak dönüştürür ve EXIF üst
+            verilerini temizler.
           </div>
           <div className="engine-card engine-card-heic">
             <strong>🍏 Apple HEIC/HEIF Motoru (heic2any):</strong> iOS cihazlardan gelen HEIC/HEIF
-            fotoğraflarını yerel WASM çözücü ile JPG, PNG veya WebP&apos;ye dönüştürür.
+            fotoğraflarını yerel WASM çözücü ile JPG, PNG veya WebP&apos;ye çevirir.
           </div>
           <div className="engine-card engine-card-pdf">
-            <strong>📄 Doküman Motoru (PDF.js + JSZip):</strong> PDF sayfalarını seçilen ölçekte
-            yüksek çözünürlüklü görsellere çevirir; çok sayfalı belgeleri ZIP olarak paketler.
+            <strong>📄 Belge Motoru (PDF.js + JSZip):</strong> PDF sayfalarını seçilen çözünürlük
+            ölçeğinde yüksek kaliteli görsellere dönüştürür, çok sayfalı belgeleri ZIP olarak
+            paketler ve her sayfa sonrası bellek kaynaklarını (<code>page.cleanup()</code>,{' '}
+            <code>pdf.destroy()</code>) serbest bırakır.
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section">
+        <h2 className="page-section-title">
+          5. Modüler Boru Hattı ve Yol Haritası (Sonraki Fazlar)
+        </h2>
+        <p>
+          Şu an çalışan bu sıfır veri çıkışlı çevrimdışı WebAssembly çekirdeği, bitirme çalışması
+          kapsamında aşağıdaki belge işleme modülleriyle genişletilmek üzere modüler olarak
+          kurgulanmıştır:
+        </p>
+        <div className="roadmap-cards">
+          <div className="roadmap-card">
+            <span className="roadmap-badge">Planlanan Faz</span>
+            <strong>📐 Akıllı Belge Tarama (OpenCV.wasm):</strong> Kamera veya fotoğraf
+            görüntülerinde otomatik belge kenarı algılama, perspektif düzeltme ve okunabilirlik
+            iyileştirme.
+          </div>
+          <div className="roadmap-card">
+            <span className="roadmap-badge">Planlanan Faz</span>
+            <strong>🔍 İstemci Taraflı Wasm OCR:</strong> İnternet bağlantısı olmadan taranmış
+            belge ve PDF sayfalarından yerel optik karakter tanıma ile metin çıkarımı.
+          </div>
+          <div className="roadmap-card">
+            <span className="roadmap-badge">Planlanan Faz</span>
+            <strong>🕶️ Yerel PII Maskeleme:</strong> TCKN, IBAN, telefon ve e-posta gibi kişisel
+            verilerin paylaşım öncesinde cihaz üzerinde tespit edilip maskelenmesi.
           </div>
         </div>
       </section>
 
       <footer className="page-footer-note">
-        🌱 <strong>Yeşil Bilişim (Green Computing):</strong> Uzak sunucu transferi ve sunucu taraflı
-        dönüşüm yükünü ortadan kaldırarak enerji tüketimini azaltır.
+        🌱 <strong>Yeşil ve Güvenli Bilişim:</strong> Uzak sunucu transferini ve bulut taraflı
+        yeniden işleme yükünü ortadan kaldırarak hem gizliliği güçlendirir hem de ağ/enerji
+        maliyetini azaltır.
       </footer>
     </div>
   );

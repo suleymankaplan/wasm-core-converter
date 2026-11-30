@@ -15,6 +15,7 @@
   font-size: 1.75rem;
   color: var(--text-primary);
   margin: 0 0 8px;
+  padding: 0 32px;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
@@ -206,6 +207,12 @@
   color: var(--accent);
 }
 
+.badge-privacy {
+  background-color: var(--bg-success);
+  border-color: var(--border-success);
+  color: var(--success-text);
+}
+
 .format-selector-wrapper {
   display: flex;
   align-items: center;
@@ -264,6 +271,56 @@
 .option-label {
   font-size: 0.9rem;
   color: var(--text-secondary);
+}
+
+.option-row-privacy {
+  align-items: flex-start;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.option-row-privacy:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.privacy-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.privacy-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--success);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.privacy-checkbox:disabled {
+  cursor: default;
+}
+
+.privacy-checkbox-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.privacy-checkbox-title {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.option-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 .engine-load-status {

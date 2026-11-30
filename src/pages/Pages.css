@@ -105,6 +105,36 @@
   border-left: 4px solid #10b981;
 }
 
+.roadmap-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.roadmap-card {
+  padding: 14px 16px;
+  background-color: var(--bg-page);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-secondary);
+}
+
+.roadmap-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  background-color: var(--bg-warning);
+  border: 1px solid var(--border-warning);
+  color: var(--warning-text);
+  vertical-align: middle;
+}
+
 .page-footer-note {
   margin-top: 32px;
   padding: 18px 20px;
@@ -140,6 +170,96 @@
 .history-clear-btn:hover {
   background-color: var(--danger);
   color: #ffffff;
+}
+
+.history-clear-btn:disabled,
+.history-delete-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.history-privacy-card {
+  padding: 16px 18px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-page);
+}
+
+.history-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.history-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.history-toggle-input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.history-toggle-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.history-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.history-status-badge.enabled {
+  background-color: var(--bg-info);
+  border-color: var(--border-info);
+  color: var(--accent);
+}
+
+.history-status-badge.disabled {
+  background-color: var(--bg-success);
+  border-color: var(--border-success);
+  color: var(--success-text);
+}
+
+.history-privacy-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.history-loading {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.history-paused-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--bg-warning);
+  border: 1px solid var(--border-warning);
+  color: var(--warning-text);
+  font-size: 0.86rem;
 }
 
 .history-empty {

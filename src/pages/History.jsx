@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   clearHistory,
   getHistory,
+  isHistoryEnabled,
   removeHistoryEntry,
+  setHistoryEnabled,
 } from '../utils/historyStore';
 import { ENGINE_LABELS, formatBytes } from '../utils/formats';
 import './Pages.css';
@@ -20,72 +22,175 @@ function formatDate(isoString) {
 }
 
 const History = () => {
-  const [entries, setEntries] = useState(() => getHistory());
+  const [historyEnabled, setHistoryEnabledState] = useState(() => isHistoryEnabled());
+  const [entries, setEntries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
 
-  const handleDelete = (id) => {
-    setEntries(removeHistoryEntry(id));
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadEntries() {
+      try {
+        const items = await getHistory();
+        if (!cancelled) {
+          setEntries(Array.isArray(items) ? items : []);
+        }
+      } catch {
+        if (!cancelled) {
+          setEntries([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadEntries();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleToggleHistory = (e) => {
+    const nextEnabled = Boolean(e.target.checked);
+    const saved = setHistoryEnabled(nextEnabled);
+    setHistoryEnabledState(Boolean(saved));
   };
 
-  const handleClearAll = () => {
-    setEntries(clearHistory());
+  const handleDelete = async (id) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const next = await removeHistoryEntry(id);
+      setEntries(Array.isArray(next) ? next : []);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleClearAll = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const next = await clearHistory();
+      setEntries(Array.isArray(next) ? next : []);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <div className="page-container">
       <div className="history-header-row">
         <div>
-          <h1 className="page-title">Dönüştürme Geçmişi 🕒</h1>
+          <h1 className="page-title">Yerel İşlem Geçmişi 🕒</h1>
           <p className="page-subtitle">
-            Yalnızca işlem özetleri tarayıcınızda yerel olarak saklanır; dosya içeriği tutulmaz.
+            Tasarım gereği gizlilik (Privacy-by-Design) ilkesiyle geçmiş kaydı varsayılan olarak
+            kapalıdır.
           </p>
         </div>
 
-        {entries.length > 0 && (
-          <button type="button" className="history-clear-btn" onClick={handleClearAll}>
+        {!loading && entries.length > 0 && (
+          <button
+            type="button"
+            className="history-clear-btn"
+            onClick={handleClearAll}
+            disabled={busy}
+          >
             Geçmişi Temizle
           </button>
         )}
       </div>
 
-      {entries.length === 0 ? (
+      <section className="history-privacy-card" aria-labelledby="history-opt-in-heading">
+        <div className="history-toggle-row">
+          <label htmlFor="history-opt-in-toggle" className="history-toggle-label">
+            <input
+              id="history-opt-in-toggle"
+              type="checkbox"
+              className="history-toggle-input"
+              checked={historyEnabled}
+              onChange={handleToggleHistory}
+            />
+            <span id="history-opt-in-heading" className="history-toggle-title">
+              Yerel İşlem Geçmişini Kaydet (IndexedDB)
+            </span>
+          </label>
+          <span
+            className={`history-status-badge ${historyEnabled ? 'enabled' : 'disabled'}`}
+            role="status"
+          >
+            {historyEnabled ? 'Açık · Anonimleştirilmiş' : 'Kapalı · Varsayılan'}
+          </span>
+        </div>
+        <p className="history-privacy-desc">
+          Kimlik, sözleşme ve fatura gibi hassas belgelerin cihazınızda yerel üst veri izi
+          bırakmaması için geçmiş kaydı <strong>varsayılan olarak kapalıdır</strong>. Bu seçeneği
+          açtığınızda yalnızca otomatik anonimleştirilmiş dosya adları (ör.{' '}
+          <code>Ah***KN.pdf</code>), format, boyut ve tarih özetleri tarayıcınızın yerel{' '}
+          <code>IndexedDB</code> alanında saklanır; dosya içeriği asla kaydedilmez.
+        </p>
+      </section>
+
+      {loading ? (
+        <div className="history-loading" role="status">
+          Yerel IndexedDB geçmişi yükleniyor...
+        </div>
+      ) : entries.length === 0 ? (
         <div className="history-empty">
           <div className="history-empty-icon" aria-hidden="true">
-            📭
+            {historyEnabled ? '📭' : '🛡️'}
           </div>
-          <p>Henüz kayıtlı bir dönüştürme işleminiz bulunmuyor.</p>
+          <p>
+            {historyEnabled
+              ? 'Henüz kayıtlı bir işlem özetiniz bulunmuyor.'
+              : 'Yerel işlem geçmişi kapalı — belgeleriniz cihazda hiçbir kayıt izi bırakmadan işlenir.'}
+          </p>
           <Link to="/" className="primary-link-btn">
-            İlk Dosyanızı Dönüştürün
+            Belge / Dosya İşlemeye Başla
           </Link>
         </div>
       ) : (
-        <ul className="history-list">
-          {entries.map((item) => (
-            <li key={item.id} className="history-item">
-              <div className="history-item-main">
-                <span className="history-file-name">{item.fileName}</span>
-                <div className="history-meta">
-                  <span className="format-pill">
-                    {item.sourceFormat.toUpperCase()} → {item.targetFormat.toUpperCase()}
-                  </span>
-                  <span>
-                    {formatBytes(item.inputSize)} → {formatBytes(item.outputSize)}
-                  </span>
-                  <span>· {ENGINE_LABELS[item.engine] || item.engine}</span>
-                  <span>· {formatDate(item.createdAt)}</span>
+        <>
+          {!historyEnabled && (
+            <p className="history-paused-note" role="note">
+              Geçmiş kaydı şu anda kapalı; yeni işlemler kaydedilmez. Aşağıdaki mevcut yerel
+              kayıtları inceleyebilir veya tek tıkla silebilirsiniz.
+            </p>
+          )}
+          <ul className="history-list">
+            {entries.map((item) => (
+              <li key={item.id} className="history-item">
+                <div className="history-item-main">
+                  <span className="history-file-name">{item.fileName}</span>
+                  <div className="history-meta">
+                    <span className="format-pill">
+                      {item.sourceFormat.toUpperCase()} → {item.targetFormat.toUpperCase()}
+                    </span>
+                    <span>
+                      {formatBytes(item.inputSize)} → {formatBytes(item.outputSize)}
+                    </span>
+                    <span>· {ENGINE_LABELS[item.engine] || item.engine}</span>
+                    <span>· {formatDate(item.createdAt)}</span>
+                  </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                className="history-delete-btn"
-                onClick={() => handleDelete(item.id)}
-                aria-label={`${item.fileName} kaydını sil`}
-                title="Kaydı sil"
-              >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
+                <button
+                  type="button"
+                  className="history-delete-btn"
+                  onClick={() => handleDelete(item.id)}
+                  disabled={busy}
+                  aria-label={`${item.fileName} kaydını sil`}
+                  title="Kaydı sil"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );

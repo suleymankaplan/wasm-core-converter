@@ -8,6 +8,7 @@ const BASE_PATH = '/wasm-core-converter/';
 const COI_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
+  'Cross-Origin-Resource-Policy': 'same-origin',
 };
 
 // https://vite.dev/config/
@@ -15,16 +16,19 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png', 'ffmpeg/*', 'pdfjs/*'],
       devOptions: {
         enabled: false,
         type: 'module',
       },
       manifest: {
-        name: 'Wasm Universal Converter',
-        short_name: 'WasmConvert',
-        description: 'Güvenli, çevrimdışı ve istemci taraflı evrensel dosya dönüştürücü',
+        name: 'WasmDoc — Gizlilik Korumalı Belge İşleme ve Dönüştürücü',
+        short_name: 'WasmDoc',
+        description:
+          'Çevrimdışı, sıfır veri çıkışlı WebAssembly belge işleme, üst veri temizleme ve dosya dönüştürme mimarisi',
         lang: 'tr',
         start_url: BASE_PATH,
         scope: BASE_PATH,
@@ -36,11 +40,10 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico,json}'],
-        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
-        navigateFallback: `${BASE_PATH}index.html`,
-        cleanupOutdatedCaches: true,
+        globIgnores: ['ffmpeg/**'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globDirectory: 'dist',
       },
     }),

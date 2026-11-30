@@ -8,6 +8,7 @@ export default defineConfig([
   globalIgnores(['dist', 'docs', 'public']),
   {
     files: ['**/*.{js,jsx}'],
+    ignores: ['src/sw.js'],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
@@ -24,6 +25,15 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
+  },
+  {
+    files: ['src/sw.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: globals.serviceworker,
     },
   },
 ]);

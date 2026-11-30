@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import OfflineManager from './components/OfflineManager';
 import BottomNav from './components/BottomNav';
 import HowItWorks from './pages/HowItWorks';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -20,6 +21,7 @@ function App() {
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <div className="app-container">
           <Navbar theme={theme} onToggleTheme={toggleTheme} />
+          <OfflineManager />
           <main className="main-content">
             <Suspense
               fallback={

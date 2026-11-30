@@ -7,9 +7,9 @@ const Navbar = ({ theme, onToggleTheme }) => {
 
   return (
     <nav className="navbar" aria-label="Ana gezinme">
-      <Link to="/" className="navbar-brand">
-        <span className="logo-icon" aria-hidden="true">⚡</span>
-        <span className="logo-text">WasmConvert</span>
+      <Link to="/" className="navbar-brand" aria-label="WasmDoc ana sayfa">
+        <span className="logo-icon" aria-hidden="true">🛡️</span>
+        <span className="logo-text">WasmDoc</span>
       </Link>
 
       {!isMobile && (

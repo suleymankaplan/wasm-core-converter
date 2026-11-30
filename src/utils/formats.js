@@ -22,16 +22,16 @@ export const FORMAT_MAP = {
   'audio/x-flac': { formats: ['flac', 'mp3', 'wav', 'ogg', 'aac', 'm4a'], engine: 'ffmpeg' },
 
   // --- RESİM & ANİMASYON ---
-  'image/gif': { formats: ['mp4', 'webm', 'webp', 'png', 'mov'], engine: 'ffmpeg' },
-  'image/png': { formats: ['webp', 'jpg', 'png'], engine: 'canvas' },
-  'image/jpeg': { formats: ['webp', 'png', 'jpg'], engine: 'canvas' },
-  'image/webp': { formats: ['jpg', 'png', 'webp'], engine: 'canvas' },
-  'image/bmp': { formats: ['jpg', 'png', 'webp'], engine: 'canvas' },
-  'image/avif': { formats: ['jpg', 'png', 'webp'], engine: 'canvas' },
+  'image/gif': { formats: ['mp4', 'webm', 'webp', 'png', 'mov', 'pdf'], engine: 'ffmpeg' },
+  'image/png': { formats: ['webp', 'jpg', 'pdf', 'png'], engine: 'canvas' },
+  'image/jpeg': { formats: ['webp', 'png', 'pdf', 'jpg'], engine: 'canvas' },
+  'image/webp': { formats: ['jpg', 'png', 'pdf', 'webp'], engine: 'canvas' },
+  'image/bmp': { formats: ['jpg', 'png', 'pdf', 'webp'], engine: 'canvas' },
+  'image/avif': { formats: ['jpg', 'png', 'pdf', 'webp'], engine: 'canvas' },
 
   // --- APPLE FORMATLARI ---
-  'image/heic': { formats: ['jpg', 'png', 'webp'], engine: 'heic2any' },
-  'image/heif': { formats: ['jpg', 'png', 'webp'], engine: 'heic2any' },
+  'image/heic': { formats: ['jpg', 'png', 'webp', 'pdf'], engine: 'heic2any' },
+  'image/heif': { formats: ['jpg', 'png', 'webp', 'pdf'], engine: 'heic2any' },
 
   // --- DOKÜMAN ---
   'application/pdf': { formats: ['jpg', 'png'], engine: 'pdfjs' },
@@ -85,6 +85,8 @@ const OUTPUT_MIME_MAP = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   webp: 'image/webp',
+  // Document
+  pdf: 'application/pdf',
   // Archive
   zip: 'application/zip',
 };
@@ -94,7 +96,36 @@ export const ENGINE_LABELS = {
   canvas: 'HTML5 Canvas',
   heic2any: 'HEIC2Any (WASM)',
   pdfjs: 'PDF.js + JSZip',
+  img2pdf: 'Canvas → PDF',
 };
+
+const IMAGE_EXTENSIONS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'webp',
+  'bmp',
+  'avif',
+  'gif',
+  'heic',
+  'heif',
+]);
+
+export function isImageFile(file) {
+  if (!file || !file.name) return false;
+  const mime = (file.type || '').toLowerCase();
+  if (mime.startsWith('image/')) return true;
+  const rawExt = extractExtension(file.name);
+  return IMAGE_EXTENSIONS.has(rawExt);
+}
+
+export function isHeicFile(file) {
+  if (!file || !file.name) return false;
+  const mime = (file.type || '').toLowerCase();
+  if (mime === 'image/heic' || mime === 'image/heif') return true;
+  const rawExt = extractExtension(file.name);
+  return rawExt === 'heic' || rawExt === 'heif';
+}
 
 export function extractExtension(filename = '') {
   const parts = filename.split('.');
@@ -135,7 +166,7 @@ export function resolveFileConfig(file) {
     if (mime.startsWith('video/') || mime.startsWith('audio/')) {
       config = { formats: ['mp4', 'mkv', 'mp3', 'wav'], engine: 'ffmpeg' };
     } else if (mime.startsWith('image/')) {
-      config = { formats: ['webp', 'jpg', 'png'], engine: 'canvas' };
+      config = { formats: ['webp', 'jpg', 'png', 'pdf'], engine: 'canvas' };
     } else if (mime === 'application/pdf') {
       config = { formats: ['jpg', 'png'], engine: 'pdfjs' };
     } else {

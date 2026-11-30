@@ -4,6 +4,8 @@ import {
   extractExtension,
   formatBytes,
   getOutputMimeType,
+  isHeicFile,
+  isImageFile,
   normalizeExtension,
   resolveFileConfig,
 } from '../formats';
@@ -17,7 +19,7 @@ describe('formats utilities', () => {
     expect(normalizeExtension('HEIF')).toBe('heic');
   });
 
-  it('maps audio, video, image, and archive output MIME types accurately', () => {
+  it('maps audio, video, image, document, and archive output MIME types accurately', () => {
     expect(getOutputMimeType('mp3')).toBe('audio/mpeg');
     expect(getOutputMimeType('wav')).toBe('audio/wav');
     expect(getOutputMimeType('flac')).toBe('audio/flac');
@@ -26,6 +28,7 @@ describe('formats utilities', () => {
     expect(getOutputMimeType('mkv')).toBe('video/x-matroska');
     expect(getOutputMimeType('mov')).toBe('video/quicktime');
     expect(getOutputMimeType('jpg')).toBe('image/jpeg');
+    expect(getOutputMimeType('pdf')).toBe('application/pdf');
     expect(getOutputMimeType('zip')).toBe('application/zip');
     expect(getOutputMimeType('unknown')).toBe('application/octet-stream');
   });
@@ -34,7 +37,7 @@ describe('formats utilities', () => {
     const heic = resolveFileConfig({ name: 'IMG_1024.HEIC', type: '' });
     expect(heic?.engine).toBe('heic2any');
     expect(heic?.normalizedSourceFormat).toBe('heic');
-    expect(heic?.allowedFormats).toEqual(['jpg', 'png', 'webp']);
+    expect(heic?.allowedFormats).toEqual(['jpg', 'png', 'webp', 'pdf']);
 
     const mkv = resolveFileConfig({ name: 'movie.mkv', type: 'application/octet-stream' });
     expect(mkv?.engine).toBe('ffmpeg');
@@ -44,17 +47,41 @@ describe('formats utilities', () => {
     expect(mkv?.allowedFormats).toContain('mkv');
   });
 
+  it('includes pdf target for all supported image formats and detects image/HEIC files', () => {
+    const samples = [
+      { name: 'scan.png', type: 'image/png' },
+      { name: 'photo.jpg', type: 'image/jpeg' },
+      { name: 'pic.webp', type: 'image/webp' },
+      { name: 'bitmap.bmp', type: 'image/bmp' },
+      { name: 'modern.avif', type: 'image/avif' },
+      { name: 'anim.gif', type: 'image/gif' },
+      { name: 'iphone.heic', type: '' },
+      { name: 'custom.tiff', type: 'image/tiff' },
+    ];
+
+    for (const sample of samples) {
+      expect(isImageFile(sample)).toBe(true);
+      expect(resolveFileConfig(sample)?.allowedFormats).toContain('pdf');
+    }
+
+    expect(isImageFile({ name: 'doc.pdf', type: 'application/pdf' })).toBe(false);
+    expect(isImageFile({ name: 'clip.mp4', type: 'video/mp4' })).toBe(false);
+    expect(isHeicFile({ name: 'IMG_001.HEIC', type: '' })).toBe(true);
+    expect(isHeicFile({ name: 'IMG_002.heif', type: 'image/heif' })).toBe(true);
+    expect(isHeicFile({ name: 'photo.jpg', type: 'image/jpeg' })).toBe(false);
+  });
+
   it('keeps same-format targets at the end for metadata cleaning (JPG, PNG, MP4)', () => {
     const jpeg = resolveFileConfig({ name: 'photo.jpeg', type: 'image/jpeg' });
     expect(jpeg?.engine).toBe('canvas');
     expect(jpeg?.sourceFormat).toBe('jpeg');
     expect(jpeg?.normalizedSourceFormat).toBe('jpg');
-    expect(jpeg?.allowedFormats).toEqual(['webp', 'png', 'jpg']);
+    expect(jpeg?.allowedFormats).toEqual(['webp', 'png', 'pdf', 'jpg']);
 
     const png = resolveFileConfig({ name: 'scan.PNG', type: 'image/png' });
     expect(png?.engine).toBe('canvas');
     expect(png?.normalizedSourceFormat).toBe('png');
-    expect(png?.allowedFormats).toEqual(['webp', 'jpg', 'png']);
+    expect(png?.allowedFormats).toEqual(['webp', 'jpg', 'pdf', 'png']);
 
     const mp4 = resolveFileConfig({ name: 'clip.mp4', type: 'video/mp4' });
     expect(mp4?.engine).toBe('ffmpeg');

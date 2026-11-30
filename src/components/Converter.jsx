@@ -3,6 +3,7 @@ import {
   ENGINE_LABELS,
   LARGE_FILE_WARNING_BYTES,
   formatBytes,
+  isImageFile,
   resolveFileConfig,
 } from '../utils/formats';
 import { deliverConvertedBlob } from '../utils/download';
@@ -15,6 +16,7 @@ import {
 } from '../engines/ffmpegEngine';
 import { convertWithCanvas } from '../engines/canvasEngine';
 import { convertWithHeic } from '../engines/heicEngine';
+import { convertImagesToPdf } from '../engines/imageToPdfEngine';
 import {
   convertWithPdf,
   ensurePdfEngineLoaded,
@@ -26,7 +28,7 @@ const QUALITY_FORMATS = new Set(['jpg', 'jpeg', 'webp']);
 const AUDIO_BITRATE_FORMATS = new Set(['mp3', 'aac', 'ogg', 'm4a']);
 
 const Converter = () => {
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [sourceFormat, setSourceFormat] = useState('');
   const [normalizedSourceFormat, setNormalizedSourceFormat] = useState('');
   const [requiredEngine, setRequiredEngine] = useState(null);
@@ -41,6 +43,7 @@ const Converter = () => {
   // Dönüşüm ve gizlilik ayarları
   const [quality, setQuality] = useState(90);
   const [pdfScale, setPdfScale] = useState(2);
+  const [pdfPageSize, setPdfPageSize] = useState('a4');
   const [gifFps, setGifFps] = useState(10);
   const [gifWidth, setGifWidth] = useState(480);
   const [audioBitrate, setAudioBitrate] = useState('192k');
@@ -58,6 +61,13 @@ const Converter = () => {
   const abortControllerRef = useRef(null);
   const loadTokenRef = useRef(0);
   const fileInputRef = useRef(null);
+  const addImagesInputRef = useRef(null);
+
+  const file = files[0] || null;
+  const isMultiImageMode = files.length > 1;
+  const isImageSource = Boolean(file && isImageFile(file));
+  const isImageToPdf = Boolean(isImageSource && selectedOutput === 'pdf');
+  const effectiveEngine = isImageToPdf ? 'img2pdf' : requiredEngine;
 
   const revokeOutputPreview = useCallback((result) => {
     if (result?.url) {
@@ -89,6 +99,14 @@ const Converter = () => {
       setEngineLoading(false);
       setLoadProgress(100);
       setLoadingMsg('Görsel Motoru Hazır (HTML5 Canvas — Otomatik EXIF Temizliği)');
+      return;
+    }
+
+    if (engineType === 'img2pdf') {
+      setEngineReady(true);
+      setEngineLoading(false);
+      setLoadProgress(100);
+      setLoadingMsg('Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄');
       return;
     }
 
@@ -175,8 +193,8 @@ const Converter = () => {
     }
   }, []);
 
-  const selectFile = useCallback(
-    (selectedFile) => {
+  const selectSingleFile = useCallback(
+    (selectedFile, preferredOutput = '') => {
       if (!selectedFile) return;
 
       const resolved = resolveFileConfig(selectedFile);
@@ -191,11 +209,15 @@ const Converter = () => {
         revokeOutputPreview(prev);
         return null;
       });
-      setFile(selectedFile);
+      setFiles([selectedFile]);
       setSourceFormat(resolved.sourceFormat);
       setNormalizedSourceFormat(resolved.normalizedSourceFormat || resolved.sourceFormat);
       setAllowedFormats(resolved.allowedFormats);
-      setSelectedOutput(resolved.allowedFormats[0] || '');
+      const nextOutput =
+        preferredOutput && resolved.allowedFormats.includes(preferredOutput)
+          ? preferredOutput
+          : resolved.allowedFormats[0] || '';
+      setSelectedOutput(nextOutput);
       setProcessing(false);
       setProgress(0);
       setStatus('');
@@ -206,10 +228,124 @@ const Converter = () => {
     [prepareEngine, revokeOutputPreview]
   );
 
+  const selectFiles = useCallback(
+    (fileList) => {
+      const selected = Array.from(fileList || []).filter(Boolean);
+      if (selected.length === 0) return;
+
+      if (selected.length === 1) {
+        selectSingleFile(selected[0]);
+        return;
+      }
+
+      const invalidFile = selected.find((item) => !isImageFile(item));
+      if (invalidFile) {
+        setErrorMsg(
+          `"${invalidFile.name}" bir görsel dosyası değil. Birden fazla dosya seçimi yalnızca görselleri tek bir PDF belgesinde birleştirmek için desteklenir.`
+        );
+        return;
+      }
+
+      setOutputResult((prev) => {
+        revokeOutputPreview(prev);
+        return null;
+      });
+      setFiles(selected);
+      setSourceFormat('görsel');
+      setNormalizedSourceFormat('');
+      setAllowedFormats(['pdf']);
+      setSelectedOutput('pdf');
+      setProcessing(false);
+      setProgress(0);
+      setStatus('');
+      setErrorMsg('');
+
+      prepareEngine('img2pdf');
+    },
+    [prepareEngine, revokeOutputPreview, selectSingleFile]
+  );
+
+  const appendImagesForPdf = useCallback(
+    (fileList) => {
+      const incoming = Array.from(fileList || []).filter(Boolean);
+      if (incoming.length === 0) return;
+
+      const validImages = incoming.filter((item) => isImageFile(item));
+      const invalidCount = incoming.length - validImages.length;
+
+      if (validImages.length === 0) {
+        setErrorMsg('PDF belgesine yalnızca görsel dosyaları (PNG, JPG, WebP, BMP, AVIF, GIF, HEIC) eklenebilir.');
+        return;
+      }
+
+      setOutputResult((prev) => {
+        revokeOutputPreview(prev);
+        return null;
+      });
+      setFiles((prev) => [...prev, ...validImages]);
+      setSourceFormat('görsel');
+      setNormalizedSourceFormat('');
+      setAllowedFormats(['pdf']);
+      setSelectedOutput('pdf');
+      setStatus('');
+      setProgress(0);
+      setErrorMsg(
+        invalidCount > 0
+          ? `${invalidCount} desteklenmeyen dosya atlandı; ${validImages.length} görsel PDF listesine eklendi.`
+          : ''
+      );
+
+      prepareEngine('img2pdf');
+    },
+    [prepareEngine, revokeOutputPreview]
+  );
+
+  const moveImage = (index, direction) => {
+    if (processing) return;
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= files.length) return;
+    setFiles((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+    if (status === 'Done' || status === 'Error' || status === 'Cancelled') {
+      setStatus('');
+      setProgress(0);
+    }
+  };
+
+  const removeImageAt = (index) => {
+    if (processing) return;
+    const next = files.filter((_, i) => i !== index);
+    if (next.length === 0) {
+      resetConverter();
+      return;
+    }
+    if (next.length === 1) {
+      selectSingleFile(next[0], 'pdf');
+      return;
+    }
+    setOutputResult((prev) => {
+      revokeOutputPreview(prev);
+      return null;
+    });
+    setFiles(next);
+    setStatus('');
+    setProgress(0);
+  };
+
   const handleFileInputChange = (e) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      selectFile(selectedFile);
+    if (e.target.files && e.target.files.length > 0) {
+      selectFiles(e.target.files);
+    }
+    e.target.value = '';
+  };
+
+  const handleAddImagesInputChange = (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      appendImagesForPdf(e.target.files);
     }
     e.target.value = '';
   };
@@ -228,9 +364,19 @@ const Converter = () => {
     e.preventDefault();
     setIsDragging(false);
     if (processing) return;
-    const droppedFile = e.dataTransfer?.files?.[0];
-    if (droppedFile) {
-      selectFile(droppedFile);
+    const droppedFiles = e.dataTransfer?.files;
+    if (droppedFiles && droppedFiles.length > 0) {
+      selectFiles(droppedFiles);
+    }
+  };
+
+  const handleProcessingZoneDrop = (e) => {
+    if (!isImageToPdf || processing) return;
+    e.preventDefault();
+    setIsDragging(false);
+    const droppedFiles = e.dataTransfer?.files;
+    if (droppedFiles && droppedFiles.length > 0) {
+      appendImagesForPdf(droppedFiles);
     }
   };
 
@@ -243,21 +389,27 @@ const Converter = () => {
     setStatus('Cancelled');
     setProgress(0);
 
-    if (requiredEngine === 'ffmpeg') {
+    if (effectiveEngine === 'ffmpeg') {
       cancelFFmpeg();
       prepareEngine('ffmpeg');
     }
   };
 
   const isSameFormat = Boolean(
-    normalizedSourceFormat && selectedOutput === normalizedSourceFormat
+    !isMultiImageMode && normalizedSourceFormat && selectedOutput === normalizedSourceFormat
   );
   const isRasterEngine =
-    requiredEngine === 'canvas' || requiredEngine === 'heic2any' || requiredEngine === 'pdfjs';
+    effectiveEngine === 'canvas' ||
+    effectiveEngine === 'heic2any' ||
+    effectiveEngine === 'pdfjs' ||
+    effectiveEngine === 'img2pdf';
   const effectiveStripMetadata = isRasterEngine ? true : stripMetadata;
+  const effectiveEngineReady = effectiveEngine === 'img2pdf' ? true : engineReady;
+  const effectiveEngineLoading = effectiveEngine === 'img2pdf' ? false : engineLoading;
+  const totalInputSize = files.reduce((sum, item) => sum + (item?.size || 0), 0);
 
   const convertFile = async () => {
-    if (!file || !selectedOutput || !requiredEngine || processing) return;
+    if (!file || !selectedOutput || !effectiveEngine || processing) return;
 
     setProcessing(true);
     setProgress(0);
@@ -274,6 +426,7 @@ const Converter = () => {
     const options = {
       quality: quality / 100,
       pdfScale,
+      pdfPageSize,
       gifFps,
       gifWidth,
       audioBitrate,
@@ -284,9 +437,11 @@ const Converter = () => {
     try {
       let result;
 
-      if (requiredEngine === 'ffmpeg') {
+      if (effectiveEngine === 'img2pdf') {
+        result = await convertImagesToPdf(files, options, setProgress, controller.signal);
+      } else if (effectiveEngine === 'ffmpeg') {
         result = await convertWithFFmpeg(file, selectedOutput, options, setProgress);
-      } else if (requiredEngine === 'canvas') {
+      } else if (effectiveEngine === 'canvas') {
         result = await convertWithCanvas(
           file,
           selectedOutput,
@@ -294,7 +449,7 @@ const Converter = () => {
           setProgress,
           controller.signal
         );
-      } else if (requiredEngine === 'heic2any') {
+      } else if (effectiveEngine === 'heic2any') {
         result = await convertWithHeic(
           file,
           selectedOutput,
@@ -302,7 +457,7 @@ const Converter = () => {
           setProgress,
           controller.signal
         );
-      } else if (requiredEngine === 'pdfjs') {
+      } else if (effectiveEngine === 'pdfjs') {
         result = await convertWithPdf(file, selectedOutput, options, setProgress, controller.signal);
       } else {
         throw new Error('Geçersiz dönüştürme motoru.');
@@ -326,13 +481,15 @@ const Converter = () => {
       if (isHistoryEnabled()) {
         try {
           await addHistoryEntry({
-            fileName: file.name,
-            sourceFormat,
+            fileName: isMultiImageMode
+              ? `${file.name} (+${files.length - 1} görsel)`
+              : file.name,
+            sourceFormat: isMultiImageMode ? 'görsel' : sourceFormat,
             targetFormat:
               result.mimeType === 'application/zip' ? `${selectedOutput} (zip)` : selectedOutput,
-            inputSize: file.size,
+            inputSize: totalInputSize,
             outputSize: result.blob.size,
-            engine: requiredEngine,
+            engine: effectiveEngine,
           });
         } catch (historyError) {
           console.warn('Yerel işlem geçmişi kaydedilemedi:', historyError);
@@ -374,7 +531,7 @@ const Converter = () => {
       revokeOutputPreview(prev);
       return null;
     });
-    setFile(null);
+    setFiles([]);
     setSourceFormat('');
     setNormalizedSourceFormat('');
     setRequiredEngine(null);
@@ -389,16 +546,22 @@ const Converter = () => {
     setErrorMsg('');
   };
 
-  const isLargeFile = file && file.size > LARGE_FILE_WARNING_BYTES;
+  const isLargeFile = totalInputSize > LARGE_FILE_WARNING_BYTES;
   const showQualityOption =
-    (requiredEngine === 'canvas' || requiredEngine === 'heic2any' || requiredEngine === 'pdfjs') &&
-    QUALITY_FORMATS.has(selectedOutput);
-  const showPdfScaleOption = requiredEngine === 'pdfjs';
-  const showGifOptions = requiredEngine === 'ffmpeg' && selectedOutput === 'gif';
+    ((effectiveEngine === 'canvas' ||
+      effectiveEngine === 'heic2any' ||
+      effectiveEngine === 'pdfjs') &&
+      QUALITY_FORMATS.has(selectedOutput)) ||
+    isImageToPdf;
+  const showPdfScaleOption = effectiveEngine === 'pdfjs';
+  const showPdfPageSizeOption = isImageToPdf;
+  const showGifOptions = effectiveEngine === 'ffmpeg' && selectedOutput === 'gif';
   const showAudioBitrateOption =
-    requiredEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
+    effectiveEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
 
-  const canConvert = Boolean(file && selectedOutput && engineReady && !engineLoading && !processing);
+  const canConvert = Boolean(
+    file && selectedOutput && effectiveEngineReady && !effectiveEngineLoading && !processing
+  );
 
   return (
     <section className="converter-container" aria-labelledby="converter-heading">
@@ -457,6 +620,7 @@ const Converter = () => {
             ref={fileInputRef}
             id="file-upload-input"
             type="file"
+            multiple
             className="file-input-hidden"
             onChange={handleFileInputChange}
             disabled={processing}
@@ -465,35 +629,125 @@ const Converter = () => {
             📁
           </div>
           <p className="dropzone-title">
-            {isDragging ? 'Dosyayı buraya bırakın' : 'Dosya seçin veya sürükleyip bırakın'}
+            {isDragging ? 'Dosyaları buraya bırakın' : 'Dosya seçin veya sürükleyip bırakın'}
           </p>
           <p className="dropzone-hint">
-            PDF, PNG, JPG, WebP, HEIC/HEIF, MP4, MKV, MOV, WebM, MP3, WAV, FLAC
+            PDF, PNG, JPG, WebP, HEIC/HEIF, MP4, MKV, MOV, WebM, MP3, WAV, FLAC · Birden fazla
+            görsel seçerek tek PDF oluşturabilirsiniz
           </p>
           <span className="dropzone-cta">Dosya Seç</span>
         </div>
       )}
 
       {file && (
-        <div className="processing-zone">
+        <div
+          className={`processing-zone ${isImageToPdf && isDragging ? 'dragging-images' : ''}`}
+          onDragOver={isImageToPdf ? handleDragOver : undefined}
+          onDragLeave={isImageToPdf ? handleDragLeave : undefined}
+          onDrop={isImageToPdf ? handleProcessingZoneDrop : undefined}
+        >
           <div className="file-info">
             <div className="file-info-main">
-              <span className="file-info-label">Seçilen Dosya</span>
-              <strong className="file-name">{file.name}</strong>
+              <span className="file-info-label">
+                {isMultiImageMode ? `Seçilen Görseller (${files.length} Sayfa)` : 'Seçilen Dosya'}
+              </span>
+              <strong className="file-name">
+                {isMultiImageMode
+                  ? `${file.name} ve ${files.length - 1} görsel daha`
+                  : file.name}
+              </strong>
             </div>
             <div className="file-info-badges">
-              <span className="badge">{formatBytes(file.size)}</span>
-              {requiredEngine && (
-                <span className="badge badge-engine">{ENGINE_LABELS[requiredEngine]}</span>
+              <span className="badge">{formatBytes(totalInputSize)}</span>
+              {effectiveEngine && (
+                <span className="badge badge-engine">{ENGINE_LABELS[effectiveEngine]}</span>
               )}
             </div>
           </div>
 
+          {isImageToPdf && (
+            <div className="pdf-images-panel">
+              <div className="pdf-images-header">
+                <span className="pdf-images-title">
+                  📄 PDF Sayfa Sırası ({files.length} görsel)
+                </span>
+                <button
+                  type="button"
+                  className="add-images-button"
+                  onClick={() => addImagesInputRef.current?.click()}
+                  disabled={processing}
+                >
+                  + Görsel Ekle
+                </button>
+                <input
+                  ref={addImagesInputRef}
+                  type="file"
+                  accept="image/*,.heic,.heif"
+                  multiple
+                  className="file-input-hidden"
+                  onChange={handleAddImagesInputChange}
+                  disabled={processing}
+                />
+              </div>
+
+              {files.length > 1 ? (
+                <ul className="pdf-images-list" aria-label="PDF sayfa sırası">
+                  {files.map((imgFile, index) => (
+                    <li key={`${imgFile.name}-${imgFile.size}-${index}`} className="pdf-image-item">
+                      <span className="pdf-page-number">{index + 1}</span>
+                      <span className="pdf-image-name" title={imgFile.name}>
+                        {imgFile.name}
+                      </span>
+                      <span className="pdf-image-size">{formatBytes(imgFile.size)}</span>
+                      <div className="pdf-image-controls">
+                        <button
+                          type="button"
+                          className="pdf-image-ctrl-btn"
+                          onClick={() => moveImage(index, -1)}
+                          disabled={processing || index === 0}
+                          aria-label={`${imgFile.name} görselini yukarı taşı`}
+                          title="Yukarı taşı"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className="pdf-image-ctrl-btn"
+                          onClick={() => moveImage(index, 1)}
+                          disabled={processing || index === files.length - 1}
+                          aria-label={`${imgFile.name} görselini aşağı taşı`}
+                          title="Aşağı taşı"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          className="pdf-image-ctrl-btn pdf-image-remove-btn"
+                          onClick={() => removeImageAt(index)}
+                          disabled={processing}
+                          aria-label={`${imgFile.name} görselini çıkar`}
+                          title="Listeden çıkar"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="pdf-images-hint">
+                  İsterseniz &ldquo;+ Görsel Ekle&rdquo; butonuna tıklayarak veya buraya görsel
+                  sürükleyerek birden fazla görseli tek bir PDF belgesinde birleştirebilirsiniz.
+                </p>
+              )}
+            </div>
+          )}
+
           {isLargeFile && (
             <div className="alert-banner alert-warning" role="note">
               <span>
-                ⚡ Büyük dosya uyarısı ({formatBytes(file.size)}): Tarayıcı RAM sınırları nedeniyle
-                işlem uzun sürebilir veya bellek dolabilir.
+                ⚡ Büyük dosya uyarısı ({formatBytes(totalInputSize)}): Tarayıcı RAM sınırları
+                nedeniyle işlem uzun sürebilir veya bellek dolabilir.
               </span>
             </div>
           )}
@@ -574,6 +828,25 @@ const Converter = () => {
               </div>
             )}
 
+            {showPdfPageSizeOption && (
+              <div className="option-row">
+                <label htmlFor="pdf-page-size-select" className="option-label">
+                  PDF Sayfa Boyutu
+                </label>
+                <select
+                  id="pdf-page-size-select"
+                  className="option-select"
+                  value={pdfPageSize}
+                  onChange={(e) => setPdfPageSize(e.target.value)}
+                  disabled={processing}
+                >
+                  <option value="a4">A4 (Otomatik Yön)</option>
+                  <option value="fit">Görsel Boyutu (Kenar Boşluksuz)</option>
+                  <option value="letter">Letter (Otomatik Yön)</option>
+                </select>
+              </div>
+            )}
+
             {showPdfScaleOption && (
               <div className="option-row">
                 <label htmlFor="pdf-scale-select" className="option-label">
@@ -650,10 +923,10 @@ const Converter = () => {
             )}
           </div>
 
-          {engineLoading && (
+          {effectiveEngineLoading && (
             <div className="engine-load-status" role="status">
               <p className="load-percentage">
-                {requiredEngine === 'ffmpeg' && loadProgress > 0
+                {effectiveEngine === 'ffmpeg' && loadProgress > 0
                   ? `Yerel Sistem Motoru Yükleniyor: %${loadProgress}`
                   : 'Yerel Sistem Motoru Hazırlanıyor...'}
               </p>
@@ -670,11 +943,16 @@ const Converter = () => {
             </div>
           )}
 
-          {loadingMsg && !engineLoading && (
-            <p className="loading-message" role="status">
-              {loadingMsg}
-            </p>
-          )}
+          {(isImageToPdf
+            ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄'
+            : loadingMsg) &&
+            !effectiveEngineLoading && (
+              <p className="loading-message" role="status">
+                {isImageToPdf
+                  ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄'
+                  : loadingMsg}
+              </p>
+            )}
 
           <div className="action-buttons">
             <button
@@ -732,7 +1010,12 @@ const Converter = () => {
                 <span className="output-file-name">{outputResult.fileName}</span>
                 <span className="badge">
                   {formatBytes(outputResult.size)}
-                  {outputResult.pageCount > 1 ? ` · ${outputResult.pageCount} sayfa (ZIP)` : ''}
+                  {outputResult.mimeType === 'application/zip' && outputResult.pageCount > 1
+                    ? ` · ${outputResult.pageCount} sayfa (ZIP)`
+                    : ''}
+                  {outputResult.mimeType === 'application/pdf' && outputResult.pageCount
+                    ? ` · ${outputResult.pageCount} sayfa PDF`
+                    : ''}
                 </span>
               </div>
 
@@ -742,6 +1025,16 @@ const Converter = () => {
                   alt="İşlenen görsel önizlemesi"
                   className="preview-media preview-image"
                 />
+              )}
+              {outputResult.mimeType === 'application/pdf' && (
+                <a
+                  href={outputResult.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="preview-pdf-link"
+                >
+                  📄 PDF Belgesini Yeni Sekmede Önizle
+                </a>
               )}
               {outputResult.mimeType.startsWith('audio/') && (
                 <audio controls src={outputResult.url} className="preview-media preview-audio" />

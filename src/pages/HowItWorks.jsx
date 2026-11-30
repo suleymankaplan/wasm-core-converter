@@ -85,13 +85,14 @@ const HowItWorks = () => {
             varsayılan olarak üst verileri (<code>-map_metadata -1</code>) arındırır.
           </div>
           <div className="engine-card engine-card-canvas">
-            <strong>🖼️ Görsel Motoru (OffscreenCanvas / HTML5 Canvas):</strong> PNG, JPG, WebP, BMP
-            ve AVIF görsellerini ek Wasm indirmesi olmadan yerel olarak dönüştürür ve EXIF üst
+            <strong>🖼️ Görsel &amp; PDF Oluşturma Motoru (OffscreenCanvas / HTML5 Canvas):</strong>{' '}
+            PNG, JPG, WebP, BMP, AVIF ve GIF görsellerini ek Wasm indirmesi olmadan yerel olarak
+            dönüştürür, tek veya birden fazla görseli PDF belgesinde birleştirir ve EXIF üst
             verilerini temizler.
           </div>
           <div className="engine-card engine-card-heic">
             <strong>🍏 Apple HEIC/HEIF Motoru (heic2any):</strong> iOS cihazlardan gelen HEIC/HEIF
-            fotoğraflarını yerel WASM çözücü ile JPG, PNG veya WebP&apos;ye çevirir.
+            fotoğraflarını yerel WASM çözücü ile JPG, PNG, WebP veya PDF&apos;e çevirir.
           </div>
           <div className="engine-card engine-card-pdf">
             <strong>📄 Belge Motoru (PDF.js + JSZip):</strong> PDF sayfalarını seçilen çözünürlük

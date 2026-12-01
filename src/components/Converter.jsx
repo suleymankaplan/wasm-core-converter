@@ -4,10 +4,13 @@ import {
   LARGE_FILE_WARNING_BYTES,
   formatBytes,
   isImageFile,
+  isPdfFile,
   resolveFileConfig,
 } from '../utils/formats';
 import { deliverConvertedBlob } from '../utils/download';
 import { addHistoryEntry, isHistoryEnabled } from '../utils/historyStore';
+import { compareMetadataReports, inspectFileMetadata } from '../utils/metadataInspector';
+import { createPipelineTelemetry } from '../utils/telemetry';
 import {
   cancelFFmpeg,
   convertWithFFmpeg,
@@ -22,6 +25,8 @@ import {
   ensurePdfEngineLoaded,
   isPdfEngineLoaded,
 } from '../engines/pdfEngine';
+import { sanitizePdfFile } from '../engines/pdfSanitizeEngine';
+import { InputMetadataAudit, OutputVerificationPanel } from './MetadataAuditPanel';
 import './Converter.css';
 
 const QUALITY_FORMATS = new Set(['jpg', 'jpeg', 'webp']);
@@ -44,10 +49,14 @@ const Converter = () => {
   const [quality, setQuality] = useState(90);
   const [pdfScale, setPdfScale] = useState(2);
   const [pdfPageSize, setPdfPageSize] = useState('a4');
+  const [pdfSanitizeMode, setPdfSanitizeMode] = useState('rewrite');
   const [gifFps, setGifFps] = useState(10);
   const [gifWidth, setGifWidth] = useState(480);
   const [audioBitrate, setAudioBitrate] = useState('192k');
   const [stripMetadata, setStripMetadata] = useState(true);
+
+  // Girdi üst veri denetim durumu
+  const [inputAudit, setInputAudit] = useState({ loading: false, report: null });
 
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -60,14 +69,21 @@ const Converter = () => {
 
   const abortControllerRef = useRef(null);
   const loadTokenRef = useRef(0);
+  const auditTokenRef = useRef(0);
   const fileInputRef = useRef(null);
   const addImagesInputRef = useRef(null);
 
   const file = files[0] || null;
   const isMultiImageMode = files.length > 1;
   const isImageSource = Boolean(file && isImageFile(file));
+  const isPdfSource = Boolean(!isMultiImageMode && file && isPdfFile(file));
   const isImageToPdf = Boolean(isImageSource && selectedOutput === 'pdf');
-  const effectiveEngine = isImageToPdf ? 'img2pdf' : requiredEngine;
+  const isPdfSanitize = Boolean(isPdfSource && selectedOutput === 'pdf');
+  const effectiveEngine = isImageToPdf
+    ? 'img2pdf'
+    : isPdfSanitize
+      ? 'pdfSanitize'
+      : requiredEngine;
 
   const revokeOutputPreview = useCallback((result) => {
     if (result?.url) {
@@ -77,10 +93,32 @@ const Converter = () => {
 
   useEffect(() => {
     return () => {
+      auditTokenRef.current += 1;
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
     };
+  }, []);
+
+  const runInputAudit = useCallback(async (selectedFile) => {
+    const token = ++auditTokenRef.current;
+    if (!selectedFile) {
+      setInputAudit({ loading: false, report: null });
+      return;
+    }
+
+    setInputAudit({ loading: true, report: null });
+    try {
+      const report = await inspectFileMetadata(selectedFile);
+      if (auditTokenRef.current === token) {
+        setInputAudit({ loading: false, report });
+      }
+    } catch (err) {
+      console.warn('Üst veri ön analizi tamamlanamadı:', err);
+      if (auditTokenRef.current === token) {
+        setInputAudit({ loading: false, report: null });
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -224,8 +262,9 @@ const Converter = () => {
       setErrorMsg('');
 
       prepareEngine(resolved.engine);
+      runInputAudit(selectedFile);
     },
-    [prepareEngine, revokeOutputPreview]
+    [prepareEngine, revokeOutputPreview, runInputAudit]
   );
 
   const selectFiles = useCallback(
@@ -246,6 +285,8 @@ const Converter = () => {
         return;
       }
 
+      auditTokenRef.current += 1;
+      setInputAudit({ loading: false, report: null });
       setOutputResult((prev) => {
         revokeOutputPreview(prev);
         return null;
@@ -278,6 +319,8 @@ const Converter = () => {
         return;
       }
 
+      auditTokenRef.current += 1;
+      setInputAudit({ loading: false, report: null });
       setOutputResult((prev) => {
         revokeOutputPreview(prev);
         return null;
@@ -398,14 +441,18 @@ const Converter = () => {
   const isSameFormat = Boolean(
     !isMultiImageMode && normalizedSourceFormat && selectedOutput === normalizedSourceFormat
   );
+  const isPdfRewriteMode = isPdfSanitize && pdfSanitizeMode === 'rewrite';
   const isRasterEngine =
     effectiveEngine === 'canvas' ||
     effectiveEngine === 'heic2any' ||
     effectiveEngine === 'pdfjs' ||
-    effectiveEngine === 'img2pdf';
+    effectiveEngine === 'img2pdf' ||
+    effectiveEngine === 'pdfSanitize';
   const effectiveStripMetadata = isRasterEngine ? true : stripMetadata;
-  const effectiveEngineReady = effectiveEngine === 'img2pdf' ? true : engineReady;
-  const effectiveEngineLoading = effectiveEngine === 'img2pdf' ? false : engineLoading;
+  const effectiveEngineReady =
+    effectiveEngine === 'img2pdf' || isPdfRewriteMode ? true : engineReady;
+  const effectiveEngineLoading =
+    effectiveEngine === 'img2pdf' || isPdfRewriteMode ? false : engineLoading;
   const totalInputSize = files.reduce((sum, item) => sum + (item?.size || 0), 0);
 
   const convertFile = async () => {
@@ -427,6 +474,7 @@ const Converter = () => {
       quality: quality / 100,
       pdfScale,
       pdfPageSize,
+      pdfSanitizeMode,
       gifFps,
       gifWidth,
       audioBitrate,
@@ -434,38 +482,91 @@ const Converter = () => {
       sameFormat: isSameFormat,
     };
 
-    try {
-      let result;
+    const telemetry = createPipelineTelemetry({
+      operation: isSameFormat ? 'sanitize' : 'convert',
+      engine: effectiveEngine,
+      mode: isPdfSanitize ? pdfSanitizeMode : null,
+      sourceFormat: isMultiImageMode ? 'images' : sourceFormat,
+      targetFormat: selectedOutput,
+      inputSize: totalInputSize,
+      fileName: file.name,
+    });
 
-      if (effectiveEngine === 'img2pdf') {
-        result = await convertImagesToPdf(files, options, setProgress, controller.signal);
-      } else if (effectiveEngine === 'ffmpeg') {
-        result = await convertWithFFmpeg(file, selectedOutput, options, setProgress);
-      } else if (effectiveEngine === 'canvas') {
-        result = await convertWithCanvas(
-          file,
-          selectedOutput,
-          options,
-          setProgress,
-          controller.signal
+    try {
+      let beforeReport = inputAudit.report;
+      if (!beforeReport && !isMultiImageMode) {
+        beforeReport = await telemetry.measureStage('inspect_input', () =>
+          inspectFileMetadata(file)
         );
-      } else if (effectiveEngine === 'heic2any') {
-        result = await convertWithHeic(
-          file,
-          selectedOutput,
-          options,
-          setProgress,
-          controller.signal
-        );
-      } else if (effectiveEngine === 'pdfjs') {
-        result = await convertWithPdf(file, selectedOutput, options, setProgress, controller.signal);
-      } else {
-        throw new Error('Geçersiz dönüştürme motoru.');
       }
 
       if (controller.signal.aborted) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
         return;
       }
+
+      const result = await telemetry.measureStage('process', async () => {
+        if (effectiveEngine === 'img2pdf') {
+          return convertImagesToPdf(files, options, setProgress, controller.signal);
+        }
+        if (effectiveEngine === 'pdfSanitize') {
+          return sanitizePdfFile(file, options, setProgress, controller.signal);
+        }
+        if (effectiveEngine === 'ffmpeg') {
+          return convertWithFFmpeg(file, selectedOutput, options, setProgress);
+        }
+        if (effectiveEngine === 'canvas') {
+          return convertWithCanvas(
+            file,
+            selectedOutput,
+            options,
+            setProgress,
+            controller.signal
+          );
+        }
+        if (effectiveEngine === 'heic2any') {
+          return convertWithHeic(
+            file,
+            selectedOutput,
+            options,
+            setProgress,
+            controller.signal
+          );
+        }
+        if (effectiveEngine === 'pdfjs') {
+          return convertWithPdf(file, selectedOutput, options, setProgress, controller.signal);
+        }
+        throw new Error('Geçersiz dönüştürme motoru.');
+      });
+
+      if (controller.signal.aborted) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+
+      let outputAudit = null;
+      let auditDiff = null;
+      if (result.mimeType !== 'application/zip') {
+        try {
+          outputAudit = await telemetry.measureStage('verify_output', () =>
+            inspectFileMetadata(result.blob, {
+              fileName: result.outputFileName,
+              mimeType: result.mimeType,
+            })
+          );
+          if (beforeReport?.supported && outputAudit?.supported) {
+            auditDiff = compareMetadataReports(beforeReport, outputAudit);
+            telemetry.setMetadataDiff(auditDiff);
+          }
+        } catch (auditErr) {
+          console.warn('Çıktı üst veri doğrulaması atlandı:', auditErr);
+        }
+      }
+
+      const telemetryRecord = telemetry.finalize({
+        outputSize: result.blob.size,
+        status: 'success',
+      });
 
       const previewUrl = URL.createObjectURL(result.blob);
       const nextOutput = {
@@ -475,6 +576,10 @@ const Converter = () => {
         mimeType: result.mimeType,
         size: result.blob.size,
         pageCount: result.pageCount,
+        sanitizeMode: result.sanitizeMode,
+        outputAudit,
+        auditDiff,
+        telemetry: telemetryRecord,
       };
       setOutputResult(nextOutput);
 
@@ -502,9 +607,11 @@ const Converter = () => {
       setStatus('Done');
     } catch (error) {
       if (error?.name === 'AbortError' || controller.signal.aborted) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
         setStatus('Cancelled');
         return;
       }
+      telemetry.finalize({ outputSize: 0, status: 'error' });
       console.error('Dönüştürme hatası:', error);
       setStatus('Error');
       setErrorMsg(error?.message || 'İşlem sırasında beklenmeyen bir hata oluştu.');
@@ -527,6 +634,8 @@ const Converter = () => {
 
   const resetConverter = () => {
     if (processing) handleCancel();
+    auditTokenRef.current += 1;
+    setInputAudit({ loading: false, report: null });
     setOutputResult((prev) => {
       revokeOutputPreview(prev);
       return null;
@@ -547,17 +656,28 @@ const Converter = () => {
   };
 
   const isLargeFile = totalInputSize > LARGE_FILE_WARNING_BYTES;
+  const showPdfSanitizeModeOption = isPdfSanitize;
   const showQualityOption =
     ((effectiveEngine === 'canvas' ||
       effectiveEngine === 'heic2any' ||
       effectiveEngine === 'pdfjs') &&
       QUALITY_FORMATS.has(selectedOutput)) ||
-    isImageToPdf;
-  const showPdfScaleOption = effectiveEngine === 'pdfjs';
+    isImageToPdf ||
+    (isPdfSanitize && pdfSanitizeMode === 'flatten');
+  const showPdfScaleOption =
+    effectiveEngine === 'pdfjs' || (isPdfSanitize && pdfSanitizeMode === 'flatten');
   const showPdfPageSizeOption = isImageToPdf;
   const showGifOptions = effectiveEngine === 'ffmpeg' && selectedOutput === 'gif';
   const showAudioBitrateOption =
     effectiveEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
+
+  const engineStatusMessage = isImageToPdf
+    ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄'
+    : isPdfSanitize
+      ? pdfSanitizeMode === 'rewrite'
+        ? 'PDF Arındırıcı Hazır (Yapısal Yeniden Yazım — Metin Korumalı, /Info + XMP + %%EOF Temizliği) 🛡️'
+        : 'PDF Arındırıcı Hazır (Tam Düzleştirme — Maksimum Gizlilik, Tüm Katmanlar Arındırılır) 🛡️'
+      : loadingMsg;
 
   const canConvert = Boolean(
     file && selectedOutput && effectiveEngineReady && !effectiveEngineLoading && !processing
@@ -664,6 +784,10 @@ const Converter = () => {
               )}
             </div>
           </div>
+
+          {!isMultiImageMode && (
+            <InputMetadataAudit loading={inputAudit.loading} report={inputAudit.report} />
+          )}
 
           {isImageToPdf && (
             <div className="pdf-images-panel">
@@ -776,7 +900,9 @@ const Converter = () => {
               {allowedFormats.map((fmt) => (
                 <option key={fmt} value={fmt}>
                   {fmt === normalizedSourceFormat
-                    ? `${fmt.toUpperCase()} (Aynı Format — Üst Veri Temizle)`
+                    ? fmt === 'pdf'
+                      ? 'PDF (Aynı Format — Üst Veri & %%EOF Temizle)'
+                      : `${fmt.toUpperCase()} (Aynı Format — Üst Veri Temizle)`
                     : fmt.toUpperCase()}
                 </option>
               ))}
@@ -796,12 +922,14 @@ const Converter = () => {
                 />
                 <span className="privacy-checkbox-text">
                   <strong className="privacy-checkbox-title">
-                    🛡️ Üst Verileri (Metadata / EXIF) Otomatik Temizle
+                    🛡️ Üst Verileri (Metadata / EXIF / PDF %%EOF) Otomatik Temizle
                   </strong>
                   <small className="option-hint">
-                    {isRasterEngine
-                      ? 'Görsel ve PDF yeniden işleme sırasında EXIF, GPS ve cihaz bilgileri otomatik olarak temizlenir.'
-                      : 'GPS, cihaz bilgisi, oluşturma tarihi ve ID3 üst verilerini çıktı dosyasından arındırır.'}
+                    {isPdfSanitize
+                      ? 'PDF /Info sözlüğü, XMP akışı, gömülü betikler ve artımlı güncelleme (%%EOF) katmanları otomatik olarak arındırılır.'
+                      : isRasterEngine
+                        ? 'Görsel ve PDF yeniden işleme sırasında EXIF, GPS ve cihaz bilgileri otomatik olarak temizlenir.'
+                        : 'GPS, cihaz bilgisi, oluşturma tarihi ve ID3 üst verilerini çıktı dosyasından arındırır.'}
                   </small>
                 </span>
               </label>
@@ -809,6 +937,24 @@ const Converter = () => {
                 <span className="badge badge-privacy">Üst Veri Temizleme Modu</span>
               )}
             </div>
+
+            {showPdfSanitizeModeOption && (
+              <div className="option-row">
+                <label htmlFor="pdf-sanitize-mode-select" className="option-label">
+                  PDF Arındırma Modu
+                </label>
+                <select
+                  id="pdf-sanitize-mode-select"
+                  className="option-select"
+                  value={pdfSanitizeMode}
+                  onChange={(e) => setPdfSanitizeMode(e.target.value)}
+                  disabled={processing}
+                >
+                  <option value="rewrite">Yapısal Yeniden Yazım (Metin Korumalı)</option>
+                  <option value="flatten">Tam Düzleştirme (Maksimum Gizlilik)</option>
+                </select>
+              </div>
+            )}
 
             {showQualityOption && (
               <div className="option-row">
@@ -943,16 +1089,11 @@ const Converter = () => {
             </div>
           )}
 
-          {(isImageToPdf
-            ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄'
-            : loadingMsg) &&
-            !effectiveEngineLoading && (
-              <p className="loading-message" role="status">
-                {isImageToPdf
-                  ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄'
-                  : loadingMsg}
-              </p>
-            )}
+          {engineStatusMessage && !effectiveEngineLoading && (
+            <p className="loading-message" role="status">
+              {engineStatusMessage}
+            </p>
+          )}
 
           <div className="action-buttons">
             <button
@@ -1042,6 +1183,12 @@ const Converter = () => {
               {outputResult.mimeType.startsWith('video/') && (
                 <video controls src={outputResult.url} className="preview-media preview-video" />
               )}
+
+              <OutputVerificationPanel
+                auditDiff={outputResult.auditDiff}
+                outputAudit={outputResult.outputAudit}
+                telemetry={outputResult.telemetry}
+              />
 
               <div className="output-actions">
                 <button type="button" className="redownload-button" onClick={handleRedownload}>

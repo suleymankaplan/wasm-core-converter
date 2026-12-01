@@ -49,15 +49,19 @@ const HowItWorks = () => {
         </h2>
         <ul className="page-list">
           <li>
-            <strong>Otomatik Üst Veri (Metadata / EXIF) Temizliği:</strong> FFmpeg dönüşümlerinde
-            varsayılan olarak <code>-map_metadata -1</code> uygulanarak GPS konumu, cihaz modeli,
-            oluşturma tarihi ve ID3 etiketleri temizlenir. Görsel (Canvas/HEIC) ve PDF çıktıları
-            yeniden piksellendiği için EXIF üst verileri otomatik olarak elenir.
+            <strong>Otomatik Üst Veri (Metadata / EXIF / PDF %%EOF) Temizliği ve Doğrulama:</strong>{' '}
+            FFmpeg dönüşümlerinde varsayılan olarak <code>-map_metadata -1</code> uygulanarak GPS
+            konumu, cihaz modeli, oluşturma tarihi ve ID3 etiketleri temizlenir. Görsel
+            (Canvas/HEIC) çıktıları yeniden piksellenirken, <strong>PDF → PDF Arındırıcı</strong>{' '}
+            <code>/Info</code>, <code>XMP</code> ve artımlı güncelleme (<code>%%EOF</code>)
+            katmanlarını temizler. İstemci taraflı ikili analizör işlem öncesi ve sonrası risk
+            seviyesini (<code>R0–R3</code>) yerel olarak doğrular.
           </li>
           <li>
             <strong>Aynı Formatta Arındırma:</strong> Dosya biçimini değiştirmeden (ör.{' '}
-            <code>JPG → JPG</code> veya <code>MP4 → MP4</code>) yalnızca üst verileri temizlenmiş
-            kopyalar (<code>cleaned_...</code>) üretebilirsiniz.
+            <code>PDF → PDF</code>, <code>JPG → JPG</code> veya <code>MP4 → MP4</code>) yalnızca
+            üst verileri ve artımlı katmanları temizlenmiş kopyalar (<code>cleaned_...</code>)
+            üretebilirsiniz.
           </li>
           <li>
             <strong>Varsayılan Kapalı ve Anonim IndexedDB Geçmişi:</strong> Hassas belgelerin yerel
@@ -95,9 +99,11 @@ const HowItWorks = () => {
             fotoğraflarını yerel WASM çözücü ile JPG, PNG, WebP veya PDF&apos;e çevirir.
           </div>
           <div className="engine-card engine-card-pdf">
-            <strong>📄 Belge Motoru (PDF.js + JSZip):</strong> PDF sayfalarını seçilen çözünürlük
-            ölçeğinde yüksek kaliteli görsellere dönüştürür, çok sayfalı belgeleri ZIP olarak
-            paketler ve her sayfa sonrası bellek kaynaklarını (<code>page.cleanup()</code>,{' '}
+            <strong>📄 Belge &amp; PDF Arındırma Motoru (PDF.js + pdf-lib + JSZip):</strong> PDF
+            sayfalarını görsellere dönüştürür veya <strong>PDF → PDF</strong> modunda{' '}
+            <code>/Info</code>, <code>XMP</code> ve artımlı güncelleme (<code>%%EOF</code>)
+            katmanlarını Yapısal Yeniden Yazım ya da Tam Düzleştirme seçenekleriyle temizler; her
+            sayfa sonrası bellek kaynaklarını (<code>page.cleanup()</code>,{' '}
             <code>pdf.destroy()</code>) serbest bırakır.
           </div>
         </div>

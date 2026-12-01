@@ -6,6 +6,7 @@ import {
   getOutputMimeType,
   isHeicFile,
   isImageFile,
+  isPdfFile,
   normalizeExtension,
   resolveFileConfig,
 } from '../formats';
@@ -89,6 +90,14 @@ describe('formats utilities', () => {
     expect(mp4?.allowedFormats[0]).not.toBe('mp4');
     expect(mp4?.allowedFormats[mp4.allowedFormats.length - 1]).toBe('mp4');
     expect(mp4?.allowedFormats).toHaveLength(9);
+
+    const pdf = resolveFileConfig({ name: 'sozlesme.pdf', type: 'application/pdf' });
+    expect(pdf?.engine).toBe('pdfjs');
+    expect(pdf?.normalizedSourceFormat).toBe('pdf');
+    expect(pdf?.allowedFormats).toEqual(['jpg', 'png', 'pdf']);
+    expect(isPdfFile({ name: 'sozlesme.pdf', type: 'application/pdf' })).toBe(true);
+    expect(isPdfFile({ name: 'belge.PDF', type: '' })).toBe(true);
+    expect(isPdfFile({ name: 'photo.jpg', type: 'image/jpeg' })).toBe(false);
   });
 
   it('returns null for unsupported file types', () => {

@@ -96,4 +96,14 @@ describe('imageToPdfEngine', () => {
       expect(idx).toBeGreaterThan(0);
     }
   });
+
+  it('respects explicit pageWidthPt and pageHeightPt for flattened PDF pages', () => {
+    const img = fakeJpegBytes(77);
+    const pdfBytes = buildPdfFromJpegPages([
+      { jpegBytes: img, width: 1190, height: 1684, pageWidthPt: 595.28, pageHeightPt: 841.89 },
+    ]);
+    const text = decoder.decode(pdfBytes);
+    expect(text).toContain('/MediaBox [0 0 595.28 841.89]');
+    expect(text).toContain('595.28 0 0 841.89 0 0 cm');
+  });
 });

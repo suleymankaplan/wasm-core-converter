@@ -120,12 +120,27 @@ export function buildPdfFromJpegPages(pages, options = {}) {
 
   // Her sayfa için 3 nesne: Page, Image XObject, Content Stream
   pages.forEach((page, idx) => {
-    const { jpegBytes, width, height } = page || {};
+    const { jpegBytes, width, height, pageWidthPt, pageHeightPt } = page || {};
     if (!(jpegBytes instanceof Uint8Array) || jpegBytes.byteLength === 0) {
       throw new Error(`Sayfa ${idx + 1} için geçerli JPEG verisi oluşturulamadı.`);
     }
 
-    const layout = computePageLayout(width, height, pageSize, margin);
+    const hasExplicitSize =
+      Number.isFinite(pageWidthPt) &&
+      Number.isFinite(pageHeightPt) &&
+      pageWidthPt > 0 &&
+      pageHeightPt > 0;
+
+    const layout = hasExplicitSize
+      ? {
+          pageWidth: pageWidthPt,
+          pageHeight: pageHeightPt,
+          drawWidth: pageWidthPt,
+          drawHeight: pageHeightPt,
+          offsetX: 0,
+          offsetY: 0,
+        }
+      : computePageLayout(width, height, pageSize, margin);
     const pageObjId = 3 + idx * 3;
     const imageObjId = 4 + idx * 3;
     const contentObjId = 5 + idx * 3;

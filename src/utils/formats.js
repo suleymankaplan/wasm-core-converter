@@ -34,7 +34,7 @@ export const FORMAT_MAP = {
   'image/heif': { formats: ['jpg', 'png', 'webp', 'pdf'], engine: 'heic2any' },
 
   // --- DOKÜMAN ---
-  'application/pdf': { formats: ['jpg', 'png'], engine: 'pdfjs' },
+  'application/pdf': { formats: ['jpg', 'png', 'pdf'], engine: 'pdfjs' },
 };
 
 const EXTENSION_TO_MIME = {
@@ -96,6 +96,7 @@ export const ENGINE_LABELS = {
   canvas: 'HTML5 Canvas',
   heic2any: 'HEIC2Any (WASM)',
   pdfjs: 'PDF.js + JSZip',
+  pdfSanitize: 'PDF Arındırıcı',
   img2pdf: 'Canvas → PDF',
 };
 
@@ -125,6 +126,14 @@ export function isHeicFile(file) {
   if (mime === 'image/heic' || mime === 'image/heif') return true;
   const rawExt = extractExtension(file.name);
   return rawExt === 'heic' || rawExt === 'heif';
+}
+
+export function isPdfFile(file) {
+  if (!file) return false;
+  const mime = (file.type || '').toLowerCase();
+  if (mime === 'application/pdf') return true;
+  if (!file.name) return false;
+  return extractExtension(file.name) === 'pdf';
 }
 
 export function extractExtension(filename = '') {
@@ -168,7 +177,7 @@ export function resolveFileConfig(file) {
     } else if (mime.startsWith('image/')) {
       config = { formats: ['webp', 'jpg', 'png', 'pdf'], engine: 'canvas' };
     } else if (mime === 'application/pdf') {
-      config = { formats: ['jpg', 'png'], engine: 'pdfjs' };
+      config = { formats: ['jpg', 'png', 'pdf'], engine: 'pdfjs' };
     } else {
       return null;
     }

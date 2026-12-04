@@ -8,6 +8,7 @@ import {
   setHistoryEnabled,
 } from '../utils/historyStore';
 import { ENGINE_LABELS, formatBytes } from '../utils/formats';
+import { HISTORY_UPDATED_EVENT } from '../utils/conversionPopup';
 import './Pages.css';
 
 function formatDate(isoString) {
@@ -49,8 +50,14 @@ const History = () => {
 
     loadEntries();
 
+    const handleHistoryUpdated = () => {
+      loadEntries();
+    };
+    window.addEventListener(HISTORY_UPDATED_EVENT, handleHistoryUpdated);
+
     return () => {
       cancelled = true;
+      window.removeEventListener(HISTORY_UPDATED_EVENT, handleHistoryUpdated);
     };
   }, []);
 

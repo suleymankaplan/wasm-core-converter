@@ -88,6 +88,10 @@ body {
   padding: 0 16px 32px;
 }
 
+.converter-route-pane.is-hidden {
+  display: none;
+}
+
 .is-mobile .main-content {
   padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }

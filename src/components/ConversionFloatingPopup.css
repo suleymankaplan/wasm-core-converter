@@ -1,0 +1,241 @@
+.conversion-status-banner {
+  max-width: 860px;
+  width: 100%;
+  margin: 24px auto -12px;
+  padding: 14px 20px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: csbFadeIn 0.2s ease-out;
+}
+
+.conversion-status-banner.is-done {
+  border-left-color: var(--success);
+}
+
+.conversion-status-banner.is-error {
+  border-left-color: var(--danger);
+}
+
+.conversion-status-banner.is-idle {
+  border-left-color: var(--border-strong);
+}
+
+.csb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.csb-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.csb-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.csb-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--accent);
+}
+
+.conversion-status-banner.is-processing .csb-status-dot,
+.conversion-status-banner.is-loading .csb-status-dot {
+  animation: csbPulse 1.3s ease-in-out infinite;
+}
+
+.conversion-status-banner.is-done .csb-status-dot {
+  background-color: var(--success);
+}
+
+.conversion-status-banner.is-error .csb-status-dot {
+  background-color: var(--danger);
+}
+
+.conversion-status-banner.is-idle .csb-status-dot {
+  background-color: var(--text-muted);
+}
+
+.csb-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.csb-format-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--bg-info);
+  color: var(--accent);
+  border: 1px solid var(--border-info);
+  white-space: nowrap;
+}
+
+.conversion-status-banner.is-done .csb-format-pill {
+  background-color: var(--bg-success);
+  color: var(--success-text);
+  border-color: var(--border-success);
+}
+
+.csb-file-name {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.csb-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.csb-percent {
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--bg-info);
+  color: var(--accent);
+  border: 1px solid var(--border-info);
+}
+
+.conversion-status-banner.is-done .csb-percent {
+  background-color: var(--bg-success);
+  color: var(--success-text);
+  border-color: var(--border-success);
+}
+
+.csb-return-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.csb-return-btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.csb-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.csb-close-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.csb-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.csb-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.conversion-status-banner.is-done .csb-progress-fill {
+  background-color: var(--success);
+}
+
+.csb-progress-fill.indeterminate {
+  width: 35%;
+  animation: csbSlide 1.3s ease-in-out infinite;
+}
+
+@keyframes csbFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes csbPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes csbSlide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (max-width: 600px) {
+  .conversion-status-banner {
+    margin: 16px auto -4px;
+    padding: 12px 16px;
+  }
+
+  .csb-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .csb-return-btn {
+    flex: 1;
+    text-align: center;
+  }
+}

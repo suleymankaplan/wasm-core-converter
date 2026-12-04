@@ -2,7 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import './Navbar.css';
 import { useMobile } from '../hooks/useMobile';
 
-const Navbar = ({ theme, onToggleTheme }) => {
+const Navbar = ({ theme, onToggleTheme, offlineStatus }) => {
   const isMobile = useMobile();
 
   return (
@@ -38,6 +38,26 @@ const Navbar = ({ theme, onToggleTheme }) => {
       )}
 
       <div className="navbar-actions">
+        {offlineStatus?.ready && (
+          <div
+            className="offline-ready-badge"
+            role="status"
+            title={
+              offlineStatus.isIsolated
+                ? `Tam Çevrimdışı & Çoklu Çekirdek Modu Hazır (${offlineStatus.engineCachedCount}/${offlineStatus.engineTotalCount} motor dosyası önbellekte)`
+                : `Çevrimdışı Mod Hazır (${offlineStatus.engineCachedCount}/${offlineStatus.engineTotalCount} motor dosyası önbellekte)`
+            }
+          >
+            <span className="offline-ready-dot" aria-hidden="true" />
+            <span className="offline-ready-label-full">
+              Çevrimdışı Hazır ({offlineStatus.engineCachedCount}/{offlineStatus.engineTotalCount})
+            </span>
+            <span className="offline-ready-label-compact" aria-hidden="true">
+              Çevrimdışı {offlineStatus.engineCachedCount}/{offlineStatus.engineTotalCount}
+            </span>
+          </div>
+        )}
+
         <button
           type="button"
           className="theme-toggle-btn"

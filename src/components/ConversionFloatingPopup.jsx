@@ -1,0 +1,67 @@
+import { buildPopupSummary } from '../utils/conversionPopup';
+import './ConversionFloatingPopup.css';
+
+const ConversionFloatingPopup = ({ snapshot, onReturn, onDismiss }) => {
+  const summary = buildPopupSummary(snapshot);
+  if (!summary) return null;
+
+  const showProgressBar =
+    summary.variant === 'processing' ||
+    summary.variant === 'loading' ||
+    summary.variant === 'done';
+
+  return (
+    <aside
+      className={`conversion-status-banner is-${summary.variant}`}
+      role="status"
+      aria-live="polite"
+      aria-label="Arka plan dönüştürme durumu"
+    >
+      <div className="csb-row">
+        <div className="csb-info">
+          <div className="csb-header">
+            <span className="csb-status-dot" aria-hidden="true" />
+            <span className="csb-title">{summary.title}</span>
+            <span className="csb-format-pill">{summary.routeBadge}</span>
+          </div>
+          <span className="csb-file-name" title={summary.fileName}>
+            {summary.fileName}
+          </span>
+        </div>
+
+        <div className="csb-actions">
+          {summary.showPercent && (
+            <span className="csb-percent">%{summary.percent}</span>
+          )}
+          <button
+            type="button"
+            className="csb-return-btn"
+            onClick={onReturn}
+          >
+            Dönüştürücüye Dön →
+          </button>
+          <button
+            type="button"
+            className="csb-close-btn"
+            onClick={onDismiss}
+            aria-label="Durum kutusunu gizle"
+            title="Kutuyu gizle (işlem arka planda devam eder)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      {showProgressBar && (
+        <div className="csb-progress-track" aria-hidden="true">
+          <div
+            className={`csb-progress-fill ${summary.indeterminate ? 'indeterminate' : ''}`}
+            style={summary.indeterminate ? undefined : { width: `${summary.percent}%` }}
+          />
+        </div>
+      )}
+    </aside>
+  );
+};
+
+export default ConversionFloatingPopup;

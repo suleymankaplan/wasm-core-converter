@@ -8,6 +8,7 @@ import {
   resolveFileConfig,
 } from '../utils/formats';
 import { deliverConvertedBlob } from '../utils/download';
+import { HISTORY_UPDATED_EVENT } from '../utils/conversionPopup';
 import { addHistoryEntry, isHistoryEnabled } from '../utils/historyStore';
 import { compareMetadataReports, inspectFileMetadata } from '../utils/metadataInspector';
 import { createPipelineTelemetry } from '../utils/telemetry';
@@ -42,7 +43,7 @@ function getErrorMessage(error, fallback) {
   return fallback;
 }
 
-const Converter = () => {
+const Converter = ({ onStateChange }) => {
   const [files, setFiles] = useState([]);
   const [sourceFormat, setSourceFormat] = useState('');
   const [normalizedSourceFormat, setNormalizedSourceFormat] = useState('');
@@ -465,6 +466,41 @@ const Converter = () => {
     effectiveEngine === 'img2pdf' || isPdfRewriteMode ? false : engineLoading;
   const totalInputSize = files.reduce((sum, item) => sum + (item?.size || 0), 0);
 
+  useEffect(() => {
+    if (typeof onStateChange !== 'function') return;
+    onStateChange({
+      hasFile: Boolean(file),
+      fileName: file
+        ? isMultiImageMode
+          ? `${file.name} (+${files.length - 1} görsel)`
+          : file.name
+        : '',
+      sourceFormat: isMultiImageMode ? 'görsel' : sourceFormat,
+      targetFormat: selectedOutput,
+      isSameFormat,
+      processing,
+      engineLoading: effectiveEngineLoading,
+      loadProgress,
+      progress,
+      status,
+      errorMsg,
+    });
+  }, [
+    onStateChange,
+    file,
+    files.length,
+    isMultiImageMode,
+    sourceFormat,
+    selectedOutput,
+    isSameFormat,
+    processing,
+    effectiveEngineLoading,
+    loadProgress,
+    progress,
+    status,
+    errorMsg,
+  ]);
+
   const convertFile = async () => {
     if (!file || !selectedOutput || !effectiveEngine || processing) return;
 
@@ -606,6 +642,9 @@ const Converter = () => {
             outputSize: result.blob.size,
             engine: effectiveEngine,
           });
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent(HISTORY_UPDATED_EVENT));
+          }
         } catch (historyError) {
           console.warn('Yerel işlem geçmişi kaydedilemedi:', historyError);
         }

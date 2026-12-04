@@ -158,7 +158,7 @@ async function fetchAndCacheAsset(cache, assetPath, signal, onFileProgress) {
   onFileProgress(1);
 }
 
-function OfflineManager() {
+function OfflineManager({ onStatusChange }) {
   const {
     offlineReady: [swOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
@@ -337,6 +337,24 @@ function OfflineManager() {
     }
   }, [downloadingEngines]);
 
+  useEffect(() => {
+    if (typeof onStatusChange !== 'function') return;
+    const isolated = typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
+    onStatusChange({
+      ready: Boolean(!cacheState.verifying && cacheState.shellReady && cacheState.allEnginesReady),
+      isIsolated: isolated,
+      engineCachedCount: cacheState.engineCachedCount,
+      engineTotalCount: cacheState.engineTotalCount,
+    });
+  }, [
+    onStatusChange,
+    cacheState.verifying,
+    cacheState.shellReady,
+    cacheState.allEnginesReady,
+    cacheState.engineCachedCount,
+    cacheState.engineTotalCount,
+  ]);
+
   if (import.meta.env.DEV && !needRefresh) {
     return null;
   }
@@ -374,14 +392,9 @@ function OfflineManager() {
   const isIsolated = typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
 
   if (cacheState.shellReady && cacheState.allEnginesReady && isIsolated) {
-    return (
-      <div className="pwa-status-card pwa-ready-card" role="status">
-        <span className="pwa-status-text">
-          ✅ Tam Çevrimdışı &amp; Çoklu Çekirdek Modu Hazır! ({cacheState.engineCachedCount}/
-          {cacheState.engineTotalCount} motor dosyası önbellekte)
-        </span>
-      </div>
-    );
+    // Çevrimdışı hazır durumu artık Navbar'da gece modu butonunun solunda gösterilir;
+    // güncelleme (needRefresh) geldiğinde yukarıdaki güncelleme kutusu yine navbar altında görünür.
+    return null;
   }
 
   if (cacheState.shellReady && cacheState.allEnginesReady && !isIsolated) {

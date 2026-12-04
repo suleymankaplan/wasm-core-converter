@@ -207,7 +207,127 @@ export function cancelFFmpeg() {
   loadPromise = null;
 }
 
-function buildFFmpegCommands(inputName, tempOutputName, targetExt, options, sameFormat) {
+const MAX_FFMPEG_LOG_LINES = 40;
+const MEMORY_CRASH_PATTERN =
+  /memory access out of bounds|out of bounds memory access|out of memory/i;
+const WASM_CRASH_PATTERN =
+  /RuntimeError|memory access out of bounds|out of bounds memory access|out of memory|unreachable|table index is out of bounds|maximum call stack|stack overflow|aborted\(|wasm|errnoerror|terminated/i;
+
+export function extractFFmpegErrorMessage(error) {
+  if (!error) return '';
+  if (typeof error === 'string') return error.trim();
+  if (typeof error.message === 'string' && error.message.trim()) {
+    return error.message.trim();
+  }
+  try {
+    const str = String(error).trim();
+    return str === '[object Object]' ? '' : str;
+  } catch {
+    return '';
+  }
+}
+
+export function isWasmCrashError(error) {
+  const message = extractFFmpegErrorMessage(error);
+  return Boolean(message && WASM_CRASH_PATTERN.test(message));
+}
+
+function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataArgs, sourceExt) {
+  if (targetExt === 'webm') {
+    // @ffmpeg/core(-mt) 0.12.x'te:
+    // 1) Varsayılan libvpx-vp9 her videoda WASM belleğini çökertiyor (out of bounds),
+    // 2) libopus stereo (2 kanal) ses akışlarında aynı WASM bellek çökmesine yol açıyor,
+    // 3) Çoklu iş parçacığı libvpx içinde Emscripten pthread havuzunu kilitleyebiliyor.
+    // VP8 (libvpx) + Vorbis (libvorbis, 48kHz) + -threads 1 hem tek hem çok çekirdekli
+    // çekirdekte (mono, stereo, 5.1, sessiz, 11kHz ve 4K dahil) kararlı çalışır.
+    const baseWebmVideoArgs = [
+      '-threads',
+      '1',
+      '-i',
+      inputName,
+      '-threads',
+      '1',
+      '-c:v',
+      'libvpx',
+      '-b:v',
+      '2M',
+      '-crf',
+      '24',
+      '-deadline',
+      'realtime',
+      '-cpu-used',
+      '4',
+      '-pix_fmt',
+      'yuv420p',
+    ];
+    return {
+      primary: [
+        ...baseWebmVideoArgs,
+        '-c:a',
+        'libvorbis',
+        '-q:a',
+        '4',
+        '-ar',
+        '48000',
+        ...metadataArgs,
+        tempOutputName,
+      ],
+      fallback: [
+        ...baseWebmVideoArgs,
+        '-c:a',
+        'libvorbis',
+        '-q:a',
+        '4',
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        ...metadataArgs,
+        tempOutputName,
+      ],
+    };
+  }
+
+  if (targetExt === 'avi') {
+    // Çok çekirdekli modda varsayılan mpeg4 kodlayıcısı sınırsız iş parçacığıyla kilitlenebilir
+    return {
+      primary: ['-i', inputName, '-threads', '1', ...metadataArgs, tempOutputName],
+      fallback: null,
+    };
+  }
+
+  if (sourceExt === 'gif' && (targetExt === 'mp4' || targetExt === 'mov')) {
+    const extraArgs = targetExt === 'mp4' ? ['-movflags', '+faststart'] : [];
+    return {
+      primary: [
+        '-i',
+        inputName,
+        '-vf',
+        'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+        '-pix_fmt',
+        'yuv420p',
+        ...extraArgs,
+        ...metadataArgs,
+        tempOutputName,
+      ],
+      fallback: null,
+    };
+  }
+
+  return {
+    primary: ['-i', inputName, ...metadataArgs, tempOutputName],
+    fallback: null,
+  };
+}
+
+export function buildFFmpegCommands(
+  inputName,
+  tempOutputName,
+  targetExt,
+  options = {},
+  sameFormat = false,
+  sourceExt = ''
+) {
   const stripMetadata = options.stripMetadata !== false;
   const metadataArgs = stripMetadata ? ['-map_metadata', '-1'] : [];
 
@@ -235,9 +355,16 @@ function buildFFmpegCommands(inputName, tempOutputName, targetExt, options, same
   }
 
   if (sameFormat && VIDEO_FORMATS.has(targetExt)) {
+    const reencode = buildVideoEncodeCommand(
+      inputName,
+      tempOutputName,
+      targetExt,
+      metadataArgs,
+      sourceExt
+    );
     return {
       primary: ['-i', inputName, '-c', 'copy', ...metadataArgs, tempOutputName],
-      fallback: ['-i', inputName, ...metadataArgs, tempOutputName],
+      fallback: reencode.primary,
     };
   }
 
@@ -262,10 +389,26 @@ function buildFFmpegCommands(inputName, tempOutputName, targetExt, options, same
     };
   }
 
-  return {
-    primary: ['-i', inputName, ...metadataArgs, tempOutputName],
-    fallback: null,
-  };
+  return buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataArgs, sourceExt);
+}
+
+export function buildFFmpegFailureError({ exitCode, logs = [], targetExt = '' }) {
+  const logText = logs.join('\n');
+
+  if (
+    AUDIO_FORMATS.has(targetExt) &&
+    /does not contain any stream|matches no streams/i.test(logText)
+  ) {
+    return new Error(
+      'Seçilen video veya medya dosyasında ses kanalı bulunmadığı için ses formatına dönüştürülemedi.'
+    );
+  }
+
+  if (/Invalid data found when processing input/i.test(logText)) {
+    return new Error('Girdi dosyası bozuk veya FFmpeg tarafından okunamıyor.');
+  }
+
+  return new Error(`FFmpeg dönüştürme işlemi başarısız oldu (çıkış kodu: ${exitCode}).`);
 }
 
 export async function convertWithFFmpeg(file, targetFormat, options = {}, onProgress) {
@@ -283,6 +426,7 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
   const stamp = Date.now();
   const inputName = `in_${stamp}_${cleanName}`;
   const tempOutputName = `out_${stamp}.${targetExt}`;
+  const recentLogs = [];
 
   const progressHandler = ({ progress }) => {
     if (onProgress && Number.isFinite(progress) && progress >= 0 && progress <= 1) {
@@ -290,7 +434,16 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
     }
   };
 
+  const logHandler = ({ message }) => {
+    if (typeof message !== 'string' || !message) return;
+    recentLogs.push(message);
+    if (recentLogs.length > MAX_FFMPEG_LOG_LINES) {
+      recentLogs.shift();
+    }
+  };
+
   ffmpeg.on('progress', progressHandler);
+  ffmpeg.on('log', logHandler);
 
   try {
     await ffmpeg.writeFile(inputName, await fetchFile(file));
@@ -300,10 +453,31 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
       tempOutputName,
       targetExt,
       options,
-      sameFormat
+      sameFormat,
+      sourceExt
     );
 
-    let exitCode = await ffmpeg.exec(primary);
+    let exitCode;
+    try {
+      exitCode = await ffmpeg.exec(primary);
+    } catch (execErr) {
+      // ffmpeg.exec normal hatalarda çıkış kodu döndürür; istisna fırlaması WASM/Worker çökmesidir.
+      // Bozulan tekil örneği hemen sıfırlıyoruz ki sonraki dönüşümler (ör. -> MP3) etkilenmesin.
+      if (ffmpegInstance === ffmpeg) {
+        cancelFFmpeg();
+      }
+      const rawMessage = extractFFmpegErrorMessage(execErr);
+      if (MEMORY_CRASH_PATTERN.test(rawMessage)) {
+        throw new Error(
+          'FFmpeg WebAssembly bellek hatası nedeniyle durdu ve motor otomatik sıfırlandı. Lütfen tekrar deneyin veya daha küçük bir dosya kullanın.'
+        );
+      }
+      throw new Error(
+        rawMessage
+          ? `FFmpeg motoru beklenmeyen bir hata nedeniyle sıfırlandı: ${rawMessage}`
+          : 'FFmpeg motoru beklenmeyen bir hata nedeniyle durdu ve sıfırlandı.'
+      );
+    }
 
     if (exitCode !== 0 && fallback) {
       try {
@@ -311,11 +485,24 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
       } catch {
         // yoksay
       }
-      exitCode = await ffmpeg.exec(fallback);
+      recentLogs.length = 0;
+      try {
+        exitCode = await ffmpeg.exec(fallback);
+      } catch (fallbackErr) {
+        if (ffmpegInstance === ffmpeg) {
+          cancelFFmpeg();
+        }
+        const rawMessage = extractFFmpegErrorMessage(fallbackErr);
+        throw new Error(
+          rawMessage
+            ? `FFmpeg yedek dönüştürme sırasında hata aldı ve motor sıfırlandı: ${rawMessage}`
+            : 'FFmpeg yedek dönüştürme sırasında beklenmeyen bir hata aldı ve sıfırlandı.'
+        );
+      }
     }
 
     if (exitCode !== 0) {
-      throw new Error(`FFmpeg dönüştürme işlemi başarısız oldu (çıkış kodu: ${exitCode}).`);
+      throw buildFFmpegFailureError({ exitCode, logs: recentLogs, targetExt });
     }
 
     const data = await ffmpeg.readFile(tempOutputName);
@@ -327,9 +514,23 @@ export async function convertWithFFmpeg(file, targetFormat, options = {}, onProg
       mimeType,
       outputFileName: buildOutputFileName(file.name, targetFormat, { sameFormat }),
     };
+  } catch (err) {
+    if (isWasmCrashError(err) && ffmpegInstance === ffmpeg) {
+      cancelFFmpeg();
+    }
+    if (err instanceof Error) {
+      throw err;
+    }
+    const rawMessage = extractFFmpegErrorMessage(err);
+    throw new Error(rawMessage || 'FFmpeg dönüştürme işlemi sırasında beklenmeyen bir hata oluştu.');
   } finally {
     try {
       ffmpeg.off('progress', progressHandler);
+    } catch {
+      // yoksay
+    }
+    try {
+      ffmpeg.off('log', logHandler);
     } catch {
       // yoksay
     }

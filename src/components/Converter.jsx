@@ -32,6 +32,16 @@ import './Converter.css';
 const QUALITY_FORMATS = new Set(['jpg', 'jpeg', 'webp']);
 const AUDIO_BITRATE_FORMATS = new Set(['mp3', 'aac', 'ogg', 'm4a']);
 
+function getErrorMessage(error, fallback) {
+  if (typeof error === 'string' && error.trim()) {
+    return error.trim();
+  }
+  if (typeof error?.message === 'string' && error.message.trim()) {
+    return error.message.trim();
+  }
+  return fallback;
+}
+
 const Converter = () => {
   const [files, setFiles] = useState([]);
   const [sourceFormat, setSourceFormat] = useState('');
@@ -189,7 +199,7 @@ const Converter = () => {
         if (loadTokenRef.current !== token) return;
         setEngineReady(false);
         setLoadingMsg('');
-        setErrorMsg(`FFmpeg motoru yüklenemedi: ${err.message || 'Bilinmeyen hata'}`);
+        setErrorMsg(`FFmpeg motoru yüklenemedi: ${getErrorMessage(err, 'Bilinmeyen hata')}`);
       } finally {
         if (loadTokenRef.current === token) {
           setEngineLoading(false);
@@ -222,7 +232,7 @@ const Converter = () => {
         if (loadTokenRef.current !== token) return;
         setEngineReady(false);
         setLoadingMsg('');
-        setErrorMsg(`PDF motoru yüklenemedi: ${err.message || 'Kütüphane dosyaları bulunamadı'}`);
+        setErrorMsg(`PDF motoru yüklenemedi: ${getErrorMessage(err, 'Kütüphane dosyaları bulunamadı')}`);
       } finally {
         if (loadTokenRef.current === token) {
           setEngineLoading(false);
@@ -614,7 +624,7 @@ const Converter = () => {
       telemetry.finalize({ outputSize: 0, status: 'error' });
       console.error('Dönüştürme hatası:', error);
       setStatus('Error');
-      setErrorMsg(error?.message || 'İşlem sırasında beklenmeyen bir hata oluştu.');
+      setErrorMsg(getErrorMessage(error, 'İşlem sırasında beklenmeyen bir hata oluştu.'));
     } finally {
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
@@ -628,7 +638,7 @@ const Converter = () => {
     try {
       await deliverConvertedBlob(outputResult.blob, outputResult.fileName);
     } catch (err) {
-      setErrorMsg(`Dosya indirilemedi: ${err.message}`);
+      setErrorMsg(`Dosya indirilemedi: ${getErrorMessage(err, 'Bilinmeyen hata')}`);
     }
   };
 

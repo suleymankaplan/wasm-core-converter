@@ -7,8 +7,9 @@ import {
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkOnly } from 'workbox-strategies';
 
-const FFMPEG_CACHE_NAME = 'wasm-engines-v1';
+const ENGINE_CACHE_NAME = 'wasm-engines-v1';
 const FFMPEG_PREFIX = `${import.meta.env.BASE_URL}ffmpeg/`;
+const OPENCV_PREFIX = `${import.meta.env.BASE_URL}opencv/`;
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
 function withCoiHeaders(response) {
@@ -59,14 +60,14 @@ precacheAndRoute(self.__WB_MANIFEST);
 const navigationHandler = createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`);
 registerRoute(new NavigationRoute(navigationHandler));
 
-// FFmpeg MT (/ffmpeg/*) ve yerel ST (/ffmpeg/st/*) motorlarını talep üzerine önbellekle
+// FFmpeg MT/ST (/ffmpeg/*) ve OpenCV.wasm (/opencv/*) motorlarını talep üzerine önbellekle
 registerRoute(
   ({ url, request }) =>
     url.origin === self.location.origin &&
     request.method === 'GET' &&
-    url.pathname.startsWith(FFMPEG_PREFIX),
+    (url.pathname.startsWith(FFMPEG_PREFIX) || url.pathname.startsWith(OPENCV_PREFIX)),
   new CacheFirst({
-    cacheName: FFMPEG_CACHE_NAME,
+    cacheName: ENGINE_CACHE_NAME,
     plugins: [coiHeaderPlugin],
   })
 );

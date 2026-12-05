@@ -13,6 +13,7 @@ import { useMobile } from './hooks/useMobile';
 import { useTheme } from './hooks/useTheme';
 
 const Converter = lazy(() => import('./components/Converter'));
+const DocumentStudio = lazy(() => import('./pages/DocumentStudio'));
 
 function AppContent({ isMobile, theme, toggleTheme }) {
   const location = useLocation();
@@ -81,6 +82,20 @@ function AppContent({ isMobile, theme, toggleTheme }) {
 
         <Routes>
           <Route path="/" element={null} />
+          <Route
+            path="/belge-isleme"
+            element={
+              <Suspense
+                fallback={
+                  <div className="route-fallback">
+                    Belge Stüdyosu Yükleniyor... 📐
+                  </div>
+                }
+              >
+                <DocumentStudio />
+              </Suspense>
+            }
+          />
           <Route path="/gecmis" element={<History />} />
           <Route path="/nasil-calisir" element={<HowItWorks />} />
           <Route path="/gizlilik" element={<PrivacyPolicy />} />

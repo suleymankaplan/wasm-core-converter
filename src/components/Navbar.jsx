@@ -20,6 +20,14 @@ const Navbar = ({ theme, onToggleTheme, offlineStatus }) => {
             </NavLink>
           </li>
           <li className="nav-item">
+            <NavLink
+              to="/belge-isleme"
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              Akıllı Tarama
+            </NavLink>
+          </li>
+          <li className="nav-item">
             <NavLink to="/gecmis" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               Geçmiş
             </NavLink>

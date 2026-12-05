@@ -106,6 +106,13 @@ const HowItWorks = () => {
             sayfa sonrası bellek kaynaklarını (<code>page.cleanup()</code>,{' '}
             <code>pdf.destroy()</code>) serbest bırakır.
           </div>
+          <div className="engine-card engine-card-canvas">
+            <strong>📐 Akıllı Belge Tarama Motoru (OpenCV.wasm 4.12 — Web Worker):</strong> Ağır
+            derin öğrenme modeli gerektirmeden <code>Canny + Douglas-Peucker</code> ve yedek{' '}
+            <code>HSV</code> segmentasyonuyla belge kenarlarını doğrusal zamanda <em>O(N)</em>{' '}
+            algılar; <code>DLT Homografi + Lanczos</code> perspektif doğrultma,{' '}
+            <code>Safety Shrink</code> ve Retinex benzeri gölge normalizasyonu uygular.
+          </div>
         </div>
       </section>
 
@@ -114,17 +121,11 @@ const HowItWorks = () => {
           5. Modüler Boru Hattı ve Yol Haritası (Sonraki Fazlar)
         </h2>
         <p>
-          Şu an çalışan bu sıfır veri çıkışlı çevrimdışı WebAssembly çekirdeği, bitirme çalışması
-          kapsamında aşağıdaki belge işleme modülleriyle genişletilmek üzere modüler olarak
-          kurgulanmıştır:
+          Şu an çalışan bu sıfır veri çıkışlı çevrimdışı WebAssembly çekirdeği ve Akıllı Tarama
+          stüdyosu, bitirme çalışması kapsamında aşağıdaki modüllerle genişletilmek üzere modüler
+          olarak kurgulanmıştır:
         </p>
         <div className="roadmap-cards">
-          <div className="roadmap-card">
-            <span className="roadmap-badge">Planlanan Faz</span>
-            <strong>📐 Akıllı Belge Tarama (OpenCV.wasm):</strong> Kamera veya fotoğraf
-            görüntülerinde otomatik belge kenarı algılama, perspektif düzeltme ve okunabilirlik
-            iyileştirme.
-          </div>
           <div className="roadmap-card">
             <span className="roadmap-badge">Planlanan Faz</span>
             <strong>🔍 İstemci Taraflı Wasm OCR:</strong> İnternet bağlantısı olmadan taranmış

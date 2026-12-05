@@ -15,7 +15,9 @@ const RISK_LABELS = {
 
 const STAGE_LABELS = {
   inspect_input: 'Girdi Üst Veri Analizi',
+  load_opencv: 'OpenCV.wasm Yükleme',
   process: 'Dönüştürme / Arındırma',
+  warp_enhance: 'Perspektif Düzeltme & İyileştirme',
   verify_output: 'Çıktı Üst Veri Doğrulaması',
 };
 

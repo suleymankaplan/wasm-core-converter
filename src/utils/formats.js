@@ -98,6 +98,7 @@ export const ENGINE_LABELS = {
   pdfjs: 'PDF.js + JSZip',
   pdfSanitize: 'PDF Arındırıcı',
   img2pdf: 'Canvas → PDF',
+  opencv: 'OpenCV.wasm (Akıllı Tarama)',
 };
 
 const IMAGE_EXTENSIONS = new Set([

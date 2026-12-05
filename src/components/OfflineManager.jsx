@@ -27,7 +27,13 @@ const PDF_ENGINE_ASSETS = [
   `${BASE_URL}pdfjs/jszip.min.js`,
 ];
 
-const ALL_ENGINE_ASSETS = [...FFMPEG_ENGINE_ASSETS, ...PDF_ENGINE_ASSETS];
+const OPENCV_ENGINE_ASSETS = [`${BASE_URL}opencv/opencv.js`];
+
+const ALL_ENGINE_ASSETS = [
+  ...FFMPEG_ENGINE_ASSETS,
+  ...PDF_ENGINE_ASSETS,
+  ...OPENCV_ENGINE_ASSETS,
+];
 
 async function collectCachePathnames(cacheName) {
   const paths = new Set();
@@ -91,7 +97,12 @@ async function inspectOfflineReadiness() {
     (asset) => !engineCachePaths.has(asset) && !precachePaths.has(asset)
   );
   const missingPdfAssets = PDF_ENGINE_ASSETS.filter((asset) => !combinedPaths.has(asset));
-  const missingEngineAssets = [...missingFfmpegAssets, ...missingPdfAssets];
+  const missingOpencvAssets = OPENCV_ENGINE_ASSETS.filter((asset) => !combinedPaths.has(asset));
+  const missingEngineAssets = [
+    ...missingFfmpegAssets,
+    ...missingPdfAssets,
+    ...missingOpencvAssets,
+  ];
 
   const ffmpegCachedCount = FFMPEG_ENGINE_ASSETS.length - missingFfmpegAssets.length;
   const engineCachedCount = ALL_ENGINE_ASSETS.length - missingEngineAssets.length;
@@ -446,8 +457,8 @@ function OfflineManager({ onStatusChange }) {
         <div className="pwa-card-row">
           <span className="pwa-status-text">
             ✅ Uygulama çekirdeği çevrimdışı hazır ({cacheState.engineCachedCount}/
-            {cacheState.engineTotalCount} motor önbellekte). Tam uçak modu için FFmpeg motorlarını
-            isteğe bağlı indirebilirsiniz.
+            {cacheState.engineTotalCount} motor önbellekte). Tam uçak modu için FFmpeg ve OpenCV
+            motorlarını isteğe bağlı indirebilirsiniz.
           </span>
           <div className="pwa-update-actions">
             <button

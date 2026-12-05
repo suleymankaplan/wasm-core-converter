@@ -9,6 +9,11 @@ const BottomNav = () => {
         <span className="nav-label">Dönüştür</span>
       </NavLink>
 
+      <NavLink to="/belge-isleme" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+        <span className="nav-icon" aria-hidden="true">📐</span>
+        <span className="nav-label">Tara</span>
+      </NavLink>
+
       <NavLink to="/gecmis" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
         <span className="nav-icon" aria-hidden="true">🕒</span>
         <span className="nav-label">Geçmiş</span>

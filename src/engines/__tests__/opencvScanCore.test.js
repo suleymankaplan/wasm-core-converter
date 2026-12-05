@@ -218,4 +218,61 @@ describe('opencvScanCore (real OpenCV 4.12 WASM integration)', () => {
     expect(res.corners[0].x).toBeGreaterThan(0);
     expect(res.corners[2].x).toBeLessThan(width);
   });
+
+  it('warps cleanly when corners extend outside image boundaries for cropped document edges', () => {
+    const doc = renderSyntheticDocument({
+      width: 480,
+      height: 640,
+      quad: [
+        { x: 50, y: 30 },
+        { x: 430, y: 20 },
+        { x: 515, y: 580 },
+        { x: 25, y: 610 },
+      ],
+    });
+
+    const outOfBoundsQuad = [
+      { x: 50, y: 30 },
+      { x: 430, y: -12 },
+      { x: 515, y: 580 },
+      { x: 25, y: 610 },
+    ];
+
+    const warped = warpAndEnhanceCv(cv, doc, outOfBoundsQuad, {
+      enhanceMode: 'scan_color',
+      safetyShrink: false,
+    });
+    expect(warped.width).toBeGreaterThan(400);
+    expect(warped.height).toBeGreaterThan(500);
+    expect(warped.rgba.length).toBe(warped.width * warped.height * 4);
+  });
+
+  it('elongates foreshortened steeply tilted documents automatically in auto aspect mode', () => {
+    const steepQuad = [
+      { x: 110, y: 120 },
+      { x: 370, y: 120 },
+      { x: 455, y: 360 },
+      { x: 25, y: 360 },
+    ];
+    const doc = renderSyntheticDocument({
+      width: 480,
+      height: 640,
+      quad: steepQuad,
+    });
+
+    const freeWarp = warpAndEnhanceCv(cv, doc, steepQuad, {
+      enhanceMode: 'warp_only',
+      aspectMode: 'free',
+      safetyShrink: false,
+    });
+    const autoWarp = warpAndEnhanceCv(cv, doc, steepQuad, {
+      enhanceMode: 'warp_only',
+      aspectMode: 'auto',
+      safetyShrink: false,
+    });
+
+    expect(freeWarp.width).toBeGreaterThan(freeWarp.height);
+    expect(autoWarp.height).toBeGreaterThan(freeWarp.height * 1.4);
+    expect(autoWarp.height).toBeGreaterThan(autoWarp.width);
+  });
 });

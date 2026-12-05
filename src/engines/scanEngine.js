@@ -393,6 +393,7 @@ export async function scanAndExportDocument(
   assertNotAborted(signal);
 
   const enhanceMode = options.enhanceMode || 'scan_color';
+  const aspectMode = options.aspectMode || 'auto';
   const safetyShrink = options.safetyShrink !== false;
   const outputFormat = options.outputFormat || 'pdf'; // 'pdf' | 'jpg' | 'png'
   const quality = typeof options.quality === 'number' ? options.quality : 0.92;
@@ -407,7 +408,7 @@ export async function scanAndExportDocument(
       width,
       height,
       corners,
-      options: { enhanceMode, safetyShrink, maxEdge },
+      options: { enhanceMode, aspectMode, safetyShrink, maxEdge },
     },
     { transfer: [copy.buffer], onProgress, signal }
   );

@@ -1,6 +1,15 @@
 export const DEFAULT_MAX_SCAN_EDGE = 2400;
 export const DEFAULT_DETECT_EDGE = 720;
 export const DEFAULT_SAFETY_SHRINK = 0.015;
+export const DEFAULT_CORNER_OVERSCAN_RATIO = 0.18;
+export const DEFAULT_FOCAL_LENGTH_RATIO = 0.82;
+
+export const SCAN_ASPECT_RATIOS = {
+  a4_portrait: 1 / Math.SQRT2,
+  a4_landscape: Math.SQRT2,
+  id_card: 85.6 / 53.98,
+  square: 1,
+};
 
 /**
  * 32-bit WebAssembly (~2 GB) bellek sınırını korumak amacıyla yüksek çözünürlüklü
@@ -199,18 +208,161 @@ export function applySafetyShrink(corners, shrinkRatio = DEFAULT_SAFETY_SHRINK) 
   }));
 }
 
+function cross3(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+function dot3(a, b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+/**
+ * Zhang & He (2007) projektif geometri yöntemiyle eğik çekilmiş düzlemsel bir
+ * dikdörtgenin 4 köşesinden gerçek 3B en-boy oranını (genişlik / yükseklik) kestirir.
+ *
+ * İki yönde birden perspektif daralması varsa (2 noktalı perspektif) odak uzaklığı f
+ * doğrudan çözülür; tek eksende eğim varsa (saf pitch/yaw) tipik akıllı telefon kamera
+ * odak uzaklığı önseli (0.82 × uzun kenar) kullanılır.
+ */
+export function estimateProjectiveAspectRatio(
+  corners,
+  imageWidth,
+  imageHeight,
+  { focalLengthRatio = DEFAULT_FOCAL_LENGTH_RATIO } = {}
+) {
+  if (
+    !Array.isArray(corners) ||
+    corners.length !== 4 ||
+    !Number.isFinite(imageWidth) ||
+    !Number.isFinite(imageHeight) ||
+    imageWidth <= 0 ||
+    imageHeight <= 0
+  ) {
+    return null;
+  }
+
+  const [tl, tr, br, bl] = orderQuadCorners(corners);
+  if (!isConvexQuad([tl, tr, br, bl])) {
+    return null;
+  }
+
+  const u0 = imageWidth / 2;
+  const v0 = imageHeight / 2;
+
+  // Zhang & He Z-sıralaması: m1=TL, m2=TR, m3=BL, m4=BR
+  const m1 = [tl.x - u0, tl.y - v0, 1];
+  const m2 = [tr.x - u0, tr.y - v0, 1];
+  const m3 = [bl.x - u0, bl.y - v0, 1];
+  const m4 = [br.x - u0, br.y - v0, 1];
+
+  const m3x4 = cross3(m3, m4);
+  const m2x4 = cross3(m2, m4);
+  const denom2 = dot3(m2, m3x4);
+  const denom3 = dot3(m3, m2x4);
+
+  if (Math.abs(denom2) < 1e-6 || Math.abs(denom3) < 1e-6) {
+    return null;
+  }
+
+  const k2 = dot3(m1, m3x4) / denom2;
+  const k3 = dot3(m1, m2x4) / denom3;
+  if (!Number.isFinite(k2) || !Number.isFinite(k3) || k2 <= 0 || k3 <= 0) {
+    return null;
+  }
+
+  const n2x = k2 * m2[0] - m1[0];
+  const n2y = k2 * m2[1] - m1[1];
+  const n2z = k2 - 1;
+
+  const n3x = k3 * m3[0] - m1[0];
+  const n3y = k3 * m3[1] - m1[1];
+  const n3z = k3 - 1;
+
+  const longestImgEdge = Math.max(imageWidth, imageHeight);
+  const priorF = longestImgEdge * (Number.isFinite(focalLengthRatio) && focalLengthRatio > 0 ? focalLengthRatio : DEFAULT_FOCAL_LENGTH_RATIO);
+  let f2 = priorF * priorF;
+
+  // Her iki eksende belirgin perspektif daralması varsa (2 noktalı perspektif) f^2'yi çöz
+  if (Math.abs(n2z) > 0.08 && Math.abs(n3z) > 0.08) {
+    const solvedF2 = -(n2x * n3x + n2y * n3y) / (n2z * n3z);
+    const minF = longestImgEdge * 0.45;
+    const maxF = longestImgEdge * 2.5;
+    if (Number.isFinite(solvedF2) && solvedF2 >= minF * minF && solvedF2 <= maxF * maxF) {
+      f2 = solvedF2;
+    }
+  }
+
+  const w2 = n2x * n2x + n2y * n2y + n2z * n2z * f2;
+  const h2 = n3x * n3x + n3y * n3y + n3z * n3z * f2;
+  if (!Number.isFinite(w2) || !Number.isFinite(h2) || w2 <= 1e-6 || h2 <= 1e-6) {
+    return null;
+  }
+
+  const rawAspect = Math.sqrt(w2 / h2);
+  if (!Number.isFinite(rawAspect) || rawAspect <= 0) {
+    return null;
+  }
+
+  // Fiziksel olarak makul belge oranı aralığına (1:4 .. 4:1) sınırla
+  return Math.max(0.25, Math.min(4, rawAspect));
+}
+
 /**
  * Sıralı 4 köşeden homografi sonrası hedef belge genişlik ve yüksekliğini hesaplar.
+ * - aspectMode === 'free' (veya imageWidth/imageHeight verilmemişse): 2B kenar uzunlukları
+ * - aspectMode === 'auto': Zhang & He (2007) 3B projektif en-boy oranı geri kazanımı
+ * - Sabit ön ayar ('a4_portrait', 'a4_landscape', 'id_card', 'square'): ilgili fiziksel oran
  */
-export function computeWarpedDimensions(corners, maxEdge = DEFAULT_MAX_SCAN_EDGE) {
+export function computeWarpedDimensions(
+  corners,
+  maxEdge = DEFAULT_MAX_SCAN_EDGE,
+  options = {}
+) {
   const [tl, tr, br, bl] = orderQuadCorners(corners);
   const topWidth = pointDistance(tl, tr);
   const bottomWidth = pointDistance(bl, br);
   const leftHeight = pointDistance(tl, bl);
   const rightHeight = pointDistance(tr, br);
 
-  const rawWidth = Math.max(64, Math.round(Math.max(topWidth, bottomWidth)));
-  const rawHeight = Math.max(64, Math.round(Math.max(leftHeight, rightHeight)));
+  const w2d = Math.max(64, Math.round(Math.max(topWidth, bottomWidth)));
+  const h2d = Math.max(64, Math.round(Math.max(leftHeight, rightHeight)));
+
+  const aspectMode = options?.aspectMode || 'free';
+  let targetAspect = null;
+
+  if (Object.prototype.hasOwnProperty.call(SCAN_ASPECT_RATIOS, aspectMode)) {
+    targetAspect = SCAN_ASPECT_RATIOS[aspectMode];
+  } else if (
+    aspectMode === 'auto' &&
+    Number.isFinite(options?.imageWidth) &&
+    Number.isFinite(options?.imageHeight) &&
+    options.imageWidth > 0 &&
+    options.imageHeight > 0
+  ) {
+    targetAspect = estimateProjectiveAspectRatio(
+      [tl, tr, br, bl],
+      options.imageWidth,
+      options.imageHeight
+    );
+  }
+
+  let rawWidth = w2d;
+  let rawHeight = h2d;
+
+  if (Number.isFinite(targetAspect) && targetAspect > 0) {
+    // Çözünürlüğü korumak için perspektiften daha az kısalan ekseni baz al, sıkışmış ekseni uzat
+    if (w2d >= h2d * targetAspect) {
+      rawWidth = w2d;
+      rawHeight = Math.max(64, Math.round(w2d / targetAspect));
+    } else {
+      rawHeight = h2d;
+      rawWidth = Math.max(64, Math.round(h2d * targetAspect));
+    }
+  }
 
   const safe = computeSafeDimensions(rawWidth, rawHeight, maxEdge);
   return {
@@ -247,9 +399,48 @@ export function denormalizeCorners(normCorners, width, height) {
   }));
 }
 
-export function clampCorner(point, width, height) {
+/**
+ * Fotoğrafta kesilmiş veya çerçeve dışında kalan belge köşelerinin tahmin edilerek
+ * seçilebilmesi için fotoğraf çevresindeki izin verilen taşma (overscan) payını hesaplar.
+ */
+export function computeCornerOverscanPadding(
+  width,
+  height,
+  overscanRatio = DEFAULT_CORNER_OVERSCAN_RATIO
+) {
+  const ratio = Math.max(0, Math.min(0.5, Number(overscanRatio) || 0));
+  const safeW = Math.max(0, Number(width) || 0);
+  const safeH = Math.max(0, Number(height) || 0);
+  const pad = Math.round(Math.max(safeW, safeH) * ratio);
+  return { padX: pad, padY: pad };
+}
+
+export function isCornerOutsideBounds(point, width, height) {
+  if (!point) return false;
+  const x = Number(point.x) || 0;
+  const y = Number(point.y) || 0;
+  return x < 0 || x > width || y < 0 || y > height;
+}
+
+export function clampCorner(point, width, height, overscan = 0) {
+  let padX = 0;
+  let padY = 0;
+  if (typeof overscan === 'number') {
+    const ratio = Math.max(0, Math.min(0.5, overscan));
+    padX = width * ratio;
+    padY = height * ratio;
+  } else if (overscan && typeof overscan === 'object') {
+    padX = Math.max(0, Number(overscan.padX) || 0);
+    padY = Math.max(0, Number(overscan.padY) || 0);
+  }
+
+  const minX = padX > 0 ? -padX : 0;
+  const minY = padY > 0 ? -padY : 0;
+  const clampedX = Math.max(minX, Math.min(width + padX, Number(point.x) || 0));
+  const clampedY = Math.max(minY, Math.min(height + padY, Number(point.y) || 0));
+
   return {
-    x: Math.max(0, Math.min(width, Number(point.x) || 0)),
-    y: Math.max(0, Math.min(height, Number(point.y) || 0)),
+    x: clampedX === 0 ? 0 : clampedX,
+    y: clampedY === 0 ? 0 : clampedY,
   };
 }

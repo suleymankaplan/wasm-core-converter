@@ -39,6 +39,33 @@ const ENHANCE_MODE_OPTIONS = [
   },
 ];
 
+const ASPECT_MODE_OPTIONS = [
+  {
+    value: 'auto',
+    label: 'Otomatik — 3B Perspektif Oranı (Zhang & He)',
+  },
+  {
+    value: 'a4_portrait',
+    label: 'A4 / A5 Dikey (1 : 1,414)',
+  },
+  {
+    value: 'a4_landscape',
+    label: 'A4 / A5 Yatay (1,414 : 1)',
+  },
+  {
+    value: 'id_card',
+    label: 'Kimlik / Kart (1,586 : 1)',
+  },
+  {
+    value: 'square',
+    label: 'Kare (1 : 1)',
+  },
+  {
+    value: 'free',
+    label: 'Serbest (2B Köşe Uzunlukları)',
+  },
+];
+
 function DocumentStudio() {
   const [sourceFile, setSourceFile] = useState(null);
   const [preparedDoc, setPreparedDoc] = useState(null); // { rgba, width, height, originalWidth, originalHeight, wasDownscaled, rotationDeg, previewUrl }
@@ -51,6 +78,7 @@ function DocumentStudio() {
   const [engineProgress, setEngineProgress] = useState(0);
 
   const [enhanceMode, setEnhanceMode] = useState('scan_color');
+  const [aspectMode, setAspectMode] = useState('auto');
   const [safetyShrink, setSafetyShrink] = useState(true);
   const [outputFormat, setOutputFormat] = useState('pdf');
   const [pdfPageSize, setPdfPageSize] = useState('a4');
@@ -320,6 +348,7 @@ function DocumentStudio() {
           corners,
           {
             enhanceMode,
+            aspectMode,
             safetyShrink,
             outputFormat,
             pdfPageSize,
@@ -691,6 +720,25 @@ function DocumentStudio() {
                     disabled={isBusy}
                   >
                     {ENHANCE_MODE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="option-row">
+                  <label htmlFor="scan-aspect-mode" className="option-label">
+                    Belge En-Boy Oranı
+                  </label>
+                  <select
+                    id="scan-aspect-mode"
+                    className="option-select studio-select-wide"
+                    value={aspectMode}
+                    onChange={(e) => setAspectMode(e.target.value)}
+                    disabled={isBusy}
+                  >
+                    {ASPECT_MODE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
                       </option>

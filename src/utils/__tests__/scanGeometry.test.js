@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_CORNER_OVERSCAN_RATIO,
+  SCAN_ASPECT_RATIOS,
   applySafetyShrink,
   clampCorner,
+  computeCornerOverscanPadding,
   computePolygonArea,
   computeSafeDimensions,
   computeWarpedDimensions,
   createDefaultQuad,
   denormalizeCorners,
+  estimateProjectiveAspectRatio,
   isConvexQuad,
+  isCornerOutsideBounds,
   normalizeCorners,
   orderQuadCorners,
   validateDocumentQuad,
@@ -107,5 +112,110 @@ describe('scanGeometry utilities', () => {
     expect(denorm[2].y).toBeCloseTo(760, 5);
 
     expect(clampCorner({ x: -20, y: 9999 }, 600, 800)).toEqual({ x: 0, y: 800 });
+  });
+
+  it('supports overscan clamping and detects out-of-bounds extrapolated corners', () => {
+    const pad = computeCornerOverscanPadding(768, 1024, DEFAULT_CORNER_OVERSCAN_RATIO);
+    expect(pad.padX).toBe(Math.round(1024 * DEFAULT_CORNER_OVERSCAN_RATIO));
+    expect(pad.padY).toBe(pad.padX);
+
+    // İzin verilen taşma sınırı içindeki fotoğraf dışı köşeler korunmalı
+    const nearOutside = clampCorner({ x: 820, y: -30 }, 768, 1024, pad);
+    expect(nearOutside).toEqual({ x: 820, y: -30 });
+    expect(isCornerOutsideBounds(nearOutside, 768, 1024)).toBe(true);
+    expect(isCornerOutsideBounds({ x: 100, y: 100 }, 768, 1024)).toBe(false);
+
+    // Aşırı uzak koordinatlar overscan sınırına kırpılmalı
+    const farOutside = clampCorner({ x: -9999, y: 9999 }, 768, 1024, pad);
+    expect(farOutside).toEqual({ x: -pad.padX, y: 1024 + pad.padY });
+
+    // Sayısal oran parametresiyle de çalışmalı
+    expect(clampCorner({ x: -50, y: 900 }, 600, 800, 0.2)).toEqual({ x: -50, y: 900 });
+    expect(clampCorner({ x: -500, y: 2000 }, 600, 800, 0.2)).toEqual({ x: -120, y: 960 });
+  });
+
+  it('recovers true 3D portrait aspect ratio on steeply pitched documents (Zhang & He)', () => {
+    // 900x1200 görüntüde ~55-60 derece eğik (dikey kısalmalı) spiral defter köşeleri
+    const steepQuad = [
+      { x: 194, y: 185 },
+      { x: 626, y: 180 },
+      { x: 860, y: 580 },
+      { x: 52, y: 624 },
+    ];
+
+    const estAspect = estimateProjectiveAspectRatio(steepQuad, 900, 1200);
+    expect(estAspect).not.toBeNull();
+    // Gerçek A5/A4 dikey defter oranı ~0.707; 2B oran ~1.75 yerine dikey (< 0.85) dönmeli
+    expect(estAspect).toBeGreaterThan(0.6);
+    expect(estAspect).toBeLessThan(0.82);
+
+    const dimsFree = computeWarpedDimensions(steepQuad, 2400, {
+      imageWidth: 900,
+      imageHeight: 1200,
+      aspectMode: 'free',
+    });
+    const dimsAuto = computeWarpedDimensions(steepQuad, 2400, {
+      imageWidth: 900,
+      imageHeight: 1200,
+      aspectMode: 'auto',
+    });
+
+    // 2B mod basık yatay kalırken, otomatik 3B mod dikey belgeye uzatmalı
+    expect(dimsFree.width).toBeGreaterThan(dimsFree.height);
+    expect(dimsAuto.height).toBeGreaterThan(dimsAuto.width);
+    expect(dimsAuto.width).toBe(dimsFree.width);
+
+    // Sabit ön ayar oranları tam uyumlu olmalı
+    const dimsA4 = computeWarpedDimensions(steepQuad, 2400, {
+      imageWidth: 900,
+      imageHeight: 1200,
+      aspectMode: 'a4_portrait',
+    });
+    expect(dimsA4.width / dimsA4.height).toBeCloseTo(SCAN_ASPECT_RATIOS.a4_portrait, 2);
+
+    const dimsId = computeWarpedDimensions(steepQuad, 2400, {
+      imageWidth: 900,
+      imageHeight: 1200,
+      aspectMode: 'id_card',
+    });
+    expect(dimsId.width / dimsId.height).toBeCloseTo(SCAN_ASPECT_RATIOS.id_card, 2);
+
+    // Tepeden (perspektifsiz) çekilmiş dikdörtgen doğal oranını korumalı
+    const flatRect = [
+      { x: 150, y: 100 },
+      { x: 750, y: 100 },
+      { x: 750, y: 900 },
+      { x: 150, y: 900 },
+    ];
+    const flatAspect = estimateProjectiveAspectRatio(flatRect, 900, 1000);
+    expect(flatAspect).toBeCloseTo(600 / 800, 2);
+  });
+
+  it('solves focal length directly in 2-point perspective (pitch + yaw)', () => {
+    // Gerçek 3B dikdörtgeni (W=210, H=297 -> ratio=0.7071) kamera matrisiyle (f=1000) projekte et
+    const imgW = 1000;
+    const imgH = 1200;
+    const f = 1000;
+    const pitch = (35 * Math.PI) / 180;
+    const yaw = (28 * Math.PI) / 180;
+
+    const project = (X, Y) => {
+      // Önce X etrafında pitch, sonra Y etrafında yaw
+      const y1 = Y * Math.cos(pitch);
+      const z1 = Y * Math.sin(pitch);
+      const x2 = X * Math.cos(yaw) + z1 * Math.sin(yaw);
+      const z2 = -X * Math.sin(yaw) + z1 * Math.cos(yaw) + 600;
+      return { x: imgW / 2 + (f * x2) / z2, y: imgH / 2 + (f * y1) / z2 };
+    };
+
+    const projectedQuad = [
+      project(-105, -148.5),
+      project(105, -148.5),
+      project(105, 148.5),
+      project(-105, 148.5),
+    ];
+
+    const recovered = estimateProjectiveAspectRatio(projectedQuad, imgW, imgH);
+    expect(recovered).toBeCloseTo(210 / 297, 2);
   });
 });

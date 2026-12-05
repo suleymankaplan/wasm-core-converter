@@ -389,6 +389,7 @@ export function warpAndEnhanceCv(cv, { rgba, width, height }, corners, options =
   }
 
   const mode = options.enhanceMode || 'scan_color'; // 'scan_color' | 'scan_bw' | 'warp_only'
+  const aspectMode = options.aspectMode || 'auto';
   const shrinkRatio =
     options.safetyShrink === false
       ? 0
@@ -401,7 +402,11 @@ export function warpAndEnhanceCv(cv, { rgba, width, height }, corners, options =
   try {
     const ordered = orderQuadCorners(corners);
     const activeCorners = shrinkRatio > 0 ? applySafetyShrink(ordered, shrinkRatio) : ordered;
-    const { width: dstW, height: dstH } = computeWarpedDimensions(activeCorners, maxEdge);
+    const { width: dstW, height: dstH } = computeWarpedDimensions(activeCorners, maxEdge, {
+      imageWidth: width,
+      imageHeight: height,
+      aspectMode,
+    });
 
     const srcRgba = tracker.track(new cv.Mat(height, width, cv.CV_8UC4));
     srcRgba.data.set(rgba);

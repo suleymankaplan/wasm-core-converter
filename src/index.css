@@ -88,7 +88,8 @@ body {
   padding: 0 16px 32px;
 }
 
-.converter-route-pane.is-hidden {
+.converter-route-pane.is-hidden,
+.studio-route-pane.is-hidden {
   display: none;
 }
 

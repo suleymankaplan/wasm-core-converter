@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatBytes, isImageFile } from '../utils/formats';
+import { formatBytes, isImageFile, isPdfFile } from '../utils/formats';
 import { deliverConvertedBlob } from '../utils/download';
 import { addHistoryEntry, isHistoryEnabled } from '../utils/historyStore';
 import { compareMetadataReports, inspectFileMetadata } from '../utils/metadataInspector';
@@ -13,8 +13,18 @@ import {
   prepareDocumentImage,
   scanAndExportDocument,
 } from '../engines/scanEngine';
+import {
+  cancelOcr,
+  isOcrEngineLoaded,
+  recognizeImageOcr,
+  recognizePdfOcr,
+} from '../engines/ocrEngine';
+import { detectPiiInOcrResult } from '../engines/piiDetector';
+import { redactImageDocument, redactPdfDocument } from '../engines/redactionEngine';
 import CornerEditor from '../components/CornerEditor';
 import { InputMetadataAudit, OutputVerificationPanel } from '../components/MetadataAuditPanel';
+import OcrPanel from '../components/OcrPanel';
+import RedactionPanel from '../components/RedactionPanel';
 import '../components/Converter.css';
 import './DocumentStudio.css';
 
@@ -88,13 +98,40 @@ function DocumentStudio() {
   const [errorMsg, setErrorMsg] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
-  const [scanResult, setScanResult] = useState(null); // { blob, url, previewUrl, fileName, mimeType, size, width, height, mode, outputAudit, auditDiff, telemetry }
+  const [scanResult, setScanResult] = useState(null); // { blob, previewImageBlob, url, previewUrl, fileName, mimeType, size, width, height, mode, outputAudit, auditDiff, telemetry }
   const [compareTab, setCompareTab] = useState('after'); // 'after' | 'split' | 'before'
+
+  // Faz 3: İstemci taraflı Wasm SIMD OCR & Hibrit PDF durumu
+  const [ocrLang, setOcrLang] = useState('tur');
+  const [ocrTarget, setOcrTarget] = useState('scanned'); // 'scanned' | 'original'
+  const [forcePdfOcr, setForcePdfOcr] = useState(false);
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [ocrProgress, setOcrProgress] = useState(null);
+  const [ocrResult, setOcrResult] = useState(null);
+  const [ocrResultSource, setOcrResultSource] = useState(''); // 'scanned' | 'original' | 'pdf'
+  const [ocrPdfPreviewUrl, setOcrPdfPreviewUrl] = useState('');
+  const [ocrTelemetry, setOcrTelemetry] = useState(null);
+  const [ocrError, setOcrError] = useState('');
+
+  // Faz 4: Otomatik PII tespiti ve kalıcı redaksiyon durumu
+  const [piiFindings, setPiiFindings] = useState([]);
+  const [includeContextualPii, setIncludeContextualPii] = useState(true);
+  const [redactionStyle, setRedactionStyle] = useState('black');
+  const [redactionFormat, setRedactionFormat] = useState('pdf');
+  const [redactionBusy, setRedactionBusy] = useState(false);
+  const [redactionProgress, setRedactionProgress] = useState(0);
+  const [redactionError, setRedactionError] = useState('');
+  const [redactionResult, setRedactionResult] = useState(null);
 
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const redactionSectionRef = useRef(null);
   const abortRef = useRef(null);
+  const ocrAbortRef = useRef(null);
+  const redactionAbortRef = useRef(null);
   const sessionTokenRef = useRef(0);
+
+  const isPdfDoc = Boolean(sourceFile && isPdfFile(sourceFile));
 
   const revokeUrl = (url) => {
     if (url) {
@@ -110,6 +147,8 @@ function DocumentStudio() {
     return () => {
       sessionTokenRef.current += 1;
       abortRef.current?.abort();
+      ocrAbortRef.current?.abort();
+      redactionAbortRef.current?.abort();
     };
   }, []);
 
@@ -118,6 +157,21 @@ function DocumentStudio() {
       revokeUrl(preparedDoc?.previewUrl);
     };
   }, [preparedDoc]);
+
+  useEffect(() => {
+    return () => {
+      revokeUrl(ocrPdfPreviewUrl);
+    };
+  }, [ocrPdfPreviewUrl]);
+
+  useEffect(() => {
+    return () => {
+      revokeUrl(redactionResult?.url);
+      if (redactionResult?.previewUrl && redactionResult.previewUrl !== redactionResult.url) {
+        revokeUrl(redactionResult.previewUrl);
+      }
+    };
+  }, [redactionResult]);
 
   useEffect(() => {
     return () => {
@@ -147,17 +201,22 @@ function DocumentStudio() {
     }
   }, []);
 
-  const processSelectedImage = useCallback(
+  const processSelectedFile = useCallback(
     async (selectedFile, rotationDeg = 0, { reuseAudit = false } = {}) => {
       if (!selectedFile) return;
-      if (!isImageFile(selectedFile)) {
+
+      const isPdf = isPdfFile(selectedFile);
+      const isImg = isImageFile(selectedFile);
+      if (!isPdf && !isImg) {
         setErrorMsg(
-          `"${selectedFile.name}" bir görsel dosyası değil. Akıllı tarama için JPG, PNG, WebP veya HEIC fotoğraf seçin.`
+          `"${selectedFile.name}" desteklenmiyor. Akıllı tarama ve OCR için JPG, PNG, WebP, HEIC görsel veya PDF belgesi seçebilirsiniz.`
         );
         return;
       }
 
       abortRef.current?.abort();
+      ocrAbortRef.current?.abort();
+      redactionAbortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       const token = ++sessionTokenRef.current;
@@ -165,8 +224,19 @@ function DocumentStudio() {
       setErrorMsg('');
       setScanResult(null);
       setDetectionMeta(null);
+      setOcrResult(null);
+      setOcrResultSource('');
+      setOcrPdfPreviewUrl('');
+      setOcrTelemetry(null);
+      setOcrError('');
+      setOcrProgress(null);
+      setOcrBusy(false);
+      setPiiFindings([]);
+      setRedactionResult(null);
+      setRedactionError('');
+      setRedactionBusy(false);
+      setRedactionProgress(0);
       setSourceFile(selectedFile);
-      setBusyStage('preparing');
 
       if (!reuseAudit) {
         setInputAudit({ loading: true, report: null });
@@ -182,6 +252,15 @@ function DocumentStudio() {
             }
           });
       }
+
+      if (isPdf) {
+        setPreparedDoc(null);
+        setCorners(null);
+        setBusyStage('');
+        return;
+      }
+
+      setBusyStage('preparing');
 
       try {
         const prepared = await prepareDocumentImage(
@@ -277,20 +356,45 @@ function DocumentStudio() {
   const handleRotate90 = () => {
     if (!sourceFile || !preparedDoc || busyStage) return;
     const nextRot = (preparedDoc.rotationDeg + 90) % 360;
-    processSelectedImage(sourceFile, nextRot, { reuseAudit: true });
+    processSelectedFile(sourceFile, nextRot, { reuseAudit: true });
   };
 
   const handleCancel = () => {
     abortRef.current?.abort();
     cancelScan();
+    if (busyStage === 'pipeline_scan' || busyStage === 'pipeline_ocr') {
+      ocrAbortRef.current?.abort();
+      cancelOcr();
+      setOcrBusy(false);
+      setOcrProgress(null);
+    }
     setEngineReady(false);
     setEngineLoading(false);
     setBusyStage('');
   };
 
+  const handleCancelOcr = () => {
+    ocrAbortRef.current?.abort();
+    cancelOcr();
+    setOcrBusy(false);
+    setOcrProgress(null);
+  };
+
+  const handleCancelRedaction = () => {
+    redactionAbortRef.current?.abort();
+    setRedactionBusy(false);
+    setRedactionProgress(0);
+  };
+
   const handleReset = () => {
     if (busyStage) {
       handleCancel();
+    }
+    if (ocrBusy) {
+      handleCancelOcr();
+    }
+    if (redactionBusy) {
+      handleCancelRedaction();
     }
     sessionTokenRef.current += 1;
     setSourceFile(null);
@@ -299,12 +403,22 @@ function DocumentStudio() {
     setDetectionMeta(null);
     setInputAudit({ loading: false, report: null });
     setScanResult(null);
+    setOcrResult(null);
+    setOcrResultSource('');
+    setOcrPdfPreviewUrl('');
+    setOcrTelemetry(null);
+    setOcrError('');
+    setOcrProgress(null);
+    setPiiFindings([]);
+    setRedactionResult(null);
+    setRedactionError('');
+    setRedactionProgress(0);
     setErrorMsg('');
     setCompareTab('after');
   };
 
   const handleRunScan = async () => {
-    if (!sourceFile || !preparedDoc || !corners || busyStage) return;
+    if (!sourceFile || !preparedDoc || !corners || busyStage || ocrBusy || redactionBusy) return;
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -398,6 +512,7 @@ function DocumentStudio() {
 
       setScanResult({
         blob: exported.blob,
+        previewImageBlob: exported.previewImageBlob,
         url: downloadUrl,
         previewUrl: previewImgUrl,
         fileName: exported.outputFileName,
@@ -410,6 +525,7 @@ function DocumentStudio() {
         auditDiff,
         telemetry: telemetryRecord,
       });
+      setOcrTarget('scanned');
       setCompareTab('after');
 
       if (isHistoryEnabled()) {
@@ -441,6 +557,538 @@ function DocumentStudio() {
     }
   };
 
+  const handleRunFullPipeline = async () => {
+    if (!sourceFile || !preparedDoc || !corners || busyStage || ocrBusy || redactionBusy) return;
+
+    abortRef.current?.abort();
+    ocrAbortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    ocrAbortRef.current = controller;
+    const token = sessionTokenRef.current;
+
+    setBusyStage('pipeline_scan');
+    setErrorMsg('');
+    setOcrError('');
+    setRedactionError('');
+    setScanResult(null);
+    setOcrResult(null);
+    setOcrResultSource('');
+    setOcrTelemetry(null);
+    setOcrPdfPreviewUrl('');
+    setPiiFindings([]);
+    setRedactionResult(null);
+
+    const telemetry = createPipelineTelemetry({
+      operation: 'full_pipeline',
+      engine: 'opencv+ocr+pii',
+      mode: `${enhanceMode}+${ocrLang}+${includeContextualPii ? 'hybrid_pii' : 'det_pii'}`,
+      sourceFormat: (sourceFile.name.split('.').pop() || 'img').toLowerCase(),
+      targetFormat: outputFormat,
+      inputSize: sourceFile.size,
+      fileName: sourceFile.name,
+    });
+
+    let exported = null;
+    let outputAudit = null;
+    let auditDiff = null;
+
+    try {
+      let beforeReport = inputAudit.report;
+      if (!beforeReport) {
+        beforeReport = await telemetry.measureStage('inspect_input', () =>
+          inspectFileMetadata(sourceFile)
+        );
+      }
+
+      if (!isScanEngineLoaded()) {
+        await telemetry.measureStage('load_opencv', () => loadEngineIfNeeded(controller.signal));
+      }
+
+      exported = await telemetry.measureStage('warp_enhance', () =>
+        scanAndExportDocument(
+          {
+            rgba: preparedDoc.rgba,
+            width: preparedDoc.width,
+            height: preparedDoc.height,
+            fileName: sourceFile.name,
+          },
+          corners,
+          {
+            enhanceMode,
+            aspectMode,
+            safetyShrink,
+            outputFormat,
+            pdfPageSize,
+            quality: quality / 100,
+          },
+          { signal: controller.signal }
+        )
+      );
+
+      if (controller.signal.aborted || sessionTokenRef.current !== token) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+
+      try {
+        outputAudit = await telemetry.measureStage('verify_output', () =>
+          inspectFileMetadata(exported.blob, {
+            fileName: exported.outputFileName,
+            mimeType: exported.mimeType,
+          })
+        );
+        if (beforeReport?.supported && outputAudit?.supported) {
+          auditDiff = compareMetadataReports(beforeReport, outputAudit);
+          telemetry.setMetadataDiff(auditDiff);
+        }
+      } catch {
+        // yoksay
+      }
+
+      if (controller.signal.aborted || sessionTokenRef.current !== token) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+
+      setBusyStage('pipeline_ocr');
+      setOcrBusy(true);
+      setOcrProgress({
+        status: 'starting',
+        statusLabel: isOcrEngineLoaded(ocrLang)
+          ? 'Taranmış belge üzerinde OCR başlatılıyor...'
+          : 'Yerel Tesseract.wasm motoru yükleniyor...',
+        progress: 0,
+      });
+
+      const ocrOutput = await telemetry.measureStage('ocr_extract', () =>
+        recognizeImageOcr(
+          exported.previewImageBlob,
+          { lang: ocrLang },
+          { onProgress: setOcrProgress, signal: controller.signal }
+        )
+      );
+
+      if (controller.signal.aborted || sessionTokenRef.current !== token) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+
+      const detectedPii = await telemetry.measureStage('pii_detect', () =>
+        detectPiiInOcrResult(ocrOutput, {
+          includeContextual: includeContextualPii,
+        })
+      );
+
+      const telemetryRecord = telemetry.finalize({
+        outputSize: exported.blob.size,
+        status: 'success',
+        extra: {
+          detectionMethod: detectionMeta?.method || null,
+          detectionDurationMs: detectionMeta?.durationMs || null,
+          outputDimensions: `${exported.width}x${exported.height}`,
+          ocrLanguage: ocrOutput.language,
+          ocrSource: ocrOutput.sourceSummary,
+          totalWords: ocrOutput.totalWords,
+          averageConfidence: ocrOutput.averageConfidence,
+          piiFindingCount: detectedPii.findings.length,
+        },
+      });
+
+      const downloadUrl = URL.createObjectURL(exported.blob);
+      const previewImgUrl =
+        exported.mimeType === 'application/pdf'
+          ? URL.createObjectURL(exported.previewImageBlob)
+          : downloadUrl;
+
+      setScanResult({
+        blob: exported.blob,
+        previewImageBlob: exported.previewImageBlob,
+        url: downloadUrl,
+        previewUrl: previewImgUrl,
+        fileName: exported.outputFileName,
+        mimeType: exported.mimeType,
+        size: exported.blob.size,
+        width: exported.width,
+        height: exported.height,
+        mode: exported.mode,
+        outputAudit,
+        auditDiff,
+        telemetry: telemetryRecord,
+      });
+      setOcrTarget('scanned');
+      setCompareTab('after');
+      setOcrResult(ocrOutput);
+      setOcrResultSource('scanned');
+      setOcrTelemetry(telemetryRecord);
+      setPiiFindings(detectedPii.findings);
+
+      if (isHistoryEnabled()) {
+        try {
+          await addHistoryEntry({
+            fileName: sourceFile.name,
+            sourceFormat: (sourceFile.name.split('.').pop() || 'img').toLowerCase(),
+            targetFormat: `${outputFormat} + ocr(${ocrLang}) + pii`,
+            inputSize: sourceFile.size,
+            outputSize: exported.blob.size,
+            engine: 'opencv+ocr+pii',
+          });
+        } catch {
+          // yoksay
+        }
+      }
+
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(() => {
+          redactionSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+      const failedRecord = telemetry.finalize({
+        outputSize: exported?.blob?.size || 0,
+        status: 'error',
+      });
+      console.error('Bütünleşik belge işleme hatası:', err);
+
+      if (exported && sessionTokenRef.current === token) {
+        const downloadUrl = URL.createObjectURL(exported.blob);
+        const previewImgUrl =
+          exported.mimeType === 'application/pdf'
+            ? URL.createObjectURL(exported.previewImageBlob)
+            : downloadUrl;
+        setScanResult({
+          blob: exported.blob,
+          previewImageBlob: exported.previewImageBlob,
+          url: downloadUrl,
+          previewUrl: previewImgUrl,
+          fileName: exported.outputFileName,
+          mimeType: exported.mimeType,
+          size: exported.blob.size,
+          width: exported.width,
+          height: exported.height,
+          mode: exported.mode,
+          outputAudit,
+          auditDiff,
+          telemetry: failedRecord,
+        });
+        setOcrTarget('scanned');
+        setCompareTab('after');
+        setOcrError(
+          err?.message ||
+            'Tarama tamamlandı ancak OCR aşaması başarısız oldu. Çevrimdışı OCR paketini kontrol edin.'
+        );
+      } else {
+        setErrorMsg(
+          err?.message || 'Bütünleşik tarama, OCR ve PII boru hattı sırasında hata oluştu.'
+        );
+      }
+    } finally {
+      if (sessionTokenRef.current === token) {
+        setBusyStage('');
+        setOcrBusy(false);
+      }
+    }
+  };
+
+  const handleRunOcr = async () => {
+    if (!sourceFile || ocrBusy) return;
+
+    ocrAbortRef.current?.abort();
+    const controller = new AbortController();
+    ocrAbortRef.current = controller;
+    const token = sessionTokenRef.current;
+
+    const useScanned = !isPdfDoc && Boolean(scanResult?.previewImageBlob) && ocrTarget === 'scanned';
+    const targetKind = isPdfDoc ? 'pdf' : useScanned ? 'scanned' : 'original';
+
+    setOcrBusy(true);
+    setOcrError('');
+    setOcrResult(null);
+    setOcrTelemetry(null);
+    setOcrPdfPreviewUrl('');
+    setOcrProgress({
+      status: 'starting',
+      statusLabel: isOcrEngineLoaded(ocrLang)
+        ? 'OCR başlatılıyor...'
+        : 'Yerel Tesseract.wasm motoru yükleniyor...',
+      progress: 0,
+    });
+
+    const telemetry = createPipelineTelemetry({
+      operation: 'ocr_extract',
+      engine: 'ocr',
+      mode: `${ocrLang}${isPdfDoc ? (forcePdfOcr ? ':pdf_forced_ocr' : ':pdf_hybrid') : `:${targetKind}`}`,
+      sourceFormat: (sourceFile.name.split('.').pop() || 'doc').toLowerCase(),
+      targetFormat: 'txt',
+      inputSize: useScanned ? scanResult.previewImageBlob.size : sourceFile.size,
+      fileName: sourceFile.name,
+    });
+
+    try {
+      const result = await telemetry.measureStage('ocr_extract', async () => {
+        if (isPdfDoc) {
+          return recognizePdfOcr(
+            sourceFile,
+            { lang: ocrLang, forceOcr: forcePdfOcr, pdfScale: 2.0 },
+            { onProgress: setOcrProgress, signal: controller.signal }
+          );
+        }
+
+        const inputSource = useScanned
+          ? scanResult.previewImageBlob
+          : preparedDoc
+            ? { rgba: preparedDoc.rgba, width: preparedDoc.width, height: preparedDoc.height }
+            : sourceFile;
+
+        return recognizeImageOcr(
+          inputSource,
+          { lang: ocrLang },
+          { onProgress: setOcrProgress, signal: controller.signal }
+        );
+      });
+
+      if (controller.signal.aborted || sessionTokenRef.current !== token) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+
+      const textByteLength = new TextEncoder().encode(result.fullText || '').byteLength;
+      const telemetryRecord = telemetry.finalize({
+        outputSize: textByteLength,
+        status: 'success',
+        extra: {
+          ocrLanguage: result.language,
+          ocrSource: result.sourceSummary,
+          totalPages: result.totalPages,
+          totalWords: result.totalWords,
+          averageConfidence: result.averageConfidence,
+        },
+      });
+
+      if (result.firstPagePreviewBlob) {
+        setOcrPdfPreviewUrl(URL.createObjectURL(result.firstPagePreviewBlob));
+      }
+
+      setOcrResult(result);
+      setOcrResultSource(targetKind);
+      setOcrTelemetry(telemetryRecord);
+
+      // OCR tamamlandığında otomatik olarak yerel PII tespiti çalıştır
+      const detectedPii = detectPiiInOcrResult(result, {
+        includeContextual: includeContextualPii,
+      });
+      setPiiFindings(detectedPii.findings);
+      setRedactionResult(null);
+      setRedactionError('');
+
+      if (isHistoryEnabled()) {
+        try {
+          await addHistoryEntry({
+            fileName: sourceFile.name,
+            sourceFormat: (sourceFile.name.split('.').pop() || 'doc').toLowerCase(),
+            targetFormat: `ocr (${ocrLang})`,
+            inputSize: sourceFile.size,
+            outputSize: textByteLength,
+            engine: 'ocr',
+          });
+        } catch {
+          // yoksay
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+      telemetry.finalize({ outputSize: 0, status: 'error' });
+      console.error('Wasm OCR hatası:', err);
+      setOcrError(err?.message || 'OCR işlemi sırasında beklenmeyen bir hata oluştu.');
+    } finally {
+      if (sessionTokenRef.current === token) {
+        setOcrBusy(false);
+      }
+    }
+  };
+
+  const handleToggleContextualPii = (nextEnabled) => {
+    setIncludeContextualPii(nextEnabled);
+    if (!ocrResult) return;
+    const redetected = detectPiiInOcrResult(ocrResult, { includeContextual: nextEnabled });
+    setPiiFindings((prev) => {
+      const manualItems = prev.filter((item) => item.manual);
+      return [...redetected.findings, ...manualItems];
+    });
+    setRedactionResult(null);
+  };
+
+  const handleApplyRedaction = async () => {
+    if (!sourceFile || !ocrResult || redactionBusy) return;
+
+    redactionAbortRef.current?.abort();
+    const controller = new AbortController();
+    redactionAbortRef.current = controller;
+    const token = sessionTokenRef.current;
+
+    setRedactionBusy(true);
+    setRedactionProgress(0);
+    setRedactionError('');
+    setRedactionResult(null);
+
+    const effectiveFormat = isPdfDoc ? 'pdf' : redactionFormat;
+    const telemetry = createPipelineTelemetry({
+      operation: 'pii_redact',
+      engine: 'redaction',
+      mode: `${redactionStyle}:${includeContextualPii ? 'hybrid' : 'deterministic'}`,
+      sourceFormat: (sourceFile.name.split('.').pop() || 'doc').toLowerCase(),
+      targetFormat: effectiveFormat,
+      inputSize: sourceFile.size,
+      fileName: sourceFile.name,
+    });
+
+    try {
+      let beforeReport = inputAudit.report;
+      if (!beforeReport) {
+        beforeReport = await telemetry.measureStage('inspect_input', () =>
+          inspectFileMetadata(sourceFile)
+        );
+      }
+
+      const exported = await telemetry.measureStage('redact_export', async () => {
+        if (isPdfDoc) {
+          return redactPdfDocument(
+            sourceFile,
+            ocrResult.pages,
+            piiFindings,
+            {
+              style: redactionStyle,
+              pdfScale: 2.0,
+              quality: quality / 100,
+            },
+            { onProgress: setRedactionProgress, signal: controller.signal }
+          );
+        }
+
+        const useScanned =
+          ocrResultSource === 'scanned' && Boolean(scanResult?.previewImageBlob);
+        const targetImage = useScanned
+          ? scanResult.previewImageBlob
+          : preparedDoc
+            ? { rgba: preparedDoc.rgba, width: preparedDoc.width, height: preparedDoc.height }
+            : sourceFile;
+        const ocrPage1 = ocrResult.pages?.[0];
+
+        return redactImageDocument(
+          targetImage,
+          piiFindings,
+          {
+            sourceWidth: ocrPage1?.width || 0,
+            sourceHeight: ocrPage1?.height || 0,
+            fileName: sourceFile.name,
+            style: redactionStyle,
+            outputFormat: effectiveFormat,
+            quality: quality / 100,
+            pdfPageSize,
+          },
+          { onProgress: setRedactionProgress, signal: controller.signal }
+        );
+      });
+
+      if (controller.signal.aborted || sessionTokenRef.current !== token) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+
+      let outputAudit = null;
+      let auditDiff = null;
+      try {
+        outputAudit = await telemetry.measureStage('verify_output', () =>
+          inspectFileMetadata(exported.blob, {
+            fileName: exported.outputFileName,
+            mimeType: exported.mimeType,
+          })
+        );
+        if (beforeReport?.supported && outputAudit?.supported) {
+          auditDiff = compareMetadataReports(beforeReport, outputAudit);
+          telemetry.setMetadataDiff(auditDiff);
+        }
+      } catch {
+        // yoksay
+      }
+
+      const enabledItems = piiFindings.filter((item) => item.enabled !== false);
+      const telemetryRecord = telemetry.finalize({
+        outputSize: exported.blob.size,
+        status: 'success',
+        extra: {
+          redactedBoxCount: exported.redactedBoxCount,
+          redactedFindingCount: enabledItems.length,
+          manualRedactionCount: enabledItems.filter((item) => item.manual).length,
+          redactionStyle,
+        },
+      });
+
+      const downloadUrl = URL.createObjectURL(exported.blob);
+      const previewImgUrl =
+        exported.mimeType === 'application/pdf' && exported.previewImageBlob
+          ? URL.createObjectURL(exported.previewImageBlob)
+          : downloadUrl;
+
+      setRedactionResult({
+        blob: exported.blob,
+        url: downloadUrl,
+        previewUrl: previewImgUrl,
+        fileName: exported.outputFileName,
+        mimeType: exported.mimeType,
+        size: exported.blob.size,
+        pageCount: exported.pageCount,
+        redactedBoxCount: exported.redactedBoxCount,
+        outputAudit,
+        auditDiff,
+        telemetry: telemetryRecord,
+      });
+
+      if (isHistoryEnabled()) {
+        try {
+          await addHistoryEntry({
+            fileName: sourceFile.name,
+            sourceFormat: (sourceFile.name.split('.').pop() || 'doc').toLowerCase(),
+            targetFormat: `${effectiveFormat} (redakte)`,
+            inputSize: sourceFile.size,
+            outputSize: exported.blob.size,
+            engine: 'redaction',
+          });
+        } catch {
+          // yoksay
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
+      telemetry.finalize({ outputSize: 0, status: 'error' });
+      console.error('PII redaksiyon hatası:', err);
+      setRedactionError(err?.message || 'Kalıcı karartma uygulanırken bir hata oluştu.');
+    } finally {
+      if (sessionTokenRef.current === token) {
+        setRedactionBusy(false);
+      }
+    }
+  };
+
+  const handleDownloadRedacted = async () => {
+    if (!redactionResult) return;
+    try {
+      await deliverConvertedBlob(redactionResult.blob, redactionResult.fileName);
+    } catch (err) {
+      setRedactionError(`Redakte dosya indirilemedi: ${err.message}`);
+    }
+  };
+
   const handleDownloadResult = async () => {
     if (!scanResult) return;
     try {
@@ -453,7 +1101,7 @@ function DocumentStudio() {
   const handleFileChange = (e) => {
     const picked = e.target.files?.[0];
     if (picked) {
-      processSelectedImage(picked, 0);
+      processSelectedFile(picked, 0);
     }
     e.target.value = '';
   };
@@ -461,14 +1109,20 @@ function DocumentStudio() {
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
-    if (busyStage) return;
+    if (busyStage || ocrBusy) return;
     const dropped = e.dataTransfer?.files?.[0];
     if (dropped) {
-      processSelectedImage(dropped, 0);
+      processSelectedFile(dropped, 0);
     }
   };
 
   const isBusy = Boolean(busyStage);
+  const ocrPreviewUrl =
+    ocrResultSource === 'pdf'
+      ? ocrPdfPreviewUrl
+      : ocrResultSource === 'scanned'
+        ? scanResult?.previewUrl || ''
+        : preparedDoc?.previewUrl || '';
 
   return (
     <section className="studio-container" aria-labelledby="studio-heading">
@@ -486,29 +1140,39 @@ function DocumentStudio() {
 
       <header className="studio-header">
         <h1 id="studio-heading" className="converter-title">
-          📐 Akıllı Belge Tarama Stüdyosu
+          🛡️ Gizlilik Korumalı Belge İşleme Stüdyosu
         </h1>
         <p className="converter-subtitle">
-          OpenCV.wasm ile tamamen çevrimdışı kenar tespiti, DLT perspektif düzeltme, Retinex gölge
-          normalizasyonu ve üst verisiz PDF/görsel üretimi.
+          OpenCV.wasm ile akıllı tarama, Tesseract.wasm (SIMD) ile çevrimdışı OCR, otomatik PII
+          maskeleme (TCKN/IBAN/tel/e-posta/kişi/adres) ve üst verisiz kalıcı PDF üretimi.
         </p>
 
         <ol className="studio-pipeline-steps" aria-label="Bütünleşik belge işleme boru hattı">
-          <li className="pipeline-step is-active">
-            <span className="pipeline-step-num">1</span>
+          <li className={`pipeline-step ${scanResult || isPdfDoc ? 'is-done' : 'is-active'}`}>
+            <span className="pipeline-step-num">{scanResult || isPdfDoc ? '✓' : '1'}</span>
             <span>Akıllı Tarama (OpenCV.wasm)</span>
           </li>
-          <li className="pipeline-step is-active">
-            <span className="pipeline-step-num">2</span>
+          <li
+            className={`pipeline-step ${
+              scanResult?.auditDiff?.verifiedClean || redactionResult?.auditDiff?.verifiedClean
+                ? 'is-done'
+                : 'is-active'
+            }`}
+          >
+            <span className="pipeline-step-num">
+              {scanResult?.auditDiff?.verifiedClean || redactionResult?.auditDiff?.verifiedClean
+                ? '✓'
+                : '2'}
+            </span>
             <span>Üst Veri Arındırma</span>
           </li>
-          <li className="pipeline-step is-planned">
-            <span className="pipeline-step-num">3</span>
-            <span>Wasm OCR · Faz 3</span>
+          <li className={`pipeline-step ${ocrResult ? 'is-done' : 'is-active'}`}>
+            <span className="pipeline-step-num">{ocrResult ? '✓' : '3'}</span>
+            <span>Wasm SIMD OCR</span>
           </li>
-          <li className="pipeline-step is-planned">
-            <span className="pipeline-step-num">4</span>
-            <span>PII Maskeleme · Faz 4</span>
+          <li className={`pipeline-step ${redactionResult ? 'is-done' : 'is-active'}`}>
+            <span className="pipeline-step-num">{redactionResult ? '✓' : '4'}</span>
+            <span>PII Maskeleme</span>
           </li>
         </ol>
       </header>
@@ -553,7 +1217,7 @@ function DocumentStudio() {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*,.heic,.heif"
+            accept="image/*,.heic,.heif,application/pdf,.pdf"
             className="file-input-hidden"
             onChange={handleFileChange}
             disabled={isBusy}
@@ -572,15 +1236,15 @@ function DocumentStudio() {
             📄
           </div>
           <p className="dropzone-title">
-            {isDragging ? 'Belge fotoğrafını bırakın' : 'Belge fotoğrafı yükleyin veya kamerayla çekin'}
+            {isDragging ? 'Belgeyi buraya bırakın' : 'Belge fotoğrafı veya PDF yükleyin'}
           </p>
           <p className="dropzone-hint">
-            JPG, PNG, WebP, HEIC/HEIF · Eğik, gölgeli veya masada çekilmiş belgeler otomatik
-            doğrultulur ve EXIF/GPS verileri temizlenir.
+            JPG, PNG, WebP, HEIC/HEIF ve PDF · Fotoğraflar OpenCV.wasm ile doğrultulup iyileştirilir;
+            taranmış belgeler ve PDF&apos;ler yerel Tesseract.wasm (SIMD) ile metne dönüştürülür.
           </p>
 
           <div className="studio-upload-actions">
-            <span className="dropzone-cta">Fotoğraf Seç</span>
+            <span className="dropzone-cta">Belge / Fotoğraf Seç</span>
             <button
               type="button"
               className="studio-camera-btn"
@@ -595,8 +1259,8 @@ function DocumentStudio() {
 
           <p className="studio-engine-note">
             {engineReady
-              ? '✅ OpenCV.wasm Web Worker hazır (çevrimdışı bellekte)'
-              : '⚡ OpenCV 4.12 WASM motoru ilk taramada yerel olarak yüklenir ve çevrimdışı önbelleğe alınır.'}
+              ? '✅ OpenCV.wasm hazır · Tesseract.wasm (TR/EN) talep üzerine çevrimdışı yüklenir'
+              : '⚡ OpenCV 4.12 WASM ve Tesseract.wasm SIMD (TR/EN) harici CDN kullanmadan yerel olarak önbelleklenir.'}
           </p>
         </div>
       )}
@@ -616,7 +1280,9 @@ function DocumentStudio() {
                   {preparedDoc.wasDownscaled ? ' (RAM Korumalı)' : ''}
                 </span>
               )}
-              <span className="badge badge-engine">OpenCV.wasm</span>
+              <span className="badge badge-engine">
+                {isPdfDoc ? 'PDF + Tesseract.wasm' : 'OpenCV.wasm + OCR'}
+              </span>
             </div>
           </div>
 
@@ -823,12 +1489,12 @@ function DocumentStudio() {
                 </div>
               </div>
 
-              <div className="action-buttons">
+              <div className="action-buttons studio-action-buttons">
                 <button
                   type="button"
-                  className={`convert-button ${!isBusy && corners ? 'active' : 'disabled'}`}
+                  className={`convert-button ${!isBusy && !ocrBusy && !redactionBusy && corners ? 'active' : 'disabled'}`}
                   onClick={handleRunScan}
-                  disabled={isBusy || !corners}
+                  disabled={isBusy || ocrBusy || redactionBusy || !corners}
                 >
                   {busyStage === 'preparing'
                     ? 'Görsel Hazırlanıyor...'
@@ -837,6 +1503,20 @@ function DocumentStudio() {
                       : busyStage === 'scanning'
                         ? 'Perspektif Düzeltiliyor ve İyileştiriliyor...'
                         : '✨ Belgeyi Tara ve Üst Verisiz Oluştur'}
+                </button>
+
+                <button
+                  type="button"
+                  className={`pipeline-auto-button ${!isBusy && !ocrBusy && !redactionBusy && corners ? 'active' : 'disabled'}`}
+                  onClick={handleRunFullPipeline}
+                  disabled={isBusy || ocrBusy || redactionBusy || !corners}
+                  title="OpenCV.wasm tarama, üst veri doğrulama, Wasm SIMD OCR ve otomatik PII tespitini tek seferde uçtan uca çalıştırır"
+                >
+                  {busyStage === 'pipeline_scan'
+                    ? '1/2 Perspektif Düzeltiliyor (OpenCV.wasm)...'
+                    : busyStage === 'pipeline_ocr'
+                      ? `2/2 OCR & PII Tespiti (${ocrProgress?.progress ?? 0}%)...`
+                      : '⚡ Tek Tıkla: Tara → OCR → PII Tespit Et'}
                 </button>
 
                 {isBusy && (
@@ -943,12 +1623,62 @@ function DocumentStudio() {
               </div>
             </div>
           )}
+
+          {(isPdfDoc || preparedDoc) && (
+            <OcrPanel
+              isPdfMode={isPdfDoc}
+              hasScannedImage={Boolean(scanResult?.previewImageBlob)}
+              ocrLang={ocrLang}
+              onChangeLang={setOcrLang}
+              ocrTarget={ocrTarget}
+              onChangeTarget={setOcrTarget}
+              forcePdfOcr={forcePdfOcr}
+              onChangeForcePdfOcr={setForcePdfOcr}
+              ocrBusy={ocrBusy}
+              ocrProgress={ocrProgress}
+              ocrResult={ocrResult}
+              ocrPreviewUrl={ocrPreviewUrl}
+              ocrTelemetry={ocrTelemetry}
+              ocrError={ocrError}
+              onRunOcr={handleRunOcr}
+              onCancelOcr={handleCancelOcr}
+              sourceFileName={sourceFile.name}
+            />
+          )}
+
+          {ocrResult && (
+            <div ref={redactionSectionRef}>
+              <RedactionPanel
+                isPdfMode={isPdfDoc}
+                ocrResult={ocrResult}
+                previewUrl={ocrPreviewUrl}
+                findings={piiFindings}
+                onChangeFindings={(nextFindings) => {
+                  setPiiFindings(nextFindings);
+                  setRedactionResult(null);
+                }}
+                includeContextual={includeContextualPii}
+                onChangeIncludeContextual={handleToggleContextualPii}
+                redactionStyle={redactionStyle}
+                onChangeStyle={setRedactionStyle}
+                redactionFormat={redactionFormat}
+                onChangeFormat={setRedactionFormat}
+                redactionBusy={redactionBusy}
+                redactionProgress={redactionProgress}
+                redactionError={redactionError}
+                redactionResult={redactionResult}
+                onApplyRedaction={handleApplyRedaction}
+                onCancelRedaction={handleCancelRedaction}
+                onDownloadRedacted={handleDownloadRedacted}
+              />
+            </div>
+          )}
         </div>
       )}
 
       <footer className="converter-footer">
-        🔒 Sıfır Veri Çıkışı (Zero-Upload): OpenCV.wasm görüntü işleme, perspektif düzeltme ve üst
-        veri temizliği tamamen cihazınızın Web Worker belleğinde çalışır.
+        🔒 Sıfır Veri Çıkışı (Zero-Upload): Akıllı tarama, Wasm SIMD OCR, otomatik PII maskeleme
+        ve üst veri temizliği tamamen cihazınızın yerel belleğinde çalışır.
       </footer>
     </section>
   );

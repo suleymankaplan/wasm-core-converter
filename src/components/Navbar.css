@@ -70,6 +70,29 @@
   font-weight: 600;
   white-space: nowrap;
   user-select: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
+}
+
+.offline-ready-badge:hover {
+  border-color: var(--accent);
+}
+
+.offline-ready-badge.is-open {
+  box-shadow: 0 0 0 2px var(--border-info);
+}
+
+.offline-ready-badge.is-partial,
+.offline-ready-badge.is-airplane {
+  background-color: var(--bg-info);
+  border-color: var(--border-info);
+  color: var(--accent);
+}
+
+.offline-ready-badge.is-default {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
 }
 
 .offline-ready-dot {
@@ -78,6 +101,15 @@
   border-radius: 50%;
   background-color: var(--success);
   flex-shrink: 0;
+}
+
+.offline-ready-badge.is-partial .offline-ready-dot,
+.offline-ready-badge.is-airplane .offline-ready-dot {
+  background-color: var(--accent);
+}
+
+.offline-ready-badge.is-default .offline-ready-dot {
+  background-color: var(--text-muted);
 }
 
 .offline-ready-label-compact {

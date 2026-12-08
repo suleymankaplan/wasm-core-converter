@@ -101,6 +101,219 @@
   background-color: var(--bg-subtle);
 }
 
+.pwa-btn-danger {
+  background-color: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.pwa-btn-danger:hover {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+.pwa-btn-sm {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+.pwa-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* --- Modüler Çevrimdışı Paket Yöneticisi Çekmecesi --- */
+.pwa-pack-drawer {
+  max-width: 780px;
+  padding: 16px 18px;
+  gap: 12px;
+}
+
+.pwa-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pwa-drawer-title {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.pwa-drawer-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.pwa-env-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pwa-env-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-page);
+  color: var(--text-secondary);
+}
+
+.pwa-env-chip.chip-ok {
+  background-color: var(--bg-success);
+  border-color: var(--border-success);
+  color: var(--success-text);
+}
+
+.pwa-env-chip.chip-offline {
+  background-color: var(--bg-info);
+  border-color: var(--border-info);
+  color: var(--accent);
+}
+
+.pwa-env-chip.chip-warn {
+  background-color: var(--bg-warning);
+  border-color: var(--border-warning);
+  color: var(--warning-text);
+}
+
+.pwa-quota-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-quota-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pwa-quota-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.pwa-drawer-progress {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-info);
+  border: 1px solid var(--border-info);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-pack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-pack-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+}
+
+.pwa-pack-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.pwa-pack-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.pwa-pack-size {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pwa-pack-status {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pwa-pack-status.status-ready {
+  background-color: var(--bg-success);
+  color: var(--success-text);
+  border: 1px solid var(--border-success);
+}
+
+.pwa-pack-status.status-partial {
+  background-color: var(--bg-warning);
+  color: var(--warning-text);
+  border: 1px solid var(--border-warning);
+}
+
+.pwa-pack-status.status-missing {
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.pwa-pack-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.pwa-pack-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pwa-drawer-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-color);
+}
+
+.pwa-status-notice {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--success-text);
+}
+
 .pwa-progress-bar-bg,
 .pwa-indeterminate-bar {
   width: 100%;

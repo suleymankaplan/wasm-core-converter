@@ -1,0 +1,375 @@
+import { useState } from 'react';
+import { SUPPORTED_OCR_LANGUAGES } from '../engines/ocrEngine';
+import { evaluateOcrAccuracy } from '../utils/ocrMetrics';
+import { OutputVerificationPanel } from './MetadataAuditPanel';
+
+const SOURCE_BADGE_LABELS = {
+  wasm_ocr: 'Tesseract.wasm (SIMD OCR)',
+  pdf_text: 'Dijital PDF Metin Katmanı',
+  hybrid: 'Hibrit (PDF Metin + Wasm OCR)',
+};
+
+function triggerTextFileDownload(content, fileName, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function getWordBoxColor(confidence) {
+  if (confidence >= 80) return '#10b981';
+  if (confidence >= 55) return '#f59e0b';
+  return '#ef4444';
+}
+
+function OcrPanel({
+  isPdfMode = false,
+  hasScannedImage = false,
+  ocrLang,
+  onChangeLang,
+  ocrTarget,
+  onChangeTarget,
+  forcePdfOcr,
+  onChangeForcePdfOcr,
+  ocrBusy,
+  ocrProgress,
+  ocrResult,
+  ocrPreviewUrl,
+  ocrTelemetry,
+  ocrError,
+  onRunOcr,
+  onCancelOcr,
+  sourceFileName = 'belge',
+}) {
+  const [showWordBoxes, setShowWordBoxes] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [referenceText, setReferenceText] = useState('');
+
+  const activePage = ocrResult?.pages?.[0] || null;
+  const accuracyMetrics =
+    ocrResult && referenceText.trim().length > 0
+      ? evaluateOcrAccuracy(referenceText, ocrResult.fullText)
+      : null;
+
+  const baseStem = sourceFileName.replace(/\.[^/.]+$/, '').replace(/[^\w.-]/g, '_') || 'belge';
+
+  const handleCopyText = async () => {
+    if (!ocrResult?.fullText) return;
+    try {
+      await navigator.clipboard.writeText(ocrResult.fullText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API desteklenmiyorsa yoksay
+    }
+  };
+
+  const handleDownloadTxt = () => {
+    if (!ocrResult) return;
+    triggerTextFileDownload(
+      ocrResult.fullText,
+      `ocr_${baseStem}.txt`,
+      'text/plain;charset=utf-8'
+    );
+  };
+
+  const handleDownloadBboxJson = () => {
+    if (!ocrResult) return;
+    const payload = JSON.stringify(
+      {
+        language: ocrResult.language,
+        sourceSummary: ocrResult.sourceSummary,
+        totalPages: ocrResult.totalPages,
+        totalWords: ocrResult.totalWords,
+        averageConfidence: ocrResult.averageConfidence,
+        pages: ocrResult.pages,
+      },
+      null,
+      2
+    );
+    triggerTextFileDownload(
+      payload,
+      `ocr_bbox_${baseStem}.json`,
+      'application/json;charset=utf-8'
+    );
+  };
+
+  return (
+    <section className="ocr-panel" aria-labelledby="ocr-panel-heading">
+      <div className="ocr-panel-header">
+        <div>
+          <h2 id="ocr-panel-heading" className="ocr-panel-title">
+            🔍 İstemci Taraflı Çevrimdışı Wasm OCR
+          </h2>
+          <p className="ocr-panel-subtitle">
+            {isPdfMode
+              ? 'Dijital PDF sayfalarında metin katmanı doğrudan okunur; taranmış sayfalarda yerel Tesseract.wasm (SIMD) otomatik devreye girer.'
+              : 'Harici API veya CDN kullanmadan kelime bazlı metin ve koordinat (bbox) çıkarımı yapar.'}
+          </p>
+        </div>
+        <span className="badge badge-engine">Tesseract.wasm SIMD</span>
+      </div>
+
+      <div className="options-panel ocr-options-panel">
+        <div className="option-row">
+          <label htmlFor="ocr-lang-select" className="option-label">
+            OCR Dili (Yerel Model)
+          </label>
+          <select
+            id="ocr-lang-select"
+            className="option-select"
+            value={ocrLang}
+            onChange={(e) => onChangeLang(e.target.value)}
+            disabled={ocrBusy}
+          >
+            {SUPPORTED_OCR_LANGUAGES.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {!isPdfMode && (
+          <div className="option-row">
+            <label htmlFor="ocr-source-select" className="option-label">
+              OCR Girdi Görüntüsü
+            </label>
+            <select
+              id="ocr-source-select"
+              className="option-select studio-select-wide"
+              value={hasScannedImage ? ocrTarget : 'original'}
+              onChange={(e) => onChangeTarget(e.target.value)}
+              disabled={ocrBusy || !hasScannedImage}
+            >
+              {hasScannedImage && (
+                <option value="scanned">
+                  Taranmış &amp; İyileştirilmiş Belge (Önerilen — Düşük CER/WER)
+                </option>
+              )}
+              <option value="original">Orijinal Fotoğraf (İyileştirme Öncesi)</option>
+            </select>
+          </div>
+        )}
+
+        {isPdfMode && (
+          <div className="option-row option-row-privacy">
+            <label htmlFor="force-pdf-ocr-checkbox" className="privacy-checkbox-label">
+              <input
+                id="force-pdf-ocr-checkbox"
+                type="checkbox"
+                className="privacy-checkbox"
+                checked={forcePdfOcr}
+                onChange={(e) => onChangeForcePdfOcr(e.target.checked)}
+                disabled={ocrBusy}
+              />
+              <span className="privacy-checkbox-text">
+                <strong className="privacy-checkbox-title">
+                  ⚡ Tüm Sayfalarda Wasm OCR Zorla
+                </strong>
+                <small className="option-hint">
+                  Kapalıyken dijital metin katmanı bulunan sayfalar milisaniyeler içinde okunur;
+                  taranmış sayfalar otomatik olarak Wasm SIMD OCR ile işlenir.
+                </small>
+              </span>
+            </label>
+          </div>
+        )}
+      </div>
+
+      {ocrError && (
+        <div className="alert-banner alert-error" role="alert">
+          <span>⚠️ {ocrError}</span>
+        </div>
+      )}
+
+      <div className="action-buttons">
+        <button
+          type="button"
+          className={`convert-button ${!ocrBusy ? 'active' : 'disabled'}`}
+          onClick={onRunOcr}
+          disabled={ocrBusy}
+        >
+          {ocrBusy
+            ? `${ocrProgress?.statusLabel || 'OCR işleniyor...'} %${ocrProgress?.progress || 0}`
+            : isPdfMode
+              ? '🔍 PDF Metin & Koordinat Çıkar (Hibrit Wasm OCR)'
+              : '🔍 Metin & Kelime Koordinatlarını Çıkar (Wasm OCR)'}
+        </button>
+
+        {ocrBusy && (
+          <button type="button" className="cancel-button" onClick={onCancelOcr}>
+            İptal Et
+          </button>
+        )}
+      </div>
+
+      {ocrBusy && (
+        <div className="ocr-progress-box" role="status" aria-live="polite">
+          <div className="load-progress-bar-wrapper">
+            <div
+              className={`load-progress-bar ${
+                !ocrProgress?.progress ? 'indeterminate' : ''
+              }`}
+              style={ocrProgress?.progress ? { width: `${ocrProgress.progress}%` } : undefined}
+            />
+          </div>
+          <small className="load-note">
+            {ocrProgress?.statusLabel || 'Yerel Tesseract.wasm motoru hazırlanıyor...'}
+          </small>
+        </div>
+      )}
+
+      {ocrResult && (
+        <div className="ocr-result-card">
+          <div className="ocr-result-badges">
+            <span className="badge badge-engine">
+              {SOURCE_BADGE_LABELS[ocrResult.sourceSummary] || ocrResult.sourceSummary}
+            </span>
+            <span className="badge">{ocrResult.totalPages} sayfa</span>
+            <span className="badge">{ocrResult.totalWords} kelime (bbox hazır)</span>
+            <span className="badge badge-privacy">
+              Ort. Güven: %{ocrResult.averageConfidence}
+            </span>
+          </div>
+
+          {ocrPreviewUrl && activePage && activePage.width > 0 && activePage.height > 0 && (
+            <div className="ocr-bbox-preview-section">
+              <div className="ocr-bbox-toolbar">
+                <span className="ocr-bbox-title">
+                  📍 Sayfa 1 Kelime Koordinat Haritası ({activePage.words.length} kutu)
+                </span>
+                <label className="ocr-bbox-toggle">
+                  <input
+                    type="checkbox"
+                    checked={showWordBoxes}
+                    onChange={(e) => setShowWordBoxes(e.target.checked)}
+                  />
+                  <span>Kelime Kutularını Göster</span>
+                </label>
+              </div>
+
+              <div className="ocr-bbox-stage-wrap">
+                <div className="ocr-bbox-stage">
+                  <img
+                    src={ocrPreviewUrl}
+                    alt="OCR kelime kutuları önizlemesi"
+                    className="ocr-bbox-image"
+                  />
+                  {showWordBoxes && (
+                    <svg
+                      className="ocr-bbox-svg"
+                      viewBox={`0 0 ${activePage.width} ${activePage.height}`}
+                      preserveAspectRatio="none"
+                      aria-label="Tespit edilen kelime koordinat kutuları"
+                    >
+                      {activePage.words.map((word, idx) => {
+                        const { x0, y0, x1, y1 } = word.bbox;
+                        const color = getWordBoxColor(word.confidence);
+                        return (
+                          <rect
+                            key={`${idx}-${x0}-${y0}`}
+                            x={x0}
+                            y={y0}
+                            width={Math.max(1, x1 - x0)}
+                            height={Math.max(1, y1 - y0)}
+                            fill={`${color}22`}
+                            stroke={color}
+                            strokeWidth={Math.max(1.5, Math.max(activePage.width, activePage.height) * 0.0018)}
+                          >
+                            <title>{`${word.text} (%${word.confidence})`}</title>
+                          </rect>
+                        );
+                      })}
+                    </svg>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="ocr-text-section">
+            <label htmlFor="ocr-output-textarea" className="ocr-text-label">
+              Çıkarılan Metin
+            </label>
+            <textarea
+              id="ocr-output-textarea"
+              className="ocr-output-textarea"
+              rows={8}
+              value={ocrResult.fullText}
+              readOnly
+              placeholder="Metin tespit edilemedi."
+            />
+          </div>
+
+          <div className="ocr-export-actions">
+            <button
+              type="button"
+              className="studio-tool-btn"
+              onClick={handleCopyText}
+              disabled={!ocrResult.fullText}
+            >
+              {copied ? '✅ Kopyalandı' : '📋 Metni Kopyala'}
+            </button>
+            <button
+              type="button"
+              className="studio-tool-btn"
+              onClick={handleDownloadTxt}
+              disabled={!ocrResult.fullText}
+            >
+              📄 TXT İndir
+            </button>
+            <button type="button" className="studio-tool-btn" onClick={handleDownloadBboxJson}>
+              📊 Kelime + BBox JSON İndir
+            </button>
+          </div>
+
+          <details className="ocr-metrics-details">
+            <summary className="audit-details-summary">
+              📐 OCR Kalite Ölçümü (CER / WER — Chen vd., 2025)
+            </summary>
+            <div className="ocr-metrics-body">
+              <label htmlFor="ocr-ground-truth-input" className="option-hint">
+                Referans (ground-truth) metni yapıştırarak Karakter Hata Oranı (CER) ve Kelime Hata
+                Oranı (WER) değerlerini anlık ölçebilirsiniz:
+              </label>
+              <textarea
+                id="ocr-ground-truth-input"
+                className="ocr-reference-textarea"
+                rows={3}
+                value={referenceText}
+                onChange={(e) => setReferenceText(e.target.value)}
+                placeholder="Karşılaştırma için belgenin gerçek referans metnini buraya yapıştırın..."
+              />
+              {accuracyMetrics && (
+                <div className="telemetry-grid">
+                  <div className="telemetry-metric">
+                    <span className="telemetry-metric-label">CER (Karakter Hata Oranı)</span>
+                    <strong>
+                      %{accuracyMetrics.cerPercent} (Doğruluk: %{accuracyMetrics.charAccuracyPercent})
+                    </strong>
+                  </div>
+                  <div className="telemetry-metric">
+                    <span className="telemetry-metric-label">WER (Kelime Hata Oranı)</span>
+                    <strong>
+                      %{accuracyMetrics.werPercent} (Doğruluk: %{accuracyMetrics.wordAccuracyPercent})
+                    </strong>
+                  </div>
+                </div>
+              )}
+            </div>
+          </details>
+
+          <OutputVerificationPanel telemetry={ocrTelemetry} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default OcrPanel;

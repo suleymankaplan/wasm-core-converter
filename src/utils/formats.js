@@ -99,6 +99,9 @@ export const ENGINE_LABELS = {
   pdfSanitize: 'PDF Arındırıcı',
   img2pdf: 'Canvas → PDF',
   opencv: 'OpenCV.wasm (Akıllı Tarama)',
+  ocr: 'Tesseract.wasm (SIMD OCR)',
+  redaction: 'PII Redaksiyon Motoru',
+  'opencv+ocr+pii': 'Bütünleşik Boru Hattı (OpenCV + OCR + PII)',
 };
 
 const IMAGE_EXTENSIONS = new Set([

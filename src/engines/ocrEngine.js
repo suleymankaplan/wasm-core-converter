@@ -1,0 +1,643 @@
+import { computeSafeDimensions, DEFAULT_MAX_SCAN_EDGE } from '../utils/scanGeometry';
+import { extractPdfTextWords } from '../utils/pdfTextExtractor';
+import { ensurePdfEngineLoaded } from './pdfEngine';
+
+export const SUPPORTED_OCR_LANGUAGES = [
+  { value: 'tur', label: 'Türkçe (tur)' },
+  { value: 'eng', label: 'İngilizce (eng)' },
+  { value: 'tur+eng', label: 'Türkçe + İngilizce (tur+eng)' },
+];
+
+const ALLOWED_LANG_SET = new Set(SUPPORTED_OCR_LANGUAGES.map((l) => l.value));
+
+const STATUS_LABELS = {
+  'loading tesseract core': 'Tesseract Wasm SIMD çekirdeği yükleniyor...',
+  'initializing tesseract': 'Wasm OCR çalışma zamanı başlatılıyor...',
+  'loading language traineddata': 'Yerel dil modeli (traineddata) yükleniyor...',
+  'initializing api': 'OCR dil motoru hazırlanıyor...',
+  'recognizing text': 'Metin ve kelime koordinatları çıkarılıyor...',
+};
+
+let activeWorker = null;
+let activeLang = null;
+let workerInitPromise = null;
+let activeLoggerHandler = null;
+
+function assertNotAborted(signal) {
+  if (signal?.aborted) {
+    throw new DOMException('İşlem iptal edildi.', 'AbortError');
+  }
+}
+
+export function normalizeOcrLanguage(lang) {
+  if (typeof lang === 'string' && ALLOWED_LANG_SET.has(lang)) {
+    return lang;
+  }
+  return 'tur';
+}
+
+export function getTesseractLocalPaths() {
+  const base = `${import.meta.env.BASE_URL}tesseract`;
+  const resolveUrl = (path) =>
+    typeof window !== 'undefined' && window.location?.origin
+      ? new URL(path, window.location.origin).href
+      : path;
+
+  return {
+    workerPath: resolveUrl(`${base}/worker.min.js`),
+    corePath: resolveUrl(`${base}/core`),
+    langPath: resolveUrl(`${base}/lang-data`),
+  };
+}
+
+export function isOcrEngineLoaded(lang) {
+  if (!activeWorker) return false;
+  if (lang) {
+    return activeLang === normalizeOcrLanguage(lang);
+  }
+  return true;
+}
+
+export function getLoadedOcrLanguage() {
+  return activeLang;
+}
+
+export async function cancelOcr() {
+  activeLoggerHandler = null;
+  const workerToKill = activeWorker;
+  activeWorker = null;
+  activeLang = null;
+  workerInitPromise = null;
+  if (workerToKill) {
+    try {
+      await workerToKill.terminate();
+    } catch {
+      // yoksay
+    }
+  }
+}
+
+function forwardLogger(message) {
+  if (!activeLoggerHandler || !message) return;
+  const status = message.status || '';
+  const ratio = Number.isFinite(message.progress) ? Math.max(0, Math.min(1, message.progress)) : 0;
+  activeLoggerHandler({
+    status,
+    statusLabel: STATUS_LABELS[status] || status || 'OCR işleniyor...',
+    progress: Math.round(ratio * 100),
+  });
+}
+
+/**
+ * Harici CDN kullanmadan yerel public/tesseract/ varlıklarıyla Tesseract.js Wasm SIMD
+ * worker'ını başlatır veya mevcut worker'ı hedef dile yeniden başlatır.
+ */
+export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal } = {}) {
+  assertNotAborted(signal);
+  const safeLang = normalizeOcrLanguage(lang);
+
+  if (activeWorker && activeLang === safeLang) {
+    if (onProgress) {
+      onProgress({ status: 'ready', statusLabel: 'OCR motoru hazır', progress: 100 });
+    }
+    return activeWorker;
+  }
+
+  if (workerInitPromise) {
+    await workerInitPromise;
+    if (activeWorker && activeLang === safeLang) {
+      return activeWorker;
+    }
+  }
+
+  activeLoggerHandler = onProgress || null;
+
+  const onAbort = () => {
+    cancelOcr();
+  };
+  if (signal) {
+    signal.addEventListener('abort', onAbort, { once: true });
+  }
+
+  const initTask = (async () => {
+    try {
+      if (activeWorker && activeLang !== safeLang) {
+        await activeWorker.reinitialize(safeLang);
+        assertNotAborted(signal);
+        activeLang = safeLang;
+        return activeWorker;
+      }
+
+      const { createWorker, OEM } = await import('tesseract.js');
+      assertNotAborted(signal);
+
+      const paths = getTesseractLocalPaths();
+      const worker = await createWorker(safeLang, OEM.LSTM_ONLY, {
+        workerPath: paths.workerPath,
+        corePath: paths.corePath,
+        langPath: paths.langPath,
+        workerBlobURL: false,
+        gzip: true,
+        cacheMethod: 'write',
+        logger: forwardLogger,
+      });
+
+      if (signal?.aborted) {
+        try {
+          await worker.terminate();
+        } catch {
+          // yoksay
+        }
+        throw new DOMException('İşlem iptal edildi.', 'AbortError');
+      }
+
+      activeWorker = worker;
+      activeLang = safeLang;
+      return worker;
+    } catch (err) {
+      if (signal?.aborted || err?.name === 'AbortError') {
+        await cancelOcr();
+        throw new DOMException('İşlem iptal edildi.', 'AbortError');
+      }
+      await cancelOcr();
+      throw err;
+    } finally {
+      if (signal) {
+        signal.removeEventListener('abort', onAbort);
+      }
+      workerInitPromise = null;
+    }
+  })();
+
+  workerInitPromise = initTask;
+  return initTask;
+}
+
+function clampCoord(val, maxVal) {
+  const num = Number.isFinite(val) ? Math.round(val) : 0;
+  if (!Number.isFinite(maxVal) || maxVal <= 0) return Math.max(0, num);
+  return Math.max(0, Math.min(maxVal, num));
+}
+
+function normalizeBbox(bbox, maxW, maxH) {
+  const x0 = clampCoord(bbox?.x0, maxW);
+  const y0 = clampCoord(bbox?.y0, maxH);
+  const x1 = Math.max(x0 + 1, clampCoord(bbox?.x1, maxW));
+  const y1 = Math.max(y0 + 1, clampCoord(bbox?.y1, maxH));
+  return { x0, y0, x1, y1 };
+}
+
+/**
+ * Tesseract.js v7 recognize({ text: true, blocks: true }) çıktısından düzleştirilmiş
+ * kelime + satır koordinat listesi (bbox: { x0, y0, x1, y1 }) ve güven skorları çıkarır.
+ */
+export function normalizeTesseractBlocks(data, width = 0, height = 0) {
+  const words = [];
+  const lines = [];
+
+  const blocks = Array.isArray(data?.blocks) ? data.blocks : [];
+  for (const block of blocks) {
+    const paragraphs = Array.isArray(block?.paragraphs) ? block.paragraphs : [];
+    for (const para of paragraphs) {
+      const paraLines = Array.isArray(para?.lines) ? para.lines : [];
+      for (const line of paraLines) {
+        const lineWords = [];
+        const rawWords = Array.isArray(line?.words) ? line.words : [];
+        for (const w of rawWords) {
+          const text = typeof w?.text === 'string' ? w.text.trim() : '';
+          if (!text) continue;
+          const wordItem = {
+            text,
+            confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
+            bbox: normalizeBbox(w?.bbox, width, height),
+          };
+          words.push(wordItem);
+          lineWords.push(wordItem);
+        }
+
+        const lineText = (typeof line?.text === 'string' ? line.text.trim() : '') ||
+          lineWords.map((item) => item.text).join(' ');
+        if (lineText) {
+          lines.push({
+            text: lineText,
+            confidence: Math.round((Number(line?.confidence) || 0) * 10) / 10,
+            bbox: normalizeBbox(line?.bbox, width, height),
+            words: lineWords,
+          });
+        }
+      }
+    }
+  }
+
+  // Eski veya düz word listesi yapısı varsa yedek olarak oku
+  if (words.length === 0 && Array.isArray(data?.words)) {
+    for (const w of data.words) {
+      const text = typeof w?.text === 'string' ? w.text.trim() : '';
+      if (!text) continue;
+      words.push({
+        text,
+        confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
+        bbox: normalizeBbox(w?.bbox, width, height),
+      });
+    }
+  }
+
+  const rawText = typeof data?.text === 'string' ? data.text.trim() : '';
+  const text = rawText || lines.map((l) => l.text).join('\n');
+  const confidence =
+    Number.isFinite(data?.confidence) && data.confidence >= 0
+      ? Math.round(data.confidence * 10) / 10
+      : words.length > 0
+        ? Math.round(
+            (words.reduce((sum, item) => sum + item.confidence, 0) / words.length) * 10
+          ) / 10
+        : 0;
+
+  return {
+    text,
+    confidence,
+    words,
+    lines,
+  };
+}
+
+async function normalizeImageInputForOcr(imageInput, maxEdge = DEFAULT_MAX_SCAN_EDGE, signal) {
+  assertNotAborted(signal);
+
+  // Doğrudan RGBA tamponu verildiyse geçici canvas üzerinden PNG/JPEG Blob üret
+  if (imageInput && imageInput.rgba && imageInput.width > 0 && imageInput.height > 0) {
+    const safe = computeSafeDimensions(imageInput.width, imageInput.height, maxEdge);
+    const srcCanvas = document.createElement('canvas');
+    const outCanvas = document.createElement('canvas');
+    try {
+      srcCanvas.width = imageInput.width;
+      srcCanvas.height = imageInput.height;
+      const srcCtx = srcCanvas.getContext('2d');
+      if (!srcCtx) throw new Error('2D Canvas bağlamı oluşturulamadı.');
+      srcCtx.putImageData(
+        new ImageData(new Uint8ClampedArray(imageInput.rgba), imageInput.width, imageInput.height),
+        0,
+        0
+      );
+
+      let targetCanvas = srcCanvas;
+      if (safe.wasDownscaled) {
+        outCanvas.width = safe.width;
+        outCanvas.height = safe.height;
+        const outCtx = outCanvas.getContext('2d');
+        if (!outCtx) throw new Error('2D Canvas bağlamı oluşturulamadı.');
+        outCtx.drawImage(srcCanvas, 0, 0, safe.width, safe.height);
+        targetCanvas = outCanvas;
+      }
+
+      const blob = await new Promise((resolve, reject) => {
+        targetCanvas.toBlob(
+          (res) => (res ? resolve(res) : reject(new Error('OCR görseli hazırlanamadı.'))),
+          'image/png'
+        );
+      });
+      return { blob, width: safe.width, height: safe.height };
+    } finally {
+      srcCanvas.width = 0;
+      srcCanvas.height = 0;
+      outCanvas.width = 0;
+      outCanvas.height = 0;
+    }
+  }
+
+  // Blob / File verildiyse boyutunu oku; 32-bit Wasm belleğini korumak için gerekirse küçült
+  if (typeof Blob !== 'undefined' && imageInput instanceof Blob) {
+    let bitmap = null;
+    const canvas = document.createElement('canvas');
+    try {
+      if (typeof createImageBitmap === 'function') {
+        bitmap = await createImageBitmap(imageInput);
+        assertNotAborted(signal);
+        const safe = computeSafeDimensions(bitmap.width, bitmap.height, maxEdge);
+        if (!safe.wasDownscaled) {
+          return { blob: imageInput, width: bitmap.width, height: bitmap.height };
+        }
+        canvas.width = safe.width;
+        canvas.height = safe.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('2D Canvas bağlamı oluşturulamadı.');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, safe.width, safe.height);
+        ctx.drawImage(bitmap, 0, 0, safe.width, safe.height);
+        const scaledBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(
+            (res) => (res ? resolve(res) : reject(new Error('OCR görseli ölçeklenemedi.'))),
+            'image/png'
+          );
+        });
+        return { blob: scaledBlob, width: safe.width, height: safe.height };
+      }
+      return { blob: imageInput, width: 0, height: 0 };
+    } finally {
+      if (bitmap) {
+        try {
+          bitmap.close();
+        } catch {
+          // yoksay
+        }
+      }
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }
+
+  throw new Error('Desteklenmeyen OCR görsel girdisi.');
+}
+
+function summarizePages(pages, language) {
+  const totalWords = pages.reduce((sum, p) => sum + p.words.length, 0);
+  const weightedConfSum = pages.reduce(
+    (sum, p) => sum + p.confidence * Math.max(1, p.words.length),
+    0
+  );
+  const weightTotal = pages.reduce((sum, p) => sum + Math.max(1, p.words.length), 0);
+  const averageConfidence =
+    pages.length > 0 ? Math.round((weightedConfSum / weightTotal) * 10) / 10 : 0;
+
+  const sources = new Set(pages.map((p) => p.source));
+  const sourceSummary =
+    sources.size > 1 ? 'hybrid' : sources.has('pdf_text') ? 'pdf_text' : 'wasm_ocr';
+
+  const fullText = pages
+    .map((p) => (pages.length > 1 ? `--- Sayfa ${p.pageNumber} ---\n${p.text}` : p.text))
+    .join('\n\n')
+    .trim();
+
+  return {
+    pages,
+    fullText,
+    language,
+    totalPages: pages.length,
+    totalWords,
+    averageConfidence,
+    sourceSummary,
+  };
+}
+
+/**
+ * Tek bir görsel (File, Blob veya { rgba, width, height }) üzerinde yerel Tesseract.wasm
+ * SIMD OCR çalıştırır ve kelime + satır bounding box'larını döndürür.
+ */
+export async function recognizeImageOcr(
+  imageInput,
+  { lang = 'tur', maxEdge = DEFAULT_MAX_SCAN_EDGE } = {},
+  { onProgress, signal } = {}
+) {
+  assertNotAborted(signal);
+  const safeLang = normalizeOcrLanguage(lang);
+
+  const prepared = await normalizeImageInputForOcr(imageInput, maxEdge, signal);
+  assertNotAborted(signal);
+
+  const worker = await ensureOcrEngineLoaded({ lang: safeLang, onProgress, signal });
+  assertNotAborted(signal);
+
+  activeLoggerHandler = onProgress || null;
+
+  const onAbort = () => {
+    cancelOcr();
+  };
+  if (signal) {
+    signal.addEventListener('abort', onAbort, { once: true });
+  }
+
+  try {
+    const result = await worker.recognize(prepared.blob, {}, { text: true, blocks: true });
+    assertNotAborted(signal);
+
+    const parsed = normalizeTesseractBlocks(result?.data, prepared.width, prepared.height);
+    const page = {
+      pageNumber: 1,
+      width: prepared.width,
+      height: prepared.height,
+      source: 'wasm_ocr',
+      text: parsed.text,
+      confidence: parsed.confidence,
+      words: parsed.words,
+      lines: parsed.lines,
+    };
+
+    if (onProgress) {
+      onProgress({ status: 'done', statusLabel: 'OCR tamamlandı', progress: 100 });
+    }
+
+    return summarizePages([page], safeLang);
+  } catch (err) {
+    if (signal?.aborted || err?.name === 'AbortError') {
+      throw new DOMException('İşlem iptal edildi.', 'AbortError');
+    }
+    throw err;
+  } finally {
+    if (signal) {
+      signal.removeEventListener('abort', onAbort);
+    }
+    activeLoggerHandler = null;
+  }
+}
+
+/**
+ * Hibrit PDF metin ve koordinat çıkarıcı:
+ * - Dijital metin katmanı olan sayfalarda PDF.js getTextContent() ile milisaniyelik çıkarım yapar.
+ * - Taranmış (görsel tabanlı) sayfalarda veya forceOcr=true iken sayfayı rasterize edip
+ *   Tesseract.wasm SIMD OCR ile kelime + bbox çıkarır ve her sayfa sonrası belleği temizler.
+ */
+export async function recognizePdfOcr(
+  pdfFile,
+  {
+    lang = 'tur',
+    pdfScale = 2.0,
+    forceOcr = false,
+    maxEdge = DEFAULT_MAX_SCAN_EDGE,
+    renderFirstPagePreview = true,
+  } = {},
+  { onProgress, signal } = {}
+) {
+  assertNotAborted(signal);
+  const safeLang = normalizeOcrLanguage(lang);
+
+  await ensurePdfEngineLoaded();
+  assertNotAborted(signal);
+
+  const arrayBuffer = await pdfFile.arrayBuffer();
+  assertNotAborted(signal);
+
+  const pdf = await window.pdfjsLib.getDocument(new Uint8Array(arrayBuffer)).promise;
+
+  try {
+    assertNotAborted(signal);
+    const totalPages = pdf.numPages;
+    if (totalPages === 0) {
+      throw new Error('PDF dosyasında okunacak sayfa bulunamadı.');
+    }
+
+    const pages = [];
+    let firstPagePreviewBlob = null;
+
+    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
+      assertNotAborted(signal);
+      const page = await pdf.getPage(pageNumber);
+      const canvas = document.createElement('canvas');
+
+      try {
+        const baseViewport = page.getViewport({ scale: 1.0 });
+        const desiredW = baseViewport.width * pdfScale;
+        const desiredH = baseViewport.height * pdfScale;
+        const safeDims = computeSafeDimensions(desiredW, desiredH, maxEdge);
+        const effectiveScale = pdfScale * safeDims.scale;
+        const viewport = page.getViewport({ scale: effectiveScale });
+        const pageW = Math.max(1, Math.round(viewport.width));
+        const pageH = Math.max(1, Math.round(viewport.height));
+
+        const reportPageProgress = (statusLabel, pageRatio) => {
+          if (!onProgress) return;
+          const overall = Math.round(((pageNumber - 1 + pageRatio) / totalPages) * 100);
+          onProgress({
+            status: 'pdf_page',
+            statusLabel: `Sayfa ${pageNumber}/${totalPages}: ${statusLabel}`,
+            progress: Math.min(99, overall),
+            pageNumber,
+            totalPages,
+          });
+        };
+
+        let digitalResult = null;
+        if (!forceOcr) {
+          reportPageProgress('Metin katmanı kontrol ediliyor...', 0.15);
+          const textContent = await page.getTextContent();
+          assertNotAborted(signal);
+          digitalResult = extractPdfTextWords(textContent, viewport);
+        }
+
+        const needCanvasRender =
+          !digitalResult?.hasUsableTextLayer || (renderFirstPagePreview && pageNumber === 1);
+
+        let pageImageBlob = null;
+        if (needCanvasRender) {
+          canvas.width = pageW;
+          canvas.height = pageH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Tarayıcı 2D Canvas bağlamı oluşturamadı.');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pageW, pageH);
+
+          const renderTask = page.render({ canvasContext: ctx, viewport });
+          const onRenderAbort = () => {
+            try {
+              renderTask.cancel();
+            } catch {
+              // yoksay
+            }
+          };
+          if (signal) signal.addEventListener('abort', onRenderAbort, { once: true });
+          try {
+            await renderTask.promise;
+          } catch (err) {
+            if (signal?.aborted || err?.name === 'RenderingCancelledException') {
+              throw new DOMException('İşlem iptal edildi.', 'AbortError');
+            }
+            throw err;
+          } finally {
+            if (signal) signal.removeEventListener('abort', onRenderAbort);
+          }
+
+          assertNotAborted(signal);
+          pageImageBlob = await new Promise((resolve, reject) => {
+            canvas.toBlob(
+              (res) =>
+                res ? resolve(res) : reject(new Error(`Sayfa ${pageNumber} görselleştirilemedi.`)),
+              'image/png'
+            );
+          });
+
+          if (renderFirstPagePreview && pageNumber === 1) {
+            firstPagePreviewBlob = pageImageBlob;
+          }
+
+          // Canvas belleğini OCR başlamadan hemen boşalt
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+
+        if (digitalResult?.hasUsableTextLayer) {
+          pages.push({
+            pageNumber,
+            width: pageW,
+            height: pageH,
+            source: 'pdf_text',
+            text: digitalResult.fullText,
+            confidence: digitalResult.confidence,
+            words: digitalResult.words,
+            lines: digitalResult.lines,
+          });
+          reportPageProgress('Dijital metin katmanı çıkarıldı', 1);
+          continue;
+        }
+
+        // Taranmış PDF sayfası -> Yerel Tesseract.wasm SIMD OCR
+        reportPageProgress('Wasm SIMD OCR çalışıyor...', 0.3);
+        const worker = await ensureOcrEngineLoaded({
+          lang: safeLang,
+          onProgress: (info) =>
+            reportPageProgress(info.statusLabel || 'Wasm OCR...', 0.25 + (info.progress / 100) * 0.7),
+          signal,
+        });
+        assertNotAborted(signal);
+
+        activeLoggerHandler = (info) =>
+          reportPageProgress(info.statusLabel || 'Wasm OCR...', 0.3 + (info.progress / 100) * 0.65);
+
+        const onOcrAbort = () => {
+          cancelOcr();
+        };
+        if (signal) signal.addEventListener('abort', onOcrAbort, { once: true });
+
+        try {
+          const ocrRes = await worker.recognize(pageImageBlob, {}, { text: true, blocks: true });
+          assertNotAborted(signal);
+          const parsed = normalizeTesseractBlocks(ocrRes?.data, pageW, pageH);
+          pages.push({
+            pageNumber,
+            width: pageW,
+            height: pageH,
+            source: 'wasm_ocr',
+            text: parsed.text,
+            confidence: parsed.confidence,
+            words: parsed.words,
+            lines: parsed.lines,
+          });
+        } finally {
+          if (signal) signal.removeEventListener('abort', onOcrAbort);
+          activeLoggerHandler = null;
+        }
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+        try {
+          page.cleanup();
+        } catch {
+          // yoksay
+        }
+      }
+    }
+
+    if (onProgress) {
+      onProgress({ status: 'done', statusLabel: 'PDF metin çıkarımı tamamlandı', progress: 100 });
+    }
+
+    return {
+      ...summarizePages(pages, safeLang),
+      firstPagePreviewBlob,
+    };
+  } finally {
+    try {
+      await pdf.destroy();
+    } catch {
+      // yoksay
+    }
+  }
+}

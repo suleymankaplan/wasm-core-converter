@@ -1,175 +1,55 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { formatBytes } from '../utils/formats';
+import {
+  buildOfflinePacks,
+  cacheOfflinePacks,
+  clearOfflinePack,
+  inspectOfflinePacks,
+  requestPersistentStorage,
+} from '../utils/offlinePacks';
+import { captureMemorySnapshot } from '../utils/telemetry';
+import { cancelFFmpeg } from '../engines/ffmpegEngine';
+import { cancelScan } from '../engines/scanEngine';
+import { cancelOcr } from '../engines/ocrEngine';
 import './OfflineManager.css';
 
 const COI_RELOAD_KEY = 'wasm_coi_reloaded';
-const ENGINE_CACHE_NAME = 'wasm-engines-v1';
 const BASE_URL = import.meta.env.BASE_URL;
 
-const SHELL_INDEX_PATH = `${BASE_URL}index.html`;
-
-const FFMPEG_MT_ASSETS = [
-  `${BASE_URL}ffmpeg/ffmpeg-core.js`,
-  `${BASE_URL}ffmpeg/ffmpeg-core.worker.js`,
-  `${BASE_URL}ffmpeg/ffmpeg-core.wasm`,
-];
-
-const FFMPEG_ST_ASSETS = [
-  `${BASE_URL}ffmpeg/st/ffmpeg-core.js`,
-  `${BASE_URL}ffmpeg/st/ffmpeg-core.wasm`,
-];
-
-const FFMPEG_ENGINE_ASSETS = [...FFMPEG_MT_ASSETS, ...FFMPEG_ST_ASSETS];
-
-const PDF_ENGINE_ASSETS = [
-  `${BASE_URL}pdfjs/pdf.min.js`,
-  `${BASE_URL}pdfjs/pdf.worker.min.js`,
-  `${BASE_URL}pdfjs/jszip.min.js`,
-];
-
-const OPENCV_ENGINE_ASSETS = [`${BASE_URL}opencv/opencv.js`];
-
-const ALL_ENGINE_ASSETS = [
-  ...FFMPEG_ENGINE_ASSETS,
-  ...PDF_ENGINE_ASSETS,
-  ...OPENCV_ENGINE_ASSETS,
-];
-
-async function collectCachePathnames(cacheName) {
-  const paths = new Set();
-  const cache = await caches.open(cacheName);
-  const requests = await cache.keys();
-  for (const req of requests) {
-    try {
-      paths.add(new URL(req.url).pathname);
-    } catch {
-      // geçersiz URL'yi yoksay
-    }
-  }
-  return paths;
-}
-
-async function inspectOfflineReadiness() {
-  const emptyState = {
+function createInitialCacheState() {
+  const packs = buildOfflinePacks(BASE_URL).map((pack) => ({
+    ...pack,
+    cachedCount: 0,
+    totalCount: pack.assets.length,
+    ready: false,
+    removableFromEngineCache: false,
+    missingAssets: [...pack.assets],
+    cachedAssets: [],
+  }));
+  const totalCount = packs.reduce((sum, p) => sum + p.totalCount, 0);
+  return {
+    verifying: true,
     shellReady: false,
     hasShellCached: false,
     hasController: false,
-    ffmpegReady: false,
+    documentSuiteReady: false,
     allEnginesReady: false,
-    ffmpegCachedCount: 0,
-    ffmpegTotalCount: FFMPEG_ENGINE_ASSETS.length,
     engineCachedCount: 0,
-    engineTotalCount: ALL_ENGINE_ASSETS.length,
-    missingEngineAssets: [...ALL_ENGINE_ASSETS],
-  };
-
-  if (typeof caches === 'undefined') {
-    return emptyState;
-  }
-
-  const cacheNames = await caches.keys();
-  const precacheNames = cacheNames.filter((name) => name.includes('workbox-precache'));
-
-  const precachePaths = new Set();
-  for (const name of precacheNames) {
-    const paths = await collectCachePathnames(name);
-    for (const p of paths) {
-      precachePaths.add(p);
-    }
-  }
-
-  const engineCachePaths = cacheNames.includes(ENGINE_CACHE_NAME)
-    ? await collectCachePathnames(ENGINE_CACHE_NAME)
-    : new Set();
-
-  const combinedPaths = new Set([...precachePaths, ...engineCachePaths]);
-
-  const hasShellCached =
-    precachePaths.has(SHELL_INDEX_PATH) ||
-    Array.from(precachePaths).some((path) => path.endsWith('/index.html'));
-
-  const hasController =
-    typeof navigator !== 'undefined' &&
-    'serviceWorker' in navigator &&
-    Boolean(navigator.serviceWorker.controller);
-
-  const missingFfmpegAssets = FFMPEG_ENGINE_ASSETS.filter(
-    (asset) => !engineCachePaths.has(asset) && !precachePaths.has(asset)
-  );
-  const missingPdfAssets = PDF_ENGINE_ASSETS.filter((asset) => !combinedPaths.has(asset));
-  const missingOpencvAssets = OPENCV_ENGINE_ASSETS.filter((asset) => !combinedPaths.has(asset));
-  const missingEngineAssets = [
-    ...missingFfmpegAssets,
-    ...missingPdfAssets,
-    ...missingOpencvAssets,
-  ];
-
-  const ffmpegCachedCount = FFMPEG_ENGINE_ASSETS.length - missingFfmpegAssets.length;
-  const engineCachedCount = ALL_ENGINE_ASSETS.length - missingEngineAssets.length;
-
-  return {
-    shellReady: hasShellCached && hasController,
-    hasShellCached,
-    hasController,
-    ffmpegReady: missingFfmpegAssets.length === 0,
-    allEnginesReady: missingEngineAssets.length === 0,
-    ffmpegCachedCount,
-    ffmpegTotalCount: FFMPEG_ENGINE_ASSETS.length,
-    engineCachedCount,
-    engineTotalCount: ALL_ENGINE_ASSETS.length,
-    missingEngineAssets,
+    engineTotalCount: totalCount,
+    missingEngineAssets: packs.flatMap((p) => p.assets),
+    packs,
+    storage: {
+      supported: false,
+      usageBytes: 0,
+      quotaBytes: 0,
+      usagePercent: 0,
+      persisted: false,
+    },
   };
 }
 
-async function fetchAndCacheAsset(cache, assetPath, signal, onFileProgress) {
-  const response = await fetch(assetPath, { signal });
-  if (!response.ok) {
-    throw new Error(`${assetPath} indirilemedi (HTTP ${response.status}).`);
-  }
-
-  const contentLengthHeader = response.headers.get('Content-Length');
-  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0;
-
-  if (!response.body || !Number.isFinite(contentLength) || contentLength <= 0) {
-    await cache.put(assetPath, response.clone());
-    onFileProgress(1);
-    return;
-  }
-
-  const reader = response.body.getReader();
-  const chunks = [];
-  let received = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (value) {
-      chunks.push(value);
-      received += value.length;
-      onFileProgress(Math.min(1, received / contentLength));
-    }
-  }
-
-  const headers = new Headers(response.headers);
-  headers.delete('Content-Encoding');
-  headers.delete('Transfer-Encoding');
-  if (received > 0) {
-    headers.set('Content-Length', String(received));
-  } else {
-    headers.delete('Content-Length');
-  }
-  const contentType = headers.get('Content-Type') || 'application/octet-stream';
-  const cacheableResponse = new Response(new Blob(chunks, { type: contentType }), {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-
-  await cache.put(assetPath, cacheableResponse);
-  onFileProgress(1);
-}
-
-function OfflineManager({ onStatusChange }) {
+function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
   const {
     offlineReady: [swOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
@@ -179,33 +59,38 @@ function OfflineManager({ onStatusChange }) {
   const [swSupported] = useState(
     () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator
   );
-  const [cacheState, setCacheState] = useState({
-    verifying: true,
-    shellReady: false,
-    hasShellCached: false,
-    hasController: false,
-    ffmpegReady: false,
-    allEnginesReady: false,
-    ffmpegCachedCount: 0,
-    ffmpegTotalCount: FFMPEG_ENGINE_ASSETS.length,
-    engineCachedCount: 0,
-    engineTotalCount: ALL_ENGINE_ASSETS.length,
-    missingEngineAssets: [...ALL_ENGINE_ASSETS],
-  });
+  const [isOnline, setIsOnline] = useState(
+    () => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true)
+  );
+  const [cacheState, setCacheState] = useState(createInitialCacheState);
 
-  const [downloadingEngines, setDownloadingEngines] = useState(false);
+  const [activePackOp, setActivePackOp] = useState(''); // '' | packId | 'document_suite' | 'all'
   const [downloadProgress, setDownloadProgress] = useState({
     current: 0,
     total: 0,
     percent: 0,
   });
-  const [downloadError, setDownloadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [actionNotice, setActionNotice] = useState('');
+  const [memorySnap, setMemorySnap] = useState(() => captureMemorySnapshot());
 
   const abortControllerRef = useRef(null);
 
   useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  // Gerçek zamanlı çevrimiçi / uçak modu takibi
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
@@ -237,9 +122,22 @@ function OfflineManager({ onStatusChange }) {
     };
   }, [swSupported]);
 
-  // Uygulama çekirdeği ve çevrimdışı motorların gerçek Cache Storage durumunu takip et.
+  const refreshState = useCallback(async () => {
+    try {
+      const result = await inspectOfflinePacks({ baseUrl: BASE_URL });
+      setCacheState({ verifying: false, ...result });
+      setMemorySnap(captureMemorySnapshot());
+      return result;
+    } catch (err) {
+      console.warn('Önbellek kontrolünde hata:', err);
+      setCacheState((prev) => ({ ...prev, verifying: false }));
+      return null;
+    }
+  }, []);
+
+  // Uygulama çekirdeği ve modüler motorların gerçek Cache Storage durumunu takip et.
   useEffect(() => {
-    if (!swSupported || import.meta.env.DEV) {
+    if (!swSupported && typeof caches === 'undefined') {
       return;
     }
 
@@ -249,10 +147,11 @@ function OfflineManager({ onStatusChange }) {
     const check = async () => {
       if (cancelled) return;
       try {
-        const result = await inspectOfflineReadiness();
+        const result = await inspectOfflinePacks({ baseUrl: BASE_URL });
         if (cancelled) return;
         setCacheState({ verifying: false, ...result });
-        if (result.shellReady && intervalId) {
+        setMemorySnap(captureMemorySnapshot());
+        if ((result.shellReady || import.meta.env.DEV) && intervalId) {
           clearInterval(intervalId);
           intervalId = null;
         }
@@ -265,106 +164,348 @@ function OfflineManager({ onStatusChange }) {
     };
 
     check();
-    navigator.serviceWorker.addEventListener('controllerchange', check);
+    if (swSupported) {
+      navigator.serviceWorker.addEventListener('controllerchange', check);
+    }
     window.addEventListener('focus', check);
-    intervalId = setInterval(check, 800);
+    if (!import.meta.env.DEV) {
+      intervalId = setInterval(check, 800);
+    }
 
     return () => {
       cancelled = true;
       if (intervalId) clearInterval(intervalId);
-      navigator.serviceWorker.removeEventListener('controllerchange', check);
+      if (swSupported) {
+        navigator.serviceWorker.removeEventListener('controllerchange', check);
+      }
       window.removeEventListener('focus', check);
     };
   }, [swSupported, swOfflineReady]);
 
-  const handleCacheEngines = useCallback(async () => {
-    if (downloadingEngines || typeof caches === 'undefined') return;
+  const handleDownloadPack = useCallback(
+    async (targetId) => {
+      if (activePackOp || typeof caches === 'undefined') return;
 
-    setDownloadError('');
-    setDownloadingEngines(true);
+      setActionError('');
+      setActionNotice('');
+      setActivePackOp(targetId);
+      setDownloadProgress({ current: 0, total: 0, percent: 0 });
 
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
 
-    try {
-      const current = await inspectOfflineReadiness();
-      const assetsToCache = current.missingEngineAssets;
-
-      if (assetsToCache.length === 0) {
-        setCacheState({ verifying: false, ...current });
-        return;
-      }
-
-      const cache = await caches.open(ENGINE_CACHE_NAME);
-      const total = assetsToCache.length;
-      setDownloadProgress({ current: 0, total, percent: 0 });
-
-      for (let index = 0; index < total; index += 1) {
-        if (controller.signal.aborted) return;
-        const assetPath = assetsToCache[index];
-
-        await fetchAndCacheAsset(cache, assetPath, controller.signal, (fileRatio) => {
-          if (controller.signal.aborted) return;
-          const overallPercent = Math.min(
-            100,
-            Math.round(((index + fileRatio) / total) * 100)
-          );
-          setDownloadProgress({
-            current: Math.min(total, index + 1),
-            total,
-            percent: overallPercent,
-          });
-        });
-      }
-
-      if (controller.signal.aborted) return;
-      const updated = await inspectOfflineReadiness();
-      if (!controller.signal.aborted) {
-        setCacheState({ verifying: false, ...updated });
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError' || controller.signal.aborted) {
-        return;
-      }
-      console.warn('Çevrimdışı motor önbellekleme hatası:', err);
-      setDownloadError(
-        'Motor dosyaları önbelleğe alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'
-      );
       try {
-        const refreshed = await inspectOfflineReadiness();
+        const updated = await cacheOfflinePacks(targetId, {
+          baseUrl: BASE_URL,
+          signal: controller.signal,
+          onProgress: (info) => {
+            if (!controller.signal.aborted) {
+              setDownloadProgress({
+                current: info.current,
+                total: info.total,
+                percent: info.percent,
+              });
+            }
+          },
+        });
         if (!controller.signal.aborted) {
-          setCacheState({ verifying: false, ...refreshed });
+          setCacheState({ verifying: false, ...updated });
+          setMemorySnap(captureMemorySnapshot());
+          setActionNotice('Seçili çevrimdışı motor paketi önbelleğe alındı.');
         }
-      } catch {
-        // yoksay
+      } catch (err) {
+        if (err?.name === 'AbortError' || controller.signal.aborted) {
+          setActionNotice('Önbelleğe alma işlemi iptal edildi.');
+          return;
+        }
+        console.warn('Çevrimdışı motor önbellekleme hatası:', err);
+        setActionError(
+          'Motor dosyaları önbelleğe alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'
+        );
+        await refreshState();
+      } finally {
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+        }
+        setActivePackOp('');
       }
-    } finally {
-      if (abortControllerRef.current === controller) {
-        abortControllerRef.current = null;
+    },
+    [activePackOp, refreshState]
+  );
+
+  const handleCancelDownload = useCallback(() => {
+    abortControllerRef.current?.abort();
+  }, []);
+
+  const handleClearPack = useCallback(
+    async (targetId) => {
+      if (activePackOp || typeof caches === 'undefined') return;
+      setActionError('');
+      setActionNotice('');
+      try {
+        const updated = await clearOfflinePack(targetId, { baseUrl: BASE_URL });
+        setCacheState({ verifying: false, ...updated });
+        setMemorySnap(captureMemorySnapshot());
+        setActionNotice('Seçili motor önbellekten kaldırıldı.');
+      } catch (err) {
+        setActionError(err?.message || 'Önbellek temizlenemedi.');
       }
-      if (!controller.signal.aborted) {
-        setDownloadingEngines(false);
-      }
+    },
+    [activePackOp]
+  );
+
+  const handleRequestPersist = useCallback(async () => {
+    setActionError('');
+    setActionNotice('');
+    const res = await requestPersistentStorage();
+    await refreshState();
+    if (!res.supported) {
+      setActionNotice('Bu tarayıcı kalıcı depolama isteğini desteklemiyor.');
+    } else if (res.granted) {
+      setActionNotice('✅ Kalıcı depolama etkinleştirildi; tarayıcı motor önbelleğini korumaya alacak.');
+    } else {
+      setActionNotice('Tarayıcı kalıcı depolama iznini henüz onaylamadı (PWA kurulumu sonrası otomatik onaylanır).');
     }
-  }, [downloadingEngines]);
+  }, [refreshState]);
+
+  const handleReleaseWorkers = useCallback(async () => {
+    setActionError('');
+    cancelFFmpeg();
+    cancelScan();
+    await cancelOcr();
+    setMemorySnap(captureMemorySnapshot());
+    setActionNotice('🧹 Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR) serbest bırakıldı.');
+  }, []);
 
   useEffect(() => {
     if (typeof onStatusChange !== 'function') return;
     const isolated = typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
     onStatusChange({
       ready: Boolean(!cacheState.verifying && cacheState.shellReady && cacheState.allEnginesReady),
+      documentSuiteReady: Boolean(
+        !cacheState.verifying && cacheState.shellReady && cacheState.documentSuiteReady
+      ),
+      shellReady: Boolean(cacheState.shellReady),
       isIsolated: isolated,
+      isOnline,
       engineCachedCount: cacheState.engineCachedCount,
       engineTotalCount: cacheState.engineTotalCount,
+      verifying: cacheState.verifying,
     });
   }, [
     onStatusChange,
     cacheState.verifying,
     cacheState.shellReady,
+    cacheState.documentSuiteReady,
     cacheState.allEnginesReady,
     cacheState.engineCachedCount,
     cacheState.engineTotalCount,
+    isOnline,
   ]);
+
+  const isIsolated = typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
+  const sharedArraySupported = typeof SharedArrayBuffer !== 'undefined';
+
+  const renderPackManagerDrawer = () => (
+    <section
+      className="pwa-status-card pwa-pack-drawer"
+      aria-label="Modüler çevrimdışı motor ve depolama yöneticisi"
+    >
+      <div className="pwa-drawer-header">
+        <div>
+          <strong className="pwa-drawer-title">
+            📦 Çevrimdışı Motor Paketleri &amp; Depolama Yönetimi
+          </strong>
+          <p className="pwa-drawer-subtitle">
+            Yalnızca ihtiyacınız olan WebAssembly motorlarını önbelleğe alarak cihaz depolamasını
+            koruyun.
+          </p>
+        </div>
+        {typeof onTogglePanel === 'function' && (
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-ghost"
+            onClick={() => onTogglePanel(false)}
+          >
+            Kapat ✕
+          </button>
+        )}
+      </div>
+
+      {/* Ağ, İzolasyon ve Bellek Durum Çipleri */}
+      <div className="pwa-env-chips">
+        <span className={`pwa-env-chip ${isOnline ? 'chip-ok' : 'chip-offline'}`}>
+          {isOnline ? '🌐 Çevrimiçi' : '✈️ Çevrimdışı (Uçak Modu)'}
+        </span>
+        <span className={`pwa-env-chip ${isIsolated ? 'chip-ok' : 'chip-warn'}`}>
+          {isIsolated ? '🔒 COOP/COEP Aktif (MT Hazır)' : '⚙️ Standart Mod (ST)'}
+        </span>
+        <span className={`pwa-env-chip ${sharedArraySupported ? 'chip-ok' : 'chip-muted'}`}>
+          {sharedArraySupported ? '⚡ SharedArrayBuffer' : 'Tek Çekirdek'}
+        </span>
+        {memorySnap && (
+          <span className="pwa-env-chip chip-muted">
+            🧠 JS Heap: {memorySnap.usedMb} MB
+            {memorySnap.limitMb ? ` / ${memorySnap.limitMb} MB` : ''}
+          </span>
+        )}
+      </div>
+
+      {/* Tarayıcı Depolama Kotası (StorageManager API) */}
+      {cacheState.storage?.supported && (
+        <div className="pwa-quota-box">
+          <div className="pwa-quota-row">
+            <span className="pwa-quota-label">
+              💾 Cihaz Depolama Kullanımı:{' '}
+              <strong>{formatBytes(cacheState.storage.usageBytes)}</strong> /{' '}
+              {formatBytes(cacheState.storage.quotaBytes)} (%{cacheState.storage.usagePercent})
+            </span>
+            {cacheState.storage.persisted ? (
+              <span className="pwa-pack-status status-ready">✅ Kalıcı Depolama</span>
+            ) : (
+              <button
+                type="button"
+                className="pwa-btn pwa-btn-ghost pwa-btn-sm"
+                onClick={handleRequestPersist}
+              >
+                Kalıcı Depolama İste
+              </button>
+            )}
+          </div>
+          <div className="pwa-progress-bar-bg" aria-hidden="true">
+            <div
+              className="pwa-progress-bar-fill"
+              style={{ width: `${Math.min(100, Math.max(1, cacheState.storage.usagePercent))}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Aktif indirme ilerleme çubuğu */}
+      {activePackOp && (
+        <div className="pwa-drawer-progress" role="status" aria-live="polite">
+          <div className="pwa-card-row">
+            <span className="pwa-status-text">
+              ⚙️ Önbelleğe alınıyor... ({downloadProgress.current}/{downloadProgress.total}) %
+              {downloadProgress.percent}
+            </span>
+            <button
+              type="button"
+              className="pwa-btn pwa-btn-danger pwa-btn-sm"
+              onClick={handleCancelDownload}
+            >
+              İptal Et
+            </button>
+          </div>
+          <div className="pwa-progress-bar-bg" aria-hidden="true">
+            {downloadProgress.percent > 0 ? (
+              <div
+                className="pwa-progress-bar-fill"
+                style={{ width: `${downloadProgress.percent}%` }}
+              />
+            ) : (
+              <div className="pwa-indeterminate-fill" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modüler Motor Listesi */}
+      <ul className="pwa-pack-list">
+        {cacheState.packs.map((pack) => (
+          <li key={pack.id} className="pwa-pack-item">
+            <div className="pwa-pack-info">
+              <div className="pwa-pack-name-row">
+                <strong>{pack.name}</strong>
+                <span className="pwa-pack-size">~{formatBytes(pack.estimatedBytes)}</span>
+                <span
+                  className={`pwa-pack-status ${
+                    pack.ready ? 'status-ready' : pack.cachedCount > 0 ? 'status-partial' : 'status-missing'
+                  }`}
+                >
+                  {pack.ready
+                    ? `Hazır (${pack.cachedCount}/${pack.totalCount})`
+                    : `${pack.cachedCount}/${pack.totalCount}`}
+                </span>
+              </div>
+              <small className="pwa-pack-desc">{pack.description}</small>
+            </div>
+
+            <div className="pwa-pack-actions">
+              {!pack.ready && (
+                <button
+                  type="button"
+                  className="pwa-btn pwa-btn-primary pwa-btn-sm"
+                  onClick={() => handleDownloadPack(pack.id)}
+                  disabled={Boolean(activePackOp) || !isOnline}
+                >
+                  İndir
+                </button>
+              )}
+              {pack.removableFromEngineCache && (
+                <button
+                  type="button"
+                  className="pwa-btn pwa-btn-ghost pwa-btn-sm"
+                  onClick={() => handleClearPack(pack.id)}
+                  disabled={Boolean(activePackOp)}
+                >
+                  Sil
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Toplu kısayol işlemleri ve Wasm RAM temizliği */}
+      <div className="pwa-drawer-footer">
+        {!cacheState.documentSuiteReady && (
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-primary pwa-btn-sm"
+            onClick={() => handleDownloadPack('document_suite')}
+            disabled={Boolean(activePackOp) || !isOnline}
+          >
+            📄 Belge Paketini İndir (~27 MB)
+          </button>
+        )}
+        {!cacheState.allEnginesReady && (
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-ghost pwa-btn-sm"
+            onClick={() => handleDownloadPack('all')}
+            disabled={Boolean(activePackOp) || !isOnline}
+          >
+            📦 Tüm Motorları İndir
+          </button>
+        )}
+        <button
+          type="button"
+          className="pwa-btn pwa-btn-ghost pwa-btn-sm"
+          onClick={handleReleaseWorkers}
+          disabled={Boolean(activePackOp)}
+        >
+          🧹 Wasm Worker Belleğini Temizle
+        </button>
+      </div>
+
+      {actionError && (
+        <span className="pwa-status-error" role="alert">
+          ⚠️ {actionError}
+        </span>
+      )}
+      {actionNotice && (
+        <span className="pwa-status-notice" role="status">
+          {actionNotice}
+        </span>
+      )}
+    </section>
+  );
+
+  // Kullanıcı Navbar'dan yöneticiyi açtıysa DEV veya PROD fark etmeksizin göster
+  if (panelOpen) {
+    return renderPackManagerDrawer();
+  }
 
   if (import.meta.env.DEV && !needRefresh) {
     return null;
@@ -400,11 +541,7 @@ function OfflineManager({ onStatusChange }) {
     );
   }
 
-  const isIsolated = typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
-
   if (cacheState.shellReady && cacheState.allEnginesReady && isIsolated) {
-    // Çevrimdışı hazır durumu artık Navbar'da gece modu butonunun solunda gösterilir;
-    // güncelleme (needRefresh) geldiğinde yukarıdaki güncelleme kutusu yine navbar altında görünür.
     return null;
   }
 
@@ -428,14 +565,21 @@ function OfflineManager({ onStatusChange }) {
     );
   }
 
-  if (cacheState.shellReady && downloadingEngines) {
+  if (cacheState.shellReady && activePackOp) {
     return (
       <div className="pwa-status-card pwa-installing-card" role="status" aria-live="polite">
-        <div className="pwa-installing-header">
+        <div className="pwa-card-row">
           <span className="pwa-status-text">
-            ⚙️ Çevrimdışı motorlar önbelleğe alınıyor... ({downloadProgress.current}/
+            ⚙️ Çevrimdışı motor paketi önbelleğe alınıyor... ({downloadProgress.current}/
             {downloadProgress.total}) %{downloadProgress.percent}
           </span>
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-danger pwa-btn-sm"
+            onClick={handleCancelDownload}
+          >
+            İptal
+          </button>
         </div>
         <div className="pwa-progress-bar-bg" aria-hidden="true">
           {downloadProgress.percent > 0 ? (
@@ -457,17 +601,29 @@ function OfflineManager({ onStatusChange }) {
         <div className="pwa-card-row">
           <span className="pwa-status-text">
             ✅ Uygulama çekirdeği çevrimdışı hazır ({cacheState.engineCachedCount}/
-            {cacheState.engineTotalCount} motor önbellekte). Tam uçak modu için FFmpeg ve OpenCV
-            motorlarını isteğe bağlı indirebilirsiniz.
+            {cacheState.engineTotalCount} motor önbellekte). İstediğiniz paketleri seçerek uçak
+            moduna hazırlayabilirsiniz.
           </span>
           <div className="pwa-update-actions">
-            <button
-              type="button"
-              className="pwa-btn pwa-btn-primary"
-              onClick={handleCacheEngines}
-            >
-              Çevrimdışı Motorları Önbelleğe Al
-            </button>
+            {!cacheState.documentSuiteReady && (
+              <button
+                type="button"
+                className="pwa-btn pwa-btn-primary"
+                onClick={() => handleDownloadPack('document_suite')}
+                disabled={!isOnline}
+              >
+                Belge Paketini İndir (~27 MB)
+              </button>
+            )}
+            {typeof onTogglePanel === 'function' && (
+              <button
+                type="button"
+                className="pwa-btn pwa-btn-ghost"
+                onClick={() => onTogglePanel(true)}
+              >
+                Paketleri Yönet
+              </button>
+            )}
             {!isIsolated && (
               <button
                 type="button"
@@ -479,9 +635,9 @@ function OfflineManager({ onStatusChange }) {
             )}
           </div>
         </div>
-        {downloadError && (
+        {actionError && (
           <span className="pwa-status-error" role="alert">
-            ⚠️ {downloadError}
+            ⚠️ {actionError}
           </span>
         )}
       </div>

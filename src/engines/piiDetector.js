@@ -1,0 +1,639 @@
+/**
+ * Harici LLM API kullanmadan tamamen istemci tarafında çalışan iki katmanlı PII tespit motoru:
+ * - Katman A (Deterministik + Checksum): TCKN (mod 10/11), IBAN (ISO 13616 Mod-97),
+ *   Kredi Kartı (Luhn), VKN (mod-10), Telefon (TR/uluslararası), E-posta, Doğum Tarihi.
+ * - Katman B (Bağlamsal Kural / Hafif NER): Türkçe belge etiketleri (Adı Soyadı, Adres,
+ *   Müşteri, Hasta, Yetkili, Sayın vb.) üzerinden değer token'larının tespiti.
+ *
+ * Thetbanthad vd. (2025) ve Mishra vd. (2025) yaklaşımlarının gizlilik riskini gidererek
+ * OCR kelime koordinatlarına (bbox) alt-kelime hassasiyetinde eşleme yapar.
+ */
+
+export const PII_CATEGORIES = {
+  TCKN: {
+    id: 'TCKN',
+    label: 'T.C. Kimlik No',
+    shortLabel: 'TCKN',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  IBAN: {
+    id: 'IBAN',
+    label: 'IBAN Hesap No',
+    shortLabel: 'IBAN',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  CREDIT_CARD: {
+    id: 'CREDIT_CARD',
+    label: 'Kredi / Banka Kartı',
+    shortLabel: 'KART',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  PHONE: {
+    id: 'PHONE',
+    label: 'Telefon Numarası',
+    shortLabel: 'TEL',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  EMAIL: {
+    id: 'EMAIL',
+    label: 'E-posta Adresi',
+    shortLabel: 'E-POSTA',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  VKN: {
+    id: 'VKN',
+    label: 'Vergi Kimlik No',
+    shortLabel: 'VKN',
+    risk: 'R2',
+    defaultEnabled: true,
+  },
+  PERSON: {
+    id: 'PERSON',
+    label: 'Kişi Adı / Soyadı',
+    shortLabel: 'AD SOYAD',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  ADDRESS: {
+    id: 'ADDRESS',
+    label: 'Açık Adres',
+    shortLabel: 'ADRES',
+    risk: 'R3',
+    defaultEnabled: true,
+  },
+  BIRTH_DATE: {
+    id: 'BIRTH_DATE',
+    label: 'Doğum Tarihi',
+    shortLabel: 'D.TARİHİ',
+    risk: 'R2',
+    defaultEnabled: true,
+  },
+};
+
+/**
+ * Resmi Türkiye Cumhuriyeti Kimlik Numarası (TCKN) 11 haneli algoritma doğrulaması.
+ * Rastgele 11 haneli ürün/fatura kodlarını eleyerek aşırı redaksiyonu (over-redaction) azaltır.
+ */
+export function isValidTckn(rawValue) {
+  const digits = String(rawValue || '').replace(/\D/g, '');
+  if (!/^[1-9]\d{10}$/.test(digits)) return false;
+
+  const d = Array.from(digits, Number);
+  const oddSum = d[0] + d[2] + d[4] + d[6] + d[8];
+  const evenSum = d[1] + d[3] + d[5] + d[7];
+  const check10 = (((oddSum * 7 - evenSum) % 10) + 10) % 10;
+  if (check10 !== d[9]) return false;
+
+  const first10Sum = d.slice(0, 10).reduce((acc, n) => acc + n, 0);
+  return first10Sum % 10 === d[10];
+}
+
+/**
+ * ISO 13616 Mod-97 IBAN doğrulaması (Türkiye TR=26 karakter ve uluslararası IBAN).
+ */
+export function isValidIban(rawValue) {
+  const cleaned = String(rawValue || '')
+    .replace(/[\s-]+/g, '')
+    .toUpperCase();
+
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(cleaned)) return false;
+  if (cleaned.startsWith('TR') && cleaned.length !== 26) return false;
+
+  const rearranged = cleaned.slice(4) + cleaned.slice(0, 4);
+  let remainder = 0;
+
+  for (let i = 0; i < rearranged.length; i += 1) {
+    const code = rearranged.charCodeAt(i);
+    if (code >= 48 && code <= 57) {
+      remainder = (remainder * 10 + (code - 48)) % 97;
+    } else if (code >= 65 && code <= 90) {
+      const val = code - 55; // A=10 .. Z=35
+      remainder = (remainder * 100 + val) % 97;
+    } else {
+      return false;
+    }
+  }
+
+  return remainder === 1;
+}
+
+/**
+ * Luhn Mod-10 kredi/banka kartı doğrulaması + bilinen kart ağı öneki (Visa/MC/Troy/Amex/Discover).
+ */
+export function isValidCreditCard(rawValue) {
+  const digits = String(rawValue || '').replace(/[\s-]+/g, '');
+  if (!/^\d{13,19}$/.test(digits)) return false;
+
+  // Bilinen kart şemaları dışındaki rastgele uzun numaraları ele
+  const knownPrefix =
+    /^4\d{12}(\d{3})?(\d{3})?$/.test(digits) || // Visa
+    /^(5[1-5]\d{14}|2(22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)\d{12})$/.test(digits) || // Mastercard
+    /^9792\d{12}$/.test(digits) || // TROY (Türkiye)
+    /^3[47]\d{13}$/.test(digits) || // Amex
+    /^6(?:011|5\d{2})\d{12}$/.test(digits); // Discover
+
+  if (!knownPrefix) return false;
+
+  let sum = 0;
+  let shouldDouble = false;
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    let n = digits.charCodeAt(i) - 48;
+    if (shouldDouble) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    shouldDouble = !shouldDouble;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * Resmi Türkiye 10 haneli Vergi Kimlik Numarası (VKN) algoritma doğrulaması.
+ */
+export function isValidTurkishVkn(rawValue) {
+  const digits = String(rawValue || '').replace(/\D/g, '');
+  if (!/^\d{10}$/.test(digits)) return false;
+
+  const d = Array.from(digits, Number);
+  let total = 0;
+  for (let i = 0; i < 9; i += 1) {
+    const tmp = (d[i] + (9 - i)) % 10;
+    const pow = (tmp * Math.pow(2, 9 - i)) % 9;
+    total += tmp !== 0 && pow === 0 ? 9 : pow;
+  }
+  const check = (10 - (total % 10)) % 10;
+  return check === d[9];
+}
+
+/**
+ * Hassas değeri UI listesinde güvenli biçimde maskeleyerek gösterir (Privacy-by-Design).
+ */
+export function maskPiiPreview(value, category) {
+  const str = String(value || '').trim();
+  if (!str) return '***';
+
+  if (category === 'EMAIL') {
+    const at = str.indexOf('@');
+    if (at > 1) {
+      const local = str.slice(0, at);
+      const domain = str.slice(at + 1);
+      return `${local.slice(0, 2)}***@${domain}`;
+    }
+  }
+
+  if (str.length <= 4) return '*'.repeat(str.length);
+  if (str.length <= 8) return `${str.slice(0, 2)}${'*'.repeat(str.length - 3)}${str.slice(-1)}`;
+  return `${str.slice(0, 3)}***${str.slice(-3)}`;
+}
+
+function addCandidate(list, candidate) {
+  const { start, end, category, value } = candidate;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
+  if (!value || !String(value).trim()) return;
+  list.push({
+    category,
+    value: String(value).trim(),
+    start,
+    end,
+    confidence: candidate.confidence ?? 0.9,
+    method: candidate.method || 'regex',
+    source: candidate.source || 'rule',
+  });
+}
+
+function deduplicateOverlappingCandidates(candidates) {
+  // Öncelik: daha yüksek güven -> deterministik checksum -> daha uzun eşleşme
+  const methodRank = { checksum: 3, regex: 2, context_ner: 1 };
+  const sorted = [...candidates].sort((a, b) => {
+    const confDiff = (b.confidence || 0) - (a.confidence || 0);
+    if (Math.abs(confDiff) > 0.01) return confDiff;
+    const rankDiff = (methodRank[b.method] || 0) - (methodRank[a.method] || 0);
+    if (rankDiff !== 0) return rankDiff;
+    return b.end - b.start - (a.end - a.start);
+  });
+
+  const accepted = [];
+  for (const cand of sorted) {
+    const overlaps = accepted.some((prev) => cand.start < prev.end && cand.end > prev.start);
+    if (!overlaps) {
+      accepted.push(cand);
+    }
+  }
+
+  return accepted.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * Verilen düz metin üzerinde iki katmanlı (Deterministik Checksum + Bağlamsal Türkçe NER)
+ * PII tespiti çalıştırır ve karakter konumlarıyla ([start, end)) döndürür.
+ */
+export function detectPiiInText(rawText, options = {}) {
+  if (typeof rawText !== 'string' || !rawText.trim()) return [];
+  const text = rawText;
+  const includeContextual = options.includeContextual !== false;
+  const includeAllDates = Boolean(options.includeAllDates);
+  const candidates = [];
+
+  // 1. E-POSTA ADRESİ
+  const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/g;
+  let match;
+  while ((match = emailRegex.exec(text)) !== null) {
+    addCandidate(candidates, {
+      category: 'EMAIL',
+      value: match[0],
+      start: match.index,
+      end: match.index + match[0].length,
+      confidence: 0.98,
+      method: 'regex',
+    });
+  }
+
+  // 2. IBAN (Türkiye 4'lü boşluklu/bitişik + uluslararası ISO 13616 Mod-97 doğrulamalı)
+  const ibanRegex = /\bTR(?:\s?-?\s?\d){24}\b|\b[A-Z]{2}\d{2}(?:[\s-]?[A-Z0-9]{4}){3,7}(?:[\s-]?[A-Z0-9]{1,4})?\b/gi;
+  while ((match = ibanRegex.exec(text)) !== null) {
+    const snippet = match[0];
+    if (isValidIban(snippet)) {
+      addCandidate(candidates, {
+        category: 'IBAN',
+        value: snippet,
+        start: match.index,
+        end: match.index + snippet.length,
+        confidence: 0.99,
+        method: 'checksum',
+      });
+    }
+  }
+
+  // 3. KREDİ / BANKA KARTI (Luhn Mod-10 + kart ağı öneki doğrulamalı)
+  const cardRegex = /(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g;
+  while ((match = cardRegex.exec(text)) !== null) {
+    const raw = match[0].trim();
+    const trimLead = match[0].indexOf(raw);
+    const digitCount = raw.replace(/\D/g, '').length;
+    if (digitCount >= 13 && digitCount <= 19 && isValidCreditCard(raw)) {
+      addCandidate(candidates, {
+        category: 'CREDIT_CARD',
+        value: raw,
+        start: match.index + trimLead,
+        end: match.index + trimLead + raw.length,
+        confidence: 0.97,
+        method: 'checksum',
+      });
+    }
+  }
+
+  // 4. T.C. KİMLİK NUMARASI (11 hane, resmi mod 10/11 doğrulamalı)
+  const tcknRegex = /(?<!\d)[1-9](?:[\s-]?\d){10}(?!\d)/g;
+  while ((match = tcknRegex.exec(text)) !== null) {
+    const raw = match[0];
+    if (isValidTckn(raw)) {
+      addCandidate(candidates, {
+        category: 'TCKN',
+        value: raw,
+        start: match.index,
+        end: match.index + raw.length,
+        confidence: 0.99,
+        method: 'checksum',
+      });
+    }
+  }
+
+  // 5. TELEFON NUMARASI (Türkiye GSM/Sabit ve uluslararası biçimler)
+  const phoneRegex =
+    /(?<!\d)(?:\+90|0090|\(\s*\+90\s*\))[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)0[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:\(\s*5\d{2}\s*\)|5\d{2}[\s.-])\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)/g;
+  while ((match = phoneRegex.exec(text)) !== null) {
+    const raw = match[0].trim();
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 10 && digits.length <= 14) {
+      addCandidate(candidates, {
+        category: 'PHONE',
+        value: raw,
+        start: match.index,
+        end: match.index + raw.length,
+        confidence: 0.94,
+        method: 'regex',
+      });
+    }
+  }
+
+  // 6. VERGİ KİMLİK NUMARASI (VKN bağlamı + 10 haneli VKN checksum)
+  const vknContextRegex =
+    /(?:V\.?K\.?N\.?|Vergi\s*(?:Kimlik\s*)?No(?:\.?|su)?)\s*[:-]?\s*(\d{10})\b/gi;
+  while ((match = vknContextRegex.exec(text)) !== null) {
+    const num = match[1];
+    const valueOffset = match[0].lastIndexOf(num);
+    if (isValidTurkishVkn(num)) {
+      addCandidate(candidates, {
+        category: 'VKN',
+        value: num,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + num.length,
+        confidence: 0.95,
+        method: 'checksum',
+      });
+    }
+  }
+
+  // 7. DOĞUM TARİHİ (bağlam destekli; includeAllDates=true ise tüm geçerli tarihler)
+  const birthDateRegex =
+    /(?:Do[gğ]um\s*Tarihi|D\.?\s*Tarihi|Birth\s*Date|DOB)\s*[:-]?\s*((?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2})\b/gi;
+  while ((match = birthDateRegex.exec(text)) !== null) {
+    const dateStr = match[1];
+    const valueOffset = match[0].lastIndexOf(dateStr);
+    addCandidate(candidates, {
+      category: 'BIRTH_DATE',
+      value: dateStr,
+      start: match.index + valueOffset,
+      end: match.index + valueOffset + dateStr.length,
+      confidence: 0.93,
+      method: 'context_ner',
+    });
+  }
+
+  if (includeAllDates) {
+    const anyDateRegex = /\b(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}\b/g;
+    while ((match = anyDateRegex.exec(text)) !== null) {
+      addCandidate(candidates, {
+        category: 'BIRTH_DATE',
+        value: match[0],
+        start: match.index,
+        end: match.index + match[0].length,
+        confidence: 0.8,
+        method: 'regex',
+      });
+    }
+  }
+
+  // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI VE ADRES TESPİTİ ---
+  if (includeContextual) {
+    // 8. Etiketli Kişi Adı (satır sonuna veya sonraki alana kadar sadece değer kısmını yakala)
+    const personLabelRegex =
+      /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri\s*Ad[ıi]?|Hasta\s*Ad[ıi]?(?:\s*Soyad[ıi])?|Yetkili(?:\s*Ki[şs]i)?|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,60})/gi;
+    while ((match = personLabelRegex.exec(text)) !== null) {
+      let val = match[1].trim();
+      // Aynı satırda başka bir alan etiketi başlıyorsa öncesinde kes (ör. "Ahmet Yılmaz  TCKN: ...")
+      val = val
+        .replace(
+          /\s+(?:T\.?C\.?|TCKN|Tel|Telefon|GSM|E-?posta|Mail|IBAN|Adres|Do[gğ]um|VKN|Tarih)\b[\s\S]*$/i,
+          ''
+        )
+        .trim();
+
+      if (val.length >= 2 && /[\p{L}]{2}/u.test(val) && !/^\d+$/.test(val)) {
+        const valueOffset = match[0].indexOf(val);
+        addCandidate(candidates, {
+          category: 'PERSON',
+          value: val,
+          start: match.index + valueOffset,
+          end: match.index + valueOffset + val.length,
+          confidence: 0.86,
+          method: 'context_ner',
+        });
+      }
+    }
+
+    // Hitaplı kişi adı ("Sayın Ahmet Yılmaz", "Dr. Ayşe Kaya", "Av. Mehmet Demir")
+    const honorificRegex =
+      /\b(?:Say[ıi]n|Sn\.|Dr\.|Prof\.\s*Dr\.|Av\.|Uzm\.\s*Dr\.)\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşüA-ZÇĞİÖŞÜ]+){1,2})\b/g;
+    while ((match = honorificRegex.exec(text)) !== null) {
+      const val = match[1].trim();
+      const valueOffset = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'PERSON',
+        value: val,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + val.length,
+        confidence: 0.84,
+        method: 'context_ner',
+      });
+    }
+
+    // 9. Etiketli Açık Adres ("Adres: ...", "İkametgah: ...", "Tebligat Adresi: ...")
+    const addressLabelRegex =
+      /(?:A[çc][ıi]k\s*Adres|Tebligat\s*Adresi|[İI]kametg[aâ]h(?:\s*Adresi)?|Fatura\s*Adresi|Teslimat\s*Adresi|Adres|Address)\s*[:-]\s*([^\n\r]{6,160})/gi;
+    while ((match = addressLabelRegex.exec(text)) !== null) {
+      let val = match[1].trim();
+      val = val
+        .replace(/\s+(?:Tel|Telefon|GSM|E-?posta|Mail|TCKN|IBAN|VKN)\s*[:-][\s\S]*$/i, '')
+        .trim();
+      if (val.length >= 6) {
+        const valueOffset = match[0].indexOf(val);
+        addCandidate(candidates, {
+          category: 'ADDRESS',
+          value: val,
+          start: match.index + valueOffset,
+          end: match.index + valueOffset + val.length,
+          confidence: 0.85,
+          method: 'context_ner',
+        });
+      }
+    }
+
+    // Etiketsiz Türkçe mahalle/cadde/sokak adres kalıbı (ör. "Atatürk Mah. 123. Sok. No:4 ...")
+    const streetPatternRegex =
+      /\b[A-ZÇĞİÖŞÜ][\p{L}\d.\s/-]{2,50}\b(?:Mah\.|Mahallesi|Cad\.|Caddesi|Bulv\.|Bulvar[ıi]|Sok\.|Sk\.|Soka[gğ][ıi])\b[^\n\r]{0,90}/gu;
+    while ((match = streetPatternRegex.exec(text)) !== null) {
+      let val = match[0].trim();
+      val = val
+        .replace(/\s+(?:Tel|Telefon|GSM|E-?posta|Mail|TCKN|IBAN|VKN)\s*[:-][\s\S]*$/i, '')
+        .trim();
+      if (val.length >= 10) {
+        addCandidate(candidates, {
+          category: 'ADDRESS',
+          value: val,
+          start: match.index,
+          end: match.index + val.length,
+          confidence: 0.82,
+          method: 'context_ner',
+        });
+      }
+    }
+  }
+
+  return deduplicateOverlappingCandidates(candidates);
+}
+
+/**
+ * Bir sayfanın OCR satır/kelime listesinden karakter ofset indeksi üretir.
+ * Satırlar '\n', aynı satırdaki kelimeler ' ' ile birleştirilir.
+ */
+function buildPageTokenIndex(page) {
+  const tokenIndex = [];
+  const textParts = [];
+  let cursor = 0;
+
+  const hasLines =
+    Array.isArray(page?.lines) &&
+    page.lines.some((line) => Array.isArray(line?.words) && line.words.length > 0);
+
+  if (hasLines) {
+    page.lines.forEach((line, lineIdx) => {
+      const words = Array.isArray(line.words) ? line.words : [];
+      if (words.length === 0) return;
+
+      if (textParts.length > 0) {
+        textParts.push('\n');
+        cursor += 1;
+      }
+
+      words.forEach((word, wIdx) => {
+        const wText = typeof word?.text === 'string' ? word.text.trim() : '';
+        if (!wText) return;
+        if (wIdx > 0 && textParts[textParts.length - 1] !== '\n') {
+          textParts.push(' ');
+          cursor += 1;
+        }
+        const start = cursor;
+        const end = start + wText.length;
+        textParts.push(wText);
+        tokenIndex.push({
+          word,
+          text: wText,
+          start,
+          end,
+          lineIdx,
+        });
+        cursor = end;
+      });
+    });
+  } else {
+    const words = Array.isArray(page?.words) ? page.words : [];
+    words.forEach((word, idx) => {
+      const wText = typeof word?.text === 'string' ? word.text.trim() : '';
+      if (!wText) return;
+      if (idx > 0) {
+        textParts.push(' ');
+        cursor += 1;
+      }
+      const start = cursor;
+      const end = start + wText.length;
+      textParts.push(wText);
+      tokenIndex.push({
+        word,
+        text: wText,
+        start,
+        end,
+        lineIdx: 0,
+      });
+      cursor = end;
+    });
+  }
+
+  return {
+    joinedText: textParts.join(''),
+    tokenIndex,
+  };
+}
+
+function sliceSubWordBbox(token, matchStart, matchEnd) {
+  const { bbox } = token.word;
+  if (!bbox) return null;
+
+  const overlapStart = Math.max(token.start, matchStart);
+  const overlapEnd = Math.min(token.end, matchEnd);
+  if (overlapEnd <= overlapStart) return null;
+
+  const tokenLen = Math.max(1, token.end - token.start);
+  const leftRatio = (overlapStart - token.start) / tokenLen;
+  const rightRatio = (overlapEnd - token.start) / tokenLen;
+  const fullW = Math.max(1, bbox.x1 - bbox.x0);
+
+  return {
+    x0: Math.round(bbox.x0 + leftRatio * fullW),
+    y0: Math.round(bbox.y0),
+    x1: Math.max(Math.round(bbox.x0 + leftRatio * fullW) + 1, Math.round(bbox.x0 + rightRatio * fullW)),
+    y1: Math.round(bbox.y1),
+  };
+}
+
+/**
+ * Bir PII karakter aralığını ([start, end)) örtüşen OCR kelimelerine eşler.
+ * - Aynı satırdaki bitişik kelime kutularını tek dikdörtgende birleştirir.
+ * - Çok satırlı eşleşmelerde satır başına ayrı dikdörtgen döndürür (aşırı karartmayı önler).
+ * - Tek token içinde alt-string eşleşmesinde ("TCKN:12345678901") orantılı kırpma yapar.
+ */
+export function mapSpanToWordBoxes(tokenIndex, matchStart, matchEnd) {
+  const byLine = new Map();
+
+  for (const token of tokenIndex) {
+    if (token.end <= matchStart) continue;
+    if (token.start >= matchEnd) break;
+
+    const sliced = sliceSubWordBbox(token, matchStart, matchEnd);
+    if (!sliced) continue;
+
+    const existing = byLine.get(token.lineIdx);
+    if (!existing) {
+      byLine.set(token.lineIdx, { ...sliced });
+    } else {
+      existing.x0 = Math.min(existing.x0, sliced.x0);
+      existing.y0 = Math.min(existing.y0, sliced.y0);
+      existing.x1 = Math.max(existing.x1, sliced.x1);
+      existing.y1 = Math.max(existing.y1, sliced.y1);
+    }
+  }
+
+  return Array.from(byLine.values());
+}
+
+/**
+ * OCR sonucundaki tüm sayfaları (ocrEngine recognizeImageOcr / recognizePdfOcr çıktısı)
+ * tarayarak koordinatlı (bbox) PII bulgularını üretir.
+ */
+export function detectPiiInOcrResult(ocrResult, options = {}) {
+  const pages = Array.isArray(ocrResult?.pages) ? ocrResult.pages : [];
+  const findings = [];
+  const categoryCounts = {};
+  let seq = 0;
+
+  for (const page of pages) {
+    const pageNumber = Number(page?.pageNumber) || 1;
+    const { joinedText, tokenIndex } = buildPageTokenIndex(page);
+    if (!joinedText) continue;
+
+    const matches = detectPiiInText(joinedText, options);
+    for (const m of matches) {
+      const boxes = mapSpanToWordBoxes(tokenIndex, m.start, m.end);
+      if (boxes.length === 0) continue;
+
+      seq += 1;
+      const catSpec = PII_CATEGORIES[m.category] || {
+        id: m.category,
+        label: m.category,
+        shortLabel: m.category,
+        risk: 'R2',
+        defaultEnabled: true,
+      };
+
+      categoryCounts[m.category] = (categoryCounts[m.category] || 0) + 1;
+
+      findings.push({
+        id: `pii_${pageNumber}_${seq}`,
+        pageNumber,
+        category: m.category,
+        label: catSpec.label,
+        shortLabel: catSpec.shortLabel,
+        risk: catSpec.risk,
+        value: m.value,
+        maskedValue: maskPiiPreview(m.value, m.category),
+        confidence: m.confidence,
+        method: m.method,
+        boxes,
+        enabled: catSpec.defaultEnabled,
+        manual: false,
+      });
+    }
+  }
+
+  return {
+    findings,
+    totalFindings: findings.length,
+    categoryCounts,
+  };
+}

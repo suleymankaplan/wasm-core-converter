@@ -2,8 +2,37 @@ import { Link, NavLink } from 'react-router-dom';
 import './Navbar.css';
 import { useMobile } from '../hooks/useMobile';
 
-const Navbar = ({ theme, onToggleTheme, offlineStatus }) => {
+const Navbar = ({
+  theme,
+  onToggleTheme,
+  offlineStatus,
+  offlinePanelOpen = false,
+  onToggleOfflinePanel,
+}) => {
   const isMobile = useMobile();
+
+  const isOfflineMode = offlineStatus && offlineStatus.isOnline === false;
+  const cachedCount = offlineStatus?.engineCachedCount ?? 0;
+  const totalCount = offlineStatus?.engineTotalCount ?? 0;
+  const badgeToneClass = isOfflineMode
+    ? 'is-airplane'
+    : offlineStatus?.ready
+      ? 'is-ready'
+      : offlineStatus?.documentSuiteReady
+        ? 'is-partial'
+        : 'is-default';
+
+  const fullBadgeLabel = isOfflineMode
+    ? `Uçak Modu (${cachedCount}/${totalCount})`
+    : offlineStatus?.ready
+      ? `Çevrimdışı Hazır (${cachedCount}/${totalCount})`
+      : offlineStatus?.documentSuiteReady
+        ? `Belge Çevrimdışı (${cachedCount}/${totalCount})`
+        : `Çevrimdışı (${cachedCount}/${totalCount})`;
+
+  const compactBadgeLabel = isOfflineMode
+    ? `Uçak ${cachedCount}/${totalCount}`
+    : `Çevrimdışı ${cachedCount}/${totalCount}`;
 
   return (
     <nav className="navbar" aria-label="Ana gezinme">
@@ -24,7 +53,7 @@ const Navbar = ({ theme, onToggleTheme, offlineStatus }) => {
               to="/belge-isleme"
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
             >
-              Akıllı Tarama
+              Belge Stüdyosu
             </NavLink>
           </li>
           <li className="nav-item">
@@ -46,24 +75,26 @@ const Navbar = ({ theme, onToggleTheme, offlineStatus }) => {
       )}
 
       <div className="navbar-actions">
-        {offlineStatus?.ready && (
-          <div
-            className="offline-ready-badge"
-            role="status"
+        {offlineStatus && (
+          <button
+            type="button"
+            className={`offline-ready-badge ${badgeToneClass} ${offlinePanelOpen ? 'is-open' : ''}`}
+            onClick={() => onToggleOfflinePanel?.((prev) => !prev)}
+            aria-expanded={offlinePanelOpen}
             title={
-              offlineStatus.isIsolated
-                ? `Tam Çevrimdışı & Çoklu Çekirdek Modu Hazır (${offlineStatus.engineCachedCount}/${offlineStatus.engineTotalCount} motor dosyası önbellekte)`
-                : `Çevrimdışı Mod Hazır (${offlineStatus.engineCachedCount}/${offlineStatus.engineTotalCount} motor dosyası önbellekte)`
+              isOfflineMode
+                ? `Cihaz çevrimdışı (Uçak Modu). Önbellekteki ${cachedCount}/${totalCount} motor dosyasını yönetmek için tıklayın.`
+                : offlineStatus.ready
+                  ? `Tam Çevrimdışı Mod Hazır (${cachedCount}/${totalCount} motor önbellekte). Paket yöneticisini açmak için tıklayın.`
+                  : `Çevrimdışı motor paketlerini ve depolama kotasını yönetmek için tıklayın (${cachedCount}/${totalCount}).`
             }
           >
             <span className="offline-ready-dot" aria-hidden="true" />
-            <span className="offline-ready-label-full">
-              Çevrimdışı Hazır ({offlineStatus.engineCachedCount}/{offlineStatus.engineTotalCount})
-            </span>
+            <span className="offline-ready-label-full">{fullBadgeLabel}</span>
             <span className="offline-ready-label-compact" aria-hidden="true">
-              Çevrimdışı {offlineStatus.engineCachedCount}/{offlineStatus.engineTotalCount}
+              {compactBadgeLabel}
             </span>
-          </div>
+          </button>
         )}
 
         <button

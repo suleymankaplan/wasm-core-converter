@@ -42,7 +42,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico,json}'],
-        globIgnores: ['ffmpeg/**', 'opencv/**'],
+        globIgnores: ['ffmpeg/**', 'opencv/**', 'tesseract/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globDirectory: 'dist',
       },

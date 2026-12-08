@@ -37,9 +37,13 @@ const HowItWorks = () => {
           çekirdekli (<code>ffmpeg/st/</code>) motora otomatik geçiş yapar.
         </p>
         <p>
-          İlk açılışta yalnızca hafif uygulama kabuğu önbelleğe alınır; ağır Wasm motorları talep
-          üzerine veya üstteki çevrimdışı durum çubuğundan tek tıkla <code>CacheFirst</code>{' '}
-          stratejisiyle yerel önbelleğe kaydedilerek tamamen çevrimdışı (Uçak Modu) çalışır.
+          İlk açılışta yalnızca hafif uygulama kabuğu önbelleğe alınır; ağır Wasm motorları
+          (<strong>PDF ~1,4 MB</strong>, <strong>OpenCV ~10,4 MB</strong>,{' '}
+          <strong>Wasm SIMD OCR ~16 MB</strong> ve <strong>FFmpeg ~62 MB</strong>) modüler
+          çevrimdışı paket yöneticisinden motor bazlı olarak <code>CacheFirst</code> stratejisiyle
+          yerel önbelleğe alınabilir veya silinebilir. <code>StorageManager</code> API ile tarayıcı
+          depolama kotası izlenir, <code>navigator.storage.persist()</code> ile kalıcı önbellek
+          koruması istenebilir ve cihaz tamamen çevrimdışı (Uçak Modu) çalışır.
         </p>
       </section>
 
@@ -113,28 +117,48 @@ const HowItWorks = () => {
             algılar; <code>DLT Homografi + Lanczos</code> perspektif doğrultma,{' '}
             <code>Safety Shrink</code> ve Retinex benzeri gölge normalizasyonu uygular.
           </div>
+          <div className="engine-card engine-card-ffmpeg">
+            <strong>🔍 İstemci Taraflı Wasm SIMD OCR (Tesseract.js + Hibrit PDF):</strong> Harici
+            CDN veya bulut API kullanmadan yerel <code>tesseract-core-simd-lstm.wasm</code> ve{' '}
+            <code>tur/eng</code> dil modelleriyle kelime bazlı metin + koordinat kutusu (
+            <code>bbox</code>) çıkarır; dijital PDF sayfalarında <code>PDF.js</code> metin
+            katmanından milisaniyelik hibrit çıkarım yapar ve <code>CER/WER</code> ölçümü sunar.
+          </div>
+          <div className="engine-card engine-card-heic">
+            <strong>🕶️ Yerel PII Tespiti &amp; Kalıcı Redaksiyon:</strong> Harici LLM API&apos;si
+            olmadan <strong>TCKN (mod 10/11)</strong>, <strong>IBAN (Mod-97)</strong>,{' '}
+            <strong>Kredi Kartı (Luhn)</strong>, telefon, e-posta, VKN ve Türkçe bağlamsal kişi
+            adı/adres tespiti yapar. İnsan onaylı arayüz ve manuel kutu çizimiyle onaylanan bölgeler
+            piksellere kalıcı işlenir; PDF çıktısında altta kopyalanabilir metin ve artımlı{' '}
+            <code>%%EOF</code> katmanı bırakılmaz.
+          </div>
+          <div className="engine-card engine-card-pdf">
+            <strong>📦 Modüler Çevrimdışı Paket Yöneticisi &amp; Tek Tıkla Boru Hattı:</strong>{' '}
+            Üst çubuktaki çevrimdışı rozetinden motor bazlı önbellekleme/silme,{' '}
+            <code>StorageManager</code> kota ve kalıcı depolama yönetimi ile tek tıkla aktif Wasm
+            worker bellek temizliği yapılabilir. Belge Stüdyosu, sekme geçişlerinde çalışma durumunu
+            korur ve tek tıkla <code>Tara → OCR → PII Tespit Et</code> uçtan uca boru hattını tek
+            bir telemetri oturumunda ölçer.
+          </div>
         </div>
       </section>
 
       <section className="page-section">
         <h2 className="page-section-title">
-          5. Modüler Boru Hattı ve Yol Haritası (Sonraki Fazlar)
+          5. Deneysel Değerlendirme ve Akademik Kıyaslama (Sonraki Faz)
         </h2>
         <p>
-          Şu an çalışan bu sıfır veri çıkışlı çevrimdışı WebAssembly çekirdeği ve Akıllı Tarama
-          stüdyosu, bitirme çalışması kapsamında aşağıdaki modüllerle genişletilmek üzere modüler
-          olarak kurgulanmıştır:
+          Akıllı tarama, Wasm SIMD OCR, otomatik PII maskeleme, üst veri temizliği ve modüler
+          çevrimdışı PWA paket yönetimi tek bir sıfır-veri-çıkışlı mimaride bütünleşik olarak
+          tamamlanmıştır. Sonraki fazda akademik yayın hedefli nicel deneysel değerlendirme paketi
+          çalıştırılacaktır:
         </p>
         <div className="roadmap-cards">
           <div className="roadmap-card">
-            <span className="roadmap-badge">Planlanan Faz</span>
-            <strong>🔍 İstemci Taraflı Wasm OCR:</strong> İnternet bağlantısı olmadan taranmış
-            belge ve PDF sayfalarından yerel optik karakter tanıma ile metin çıkarımı.
-          </div>
-          <div className="roadmap-card">
-            <span className="roadmap-badge">Planlanan Faz</span>
-            <strong>🕶️ Yerel PII Maskeleme:</strong> TCKN, IBAN, telefon ve e-posta gibi kişisel
-            verilerin paylaşım öncesinde cihaz üzerinde tespit edilip maskelenmesi.
+            <span className="roadmap-badge">Faz 6</span>
+            <strong>📊 Kapsamlı Nicel Kıyaslama (UBMK / ISDFS):</strong> Sentetik KVKK veri seti,
+            Playwright + CDP otomasyonu (gecikme, RAM, CPU, 0-byte ağ doğrulaması), Native/Bulut
+            kıyaslaması, <code>CER/WER</code> ve PII <code>Precision/Recall/F1</code> tabloları.
           </div>
         </div>
       </section>

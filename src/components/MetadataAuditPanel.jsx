@@ -18,6 +18,9 @@ const STAGE_LABELS = {
   load_opencv: 'OpenCV.wasm Yükleme',
   process: 'Dönüştürme / Arındırma',
   warp_enhance: 'Perspektif Düzeltme & İyileştirme',
+  ocr_extract: 'Metin & Kelime Koordinat Çıkarımı (OCR)',
+  pii_detect: 'Otomatik PII Tespiti',
+  redact_export: 'Kalıcı PII Redaksiyon & Dışa Aktarım',
   verify_output: 'Çıktı Üst Veri Doğrulaması',
 };
 

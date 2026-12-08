@@ -19,14 +19,21 @@ function AppContent({ isMobile, theme, toggleTheme }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isConverterRoute = location.pathname === '/' || location.pathname === '';
+  const isStudioRoute =
+    location.pathname === '/belge-isleme' || location.pathname === '/belge-isleme/';
 
   const [hasVisitedConverter, setHasVisitedConverter] = useState(isConverterRoute);
+  const [hasVisitedStudio, setHasVisitedStudio] = useState(isStudioRoute);
   const [conversionSnapshot, setConversionSnapshot] = useState(null);
   const [dismissedPhaseKey, setDismissedPhaseKey] = useState('');
   const [offlineStatus, setOfflineStatus] = useState(null);
+  const [offlinePanelOpen, setOfflinePanelOpen] = useState(false);
 
   if (isConverterRoute && !hasVisitedConverter) {
     setHasVisitedConverter(true);
+  }
+  if (isStudioRoute && !hasVisitedStudio) {
+    setHasVisitedStudio(true);
   }
   if (isConverterRoute && dismissedPhaseKey) {
     setDismissedPhaseKey('');
@@ -51,8 +58,18 @@ function AppContent({ isMobile, theme, toggleTheme }) {
 
   return (
     <div className="app-container">
-      <Navbar theme={theme} onToggleTheme={toggleTheme} offlineStatus={offlineStatus} />
-      <OfflineManager onStatusChange={setOfflineStatus} />
+      <Navbar
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        offlineStatus={offlineStatus}
+        offlinePanelOpen={offlinePanelOpen}
+        onToggleOfflinePanel={setOfflinePanelOpen}
+      />
+      <OfflineManager
+        onStatusChange={setOfflineStatus}
+        panelOpen={offlinePanelOpen}
+        onTogglePanel={setOfflinePanelOpen}
+      />
 
       <main className="main-content">
         {hasVisitedConverter && (
@@ -72,6 +89,23 @@ function AppContent({ isMobile, theme, toggleTheme }) {
           </div>
         )}
 
+        {hasVisitedStudio && (
+          <div
+            className={`studio-route-pane${isStudioRoute ? '' : ' is-hidden'}`}
+            hidden={!isStudioRoute}
+          >
+            <Suspense
+              fallback={
+                <div className="route-fallback">
+                  Belge Stüdyosu Yükleniyor... 📐
+                </div>
+              }
+            >
+              <DocumentStudio />
+            </Suspense>
+          </div>
+        )}
+
         {showFloatingPopup && (
           <ConversionFloatingPopup
             snapshot={conversionSnapshot}
@@ -82,20 +116,7 @@ function AppContent({ isMobile, theme, toggleTheme }) {
 
         <Routes>
           <Route path="/" element={null} />
-          <Route
-            path="/belge-isleme"
-            element={
-              <Suspense
-                fallback={
-                  <div className="route-fallback">
-                    Belge Stüdyosu Yükleniyor... 📐
-                  </div>
-                }
-              >
-                <DocumentStudio />
-              </Suspense>
-            }
-          />
+          <Route path="/belge-isleme" element={null} />
           <Route path="/gecmis" element={<History />} />
           <Route path="/nasil-calisir" element={<HowItWorks />} />
           <Route path="/gizlilik" element={<PrivacyPolicy />} />

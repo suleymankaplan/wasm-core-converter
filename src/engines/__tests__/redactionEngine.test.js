@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyRedactionsToRgbaBuffer,
   collectPageRedactionBoxes,
+  computeRedactionPadding,
   scaleBoxesToDimensions,
 } from '../redactionEngine';
 
@@ -117,5 +118,39 @@ describe('redactionEngine (Irreversible Pixel Redaction)', () => {
 
     // Dış piksel beyaz kalmalı
     expect(rgba[0]).toBe(255);
+  });
+
+  it('applies conservative horizontal safety padding (padX) so leading and trailing glyphs stay covered', () => {
+    // 26px yüksekliğinde dijital PDF satırı: padX = Math.max(3, Math.round(26 * 0.14)) = 4px
+    const pad26 = computeRedactionPadding(26, 3);
+    expect(pad26.padX).toBe(4);
+    expect(pad26.padY).toBe(3);
+
+    // 40px yüksekliğinde başlık: padX = Math.max(3, Math.round(40 * 0.14)) = 6px
+    const pad40 = computeRedactionPadding(40, 3);
+    expect(pad40.padX).toBe(6);
+    expect(pad40.padY).toBe(3);
+
+    const width = 120;
+    const height = 80;
+    const rgba = new Uint8ClampedArray(width * height * 4).fill(255);
+
+    applyRedactionsToRgbaBuffer(
+      rgba,
+      width,
+      height,
+      [{ x0: 30, y0: 20, x1: 90, y1: 46 }], // height = 26 -> padX = 4 -> [26..94]
+      { style: 'black' }
+    );
+
+    // Sol güvenlik payındaki x=26 ve sağ güvenlik payındaki x=93 siyah olmalı
+    const leftEdgeIdx = (30 * width + 26) * 4;
+    const rightEdgeIdx = (30 * width + 93) * 4;
+    expect(rgba[leftEdgeIdx]).toBe(0);
+    expect(rgba[rightEdgeIdx]).toBe(0);
+
+    // Güvenlik payının dışındaki x=25 beyaz kalmalı
+    const outsideLeftIdx = (30 * width + 25) * 4;
+    expect(rgba[outsideLeftIdx]).toBe(255);
   });
 });

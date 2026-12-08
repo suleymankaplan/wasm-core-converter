@@ -9,6 +9,8 @@
  * OCR kelime koordinatlarına (bbox) alt-kelime hassasiyetinde eşleme yapar.
  */
 
+import { computeCumulativeCharWeights } from '../utils/pdfTextExtractor.js';
+
 export const PII_CATEGORIES = {
   TCKN: {
     id: 'TCKN',
@@ -180,10 +182,25 @@ export function maskPiiPreview(value, category) {
 
   if (category === 'EMAIL') {
     const at = str.indexOf('@');
-    if (at > 1) {
+    if (at >= 1) {
       const local = str.slice(0, at);
       const domain = str.slice(at + 1);
-      return `${local.slice(0, 2)}***@${domain}`;
+      const visible = local.length > 1 ? local.slice(0, 2) : local.slice(0, 1);
+      return `${visible}***@${domain}`;
+    }
+
+    // OCR '@' yanlış okuması (ör. "(D", "(O", "©") içeren e-posta önizlemesi
+    const ocrAtMatch = str.match(/(\([DOQ0aAoO]\)?|©|®)/);
+    if (ocrAtMatch && ocrAtMatch.index > 0) {
+      const domain = str.slice(ocrAtMatch.index + ocrAtMatch[0].length).trim();
+      if (domain.includes('.')) {
+        return `${str.slice(0, 2)}***@${domain}`;
+      }
+    }
+
+    const lastDot = str.lastIndexOf('.');
+    if (lastDot > 3) {
+      return `${str.slice(0, 2)}***${str.slice(lastDot)}`;
     }
   }
 
@@ -276,7 +293,10 @@ export function detectPiiInText(rawText, options = {}) {
     const raw = match[0].trim();
     const trimLead = match[0].indexOf(raw);
     const digitCount = raw.replace(/\D/g, '').length;
-    if (digitCount >= 13 && digitCount <= 19 && isValidCreditCard(raw)) {
+    // OCR '+90' -> '4-90' / '490' bozulmuş 13 haneli TR telefon biçimini eski 13 haneli Visa ile karıştırma
+    const looksLikeOcrTrPhone =
+      /^4\s*-?\s*90[\s-][2-5]\d{2}[\s-]\d{3}[\s-]\d{2}[\s-]\d{2}$/.test(raw);
+    if (!looksLikeOcrTrPhone && digitCount >= 13 && digitCount <= 19 && isValidCreditCard(raw)) {
       addCandidate(candidates, {
         category: 'CREDIT_CARD',
         value: raw,
@@ -304,27 +324,28 @@ export function detectPiiInText(rawText, options = {}) {
     }
   }
 
-  // 5. TELEFON NUMARASI (Türkiye GSM/Sabit ve uluslararası biçimler)
+  // 5. TELEFON NUMARASI (Türkiye GSM/Sabit, uluslararası ve OCR bozulmuş +90 önekleri)
   const phoneRegex =
-    /(?<!\d)(?:\+90|0090|\(\s*\+90\s*\))[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)0[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:\(\s*5\d{2}\s*\)|5\d{2}[\s.-])\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)/g;
+    /(?<!\d)(?:(?:\+\s*|00\s*|4\s*-\s*|\*\s*|±\s*|†\s*|‡\s*|(?<![A-Za-zÇĞİÖŞÜçğıöşü])[tT])90|\(\s*(?:\+|00|4-|\*|±)\s*90\s*\))[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:4?90)[\s.-]\(?\s*[2-5]\d{2}\s*\)?[\s.-]\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)0[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:\(\s*5\d{2}\s*\)|5\d{2}[\s.-])\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)/g;
   while ((match = phoneRegex.exec(text)) !== null) {
     const raw = match[0].trim();
+    const trimLead = match[0].indexOf(raw);
     const digits = raw.replace(/\D/g, '');
     if (digits.length >= 10 && digits.length <= 14) {
       addCandidate(candidates, {
         category: 'PHONE',
         value: raw,
-        start: match.index,
-        end: match.index + raw.length,
+        start: match.index + trimLead,
+        end: match.index + trimLead + raw.length,
         confidence: 0.94,
         method: 'regex',
       });
     }
   }
 
-  // 6. VERGİ KİMLİK NUMARASI (VKN bağlamı + 10 haneli VKN checksum)
+  // 6. VERGİ KİMLİK NUMARASI (VKN bağlamı — parantezli biçimler dahil + 10 haneli VKN checksum)
   const vknContextRegex =
-    /(?:V\.?K\.?N\.?|Vergi\s*(?:Kimlik\s*)?No(?:\.?|su)?)\s*[:-]?\s*(\d{10})\b/gi;
+    /(?:(?:\(\s*)?V\.?\s*K\.?\s*N\.?(?:\s*\))?|Vergi\s*(?:Kimlik\s*)?(?:No(?:\.?|su)?|Numaras[ıi])(?:\s*\(\s*V\.?\s*K\.?\s*N\.?\s*\))?)\s*[:-]?\s*(\d{10})\b/gi;
   while ((match = vknContextRegex.exec(text)) !== null) {
     const num = match[1];
     const valueOffset = match[0].lastIndexOf(num);
@@ -370,8 +391,25 @@ export function detectPiiInText(rawText, options = {}) {
     }
   }
 
-  // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI VE ADRES TESPİTİ ---
+  // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI, ADRES VE OCR-DAYANIKLI E-POSTA TESPİTİ ---
   if (includeContextual) {
+    // 7b. OCR-dayanıklı bağlamsal E-posta ('@' -> '(D', 'G', 'D', '(O', 'Q', '©' vb. yanlış okumaları)
+    const contextualOcrEmailRegex =
+      /(?:E[\s-]?posta(?:\s*Adresi)?|E[\s-]?mail(?:\s*Adresi)?|Mail(?:\s*Adresi)?)\s*[:;-]\s*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+-]{1,40}\s*(?:@|©|®|\([DOQ0aAoO]\)?)\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)|[A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+()[\]©®@-]{3,80}\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu))(?![A-Za-z0-9-])/gi;
+    while ((match = contextualOcrEmailRegex.exec(text)) !== null) {
+      const val = match[1].trim();
+      if (!val || /^(?:https?:\/\/|www\.)/i.test(val)) continue;
+      const valueOffset = match[0].lastIndexOf(val);
+      addCandidate(candidates, {
+        category: 'EMAIL',
+        value: val,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + val.length,
+        confidence: 0.88,
+        method: 'context_ner',
+      });
+    }
+
     // 8. Etiketli Kişi Adı (satır sonuna veya sonraki alana kadar sadece değer kısmını yakala)
     const personLabelRegex =
       /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri\s*Ad[ıi]?|Hasta\s*Ad[ıi]?(?:\s*Soyad[ıi])?|Yetkili(?:\s*Ki[şs]i)?|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,60})/gi;
@@ -539,15 +577,40 @@ function sliceSubWordBbox(token, matchStart, matchEnd) {
   const overlapEnd = Math.min(token.end, matchEnd);
   if (overlapEnd <= overlapStart) return null;
 
+  if (overlapStart === token.start && overlapEnd === token.end) {
+    const x0 = Math.round(bbox.x0);
+    return {
+      x0,
+      y0: Math.round(bbox.y0),
+      x1: Math.max(x0 + 1, Math.round(bbox.x1)),
+      y1: Math.round(bbox.y1),
+    };
+  }
+
+  const tokenText = token.text || '';
   const tokenLen = Math.max(1, token.end - token.start);
-  const leftRatio = (overlapStart - token.start) / tokenLen;
-  const rightRatio = (overlapEnd - token.start) / tokenLen;
+  const relStart = overlapStart - token.start;
+  const relEnd = overlapEnd - token.start;
+
+  let leftRatio = relStart / tokenLen;
+  let rightRatio = relEnd / tokenLen;
+  if (tokenText.length === tokenLen) {
+    const prefixWeights = computeCumulativeCharWeights(tokenText);
+    const totalWeight = prefixWeights[tokenLen];
+    if (totalWeight > 0) {
+      leftRatio = prefixWeights[relStart] / totalWeight;
+      rightRatio = prefixWeights[relEnd] / totalWeight;
+    }
+  }
+
   const fullW = Math.max(1, bbox.x1 - bbox.x0);
+  const x0 = Math.floor(bbox.x0 + leftRatio * fullW);
+  const x1 = Math.max(x0 + 1, Math.ceil(bbox.x0 + rightRatio * fullW));
 
   return {
-    x0: Math.round(bbox.x0 + leftRatio * fullW),
+    x0,
     y0: Math.round(bbox.y0),
-    x1: Math.max(Math.round(bbox.x0 + leftRatio * fullW) + 1, Math.round(bbox.x0 + rightRatio * fullW)),
+    x1,
     y1: Math.round(bbox.y1),
   };
 }

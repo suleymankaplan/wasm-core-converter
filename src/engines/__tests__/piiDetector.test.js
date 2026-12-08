@@ -137,4 +137,84 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
     expect(maskPiiPreview('ahmet@ornek.com', 'EMAIL')).toBe('ah***@ornek.com');
     expect(maskPiiPreview(VALID_TCKN, 'TCKN')).toBe('100***146');
   });
+
+  it('detects parenthesized Turkish VKN labels while still validating checksum', () => {
+    const text = [
+      'Vergi Kimlik No (VKN): 1234567890',
+      'Vergi No (VKN): 1234567890',
+      '(V.K.N.): 1234567890',
+      'Vergi Kimlik Numarası (VKN): 1234567890',
+      'Vergi No (VKN): 1234567891', // geçersiz VKN checksum -> yakalanmamalı
+    ].join('\n');
+
+    const matches = detectPiiInText(text, { includeContextual: true });
+    const vknMatches = matches.filter((m) => m.category === 'VKN');
+    expect(vknMatches).toHaveLength(4);
+    expect(vknMatches.every((m) => m.value === '1234567890')).toBe(true);
+    expect(matches.some((m) => m.value === '1234567891')).toBe(false);
+  });
+
+  it('catches OCR-corrupted email @ symbols (contextual) and OCR-corrupted +90 phone prefixes', () => {
+    const ocrText = [
+      'E-posta: ayse.demir(Dornek.com.tr',
+      'E-posta: zeynep.ozturkGtest.tr',
+      'E-mail: mehmet.kaya(Okurum.org.tr',
+      'Email: ali.veli©kurum.net',
+      'Mail: fatma.canQdomain.io',
+      'E-posta: Belirtilmedi',
+      'E-posta: https://ornek.com',
+      'Telefon: 4-90 532 456 78 90',
+      'Tel: *90 542 321 98 76',
+      'GSM: ±90 212 345 67 89',
+      'Sabit: 490 532 111 22 33',
+      'Test 90 532 999 88 77',
+      'Barkod: 4901234567890',
+    ].join('\n');
+
+    const matches = detectPiiInText(ocrText, { includeContextual: true });
+    const emails = matches.filter((m) => m.category === 'EMAIL').map((m) => m.value);
+    const phones = matches.filter((m) => m.category === 'PHONE').map((m) => m.value);
+
+    expect(emails).toEqual([
+      'ayse.demir(Dornek.com.tr',
+      'zeynep.ozturkGtest.tr',
+      'mehmet.kaya(Okurum.org.tr',
+      'ali.veli©kurum.net',
+      'fatma.canQdomain.io',
+    ]);
+
+    expect(phones).toEqual([
+      '4-90 532 456 78 90',
+      '*90 542 321 98 76',
+      '±90 212 345 67 89',
+      '490 532 111 22 33',
+      '90 532 999 88 77',
+    ]);
+
+    // Katman B kapatıldığında bağlamsal OCR e-posta kuralı devre dışı olmalı
+    const detOnly = detectPiiInText(ocrText, { includeContextual: false });
+    expect(detOnly.filter((m) => m.category === 'EMAIL')).toHaveLength(0);
+    // OCR +90 telefon önekleri deterministik katmanda da tam kapsamalı
+    expect(detOnly.filter((m) => m.category === 'PHONE')).toHaveLength(5);
+
+    // '@' olmayan OCR e-postaları maskPiiPreview ile güvenli maskelenmeli
+    expect(maskPiiPreview('ayse.demir(Dornek.com.tr', 'EMAIL')).toBe('ay***@ornek.com.tr');
+    expect(maskPiiPreview('mehmet.kaya(Okurum.org.tr', 'EMAIL')).toBe('me***@kurum.org.tr');
+    expect(maskPiiPreview('zeynep.ozturkGtest.tr', 'EMAIL')).toBe('ze***.tr');
+  });
+
+  it('produces zero false positives on clean Turkish technical documentation', () => {
+    const cleanTechnicalText = [
+      'WasmDoc — Projede Kullanılan Tüm Teknolojiler',
+      'wasm-core-converter · Teknik Mimari ve Teknoloji Envanteri',
+      'React (^19.2.4) & React DOM (^19.2.4) ile tarayıcı içi çevrimdışı belge işleme.',
+      'OpenCV.js (Wasm SIMD), Tesseract.js v7 ve PDF.js v3 yerel olarak paketlenir.',
+      'Sürüm 2.4.1 yayın tarihi: 08.12.2026. Örnek yapılandırma: 4-90 arası kalite değeri.',
+      'Proje deposu: https://github.com/example/wasm-core-converter (MIT Lisansı).',
+      'E-posta desteği sunucu gerektirmez; uygulama tamamen yerel çalışır.',
+    ].join('\n');
+
+    const matches = detectPiiInText(cleanTechnicalText, { includeContextual: true });
+    expect(matches).toHaveLength(0);
+  });
 });

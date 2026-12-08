@@ -7,6 +7,37 @@
 
 const MIN_DIGITAL_TEXT_CHARS = 12;
 
+// Orantılı PDF fontları (Helvetica/Arial/DejaVu Sans) için normalize karakter genişlik ağırlıkları
+const THIN_LETTERS = new Set(['i', 'l', 'ı', 'j']);
+const ULTRA_NARROW_CHARS = new Set(['I', 'İ', '.', ',', ':', ';', '!', '|', "'", '`']);
+const NARROW_CHARS = new Set(['t', 'f', 'r', '(', ')', '[', ']', '{', '}', '-', '/', '\\', '"']);
+const WIDE_CHARS = new Set(['m', 'w', 'M']);
+const EXTRA_WIDE_CHARS = new Set(['W', '@', '%', '—', '–']);
+const WIDE_UPPER_CHARS = new Set(['O', 'Ö', 'Q', 'G', 'Ğ', 'D', 'H', 'N', 'U', 'Ü', 'C', 'Ç']);
+
+export function estimateCharWidthWeight(ch) {
+  if (!ch) return 0;
+  if (/\s/.test(ch)) return 0.28;
+  if (THIN_LETTERS.has(ch)) return 0.23;
+  if (ULTRA_NARROW_CHARS.has(ch)) return 0.27;
+  if (NARROW_CHARS.has(ch)) return 0.32;
+  if (ch >= '0' && ch <= '9') return 0.56;
+  if (EXTRA_WIDE_CHARS.has(ch)) return 0.94;
+  if (WIDE_CHARS.has(ch)) return 0.83;
+  if (WIDE_UPPER_CHARS.has(ch)) return 0.73;
+  if ((ch >= 'A' && ch <= 'Z') || ch === 'Ş') return 0.65;
+  return 0.54;
+}
+
+export function computeCumulativeCharWeights(str) {
+  const weights = new Array(str.length + 1);
+  weights[0] = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    weights[i + 1] = weights[i] + estimateCharWidthWeight(str[i]);
+  }
+  return weights;
+}
+
 export function multiplyAffine2D(m1, m2) {
   return [
     m1[0] * m2[0] + m1[2] * m2[1],
@@ -22,36 +53,131 @@ function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
 }
 
-function splitItemIntoPositionedWords(str, x0, y0, widthPx, heightPx, pageW, pageH) {
+function splitItemIntoPositionedWords(
+  str,
+  x0,
+  y0,
+  widthPx,
+  heightPx,
+  pageW,
+  pageH,
+  { leadingSpaceFromPrev = false } = {}
+) {
   const words = [];
   if (!str || !str.trim()) return words;
 
   const totalChars = str.length;
+  const prefixWeights = computeCumulativeCharWeights(str);
+  const totalWeight = prefixWeights[totalChars];
+  const hasLeadingWs = leadingSpaceFromPrev || /^\s/.test(str);
+  const hasTrailingWs = /\s$/.test(str);
+
   const tokenRegex = /\S+/g;
   let match;
+  let tokenIdx = 0;
 
   while ((match = tokenRegex.exec(str)) !== null) {
     const token = match[0];
-    const startRatio = match.index / totalChars;
-    const endRatio = (match.index + token.length) / totalChars;
+    const startIdx = match.index;
+    const endIdx = startIdx + token.length;
+    const startRatio =
+      totalWeight > 0 ? prefixWeights[startIdx] / totalWeight : startIdx / totalChars;
+    const endRatio =
+      totalWeight > 0 ? prefixWeights[endIdx] / totalWeight : endIdx / totalChars;
 
-    const wx0 = clamp(Math.round(x0 + startRatio * widthPx), 0, pageW);
-    const wx1 = clamp(Math.round(x0 + endRatio * widthPx), wx0 + 1, pageW);
+    const wx0 = clamp(Math.floor(x0 + startRatio * widthPx), 0, pageW);
+    const wx1 = clamp(Math.ceil(x0 + endRatio * widthPx), wx0 + 1, pageW);
     const wy0 = clamp(Math.round(y0), 0, pageH);
     const wy1 = clamp(Math.round(y0 + Math.max(4, heightPx)), wy0 + 1, pageH);
+
+    if (tokenIdx > 0 && words.length > 0) {
+      words[words.length - 1]._trailingSpace = true;
+    }
 
     words.push({
       text: token,
       confidence: 100,
       bbox: { x0: wx0, y0: wy0, x1: wx1, y1: wy1 },
+      _leadingSpace: tokenIdx === 0 ? hasLeadingWs : true,
+      _trailingSpace: false,
     });
+    tokenIdx += 1;
+  }
+
+  if (words.length > 0 && hasTrailingWs) {
+    words[words.length - 1]._trailingSpace = true;
   }
 
   return words;
 }
 
+function shouldMergeAdjacentRuns(prev, next) {
+  if (!prev || !next) return false;
+  if (prev._trailingSpace || next._leadingSpace) return false;
+  if (/\s$/.test(prev.text) || /^\s/.test(next.text)) return false;
+
+  const gap = next.bbox.x0 - prev.bbox.x1;
+  const prevLen = Math.max(1, prev.text.length);
+  const nextLen = Math.max(1, next.text.length);
+  const prevCharW = Math.max(1, (prev.bbox.x1 - prev.bbox.x0) / prevLen);
+  const nextCharW = Math.max(1, (next.bbox.x1 - next.bbox.x0) / nextLen);
+  const avgCharWidth = (prevCharW + nextCharW) / 2;
+  const avgHeight = Math.max(
+    6,
+    (prev.bbox.y1 - prev.bbox.y0 + (next.bbox.y1 - next.bbox.y0)) / 2
+  );
+
+  // Negatif büyük örtüşmeler farklı katman/sütun çakışması olabilir; yalnızca kerning aralığını birleştir
+  const minKerningGap = -Math.max(avgCharWidth * 0.85, avgHeight * 0.55);
+  if (gap < minKerningGap) return false;
+
+  // Gerçek boşluklar tipik olarak >= 0.17 * fontHeight (~0.25-0.35 * avgCharWidth) olur.
+  // Skia/Chrome PDF kerning parçaları ise genellikle <= 0.02 * fontHeight (hatta negatif) boşlukludur.
+  const maxMergeGap = Math.min(
+    Math.max(1, avgCharWidth * 0.22),
+    Math.max(1, avgHeight * 0.14)
+  );
+  return gap <= maxMergeGap;
+}
+
+function mergeLineTextRuns(sortedLineWords) {
+  const merged = [];
+
+  for (const rawWord of sortedLineWords) {
+    const prev = merged[merged.length - 1];
+    if (prev && shouldMergeAdjacentRuns(prev, rawWord)) {
+      const prevLen = Math.max(1, prev.text.length);
+      const nextLen = Math.max(1, rawWord.text.length);
+      const prevConf = Number(prev.confidence) || 0;
+      const nextConf = Number(rawWord.confidence) || 0;
+
+      prev.text = `${prev.text}${rawWord.text}`;
+      prev.confidence =
+        Math.round(((prevConf * prevLen + nextConf * nextLen) / (prevLen + nextLen)) * 10) / 10;
+      prev.bbox = {
+        x0: Math.min(prev.bbox.x0, rawWord.bbox.x0),
+        y0: Math.min(prev.bbox.y0, rawWord.bbox.y0),
+        x1: Math.max(prev.bbox.x1, rawWord.bbox.x1),
+        y1: Math.max(prev.bbox.y1, rawWord.bbox.y1),
+      };
+      prev._trailingSpace = Boolean(rawWord._trailingSpace);
+    } else {
+      merged.push({
+        text: rawWord.text,
+        confidence: rawWord.confidence,
+        bbox: { ...rawWord.bbox },
+        _leadingSpace: Boolean(rawWord._leadingSpace),
+        _trailingSpace: Boolean(rawWord._trailingSpace),
+      });
+    }
+  }
+
+  return merged.map(({ text, confidence, bbox }) => ({ text, confidence, bbox }));
+}
+
 /**
- * Kelime listesini dikey hizaya göre okuma satırlarına gruplar ve temiz tam metin üretir.
+ * Kelime listesini dikey hizaya göre okuma satırlarına gruplar, aynı kelimeye ait
+ * kerning parçalarını (Skia/Chrome PDF) birleştirir ve temiz tam metin üretir.
  */
 export function groupWordsIntoLines(words) {
   if (!Array.isArray(words) || words.length === 0) {
@@ -100,15 +226,16 @@ export function groupWordsIntoLines(words) {
 
   const finalizedLines = lines.map((line) => {
     line.words.sort((a, b) => a.bbox.x0 - b.bbox.x0);
-    const text = line.words.map((w) => w.text).join(' ');
+    const mergedWords = mergeLineTextRuns(line.words);
+    const text = mergedWords.map((w) => w.text).join(' ');
     const avgConf =
-      line.words.reduce((sum, w) => sum + (Number(w.confidence) || 0), 0) /
-      Math.max(1, line.words.length);
+      mergedWords.reduce((sum, w) => sum + (Number(w.confidence) || 0), 0) /
+      Math.max(1, mergedWords.length);
     return {
       text,
       confidence: Math.round(avgConf * 10) / 10,
       bbox: line.bbox,
-      words: line.words,
+      words: mergedWords,
     };
   });
 
@@ -131,11 +258,16 @@ export function extractPdfTextWords(textContent, viewport) {
     : [1, 0, 0, -1, 0, vpH];
   const scale = Number(viewport?.scale) || Math.hypot(vpTransform[0], vpTransform[1]) || 1;
 
-  const words = [];
+  const rawWords = [];
+  let sawSpaceSinceLastWord = false;
 
   for (const item of items) {
     const str = typeof item?.str === 'string' ? item.str : '';
-    if (!str.trim()) continue;
+    if (!str) continue;
+    if (!str.trim()) {
+      sawSpaceSinceLastWord = true;
+      continue;
+    }
 
     const itemTransform = Array.isArray(item.transform) ? item.transform : [12, 0, 0, 12, 0, 0];
     const tx = multiplyAffine2D(vpTransform, itemTransform);
@@ -144,10 +276,11 @@ export function extractPdfTextWords(textContent, viewport) {
       6,
       Math.hypot(tx[2], tx[3]) || Math.abs(item.height || 12) * scale
     );
-    const widthPx = Math.max(
-      fontHeightPx * 0.4,
-      Math.abs(item.width || 0) * scale || str.length * fontHeightPx * 0.55
-    );
+    const measuredWidthPx = Math.abs(item.width || 0) * scale;
+    const widthPx =
+      measuredWidthPx > 0
+        ? Math.max(1, measuredWidthPx)
+        : Math.max(fontHeightPx * 0.35, str.length * fontHeightPx * 0.55);
 
     // PDF metin başlangıcı taban çizgisidir (baseline); üst kenar yaklaşık fontHeight * 0.85 yukarıdadır.
     const x0 = tx[4];
@@ -160,14 +293,17 @@ export function extractPdfTextWords(textContent, viewport) {
       widthPx,
       fontHeightPx * 1.1,
       vpW,
-      vpH
+      vpH,
+      { leadingSpaceFromPrev: sawSpaceSinceLastWord }
     );
     for (const w of itemWords) {
-      words.push(w);
+      rawWords.push(w);
     }
+    sawSpaceSinceLastWord = false;
   }
 
-  const { lines, fullText } = groupWordsIntoLines(words);
+  const { lines, fullText } = groupWordsIntoLines(rawWords);
+  const words = lines.flatMap((l) => l.words);
   const nonSpaceChars = fullText.replace(/\s+/g, '').length;
   const hasUsableTextLayer = nonSpaceChars >= MIN_DIGITAL_TEXT_CHARS || words.length >= 3;
 

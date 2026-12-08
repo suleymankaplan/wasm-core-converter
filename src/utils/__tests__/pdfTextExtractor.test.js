@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  estimateCharWidthWeight,
   extractPdfTextWords,
   groupWordsIntoLines,
   multiplyAffine2D,
@@ -77,5 +78,116 @@ describe('pdfTextExtractor (Hybrid Digital PDF bbox extractor)', () => {
     expect(tinyRes.hasUsableTextLayer).toBe(false);
 
     expect(groupWordsIntoLines([])).toEqual({ lines: [], fullText: '' });
+  });
+
+  it('uses proportional character width weights so narrow label prefixes do not shift PII x0 right', () => {
+    const viewport = {
+      width: 1190,
+      height: 1684,
+      scale: 2,
+      transform: [2, 0, 0, -2, 0, 1684],
+    };
+
+    // Gerçek 12pt Helvetica ölçümleri: "T.C. Kimlik No: 10000000146" (x=50pt, width=156.73pt -> x0=100px, widthPx=313.46px)
+    // Monospace varsayımı x0'ı ~286px'e kaydırır; gerçek Helvetica başlangıcı ~266.7px'tir.
+    const textContent = {
+      items: [
+        {
+          str: 'T.C. Kimlik No: 10000000146',
+          transform: [12, 0, 0, 12, 50, 679],
+          width: 156.73,
+          height: 12,
+        },
+        {
+          str: 'E-posta: mehmet.kaya@ornek.com.tr',
+          transform: [12, 0, 0, 12, 50, 595],
+          width: 198.91,
+          height: 12,
+        },
+        {
+          str: 'Adi Soyadi: Mehmet Kaya',
+          transform: [12, 0, 0, 12, 50, 707],
+          width: 138.06,
+          height: 12,
+        },
+        {
+          str: 'Kredi Karti: 4242 4242 4242 4242',
+          transform: [12, 0, 0, 12, 50, 539],
+          width: 179.45,
+          height: 12,
+        },
+      ],
+    };
+
+    expect(estimateCharWidthWeight('i')).toBeLessThan(estimateCharWidthWeight('m'));
+    expect(estimateCharWidthWeight(' ')).toBeLessThan(estimateCharWidthWeight('M'));
+    expect(estimateCharWidthWeight('@')).toBeGreaterThan(estimateCharWidthWeight(':'));
+
+    const result = extractPdfTextWords(textContent, viewport);
+
+    const tcknWord = result.words.find((w) => w.text === '10000000146');
+    const emailWord = result.words.find((w) => w.text === 'mehmet.kaya@ornek.com.tr');
+    const nameWord = result.words.find((w) => w.text === 'Mehmet');
+    const cardFirstWord = result.words.find((w) => w.text === '4242');
+
+    // Her biri gerçek Helvetica x0'ının solunda/hizasında olmalı (ilk karakter açıkta kalmamalı)
+    expect(tcknWord.bbox.x0).toBeLessThanOrEqual(268);
+    expect(tcknWord.bbox.x0).toBeGreaterThanOrEqual(262);
+    expect(emailWord.bbox.x0).toBeLessThanOrEqual(197);
+    expect(emailWord.bbox.x0).toBeGreaterThanOrEqual(192);
+    expect(nameWord.bbox.x0).toBeLessThanOrEqual(229);
+    expect(nameWord.bbox.x0).toBeGreaterThanOrEqual(223);
+    expect(cardFirstWord.bbox.x0).toBeLessThanOrEqual(226);
+    expect(cardFirstWord.bbox.x0).toBeGreaterThanOrEqual(220);
+  });
+
+  it('merges Skia/Chrome kerning-split text runs into intact words while keeping real spaces', () => {
+    const viewport = {
+      width: 1190,
+      height: 1684,
+      scale: 2,
+      transform: [2, 0, 0, -2, 0, 1684],
+    };
+
+    // Chrome/Skia PDF çıktısı: "WasmDoc — Projede" kerning parçalarına bölünmüş
+    const textContent = {
+      items: [
+        { str: 'W', width: 17.52, height: 18, transform: [18, 0, 0, 18, 42.75, 778.92] },
+        { str: 'a', width: 9.98, height: 18, transform: [18, 0, 0, 18, 58.79, 778.92] },
+        { str: 'sm', width: 24.89, height: 18, transform: [18, 0, 0, 18, 68.47, 778.92] },
+        { str: 'D', width: 12.75, height: 18, transform: [18, 0, 0, 18, 93.05, 778.92] },
+        { str: 'o', width: 10.46, height: 18, transform: [18, 0, 0, 18, 105.5, 778.92] },
+        { str: 'c', width: 9.94, height: 18, transform: [18, 0, 0, 18, 115.65, 778.92] },
+        { str: ' ', width: 4.18, height: 0, transform: [18, 0, 0, 18, 125.59, 778.92] },
+        { str: '—', width: 15.64, height: 18, transform: [18, 0, 0, 18, 128.73, 778.92] },
+        { str: ' ', width: 4.18, height: 0, transform: [18, 0, 0, 18, 144.37, 778.92] },
+        { str: 'P', width: 11.29, height: 18, transform: [18, 0, 0, 18, 147.51, 778.92] },
+        { str: 'ro', width: 16.65, height: 18, transform: [18, 0, 0, 18, 158.5, 778.92] },
+        { str: 'jede', width: 34.74, height: 18, transform: [18, 0, 0, 18, 174.83, 778.92] },
+      ],
+    };
+
+    const result = extractPdfTextWords(textContent, viewport);
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0].text).toBe('WasmDoc — Projede');
+    expect(result.words.map((w) => w.text)).toEqual(['WasmDoc', '—', 'Projede']);
+
+    // Birleştirilen "WasmDoc" kutusu ilk parçanın x0'ı ile son parçanın x1'ini kapsamalı
+    const wasmDocWord = result.words[0];
+    expect(wasmDocWord.bbox.x0).toBe(Math.floor(42.75 * 2));
+    expect(wasmDocWord.bbox.x1).toBe(Math.ceil((115.65 + 9.94) * 2));
+  });
+
+  it('merges close kerning runs in groupWordsIntoLines directly without merging space-separated words', () => {
+    const grouped = groupWordsIntoLines([
+      { text: 'Wa', confidence: 100, bbox: { x0: 100, y0: 40, x1: 124, y1: 62 } },
+      { text: 'sm', confidence: 100, bbox: { x0: 125, y0: 40, x1: 150, y1: 62 } }, // gap=1px -> birleşmeli
+      { text: 'Doc', confidence: 100, bbox: { x0: 162, y0: 40, x1: 196, y1: 62 } }, // gap=12px -> ayrı kelime
+    ]);
+
+    expect(grouped.lines).toHaveLength(1);
+    expect(grouped.lines[0].text).toBe('Wasm Doc');
+    expect(grouped.lines[0].words).toHaveLength(2);
+    expect(grouped.lines[0].words[0].bbox).toEqual({ x0: 100, y0: 40, x1: 150, y1: 62 });
   });
 });

@@ -20,6 +20,24 @@ function clamp(val, min, max) {
 }
 
 /**
+ * Orantılı PDF font sapmalarında PII baş/son karakterlerinin açıkta kalmaması için
+ * yatayda daha korumacı (padX) ve dikeyde dengeli (padY) güvenlik payı hesaplar.
+ */
+export function computeRedactionPadding(boxHeight, paddingPx = 3) {
+  const safeH = Math.max(1, Number(boxHeight) || 1);
+  const rawPad = Number(paddingPx);
+  const basePad = Number.isFinite(rawPad) ? Math.max(0, rawPad) : 3;
+  if (basePad === 0) {
+    const minimal = Math.round(safeH * 0.08);
+    return { padX: minimal, padY: minimal };
+  }
+  return {
+    padX: Math.max(basePad, 3, Math.round(safeH * 0.14)),
+    padY: Math.max(basePad, Math.round(safeH * 0.08)),
+  };
+}
+
+/**
  * Bir sayfadaki onaylı (enabled !== false) tüm PII bulgularının dikdörtgen kutularını
  * düzleştirerek [{ x0, y0, x1, y1, shortLabel }] biçiminde toplar.
  */
@@ -77,11 +95,11 @@ export function applyRedactionsToRgbaBuffer(
 
   for (const box of boxes) {
     const boxH = Math.max(1, box.y1 - box.y0);
-    const pad = Math.max(Number(paddingPx) || 0, Math.round(boxH * 0.08));
-    const x0 = clamp(Math.floor(box.x0 - pad), 0, width - 1);
-    const y0 = clamp(Math.floor(box.y0 - pad), 0, height - 1);
-    const x1 = clamp(Math.ceil(box.x1 + pad), x0 + 1, width);
-    const y1 = clamp(Math.ceil(box.y1 + pad), y0 + 1, height);
+    const { padX, padY } = computeRedactionPadding(boxH, paddingPx);
+    const x0 = clamp(Math.floor(box.x0 - padX), 0, width - 1);
+    const y0 = clamp(Math.floor(box.y0 - padY), 0, height - 1);
+    const x1 = clamp(Math.ceil(box.x1 + padX), x0 + 1, width);
+    const y1 = clamp(Math.ceil(box.y1 + padY), y0 + 1, height);
 
     if (style === 'pixelate') {
       const blockSize = Math.max(8, Math.round(Math.max(y1 - y0, 12) * 0.42));
@@ -148,11 +166,11 @@ function drawRedactionsOnCanvas(ctx, width, height, boxes, { style = 'black', pa
 
   for (const box of boxes) {
     const boxH = Math.max(1, box.y1 - box.y0);
-    const pad = Math.max(Number(paddingPx) || 0, Math.round(boxH * 0.08));
-    const x0 = clamp(Math.floor(box.x0 - pad), 0, width - 1);
-    const y0 = clamp(Math.floor(box.y0 - pad), 0, height - 1);
-    const x1 = clamp(Math.ceil(box.x1 + pad), x0 + 1, width);
-    const y1 = clamp(Math.ceil(box.y1 + pad), y0 + 1, height);
+    const { padX, padY } = computeRedactionPadding(boxH, paddingPx);
+    const x0 = clamp(Math.floor(box.x0 - padX), 0, width - 1);
+    const y0 = clamp(Math.floor(box.y0 - padY), 0, height - 1);
+    const x1 = clamp(Math.ceil(box.x1 + padX), x0 + 1, width);
+    const y1 = clamp(Math.ceil(box.y1 + padY), y0 + 1, height);
     const rectW = x1 - x0;
     const rectH = y1 - y0;
 

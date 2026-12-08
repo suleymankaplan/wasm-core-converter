@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import {
   compareMetadataReports,
   detectBinaryFormat,
@@ -291,5 +292,126 @@ describe('metadataInspector', () => {
     expect(webpReport.format).toBe('webp');
     expect(webpReport.summary.hasExif).toBe(true);
     expect(webpReport.findings.find((f) => f.key === 'Make')?.value).toBe('Samsung');
+  });
+
+  it('detects /Info metadata inside FlateDecode-compressed /ObjStm streams (pdf-lib default useObjectStreams: true)', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595, 842]);
+    doc.setTitle('Taranmis Goruntu Tabanli Sozlesme');
+    doc.setAuthor('Tarayici Cihaz Epson-4500');
+    doc.setCreator('Kurumsal Tarama Araci');
+    doc.setProducer('WasmDoc Test Producer');
+    doc.setSubject('Gizli Sozlesme');
+
+    const pdfBytes = await doc.save({ useObjectStreams: true });
+    const rawLatin1 = new TextDecoder('latin1').decode(pdfBytes);
+    expect(rawLatin1).toContain('/ObjStm');
+    expect(rawLatin1).not.toContain('Epson-4500');
+
+    const report = await inspectFileMetadata(new Blob([pdfBytes], { type: 'application/pdf' }), {
+      fileName: 'compressed_objstm.pdf',
+    });
+
+    expect(report.supported).toBe(true);
+    expect(report.format).toBe('pdf');
+    expect(report.riskCode).toBe('R3');
+    expect(report.summary.infoFieldCount).toBeGreaterThanOrEqual(4);
+    expect(report.findings.find((f) => f.key === 'Author')?.value).toBe(
+      'Tarayici Cihaz Epson-4500'
+    );
+    expect(report.findings.find((f) => f.key === 'Title')?.value).toBe(
+      'Taranmis Goruntu Tabanli Sozlesme'
+    );
+    expect(report.findings.find((f) => f.key === 'Creator')?.value).toBe('Kurumsal Tarama Araci');
+    expect(report.findings.find((f) => f.key === 'Producer')?.value).toBe('WasmDoc Test Producer');
+  });
+
+  it('returns clean R0 for a pdf-lib PDF with useObjectStreams: true when metadata is absent', async () => {
+    const cleanDoc = await PDFDocument.create({ updateMetadata: false });
+    cleanDoc.addPage([595, 842]);
+    const infoRef = cleanDoc.context.trailerInfo.Info;
+    if (infoRef) {
+      cleanDoc.context.delete(infoRef);
+      delete cleanDoc.context.trailerInfo.Info;
+    }
+
+    const cleanBytes = await cleanDoc.save({ useObjectStreams: true });
+    const rawLatin1 = new TextDecoder('latin1').decode(cleanBytes);
+    expect(rawLatin1).toContain('/ObjStm');
+
+    const report = await inspectFileMetadata(new Blob([cleanBytes], { type: 'application/pdf' }), {
+      fileName: 'sanitized_objstm.pdf',
+    });
+
+    expect(report.supported).toBe(true);
+    expect(report.format).toBe('pdf');
+    expect(report.riskCode).toBe('R0');
+    expect(report.summary.totalFindings).toBe(0);
+    expect(report.summary.infoFieldCount).toBe(0);
+    expect(report.summary.hasXmp).toBe(false);
+  });
+
+  it('detects FlateDecode-compressed /Metadata XMP streams and degrades gracefully on corrupt /ObjStm streams', async () => {
+    const doc = await PDFDocument.create({ updateMetadata: false });
+    doc.addPage([400, 600]);
+    const infoRef = doc.context.trailerInfo.Info;
+    if (infoRef) {
+      doc.context.delete(infoRef);
+      delete doc.context.trailerInfo.Info;
+    }
+
+    const xmpXml =
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description>' +
+      '<dc:creator>denetim@kurum.gov.tr</dc:creator>' +
+      '<xmp:CreatorTool>LibreOffice Writer</xmp:CreatorTool>' +
+      '</rdf:Description></rdf:RDF></x:xmpmeta>';
+    const compressedXmpStream = doc.context.flateStream(xmpXml, {
+      Type: 'Metadata',
+      Subtype: 'XML',
+    });
+    const xmpRef = doc.context.register(compressedXmpStream);
+    doc.catalog.set(PDFName.of('Metadata'), xmpRef);
+
+    const xmpPdfBytes = await doc.save({ useObjectStreams: true });
+    const xmpReport = await inspectFileMetadata(
+      new Blob([xmpPdfBytes], { type: 'application/pdf' }),
+      { fileName: 'compressed_xmp.pdf' }
+    );
+
+    expect(xmpReport.format).toBe('pdf');
+    expect(xmpReport.riskCode).toBe('R3');
+    expect(xmpReport.summary.hasXmp).toBe(true);
+    expect(xmpReport.findings.find((f) => f.key === 'dc:creator')?.value).toBe(
+      'denetim@kurum.gov.tr'
+    );
+    expect(xmpReport.findings.find((f) => f.key === 'xmp:CreatorTool')?.value).toBe(
+      'LibreOffice Writer'
+    );
+
+    // Bozuk FlateDecode /ObjStm akışı istisna fırlatmadan güvenle R0 dönmeli
+    const corruptObjStmPdf = [
+      '%PDF-1.7',
+      '1 0 obj',
+      '<< /Type /ObjStm /Filter /FlateDecode /N 1 /First 4 /Length 10 >>',
+      'stream',
+      'NOT_ZLIB!!',
+      'endstream',
+      'endobj',
+      'trailer',
+      '<< /Size 2 >>',
+      'startxref',
+      '0',
+      '%%EOF',
+    ].join('\n');
+
+    const corruptReport = await inspectFileMetadata(
+      new Blob([encoder.encode(corruptObjStmPdf)], { type: 'application/pdf' }),
+      { fileName: 'corrupt_objstm.pdf' }
+    );
+
+    expect(corruptReport.supported).toBe(true);
+    expect(corruptReport.format).toBe('pdf');
+    expect(corruptReport.riskCode).toBe('R0');
+    expect(corruptReport.summary.totalFindings).toBe(0);
   });
 });

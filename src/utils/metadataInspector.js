@@ -6,6 +6,8 @@ const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
 const MAX_FULL_READ_BYTES = 64 * 1024 * 1024; // 64 MB
 const PARTIAL_SLICE_BYTES = 4 * 1024 * 1024; // 4 MB baş + 4 MB son (büyük video/ses için)
 const MAX_VALUE_LENGTH = 120;
+const MAX_PDF_DECOMPRESSED_STREAMS = 64;
+const MAX_INFLATED_STREAM_BYTES = 2 * 1024 * 1024; // 2 MB akış başı üst sınır
 
 const PDF_INFO_KEYS = [
   'Author',
@@ -21,6 +23,8 @@ const PDF_INFO_KEYS = [
   'Manager',
   'SourceModified',
 ];
+
+const PDF_INFO_KEY_SET = new Set(PDF_INFO_KEYS);
 
 const PDF_INFO_LABELS = {
   Author: 'Yazar (Author)',
@@ -273,14 +277,15 @@ function decodePdfHexString(hexRaw) {
   return utf8Decoder.decode(arr);
 }
 
-function extractBalancedPdfDict(text, startIndex) {
+function extractBalancedPdfDictWithRange(text, startIndex, maxChars = 0) {
   const openIdx = text.indexOf('<<', startIndex);
-  if (openIdx === -1) return '';
+  if (openIdx === -1) return null;
   let depth = 0;
   let inParens = 0;
   let escaped = false;
+  const limit = maxChars > 0 ? Math.min(text.length - 1, openIdx + maxChars) : text.length - 1;
 
-  for (let i = openIdx; i < text.length - 1; i += 1) {
+  for (let i = openIdx; i < limit; i += 1) {
     const ch = text[i];
     if (inParens > 0) {
       if (escaped) {
@@ -308,11 +313,20 @@ function extractBalancedPdfDict(text, startIndex) {
       depth -= 1;
       i += 1;
       if (depth === 0) {
-        return text.slice(openIdx, i + 1);
+        return {
+          dict: text.slice(openIdx, i + 1),
+          start: openIdx,
+          end: i + 1,
+        };
       }
     }
   }
-  return '';
+  return null;
+}
+
+function extractBalancedPdfDict(text, startIndex) {
+  const range = extractBalancedPdfDictWithRange(text, startIndex);
+  return range ? range.dict : '';
 }
 
 function parsePdfInfoDictionary(dictText) {
@@ -605,7 +619,271 @@ function parseTiffExifBlock(bytes, tiffStart, findings, seenKeys) {
   return { hasExif, hasGps };
 }
 
-function inspectPdfBytes(bytes) {
+async function inflatePdfFlateStream(compressedBytes) {
+  if (
+    typeof DecompressionStream !== 'function' ||
+    !(compressedBytes instanceof Uint8Array) ||
+    compressedBytes.byteLength === 0
+  ) {
+    return null;
+  }
+
+  try {
+    const ds = new DecompressionStream('deflate');
+    const writer = ds.writable.getWriter();
+    const reader = ds.readable.getReader();
+
+    const chunks = [];
+    let totalBytes = 0;
+
+    const readPromise = (async () => {
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.byteLength > 0) {
+            if (totalBytes + value.byteLength > MAX_INFLATED_STREAM_BYTES) {
+              const remaining = MAX_INFLATED_STREAM_BYTES - totalBytes;
+              if (remaining > 0) {
+                chunks.push(value.subarray(0, remaining));
+                totalBytes += remaining;
+              }
+              await reader.cancel().catch(() => {});
+              break;
+            }
+            chunks.push(value);
+            totalBytes += value.byteLength;
+          }
+        }
+      } catch {
+        // Bozuk akış veya zlib EOF sonrası fazlalık baytları sessizce tolere et
+      }
+    })();
+
+    const writePromise = (async () => {
+      try {
+        await writer.write(compressedBytes);
+        await writer.close();
+      } catch {
+        // Akış kapatma/yazma hatalarında istisna fırlatma
+      }
+    })();
+
+    await Promise.all([writePromise, readPromise]);
+
+    if (totalBytes === 0) {
+      return null;
+    }
+
+    const out = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+function findEnclosingPdfStreamDict(text, matchIdx) {
+  const lookbackStart = Math.max(0, matchIdx - 8192);
+  const prefix = text.slice(lookbackStart, matchIdx);
+
+  const objHeaderRegex = /(?:^|[\r\n\s])\d+\s+\d+\s+obj\b/g;
+  let lastObjEnd = -1;
+  let objMatch;
+  while ((objMatch = objHeaderRegex.exec(prefix)) !== null) {
+    lastObjEnd = lookbackStart + objMatch.index + objMatch[0].length;
+  }
+
+  if (lastObjEnd !== -1) {
+    const range = extractBalancedPdfDictWithRange(text, lastObjEnd, 65536);
+    if (range && matchIdx >= range.start && matchIdx < range.end) {
+      return range;
+    }
+  }
+
+  let searchPos = matchIdx;
+  while (searchPos >= lookbackStart) {
+    const openIdx = text.lastIndexOf('<<', searchPos);
+    if (openIdx === -1 || openIdx < lookbackStart) break;
+    const range = extractBalancedPdfDictWithRange(text, openIdx, 65536);
+    if (range && matchIdx >= range.start && matchIdx < range.end) {
+      return range;
+    }
+    searchPos = openIdx - 1;
+  }
+
+  return null;
+}
+
+function extractPdfStreamSlice(bytes, text, dictRange) {
+  const afterDict = text.slice(dictRange.end, dictRange.end + 64);
+  const streamMatch = afterDict.match(/^\s*stream(\r\n|\n|\r)/);
+  if (!streamMatch) return null;
+
+  const dataStart = dictRange.end + streamMatch[0].length;
+  if (dataStart >= bytes.length) return null;
+
+  // Doğrudan tamsayı /Length verilmişse ve ardından endstream geliyorsa kesin dilimi kullan
+  const lengthMatch = dictRange.dict.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)\b/);
+  if (lengthMatch) {
+    const declaredLen = parseInt(lengthMatch[1], 10);
+    if (
+      Number.isFinite(declaredLen) &&
+      declaredLen > 0 &&
+      dataStart + declaredLen <= bytes.length
+    ) {
+      const tailCheck = text.slice(dataStart + declaredLen, dataStart + declaredLen + 32);
+      if (/^\s*endstream\b/.test(tailCheck)) {
+        return bytes.subarray(dataStart, dataStart + declaredLen);
+      }
+    }
+  }
+
+  const endStreamIdx = text.indexOf('endstream', dataStart);
+  if (endStreamIdx === -1 || endStreamIdx <= dataStart) return null;
+
+  let dataEnd = endStreamIdx;
+  if (dataEnd >= dataStart + 2 && bytes[dataEnd - 2] === 0x0d && bytes[dataEnd - 1] === 0x0a) {
+    dataEnd -= 2;
+  } else if (
+    dataEnd >= dataStart + 1 &&
+    (bytes[dataEnd - 1] === 0x0a || bytes[dataEnd - 1] === 0x0d)
+  ) {
+    dataEnd -= 1;
+  }
+
+  return dataEnd > dataStart ? bytes.subarray(dataStart, dataEnd) : null;
+}
+
+function parsePdfObjStmObjects(dictText, streamText) {
+  const nMatch = dictText.match(/\/N\s+(\d+)\b/);
+  const firstMatch = dictText.match(/\/First\s+(\d+)\b/);
+  if (!nMatch || !firstMatch) return [];
+
+  const count = parseInt(nMatch[1], 10);
+  const firstOffset = parseInt(firstMatch[1], 10);
+  if (
+    !Number.isFinite(count) ||
+    count <= 0 ||
+    !Number.isFinite(firstOffset) ||
+    firstOffset < 0 ||
+    firstOffset > streamText.length
+  ) {
+    return [];
+  }
+
+  const headerTokens = streamText.slice(0, firstOffset).match(/\d+/g);
+  if (!headerTokens || headerTokens.length < 2) return [];
+
+  const pairCount = Math.min(count, Math.floor(headerTokens.length / 2));
+  const entries = [];
+  for (let i = 0; i < pairCount; i += 1) {
+    const objNum = parseInt(headerTokens[i * 2], 10);
+    const relOffset = parseInt(headerTokens[i * 2 + 1], 10);
+    if (Number.isFinite(objNum) && Number.isFinite(relOffset) && relOffset >= 0) {
+      entries.push({ objNum, absOffset: firstOffset + relOffset });
+    }
+  }
+
+  entries.sort((a, b) => a.absOffset - b.absOffset);
+
+  const objects = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const start = entries[i].absOffset;
+    if (start >= streamText.length) continue;
+    const end =
+      i + 1 < entries.length
+        ? Math.min(streamText.length, entries[i + 1].absOffset)
+        : streamText.length;
+    if (end <= start) continue;
+    objects.push({
+      objNum: entries[i].objNum,
+      body: streamText.slice(start, end),
+    });
+  }
+
+  return objects;
+}
+
+function isLikelyPdfInfoCandidateDict(dictText) {
+  if (!dictText) return false;
+  return !/\/(?:Type|Subtype|Parent|Kids|Dest|MediaBox|CropBox|Resources|BaseFont|FontDescriptor|Rect|Annots|Contents|BBox|Matrix|XObject|ExtGState|First|Last|Next|Prev)\b/.test(
+    dictText
+  );
+}
+
+function extractTopLevelPdfDicts(sourceText) {
+  const dicts = [];
+  let pos = 0;
+  while (pos < sourceText.length) {
+    const range = extractBalancedPdfDictWithRange(sourceText, pos, 65536);
+    if (!range) break;
+    dicts.push(range.dict);
+    pos = range.end;
+  }
+  return dicts;
+}
+
+function scanPdfStructuralMarkers(sourceText, findings, seenKeys) {
+  if (/\/EmbeddedFiles\b/.test(sourceText) && !seenKeys.has('pdf-structure:EmbeddedFiles')) {
+    seenKeys.add('pdf-structure:EmbeddedFiles');
+    findings.push({
+      category: 'pdf-structure',
+      key: 'EmbeddedFiles',
+      label: 'Gömülü Dosya Eki (/EmbeddedFiles)',
+      value: 'PDF içinde gömülü ek dosya referansı tespit edildi',
+      risk: 'R2',
+    });
+  }
+
+  if (/\/(?:JavaScript|JS)\b/.test(sourceText) && !seenKeys.has('pdf-structure:JavaScript')) {
+    seenKeys.add('pdf-structure:JavaScript');
+    findings.push({
+      category: 'pdf-structure',
+      key: 'JavaScript',
+      label: 'Gömülü Betik (/JavaScript)',
+      value: 'PDF içinde çalıştırılabilir betik referansı tespit edildi',
+      risk: 'R3',
+    });
+  }
+
+  if (/\/PieceInfo\b/.test(sourceText) && !seenKeys.has('pdf-structure:PieceInfo')) {
+    seenKeys.add('pdf-structure:PieceInfo');
+    findings.push({
+      category: 'pdf-structure',
+      key: 'PieceInfo',
+      label: 'Uygulamaya Özel Katman (/PieceInfo)',
+      value: 'Düzenleyici uygulamaya ait özel veri katmanı mevcut',
+      risk: 'R1',
+    });
+  }
+}
+
+function scanPdfXmpText(sourceText, findings, seenKeys) {
+  let hasXmp = false;
+  const xmpMatches = sourceText.match(/<x:xmpmeta[\s\S]*?<\/x:xmpmeta>/gi);
+  if (xmpMatches && xmpMatches.length > 0) {
+    for (const packet of xmpMatches) {
+      if (extractXmpFindings(packet, findings, seenKeys)) {
+        hasXmp = true;
+      }
+    }
+    return hasXmp;
+  }
+
+  const rdfMatch = sourceText.match(/<rdf:RDF[\s\S]*?<\/rdf:RDF>/i);
+  if (rdfMatch) {
+    return extractXmpFindings(rdfMatch[0], findings, seenKeys);
+  }
+
+  return false;
+}
+
+function createPdfInspectionState(bytes) {
   const findings = [];
   const seenKeys = new Set();
   const text = latin1Decoder.decode(bytes);
@@ -631,10 +909,14 @@ function inspectPdfBytes(bytes) {
 
   // /Info dolaylı referanslarını topla (tüm revizyonlar ve XRef akışları dahil)
   const infoObjectRefs = new Set();
+  const infoObjectNums = new Set();
   const infoRefRegex = /\/Info\s+(\d+)\s+(\d+)\s+R/g;
   let refMatch;
   while ((refMatch = infoRefRegex.exec(text)) !== null) {
     infoObjectRefs.add(`${refMatch[1]} ${refMatch[2]}`);
+    if (refMatch[2] === '0') {
+      infoObjectNums.add(parseInt(refMatch[1], 10));
+    }
   }
 
   const infoDicts = [];
@@ -686,14 +968,38 @@ function inspectPdfBytes(bytes) {
     }
   }
 
+  // XMP üst veri akışları (<x:xmpmeta ...> veya <rdf:RDF ...>)
+  let hasXmp = scanPdfXmpText(text, findings, seenKeys);
+
+  // Yapısal gizlilik / güvenlik kalıntıları
+  scanPdfStructuralMarkers(text, findings, seenKeys);
+
+  return {
+    text,
+    findings,
+    seenKeys,
+    infoObjectNums,
+    pdfVersion,
+    eofCount,
+    incrementalUpdateCount,
+    getInfoFieldCount: () => infoFieldCount,
+    getHasXmp: () => hasXmp,
+    setHasXmp: (value) => {
+      if (value) hasXmp = true;
+    },
+    addInfoEntry,
+  };
+}
+
+function runPdfLooseFallback(state) {
   // Bazı PDF'lerde Info nesnesi doğrudan trailer'da çözümlenemese dahi açık anahtarları tara
-  if (infoFieldCount === 0) {
+  if (state.getInfoFieldCount() === 0) {
     const looseKeyRegex = new RegExp(
       `\\/(${PDF_INFO_KEYS.join('|')})\\s*(?:\\(([^()]{1,200})\\)|<([0-9A-Fa-f\\s]{2,400})>)`,
       'g'
     );
     let looseMatch;
-    while ((looseMatch = looseKeyRegex.exec(text)) !== null) {
+    while ((looseMatch = looseKeyRegex.exec(state.text)) !== null) {
       const key = looseMatch[1];
       const rawValue =
         looseMatch[2] !== undefined
@@ -701,70 +1007,129 @@ function inspectPdfBytes(bytes) {
           : decodePdfHexString(looseMatch[3]);
       const preview = sanitizePreviewValue(rawValue);
       if (preview) {
-        addInfoEntry(key, preview);
+        state.addInfoEntry(key, preview);
+      }
+    }
+  }
+}
+
+async function inspectCompressedPdfStreams(bytes, state) {
+  const { text, findings, seenKeys, infoObjectNums, addInfoEntry } = state;
+  const streamTypeRegex = /\/Type\s*\/(ObjStm|Metadata)\b/g;
+  const seenDictStarts = new Set();
+  const candidateObjStmDicts = [];
+  let processedStreams = 0;
+  let match;
+
+  while (
+    processedStreams < MAX_PDF_DECOMPRESSED_STREAMS &&
+    (match = streamTypeRegex.exec(text)) !== null
+  ) {
+    const streamType = match[1];
+    const dictRange = findEnclosingPdfStreamDict(text, match.index);
+    if (!dictRange || seenDictStarts.has(dictRange.start)) continue;
+    seenDictStarts.add(dictRange.start);
+
+    const hasFilter = /\/Filter\b/.test(dictRange.dict);
+    const isFlateOnly = /\/Filter\s*(?:\/FlateDecode\b|\[\s*\/FlateDecode\s*\])/.test(
+      dictRange.dict
+    );
+
+    if (streamType === 'Metadata' && !isFlateOnly) {
+      continue;
+    }
+    if (streamType === 'ObjStm' && hasFilter && !isFlateOnly) {
+      continue;
+    }
+
+    const rawSlice = extractPdfStreamSlice(bytes, text, dictRange);
+    if (!rawSlice || rawSlice.byteLength === 0) continue;
+
+    processedStreams += 1;
+    const decodedBytes = isFlateOnly ? await inflatePdfFlateStream(rawSlice) : rawSlice;
+    if (!decodedBytes || decodedBytes.byteLength === 0) continue;
+
+    if (streamType === 'Metadata') {
+      const xmlText = utf8Decoder.decode(decodedBytes);
+      if (scanPdfXmpText(xmlText, findings, seenKeys)) {
+        state.setHasXmp(true);
+      } else if (xmlText.trim().length > 0 && extractXmpFindings(xmlText, findings, seenKeys)) {
+        state.setHasXmp(true);
+      }
+      continue;
+    }
+
+    // PDF 1.5+ /ObjStm (sıkıştırılmış nesne akışı) ayrıştırma
+    const streamText = latin1Decoder.decode(decodedBytes);
+
+    if (scanPdfXmpText(streamText, findings, seenKeys)) {
+      state.setHasXmp(true);
+    }
+    scanPdfStructuralMarkers(streamText, findings, seenKeys);
+
+    const objects = parsePdfObjStmObjects(dictRange.dict, streamText);
+    if (objects.length > 0) {
+      for (const obj of objects) {
+        if (infoObjectNums.has(obj.objNum)) {
+          const infoDict = extractBalancedPdfDict(obj.body, 0);
+          if (infoDict) {
+            for (const entry of parsePdfInfoDictionary(infoDict)) {
+              addInfoEntry(entry.key, entry.value);
+            }
+          }
+        } else {
+          const dict = extractBalancedPdfDict(obj.body, 0);
+          if (dict) candidateObjStmDicts.push(dict);
+        }
+      }
+    } else {
+      for (const dict of extractTopLevelPdfDicts(streamText)) {
+        candidateObjStmDicts.push(dict);
       }
     }
   }
 
-  // XMP üst veri akışları (<x:xmpmeta ...> veya <rdf:RDF ...>)
-  let hasXmp = false;
-  const xmpMatches = text.match(/<x:xmpmeta[\s\S]*?<\/x:xmpmeta>/gi);
-  if (xmpMatches && xmpMatches.length > 0) {
-    for (const packet of xmpMatches) {
-      if (extractXmpFindings(packet, findings, seenKeys)) {
-        hasXmp = true;
+  // /Info referansı açıkça bulunamadıysa yapısal olmayan /ObjStm sözlüklerinde bilinen Info anahtarlarını tara
+  if (state.getInfoFieldCount() === 0 && candidateObjStmDicts.length > 0) {
+    for (const dict of candidateObjStmDicts) {
+      if (!isLikelyPdfInfoCandidateDict(dict)) continue;
+      for (const entry of parsePdfInfoDictionary(dict)) {
+        if (PDF_INFO_KEY_SET.has(entry.key)) {
+          addInfoEntry(entry.key, entry.value);
+        }
       }
     }
-  } else if (/\/Type\s*\/Metadata\b/i.test(text) || /<rdf:RDF\b/i.test(text)) {
-    const rdfMatch = text.match(/<rdf:RDF[\s\S]*?<\/rdf:RDF>/i);
-    hasXmp = extractXmpFindings(rdfMatch ? rdfMatch[0] : '', findings, seenKeys);
   }
+}
 
-  // Yapısal gizlilik / güvenlik kalıntıları
-  if (/\/EmbeddedFiles\b/.test(text)) {
-    findings.push({
-      category: 'pdf-structure',
-      key: 'EmbeddedFiles',
-      label: 'Gömülü Dosya Eki (/EmbeddedFiles)',
-      value: 'PDF içinde gömülü ek dosya referansı tespit edildi',
-      risk: 'R2',
-    });
-  }
-
-  if (/\/(?:JavaScript|JS)\b/.test(text)) {
-    findings.push({
-      category: 'pdf-structure',
-      key: 'JavaScript',
-      label: 'Gömülü Betik (/JavaScript)',
-      value: 'PDF içinde çalıştırılabilir betik referansı tespit edildi',
-      risk: 'R3',
-    });
-  }
-
-  if (/\/PieceInfo\b/.test(text)) {
-    findings.push({
-      category: 'pdf-structure',
-      key: 'PieceInfo',
-      label: 'Uygulamaya Özel Katman (/PieceInfo)',
-      value: 'Düzenleyici uygulamaya ait özel veri katmanı mevcut',
-      risk: 'R1',
-    });
-  }
-
+function buildPdfInspectionResult(state) {
   return {
     supported: true,
     format: 'pdf',
-    findings,
+    findings: state.findings,
     meta: {
       hasGps: false,
       hasExif: false,
-      hasXmp,
-      pdfVersion,
-      eofCount,
-      incrementalUpdateCount,
-      infoFieldCount,
+      hasXmp: state.getHasXmp(),
+      pdfVersion: state.pdfVersion,
+      eofCount: state.eofCount,
+      incrementalUpdateCount: state.incrementalUpdateCount,
+      infoFieldCount: state.getInfoFieldCount(),
     },
   };
+}
+
+function inspectPdfBytesSync(bytes) {
+  const state = createPdfInspectionState(bytes);
+  runPdfLooseFallback(state);
+  return buildPdfInspectionResult(state);
+}
+
+async function inspectPdfBytes(bytes) {
+  const state = createPdfInspectionState(bytes);
+  await inspectCompressedPdfStreams(bytes, state);
+  runPdfLooseFallback(state);
+  return buildPdfInspectionResult(state);
 }
 
 function inspectJpegBytes(bytes) {
@@ -1231,7 +1596,7 @@ export function inspectBinaryMetadata(inputBytes, options = {}) {
 
   let parsed;
   if (format === 'pdf') {
-    parsed = inspectPdfBytes(bytes);
+    parsed = inspectPdfBytesSync(bytes);
   } else if (format === 'jpeg') {
     parsed = inspectJpegBytes(bytes);
   } else if (format === 'png') {
@@ -1275,6 +1640,12 @@ export async function inspectFileMetadata(fileOrBlob, options = {}) {
   } else {
     const buffer = await fileOrBlob.arrayBuffer();
     bytes = new Uint8Array(buffer);
+  }
+
+  const format = detectBinaryFormat(bytes, { fileName, mimeType });
+  if (format === 'pdf') {
+    const parsed = await inspectPdfBytes(bytes);
+    return finalizeReport(parsed, fileSize || bytes.byteLength);
   }
 
   return inspectBinaryMetadata(bytes, { fileName, mimeType, fileSize });

@@ -419,6 +419,57 @@
   border: 1px solid var(--border-color);
 }
 
+.studio-page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.studio-page-nav-btn {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+.studio-page-nav-indicator {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.studio-page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  width: 100%;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.studio-page-jump-chip {
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.studio-page-jump-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.studio-page-jump-chip.is-current-page {
+  border-color: var(--accent);
+  background-color: var(--bg-info);
+  color: var(--accent);
+}
+
 .ocr-bbox-stage {
   position: relative;
   display: inline-block;

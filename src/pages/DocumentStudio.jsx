@@ -18,6 +18,7 @@ import {
   isOcrEngineLoaded,
   recognizeImageOcr,
   recognizePdfOcr,
+  renderPdfPagePreview,
 } from '../engines/ocrEngine';
 import { detectPiiInOcrResult } from '../engines/piiDetector';
 import { redactImageDocument, redactPdfDocument } from '../engines/redactionEngine';
@@ -76,6 +77,16 @@ const ASPECT_MODE_OPTIONS = [
   },
 ];
 
+function revokeUrl(url) {
+  if (url) {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // yoksay
+    }
+  }
+}
+
 function DocumentStudio() {
   const [sourceFile, setSourceFile] = useState(null);
   const [preparedDoc, setPreparedDoc] = useState(null); // { rgba, width, height, originalWidth, originalHeight, wasDownscaled, rotationDeg, previewUrl }
@@ -109,7 +120,9 @@ function DocumentStudio() {
   const [ocrProgress, setOcrProgress] = useState(null);
   const [ocrResult, setOcrResult] = useState(null);
   const [ocrResultSource, setOcrResultSource] = useState(''); // 'scanned' | 'original' | 'pdf'
-  const [ocrPdfPreviewUrl, setOcrPdfPreviewUrl] = useState('');
+  const [activePdfPage, setActivePdfPage] = useState(1);
+  const [pdfPagePreviewUrls, setPdfPagePreviewUrls] = useState({}); // { [pageNumber]: objectUrl }
+  const [pagePreviewLoading, setPagePreviewLoading] = useState(false);
   const [ocrTelemetry, setOcrTelemetry] = useState(null);
   const [ocrError, setOcrError] = useState('');
 
@@ -129,19 +142,23 @@ function DocumentStudio() {
   const abortRef = useRef(null);
   const ocrAbortRef = useRef(null);
   const redactionAbortRef = useRef(null);
+  const pagePreviewAbortRef = useRef(null);
+  const pdfPagePreviewUrlsRef = useRef({});
   const sessionTokenRef = useRef(0);
 
   const isPdfDoc = Boolean(sourceFile && isPdfFile(sourceFile));
 
-  const revokeUrl = (url) => {
-    if (url) {
-      try {
-        URL.revokeObjectURL(url);
-      } catch {
-        // yoksay
-      }
+  const clearPdfPagePreviewCache = useCallback(() => {
+    pagePreviewAbortRef.current?.abort();
+    pagePreviewAbortRef.current = null;
+    for (const url of Object.values(pdfPagePreviewUrlsRef.current)) {
+      revokeUrl(url);
     }
-  };
+    pdfPagePreviewUrlsRef.current = {};
+    setPdfPagePreviewUrls({});
+    setActivePdfPage(1);
+    setPagePreviewLoading(false);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -149,6 +166,11 @@ function DocumentStudio() {
       abortRef.current?.abort();
       ocrAbortRef.current?.abort();
       redactionAbortRef.current?.abort();
+      pagePreviewAbortRef.current?.abort();
+      for (const url of Object.values(pdfPagePreviewUrlsRef.current)) {
+        revokeUrl(url);
+      }
+      pdfPagePreviewUrlsRef.current = {};
     };
   }, []);
 
@@ -157,12 +179,6 @@ function DocumentStudio() {
       revokeUrl(preparedDoc?.previewUrl);
     };
   }, [preparedDoc]);
-
-  useEffect(() => {
-    return () => {
-      revokeUrl(ocrPdfPreviewUrl);
-    };
-  }, [ocrPdfPreviewUrl]);
 
   useEffect(() => {
     return () => {
@@ -226,7 +242,7 @@ function DocumentStudio() {
       setDetectionMeta(null);
       setOcrResult(null);
       setOcrResultSource('');
-      setOcrPdfPreviewUrl('');
+      clearPdfPagePreviewCache();
       setOcrTelemetry(null);
       setOcrError('');
       setOcrProgress(null);
@@ -261,6 +277,7 @@ function DocumentStudio() {
       }
 
       setBusyStage('preparing');
+      let preparedOk = false;
 
       try {
         const prepared = await prepareDocumentImage(
@@ -282,6 +299,7 @@ function DocumentStudio() {
           previewUrl,
         };
         setPreparedDoc(nextDoc);
+        preparedOk = true;
         setCorners(createDefaultQuad(prepared.width, prepared.height, 0.05));
 
         setBusyStage('detecting');
@@ -303,7 +321,21 @@ function DocumentStudio() {
         if (err?.name === 'AbortError' || controller.signal.aborted) {
           return;
         }
-        console.error('Belge hazırlama / kenar tespiti hatası:', err);
+        if (sessionTokenRef.current !== token) {
+          return;
+        }
+        if (!preparedOk) {
+          sessionTokenRef.current += 1;
+          setSourceFile(null);
+          setPreparedDoc(null);
+          setCorners(null);
+          setDetectionMeta(null);
+          setInputAudit({ loading: false, report: null });
+          setBusyStage('');
+          console.warn('Belge görseli açılamadı (geçersiz veya bozuk dosya):', err);
+        } else {
+          console.error('Belge kenar tespiti hatası:', err);
+        }
         setErrorMsg(err?.message || 'Belge işlenirken beklenmeyen bir hata oluştu.');
       } finally {
         if (sessionTokenRef.current === token) {
@@ -311,7 +343,7 @@ function DocumentStudio() {
         }
       }
     },
-    [loadEngineIfNeeded]
+    [clearPdfPagePreviewCache, loadEngineIfNeeded]
   );
 
   const handleRedetect = async () => {
@@ -405,7 +437,7 @@ function DocumentStudio() {
     setScanResult(null);
     setOcrResult(null);
     setOcrResultSource('');
-    setOcrPdfPreviewUrl('');
+    clearPdfPagePreviewCache();
     setOcrTelemetry(null);
     setOcrError('');
     setOcrProgress(null);
@@ -575,7 +607,7 @@ function DocumentStudio() {
     setOcrResult(null);
     setOcrResultSource('');
     setOcrTelemetry(null);
-    setOcrPdfPreviewUrl('');
+    clearPdfPagePreviewCache();
     setPiiFindings([]);
     setRedactionResult(null);
 
@@ -809,7 +841,7 @@ function DocumentStudio() {
     setOcrError('');
     setOcrResult(null);
     setOcrTelemetry(null);
-    setOcrPdfPreviewUrl('');
+    clearPdfPagePreviewCache();
     setOcrProgress({
       status: 'starting',
       statusLabel: isOcrEngineLoaded(ocrLang)
@@ -870,7 +902,11 @@ function DocumentStudio() {
       });
 
       if (result.firstPagePreviewBlob) {
-        setOcrPdfPreviewUrl(URL.createObjectURL(result.firstPagePreviewBlob));
+        const page1Url = URL.createObjectURL(result.firstPagePreviewBlob);
+        const nextCache = { 1: page1Url };
+        pdfPagePreviewUrlsRef.current = nextCache;
+        setPdfPagePreviewUrls(nextCache);
+        setActivePdfPage(1);
       }
 
       setOcrResult(result);
@@ -913,6 +949,56 @@ function DocumentStudio() {
       }
     }
   };
+
+  const handleChangePdfPage = useCallback(
+    async (requestedPage) => {
+      const totalPages = ocrResult?.totalPages || ocrResult?.pages?.length || 1;
+      const targetPage = Math.max(1, Math.min(totalPages, Math.floor(Number(requestedPage) || 1)));
+      setActivePdfPage(targetPage);
+
+      if (!isPdfDoc || !sourceFile || ocrResultSource !== 'pdf') return;
+      if (pdfPagePreviewUrlsRef.current[targetPage]) {
+        pagePreviewAbortRef.current?.abort();
+        pagePreviewAbortRef.current = null;
+        setPagePreviewLoading(false);
+        return;
+      }
+
+      pagePreviewAbortRef.current?.abort();
+      const controller = new AbortController();
+      pagePreviewAbortRef.current = controller;
+      const token = sessionTokenRef.current;
+
+      setPagePreviewLoading(true);
+      try {
+        const blob = await renderPdfPagePreview(sourceFile, targetPage, {
+          scale: 1.5,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted || sessionTokenRef.current !== token) {
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        if (pdfPagePreviewUrlsRef.current[targetPage]) {
+          revokeUrl(url);
+        } else {
+          const nextCache = { ...pdfPagePreviewUrlsRef.current, [targetPage]: url };
+          pdfPagePreviewUrlsRef.current = nextCache;
+          setPdfPagePreviewUrls(nextCache);
+        }
+      } catch (err) {
+        if (err?.name !== 'AbortError' && !controller.signal.aborted) {
+          console.warn(`PDF sayfa ${targetPage} önizlemesi oluşturulamadı:`, err);
+        }
+      } finally {
+        if (pagePreviewAbortRef.current === controller && sessionTokenRef.current === token) {
+          pagePreviewAbortRef.current = null;
+          setPagePreviewLoading(false);
+        }
+      }
+    },
+    [isPdfDoc, ocrResult, ocrResultSource, sourceFile]
+  );
 
   const handleToggleContextualPii = (nextEnabled) => {
     setIncludeContextualPii(nextEnabled);
@@ -1117,9 +1203,11 @@ function DocumentStudio() {
   };
 
   const isBusy = Boolean(busyStage);
+  const totalOcrPages = ocrResult?.totalPages || ocrResult?.pages?.length || 1;
+  const effectiveActivePage = Math.max(1, Math.min(totalOcrPages, activePdfPage));
   const ocrPreviewUrl =
     ocrResultSource === 'pdf'
-      ? ocrPdfPreviewUrl
+      ? pdfPagePreviewUrls[effectiveActivePage] || ''
       : ocrResultSource === 'scanned'
         ? scanResult?.previewUrl || ''
         : preparedDoc?.previewUrl || '';
@@ -1643,6 +1731,10 @@ function DocumentStudio() {
               onRunOcr={handleRunOcr}
               onCancelOcr={handleCancelOcr}
               sourceFileName={sourceFile.name}
+              activePageNumber={effectiveActivePage}
+              totalPages={totalOcrPages}
+              onChangePage={handleChangePdfPage}
+              pagePreviewLoading={pagePreviewLoading}
             />
           )}
 
@@ -1670,6 +1762,10 @@ function DocumentStudio() {
                 onApplyRedaction={handleApplyRedaction}
                 onCancelRedaction={handleCancelRedaction}
                 onDownloadRedacted={handleDownloadRedacted}
+                activePageNumber={effectiveActivePage}
+                totalPages={totalOcrPages}
+                onChangePage={handleChangePdfPage}
+                pagePreviewLoading={pagePreviewLoading}
               />
             </div>
           )}

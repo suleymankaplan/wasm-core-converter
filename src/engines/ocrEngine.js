@@ -641,3 +641,120 @@ export async function recognizePdfOcr(
     }
   }
 }
+
+/**
+ * Çok sayfalı PDF belgesinin istenen sayfasını (1..numPages) önizleme görseli (Blob) olarak
+ * rasterize eder; sayfa ve PDF belgesi işlem sonunda bellekten temizlenir.
+ */
+export async function renderPdfPagePreview(
+  pdfSource,
+  pageNumber = 1,
+  {
+    scale = 1.5,
+    maxEdge = DEFAULT_MAX_SCAN_EDGE,
+    mimeType = 'image/jpeg',
+    quality = 0.9,
+    signal,
+  } = {}
+) {
+  assertNotAborted(signal);
+  await ensurePdfEngineLoaded();
+  assertNotAborted(signal);
+
+  let dataBytes;
+  if (pdfSource instanceof Uint8Array) {
+    dataBytes = pdfSource.slice();
+  } else if (pdfSource instanceof ArrayBuffer) {
+    dataBytes = new Uint8Array(pdfSource.slice(0));
+  } else if (pdfSource && typeof pdfSource.arrayBuffer === 'function') {
+    const arrayBuffer = await pdfSource.arrayBuffer();
+    assertNotAborted(signal);
+    dataBytes = new Uint8Array(arrayBuffer);
+  } else {
+    throw new Error('Önizleme için geçerli bir PDF kaynağı bulunamadı.');
+  }
+
+  const pdf = await window.pdfjsLib.getDocument(dataBytes).promise;
+
+  try {
+    assertNotAborted(signal);
+    const totalPages = pdf.numPages;
+    if (totalPages === 0) {
+      throw new Error('PDF dosyasında görüntülenecek sayfa bulunamadı.');
+    }
+
+    const safePage = Math.max(1, Math.min(totalPages, Math.floor(Number(pageNumber) || 1)));
+    const page = await pdf.getPage(safePage);
+    const canvas = document.createElement('canvas');
+
+    try {
+      assertNotAborted(signal);
+      const baseViewport = page.getViewport({ scale: 1.0 });
+      const safeDims = computeSafeDimensions(
+        baseViewport.width * scale,
+        baseViewport.height * scale,
+        maxEdge
+      );
+      const effectiveScale = scale * safeDims.scale;
+      const viewport = page.getViewport({ scale: effectiveScale });
+      const pageW = Math.max(1, Math.round(viewport.width));
+      const pageH = Math.max(1, Math.round(viewport.height));
+
+      canvas.width = pageW;
+      canvas.height = pageH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Tarayıcı 2D Canvas bağlamı oluşturamadı.');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, pageW, pageH);
+
+      const renderTask = page.render({ canvasContext: ctx, viewport });
+      const onRenderAbort = () => {
+        try {
+          renderTask.cancel();
+        } catch {
+          // yoksay
+        }
+      };
+      if (signal) signal.addEventListener('abort', onRenderAbort, { once: true });
+      try {
+        await renderTask.promise;
+      } catch (err) {
+        if (signal?.aborted || err?.name === 'RenderingCancelledException') {
+          throw new DOMException('İşlem iptal edildi.', 'AbortError');
+        }
+        throw err;
+      } finally {
+        if (signal) signal.removeEventListener('abort', onRenderAbort);
+      }
+
+      assertNotAborted(signal);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (res) =>
+            res
+              ? resolve(res)
+              : reject(new Error(`Sayfa ${safePage} önizlemesi oluşturulamadı.`)),
+          mimeType,
+          quality
+        );
+      });
+
+      assertNotAborted(signal);
+      return blob;
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+      try {
+        page.cleanup();
+      } catch {
+        // yoksay
+      }
+    }
+  } finally {
+    try {
+      await pdf.destroy();
+    } catch {
+      // yoksay
+    }
+  }
+}

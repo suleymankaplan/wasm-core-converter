@@ -45,12 +45,25 @@ function OcrPanel({
   onRunOcr,
   onCancelOcr,
   sourceFileName = 'belge',
+  activePageNumber = 1,
+  totalPages = 1,
+  onChangePage,
+  pagePreviewLoading = false,
 }) {
   const [showWordBoxes, setShowWordBoxes] = useState(true);
   const [copied, setCopied] = useState(false);
   const [referenceText, setReferenceText] = useState('');
 
-  const activePage = ocrResult?.pages?.[0] || null;
+  const pageCount = Math.max(
+    1,
+    totalPages || ocrResult?.totalPages || ocrResult?.pages?.length || 1
+  );
+  const safeActivePage = Math.max(1, Math.min(pageCount, Number(activePageNumber) || 1));
+  const activePage =
+    ocrResult?.pages?.find((p) => (Number(p.pageNumber) || 1) === safeActivePage) ||
+    ocrResult?.pages?.[safeActivePage - 1] ||
+    ocrResult?.pages?.[0] ||
+    null;
   const accuracyMetrics =
     ocrResult && referenceText.trim().length > 0
       ? evaluateOcrAccuracy(referenceText, ocrResult.fullText)
@@ -238,60 +251,103 @@ function OcrPanel({
             </span>
           </div>
 
-          {ocrPreviewUrl && activePage && activePage.width > 0 && activePage.height > 0 && (
-            <div className="ocr-bbox-preview-section">
-              <div className="ocr-bbox-toolbar">
-                <span className="ocr-bbox-title">
-                  📍 Sayfa 1 Kelime Koordinat Haritası ({activePage.words.length} kutu)
-                </span>
-                <label className="ocr-bbox-toggle">
-                  <input
-                    type="checkbox"
-                    checked={showWordBoxes}
-                    onChange={(e) => setShowWordBoxes(e.target.checked)}
-                  />
-                  <span>Kelime Kutularını Göster</span>
-                </label>
-              </div>
+          {(ocrPreviewUrl || pagePreviewLoading || pageCount > 1) &&
+            activePage &&
+            activePage.width > 0 &&
+            activePage.height > 0 && (
+              <div className="ocr-bbox-preview-section">
+                <div className="ocr-bbox-toolbar">
+                  <span className="ocr-bbox-title">
+                    📍 Sayfa {safeActivePage}
+                    {pageCount > 1 ? ` / ${pageCount}` : ''} Kelime Koordinat Haritası (
+                    {activePage.words.length} kutu)
+                  </span>
+                  <label className="ocr-bbox-toggle">
+                    <input
+                      type="checkbox"
+                      checked={showWordBoxes}
+                      onChange={(e) => setShowWordBoxes(e.target.checked)}
+                    />
+                    <span>Kelime Kutularını Göster</span>
+                  </label>
+                </div>
 
-              <div className="ocr-bbox-stage-wrap">
-                <div className="ocr-bbox-stage">
-                  <img
-                    src={ocrPreviewUrl}
-                    alt="OCR kelime kutuları önizlemesi"
-                    className="ocr-bbox-image"
-                  />
-                  {showWordBoxes && (
-                    <svg
-                      className="ocr-bbox-svg"
-                      viewBox={`0 0 ${activePage.width} ${activePage.height}`}
-                      preserveAspectRatio="none"
-                      aria-label="Tespit edilen kelime koordinat kutuları"
+                {pageCount > 1 && onChangePage && (
+                  <div className="studio-page-nav" role="navigation" aria-label="OCR sayfa gezgini">
+                    <button
+                      type="button"
+                      className="studio-tool-btn studio-page-nav-btn"
+                      onClick={() => onChangePage(safeActivePage - 1)}
+                      disabled={safeActivePage <= 1 || ocrBusy}
                     >
-                      {activePage.words.map((word, idx) => {
-                        const { x0, y0, x1, y1 } = word.bbox;
-                        const color = getWordBoxColor(word.confidence);
-                        return (
-                          <rect
-                            key={`${idx}-${x0}-${y0}`}
-                            x={x0}
-                            y={y0}
-                            width={Math.max(1, x1 - x0)}
-                            height={Math.max(1, y1 - y0)}
-                            fill={`${color}22`}
-                            stroke={color}
-                            strokeWidth={Math.max(1.5, Math.max(activePage.width, activePage.height) * 0.0018)}
-                          >
-                            <title>{`${word.text} (%${word.confidence})`}</title>
-                          </rect>
-                        );
-                      })}
-                    </svg>
+                      ◀ Önceki
+                    </button>
+                    <span className="studio-page-nav-indicator" aria-live="polite">
+                      Sayfa {safeActivePage} / {pageCount}
+                      {pagePreviewLoading ? ' · Yükleniyor...' : ''}
+                    </span>
+                    <button
+                      type="button"
+                      className="studio-tool-btn studio-page-nav-btn"
+                      onClick={() => onChangePage(safeActivePage + 1)}
+                      disabled={safeActivePage >= pageCount || ocrBusy}
+                    >
+                      Sonraki ▶
+                    </button>
+                  </div>
+                )}
+
+                <div className="ocr-bbox-stage-wrap">
+                  {pagePreviewLoading && !ocrPreviewUrl ? (
+                    <div className="studio-page-loading" role="status" aria-live="polite">
+                      ⏳ Sayfa {safeActivePage} önizlemesi hazırlanıyor...
+                    </div>
+                  ) : !ocrPreviewUrl ? (
+                    <div className="studio-page-loading" role="status">
+                      Sayfa {safeActivePage} önizlemesi görüntülenemedi.
+                    </div>
+                  ) : (
+                    <div className="ocr-bbox-stage">
+                      <img
+                        src={ocrPreviewUrl}
+                        alt={`Sayfa ${safeActivePage} OCR kelime kutuları önizlemesi`}
+                        className="ocr-bbox-image"
+                      />
+                      {showWordBoxes && (
+                        <svg
+                          className="ocr-bbox-svg"
+                          viewBox={`0 0 ${activePage.width} ${activePage.height}`}
+                          preserveAspectRatio="none"
+                          aria-label={`Sayfa ${safeActivePage} tespit edilen kelime koordinat kutuları`}
+                        >
+                          {activePage.words.map((word, idx) => {
+                            const { x0, y0, x1, y1 } = word.bbox;
+                            const color = getWordBoxColor(word.confidence);
+                            return (
+                              <rect
+                                key={`${safeActivePage}-${idx}-${x0}-${y0}`}
+                                x={x0}
+                                y={y0}
+                                width={Math.max(1, x1 - x0)}
+                                height={Math.max(1, y1 - y0)}
+                                fill={`${color}22`}
+                                stroke={color}
+                                strokeWidth={Math.max(
+                                  1.5,
+                                  Math.max(activePage.width, activePage.height) * 0.0018
+                                )}
+                              >
+                                <title>{`${word.text} (%${word.confidence})`}</title>
+                              </rect>
+                            );
+                          })}
+                        </svg>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
           <div className="ocr-text-section">
             <label htmlFor="ocr-output-textarea" className="ocr-text-label">

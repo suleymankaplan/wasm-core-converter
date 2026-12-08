@@ -29,12 +29,25 @@ function RedactionPanel({
   onApplyRedaction,
   onCancelRedaction,
   onDownloadRedacted,
+  activePageNumber = 1,
+  totalPages = 1,
+  onChangePage,
+  pagePreviewLoading = false,
 }) {
   const svgRef = useRef(null);
   const manualSeqRef = useRef(0);
   const [draftBox, setDraftBox] = useState(null); // { startX, startY, currX, currY }
 
-  const activePage = ocrResult?.pages?.[0] || null;
+  const pageCount = Math.max(
+    1,
+    totalPages || ocrResult?.totalPages || ocrResult?.pages?.length || 1
+  );
+  const safeActivePage = Math.max(1, Math.min(pageCount, Number(activePageNumber) || 1));
+  const activePage =
+    ocrResult?.pages?.find((p) => (Number(p.pageNumber) || 1) === safeActivePage) ||
+    ocrResult?.pages?.[safeActivePage - 1] ||
+    ocrResult?.pages?.[0] ||
+    null;
   const pageW = activePage?.width || 0;
   const pageH = activePage?.height || 0;
 
@@ -44,7 +57,9 @@ function RedactionPanel({
     0
   );
   const manualCount = findings.filter((item) => item.manual).length;
-  const page1Findings = findings.filter((item) => (Number(item.pageNumber) || 1) === 1);
+  const activePageFindings = findings.filter(
+    (item) => (Number(item.pageNumber) || 1) === safeActivePage
+  );
 
   const categorySummary = {};
   for (const item of findings) {
@@ -93,8 +108,8 @@ function RedactionPanel({
 
     manualSeqRef.current += 1;
     const manualItem = {
-      id: `manual_1_${manualSeqRef.current}_${x0}_${y0}`,
-      pageNumber: 1,
+      id: `manual_${safeActivePage}_${manualSeqRef.current}_${x0}_${y0}`,
+      pageNumber: safeActivePage,
       category: 'MANUAL',
       label: 'Manuel Karartma Alanı',
       shortLabel: 'MANUEL',
@@ -108,6 +123,12 @@ function RedactionPanel({
       manual: true,
     };
     onChangeFindings([...findings, manualItem]);
+  };
+
+  const handleNavigatePage = (targetPage) => {
+    if (!onChangePage) return;
+    setDraftBox(null);
+    onChangePage(targetPage);
   };
 
   const toggleFinding = (id) => {
@@ -261,85 +282,127 @@ function RedactionPanel({
       </div>
 
       {/* Etkileşimli görsel redaksiyon tuvali (tıklayarak aç/kapa + sürükleyerek manuel kutu çiz) */}
-      {previewUrl && pageW > 0 && pageH > 0 && (
+      {(previewUrl || pagePreviewLoading || pageCount > 1) && pageW > 0 && pageH > 0 && (
         <div className="redaction-canvas-section">
           <div className="redaction-canvas-header">
-            <strong>✏️ Etkileşimli Redaksiyon Önizlemesi (Sayfa 1)</strong>
+            <strong>
+              ✏️ Etkileşimli Redaksiyon Önizlemesi (Sayfa {safeActivePage}
+              {pageCount > 1 ? ` / ${pageCount}` : ''})
+            </strong>
             <span className="option-hint">
               Kutuya tıklayarak aç/kapa yapabilir, boş alana sürükleyerek imza/fotoğraf için manuel
               karartma ekleyebilirsiniz.
             </span>
           </div>
 
-          <div className="ocr-bbox-stage-wrap">
-            <div className="redaction-interactive-stage">
-              <img
-                src={previewUrl}
-                alt="Redaksiyon önizleme belgesi"
-                className="ocr-bbox-image"
-                draggable={false}
-              />
-              <svg
-                ref={svgRef}
-                className="redaction-svg-overlay"
-                viewBox={`0 0 ${pageW} ${pageH}`}
-                preserveAspectRatio="none"
-                aria-label="Etkileşimli PII redaksiyon katmanı"
-                onPointerDown={handleSvgPointerDown}
-                onPointerMove={handleSvgPointerMove}
-                onPointerUp={handleSvgPointerUp}
-                onPointerCancel={() => setDraftBox(null)}
+          {pageCount > 1 && onChangePage && (
+            <div className="studio-page-nav" role="navigation" aria-label="Redaksiyon sayfa gezgini">
+              <button
+                type="button"
+                className="studio-tool-btn studio-page-nav-btn"
+                onClick={() => handleNavigatePage(safeActivePage - 1)}
+                disabled={safeActivePage <= 1 || redactionBusy}
               >
-                {page1Findings.map((item) =>
-                  (item.boxes || []).map((box, bIdx) => {
-                    const rectW = Math.max(2, box.x1 - box.x0);
-                    const rectH = Math.max(2, box.y1 - box.y0);
-                    const isEnabled = item.enabled !== false;
-                    return (
-                      <g
-                        key={`${item.id}-${bIdx}`}
-                        className="redaction-svg-box"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!redactionBusy) toggleFinding(item.id);
-                        }}
-                      >
-                        <rect
-                          x={box.x0}
-                          y={box.y0}
-                          width={rectW}
-                          height={rectH}
-                          fill={isEnabled ? 'rgba(15, 23, 42, 0.82)' : 'rgba(148, 163, 184, 0.16)'}
-                          stroke={isEnabled ? '#ef4444' : '#64748b'}
-                          strokeWidth={strokeW}
-                          strokeDasharray={isEnabled ? undefined : `${strokeW * 2} ${strokeW * 2}`}
-                        >
-                          <title>
-                            {`${item.label}: ${item.maskedValue} (${
-                              isEnabled ? 'Karartılacak — tıklayarak hariç tut' : 'Hariç tutuldu — tıklayarak etkinleştir'
-                            })`}
-                          </title>
-                        </rect>
-                      </g>
-                    );
-                  })
-                )}
-
-                {draftBox && (
-                  <rect
-                    x={Math.min(draftBox.startX, draftBox.currX)}
-                    y={Math.min(draftBox.startY, draftBox.currY)}
-                    width={Math.abs(draftBox.currX - draftBox.startX)}
-                    height={Math.abs(draftBox.currY - draftBox.startY)}
-                    fill="rgba(239, 68, 68, 0.25)"
-                    stroke="#ef4444"
-                    strokeWidth={strokeW}
-                    strokeDasharray={`${strokeW * 3} ${strokeW * 2}`}
-                  />
-                )}
-              </svg>
+                ◀ Önceki
+              </button>
+              <span className="studio-page-nav-indicator" aria-live="polite">
+                Sayfa {safeActivePage} / {pageCount}
+                {pagePreviewLoading ? ' · Yükleniyor...' : ''}
+              </span>
+              <button
+                type="button"
+                className="studio-tool-btn studio-page-nav-btn"
+                onClick={() => handleNavigatePage(safeActivePage + 1)}
+                disabled={safeActivePage >= pageCount || redactionBusy}
+              >
+                Sonraki ▶
+              </button>
             </div>
+          )}
+
+          <div className="ocr-bbox-stage-wrap">
+            {pagePreviewLoading && !previewUrl ? (
+              <div className="studio-page-loading" role="status" aria-live="polite">
+                ⏳ Sayfa {safeActivePage} önizlemesi hazırlanıyor...
+              </div>
+            ) : !previewUrl ? (
+              <div className="studio-page-loading" role="status">
+                Sayfa {safeActivePage} önizlemesi görüntülenemedi.
+              </div>
+            ) : (
+              <div className="redaction-interactive-stage">
+                <img
+                  src={previewUrl}
+                  alt={`Sayfa ${safeActivePage} redaksiyon önizleme belgesi`}
+                  className="ocr-bbox-image"
+                  draggable={false}
+                />
+                <svg
+                  ref={svgRef}
+                  className="redaction-svg-overlay"
+                  viewBox={`0 0 ${pageW} ${pageH}`}
+                  preserveAspectRatio="none"
+                  aria-label={`Sayfa ${safeActivePage} etkileşimli PII redaksiyon katmanı`}
+                  onPointerDown={handleSvgPointerDown}
+                  onPointerMove={handleSvgPointerMove}
+                  onPointerUp={handleSvgPointerUp}
+                  onPointerCancel={() => setDraftBox(null)}
+                >
+                  {activePageFindings.map((item) =>
+                    (item.boxes || []).map((box, bIdx) => {
+                      const rectW = Math.max(2, box.x1 - box.x0);
+                      const rectH = Math.max(2, box.y1 - box.y0);
+                      const isEnabled = item.enabled !== false;
+                      return (
+                        <g
+                          key={`${item.id}-${bIdx}`}
+                          className="redaction-svg-box"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!redactionBusy) toggleFinding(item.id);
+                          }}
+                        >
+                          <rect
+                            x={box.x0}
+                            y={box.y0}
+                            width={rectW}
+                            height={rectH}
+                            fill={
+                              isEnabled ? 'rgba(15, 23, 42, 0.82)' : 'rgba(148, 163, 184, 0.16)'
+                            }
+                            stroke={isEnabled ? '#ef4444' : '#64748b'}
+                            strokeWidth={strokeW}
+                            strokeDasharray={isEnabled ? undefined : `${strokeW * 2} ${strokeW * 2}`}
+                          >
+                            <title>
+                              {`${item.label}: ${item.maskedValue} (${
+                                isEnabled
+                                  ? 'Karartılacak — tıklayarak hariç tut'
+                                  : 'Hariç tutuldu — tıklayarak etkinleştir'
+                              })`}
+                            </title>
+                          </rect>
+                        </g>
+                      );
+                    })
+                  )}
+
+                  {draftBox && (
+                    <rect
+                      x={Math.min(draftBox.startX, draftBox.currX)}
+                      y={Math.min(draftBox.startY, draftBox.currY)}
+                      width={Math.abs(draftBox.currX - draftBox.startX)}
+                      height={Math.abs(draftBox.currY - draftBox.startY)}
+                      fill="rgba(239, 68, 68, 0.25)"
+                      stroke="#ef4444"
+                      strokeWidth={strokeW}
+                      strokeDasharray={`${strokeW * 3} ${strokeW * 2}`}
+                    />
+                  )}
+                </svg>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -366,9 +429,22 @@ function RedactionPanel({
               </label>
 
               <div className="redaction-finding-meta">
-                {ocrResult?.totalPages > 1 && (
-                  <span className="audit-stat-chip">S.{item.pageNumber}</span>
-                )}
+                {pageCount > 1 &&
+                  (onChangePage ? (
+                    <button
+                      type="button"
+                      className={`audit-stat-chip studio-page-jump-chip ${
+                        (Number(item.pageNumber) || 1) === safeActivePage ? 'is-current-page' : ''
+                      }`}
+                      onClick={() => handleNavigatePage(Number(item.pageNumber) || 1)}
+                      disabled={redactionBusy}
+                      title={`Sayfa ${Number(item.pageNumber) || 1} önizlemesine geç`}
+                    >
+                      S.{Number(item.pageNumber) || 1}
+                    </button>
+                  ) : (
+                    <span className="audit-stat-chip">S.{Number(item.pageNumber) || 1}</span>
+                  ))}
                 <span className="audit-stat-chip">
                   {METHOD_BADGES[item.method] || item.method} · %{Math.round((item.confidence || 0) * 100)}
                 </span>

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { ScanLine, Zap } from 'lucide-react';
 import Navbar from './components/Navbar';
 import OfflineManager from './components/OfflineManager';
 import BottomNav from './components/BottomNav';
@@ -80,7 +81,8 @@ function AppContent({ isMobile, theme, toggleTheme }) {
             <Suspense
               fallback={
                 <div className="route-fallback">
-                  Sistem Yükleniyor, Lütfen Bekleyin... ⚡
+                  <Zap size={18} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Sistem Yükleniyor, Lütfen Bekleyin...</span>
                 </div>
               }
             >
@@ -97,7 +99,8 @@ function AppContent({ isMobile, theme, toggleTheme }) {
             <Suspense
               fallback={
                 <div className="route-fallback">
-                  Belge Stüdyosu Yükleniyor... 📐
+                  <ScanLine size={18} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Belge Stüdyosu Yükleniyor...</span>
                 </div>
               }
             >

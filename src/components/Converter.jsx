@@ -1,5 +1,18 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  FileText,
+  FolderUp,
+  Lock,
+  Plus,
+  ShieldCheck,
+  X,
+  XCircle,
+} from 'lucide-react';
+import {
   ENGINE_LABELS,
   LARGE_FILE_WARNING_BYTES,
   formatBytes,
@@ -155,7 +168,7 @@ const Converter = ({ onStateChange }) => {
       setEngineReady(true);
       setEngineLoading(false);
       setLoadProgress(100);
-      setLoadingMsg('Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄');
+      setLoadingMsg('Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği)');
       return;
     }
 
@@ -193,8 +206,8 @@ const Converter = ({ onStateChange }) => {
         setEngineReady(true);
         setLoadingMsg(
           mode === 'mt'
-            ? 'Medya Motoru Hazır (FFmpeg Çoklu Çekirdek — Yerel) 🚀'
-            : 'Medya Motoru Hazır (FFmpeg Tek Çekirdek — Yerel) ⚡'
+            ? 'Medya Motoru Hazır (FFmpeg Çoklu Çekirdek — Yerel)'
+            : 'Medya Motoru Hazır (FFmpeg Tek Çekirdek — Yerel)'
         );
       } catch (err) {
         if (loadTokenRef.current !== token) return;
@@ -214,7 +227,7 @@ const Converter = ({ onStateChange }) => {
         setEngineReady(true);
         setEngineLoading(false);
         setLoadProgress(100);
-        setLoadingMsg('PDF & ZIP Motoru Hazır 📄');
+        setLoadingMsg('PDF & ZIP Motoru Hazır');
         return;
       }
 
@@ -228,7 +241,7 @@ const Converter = ({ onStateChange }) => {
         if (loadTokenRef.current !== token) return;
         setEngineReady(true);
         setLoadProgress(100);
-        setLoadingMsg('PDF & ZIP Motoru Hazır 📄');
+        setLoadingMsg('PDF & ZIP Motoru Hazır');
       } catch (err) {
         if (loadTokenRef.current !== token) return;
         setEngineReady(false);
@@ -721,11 +734,11 @@ const Converter = ({ onStateChange }) => {
     effectiveEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
 
   const engineStatusMessage = isImageToPdf
-    ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği) 📄'
+    ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği)'
     : isPdfSanitize
       ? pdfSanitizeMode === 'rewrite'
-        ? 'PDF Arındırıcı Hazır (Yapısal Yeniden Yazım — Metin Korumalı, /Info + XMP + %%EOF Temizliği) 🛡️'
-        : 'PDF Arındırıcı Hazır (Tam Düzleştirme — Maksimum Gizlilik, Tüm Katmanlar Arındırılır) 🛡️'
+        ? 'PDF Arındırıcı Hazır (Yapısal Yeniden Yazım — Metin Korumalı, /Info + XMP + %%EOF Temizliği)'
+        : 'PDF Arındırıcı Hazır (Tam Düzleştirme — Maksimum Gizlilik, Tüm Katmanlar Arındırılır)'
       : loadingMsg;
 
   const canConvert = Boolean(
@@ -742,7 +755,7 @@ const Converter = ({ onStateChange }) => {
           aria-label="Seçili dosyayı kaldır"
           title="Dosyayı kaldır"
         >
-          ✕
+          <X size={16} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
 
@@ -756,14 +769,17 @@ const Converter = ({ onStateChange }) => {
 
       {errorMsg && (
         <div className="alert-banner alert-error" role="alert">
-          <span>⚠️ {errorMsg}</span>
+          <span className="inline-icon-text">
+            <AlertTriangle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </span>
           <button
             type="button"
             className="alert-close"
             onClick={() => setErrorMsg('')}
             aria-label="Hata mesajını kapat"
           >
-            ✕
+            <X size={15} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -795,7 +811,7 @@ const Converter = ({ onStateChange }) => {
             disabled={processing}
           />
           <div className="dropzone-icon" aria-hidden="true">
-            📁
+            <FolderUp size={38} strokeWidth={1.6} />
           </div>
           <p className="dropzone-title">
             {isDragging ? 'Dosyaları buraya bırakın' : 'Dosya seçin veya sürükleyip bırakın'}
@@ -841,16 +857,18 @@ const Converter = ({ onStateChange }) => {
           {isImageToPdf && (
             <div className="pdf-images-panel">
               <div className="pdf-images-header">
-                <span className="pdf-images-title">
-                  📄 PDF Sayfa Sırası ({files.length} görsel)
+                <span className="pdf-images-title inline-icon-text">
+                  <FileText size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>PDF Sayfa Sırası ({files.length} görsel)</span>
                 </span>
                 <button
                   type="button"
-                  className="add-images-button"
+                  className="add-images-button inline-icon-text"
                   onClick={() => addImagesInputRef.current?.click()}
                   disabled={processing}
                 >
-                  + Görsel Ekle
+                  <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>Görsel Ekle</span>
                 </button>
                 <input
                   ref={addImagesInputRef}
@@ -881,7 +899,7 @@ const Converter = ({ onStateChange }) => {
                           aria-label={`${imgFile.name} görselini yukarı taşı`}
                           title="Yukarı taşı"
                         >
-                          ↑
+                          <ArrowUp size={13} strokeWidth={2.2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -891,7 +909,7 @@ const Converter = ({ onStateChange }) => {
                           aria-label={`${imgFile.name} görselini aşağı taşı`}
                           title="Aşağı taşı"
                         >
-                          ↓
+                          <ArrowDown size={13} strokeWidth={2.2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -901,7 +919,7 @@ const Converter = ({ onStateChange }) => {
                           aria-label={`${imgFile.name} görselini çıkar`}
                           title="Listeden çıkar"
                         >
-                          ✕
+                          <X size={13} strokeWidth={2.2} aria-hidden="true" />
                         </button>
                       </div>
                     </li>
@@ -918,9 +936,12 @@ const Converter = ({ onStateChange }) => {
 
           {isLargeFile && (
             <div className="alert-banner alert-warning" role="note">
-              <span>
-                ⚡ Büyük dosya uyarısı ({formatBytes(totalInputSize)}): Tarayıcı RAM sınırları
-                nedeniyle işlem uzun sürebilir veya bellek dolabilir.
+              <span className="inline-icon-text">
+                <AlertTriangle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                <span>
+                  Büyük dosya uyarısı ({formatBytes(totalInputSize)}): Tarayıcı RAM sınırları
+                  nedeniyle işlem uzun sürebilir veya bellek dolabilir.
+                </span>
               </span>
             </div>
           )}
@@ -970,8 +991,9 @@ const Converter = ({ onStateChange }) => {
                   disabled={processing || isRasterEngine}
                 />
                 <span className="privacy-checkbox-text">
-                  <strong className="privacy-checkbox-title">
-                    🛡️ Üst Verileri (Metadata / EXIF / PDF %%EOF) Otomatik Temizle
+                  <strong className="privacy-checkbox-title inline-icon-text">
+                    <ShieldCheck size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                    <span>Üst Verileri (Metadata / EXIF / PDF %%EOF) Otomatik Temizle</span>
                   </strong>
                   <small className="option-hint">
                     {isPdfSanitize
@@ -1175,12 +1197,23 @@ const Converter = ({ onStateChange }) => {
                     ? `Üst veriler temizleniyor... %${progress}`
                     : `Dönüştürülüyor... %${progress}`)}
                 {status === 'Downloading' && 'Dosya hazırlanıyor ve indiriliyor...'}
-                {status === 'Done' &&
-                  (isSameFormat
-                    ? '✅ Üst veri temizleme tamamlandı!'
-                    : '✅ Dönüştürme tamamlandı!')}
+                {status === 'Done' && (
+                  <span className="inline-icon-text">
+                    <CheckCircle2 size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                    <span>
+                      {isSameFormat
+                        ? 'Üst veri temizleme tamamlandı!'
+                        : 'Dönüştürme tamamlandı!'}
+                    </span>
+                  </span>
+                )}
                 {status === 'Cancelled' && 'İşlem kullanıcı tarafından iptal edildi.'}
-                {status === 'Error' && '❌ İşlem başarısız oldu.'}
+                {status === 'Error' && (
+                  <span className="inline-icon-text">
+                    <XCircle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                    <span>İşlem başarısız oldu.</span>
+                  </span>
+                )}
               </p>
 
               {(status === 'Processing' || status === 'Downloading') && (
@@ -1221,9 +1254,10 @@ const Converter = ({ onStateChange }) => {
                   href={outputResult.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="preview-pdf-link"
+                  className="preview-pdf-link inline-icon-text"
                 >
-                  📄 PDF Belgesini Yeni Sekmede Önizle
+                  <FileText size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>PDF Belgesini Yeni Sekmede Önizle</span>
                 </a>
               )}
               {outputResult.mimeType.startsWith('audio/') && (
@@ -1253,9 +1287,9 @@ const Converter = ({ onStateChange }) => {
       )}
 
       <footer className="converter-footer">
-        🔒 Sıfır Veri Çıkışı (Zero-Upload): Tüm WebAssembly işlemleri cihazınızın yerel belleğinde
-        gerçekleşir; üst veriler (EXIF/GPS/ID3) otomatik temizlenir ve dış sunuculara dosya
-        gönderilmez.
+        <Lock size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Sıfır Veri Çıkışı
+        (Zero-Upload): Tüm WebAssembly işlemleri cihazınızın yerel belleğinde gerçekleşir; üst
+        veriler (EXIF/GPS/ID3) otomatik temizlenir ve dış sunuculara dosya gönderilmez.
       </footer>
     </section>
   );

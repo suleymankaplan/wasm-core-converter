@@ -1,10 +1,26 @@
+import {
+  BarChart3,
+  EyeOff,
+  FileText,
+  Film,
+  Image as ImageIcon,
+  Leaf,
+  Package,
+  ScanLine,
+  Search,
+  Settings,
+  Smartphone,
+} from 'lucide-react';
 import './Pages.css';
 
 const HowItWorks = () => {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1 className="page-title">WasmDoc Nasıl Çalışır? ⚙️</h1>
+        <h1 className="page-title inline-icon-text">
+          <Settings size={26} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+          <span>WasmDoc Nasıl Çalışır?</span>
+        </h1>
         <p className="page-subtitle">
           Çevrimdışı Gizlilik Korumalı Belge İşleme ve Dönüştürme Mimarisi: Bulut bağımlılığından
           yerel WebAssembly uç bilişim temeline.
@@ -88,52 +104,77 @@ const HowItWorks = () => {
         </p>
         <div className="engine-cards">
           <div className="engine-card engine-card-ffmpeg">
-            <strong>🎥 Yerel Medya Motoru (FFmpeg.wasm MT/ST):</strong> Video, ses ve GIF
-            dosyalarını harici CDN kullanmadan tamamen yerel Wasm çekirdekleriyle dönüştürür ve
-            varsayılan olarak üst verileri (<code>-map_metadata -1</code>) arındırır.
+            <strong>
+              <Film size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Yerel Medya
+              Motoru (FFmpeg.wasm MT/ST):
+            </strong>{' '}
+            Video, ses ve GIF dosyalarını harici CDN kullanmadan tamamen yerel Wasm çekirdekleriyle
+            dönüştürür ve varsayılan olarak üst verileri (<code>-map_metadata -1</code>) arındırır.
           </div>
           <div className="engine-card engine-card-canvas">
-            <strong>🖼️ Görsel &amp; PDF Oluşturma Motoru (OffscreenCanvas / HTML5 Canvas):</strong>{' '}
+            <strong>
+              <ImageIcon size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Görsel
+              &amp; PDF Oluşturma Motoru (OffscreenCanvas / HTML5 Canvas):
+            </strong>{' '}
             PNG, JPG, WebP, BMP, AVIF ve GIF görsellerini ek Wasm indirmesi olmadan yerel olarak
             dönüştürür, tek veya birden fazla görseli PDF belgesinde birleştirir ve EXIF üst
             verilerini temizler.
           </div>
           <div className="engine-card engine-card-heic">
-            <strong>🍏 Apple HEIC/HEIF Motoru (heic2any):</strong> iOS cihazlardan gelen HEIC/HEIF
-            fotoğraflarını yerel WASM çözücü ile JPG, PNG, WebP veya PDF&apos;e çevirir.
+            <strong>
+              <Smartphone size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Apple
+              HEIC/HEIF Motoru (heic2any):
+            </strong>{' '}
+            iOS cihazlardan gelen HEIC/HEIF fotoğraflarını yerel WASM çözücü ile JPG, PNG, WebP veya
+            PDF&apos;e çevirir.
           </div>
           <div className="engine-card engine-card-pdf">
-            <strong>📄 Belge &amp; PDF Arındırma Motoru (PDF.js + pdf-lib + JSZip):</strong> PDF
-            sayfalarını görsellere dönüştürür veya <strong>PDF → PDF</strong> modunda{' '}
+            <strong>
+              <FileText size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Belge
+              &amp; PDF Arındırma Motoru (PDF.js + pdf-lib + JSZip):
+            </strong>{' '}
+            PDF sayfalarını görsellere dönüştürür veya <strong>PDF → PDF</strong> modunda{' '}
             <code>/Info</code>, <code>XMP</code> ve artımlı güncelleme (<code>%%EOF</code>)
             katmanlarını Yapısal Yeniden Yazım ya da Tam Düzleştirme seçenekleriyle temizler; her
             sayfa sonrası bellek kaynaklarını (<code>page.cleanup()</code>,{' '}
             <code>pdf.destroy()</code>) serbest bırakır.
           </div>
           <div className="engine-card engine-card-canvas">
-            <strong>📐 Akıllı Belge Tarama Motoru (OpenCV.wasm 4.12 — Web Worker):</strong> Ağır
-            derin öğrenme modeli gerektirmeden <code>Canny + Douglas-Peucker</code> ve yedek{' '}
+            <strong>
+              <ScanLine size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Akıllı
+              Belge Tarama Motoru (OpenCV.wasm 4.12 — Web Worker):
+            </strong>{' '}
+            Ağır derin öğrenme modeli gerektirmeden <code>Canny + Douglas-Peucker</code> ve yedek{' '}
             <code>HSV</code> segmentasyonuyla belge kenarlarını doğrusal zamanda <em>O(N)</em>{' '}
             algılar; <code>DLT Homografi + Lanczos</code> perspektif doğrultma,{' '}
-            <code>Safety Shrink</code> ve Retinex benzeri gölge normalizasyonu uygular.
+            <code>Safety Shrink</code> ve CIE Lab parlaklık tabanlı gölge normalizasyonu uygular.
           </div>
           <div className="engine-card engine-card-ffmpeg">
-            <strong>🔍 İstemci Taraflı Wasm SIMD OCR (Tesseract.js + Hibrit PDF):</strong> Harici
-            CDN veya bulut API kullanmadan yerel <code>tesseract-core-simd-lstm.wasm</code> ve{' '}
+            <strong>
+              <Search size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> İstemci
+              Taraflı Wasm SIMD OCR (Tesseract.js + Hibrit PDF):
+            </strong>{' '}
+            Harici CDN veya bulut API kullanmadan yerel <code>tesseract-core-simd-lstm.wasm</code> ve{' '}
             <code>tur/eng</code> dil modelleriyle kelime bazlı metin + koordinat kutusu (
             <code>bbox</code>) çıkarır; dijital PDF sayfalarında <code>PDF.js</code> metin
             katmanından milisaniyelik hibrit çıkarım yapar ve <code>CER/WER</code> ölçümü sunar.
           </div>
           <div className="engine-card engine-card-heic">
-            <strong>🕶️ Yerel PII Tespiti &amp; Kalıcı Redaksiyon:</strong> Harici LLM API&apos;si
-            olmadan <strong>TCKN (mod 10/11)</strong>, <strong>IBAN (Mod-97)</strong>,{' '}
-            <strong>Kredi Kartı (Luhn)</strong>, telefon, e-posta, VKN ve Türkçe bağlamsal kişi
-            adı/adres tespiti yapar. İnsan onaylı arayüz ve manuel kutu çizimiyle onaylanan bölgeler
-            piksellere kalıcı işlenir; PDF çıktısında altta kopyalanabilir metin ve artımlı{' '}
-            <code>%%EOF</code> katmanı bırakılmaz.
+            <strong>
+              <EyeOff size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Yerel PII
+              Tespiti &amp; Kalıcı Redaksiyon:
+            </strong>{' '}
+            Harici LLM API&apos;si olmadan <strong>TCKN (mod 10/11)</strong>,{' '}
+            <strong>IBAN (Mod-97)</strong>, <strong>Kredi Kartı (Luhn)</strong>, telefon, e-posta,
+            VKN ve Türkçe bağlamsal kişi adı/adres tespiti yapar. İnsan onaylı arayüz ve manuel kutu
+            çizimiyle onaylanan bölgeler piksellere kalıcı işlenir; PDF çıktısında altta
+            kopyalanabilir metin ve artımlı <code>%%EOF</code> katmanı bırakılmaz.
           </div>
           <div className="engine-card engine-card-pdf">
-            <strong>📦 Modüler Çevrimdışı Paket Yöneticisi &amp; Tek Tıkla Boru Hattı:</strong>{' '}
+            <strong>
+              <Package size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Modüler
+              Çevrimdışı Paket Yöneticisi &amp; Tek Tıkla Boru Hattı:
+            </strong>{' '}
             Üst çubuktaki çevrimdışı rozetinden motor bazlı önbellekleme/silme,{' '}
             <code>StorageManager</code> kota ve kalıcı depolama yönetimi ile tek tıkla aktif Wasm
             worker bellek temizliği yapılabilir. Belge Stüdyosu, sekme geçişlerinde çalışma durumunu
@@ -156,15 +197,20 @@ const HowItWorks = () => {
         <div className="roadmap-cards">
           <div className="roadmap-card">
             <span className="roadmap-badge">Faz 6</span>
-            <strong>📊 Kapsamlı Nicel Kıyaslama (UBMK / ISDFS):</strong> Sentetik KVKK veri seti,
-            Playwright + CDP otomasyonu (gecikme, RAM, CPU, 0-byte ağ doğrulaması), Native/Bulut
-            kıyaslaması, <code>CER/WER</code> ve PII <code>Precision/Recall/F1</code> tabloları.
+            <strong>
+              <BarChart3 size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Kapsamlı
+              Nicel Kıyaslama (UBMK / ISDFS):
+            </strong>{' '}
+            Sentetik KVKK veri seti, Playwright + CDP otomasyonu (gecikme, RAM, CPU, 0-byte ağ
+            doğrulaması), Native/Bulut kıyaslaması, <code>CER/WER</code> ve PII{' '}
+            <code>Precision/Recall/F1</code> tabloları.
           </div>
         </div>
       </section>
 
       <footer className="page-footer-note">
-        🌱 <strong>Yeşil ve Güvenli Bilişim:</strong> Uzak sunucu transferini ve bulut taraflı
+        <Leaf size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
+        <strong>Yeşil ve Güvenli Bilişim:</strong> Uzak sunucu transferini ve bulut taraflı
         yeniden işleme yükünü ortadan kaldırarak hem gizliliği güçlendirir hem de ağ/enerji
         maliyetini azaltır.
       </footer>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Clock, Inbox, ShieldCheck, X } from 'lucide-react';
 import {
   clearHistory,
   getHistory,
@@ -93,7 +94,10 @@ const History = () => {
     <div className="page-container">
       <div className="history-header-row">
         <div>
-          <h1 className="page-title">Yerel İşlem Geçmişi 🕒</h1>
+          <h1 className="page-title inline-icon-text">
+            <Clock size={26} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>Yerel İşlem Geçmişi</span>
+          </h1>
           <p className="page-subtitle">
             Tasarım gereği gizlilik (Privacy-by-Design) ilkesiyle geçmiş kaydı varsayılan olarak
             kapalıdır.
@@ -149,7 +153,11 @@ const History = () => {
       ) : entries.length === 0 ? (
         <div className="history-empty">
           <div className="history-empty-icon" aria-hidden="true">
-            {historyEnabled ? '📭' : '🛡️'}
+            {historyEnabled ? (
+              <Inbox size={42} strokeWidth={1.6} />
+            ) : (
+              <ShieldCheck size={42} strokeWidth={1.6} />
+            )}
           </div>
           <p>
             {historyEnabled
@@ -192,7 +200,7 @@ const History = () => {
                   aria-label={`${item.fileName} kaydını sil`}
                   title="Kaydı sil"
                 >
-                  ✕
+                  <X size={16} strokeWidth={2.1} aria-hidden="true" />
                 </button>
               </li>
             ))}

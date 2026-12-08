@@ -21,7 +21,8 @@
 }
 
 .logo-icon {
-  font-size: 1.4rem;
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .logo-text {
@@ -128,16 +129,18 @@
   border-radius: 8px;
   border: 1px solid var(--border-color);
   background-color: var(--bg-subtle);
+  color: var(--text-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1rem;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .theme-toggle-btn:hover {
   border-color: var(--accent);
+  color: var(--accent);
 }
 
 .github-btn {

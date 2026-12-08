@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
+import { Moon, ShieldCheck, Sun } from 'lucide-react';
 import './Navbar.css';
 import { useMobile } from '../hooks/useMobile';
 
@@ -37,7 +38,7 @@ const Navbar = ({
   return (
     <nav className="navbar" aria-label="Ana gezinme">
       <Link to="/" className="navbar-brand" aria-label="WasmDoc ana sayfa">
-        <span className="logo-icon" aria-hidden="true">🛡️</span>
+        <ShieldCheck size={22} strokeWidth={2.1} className="logo-icon" aria-hidden="true" />
         <span className="logo-text">WasmDoc</span>
       </Link>
 
@@ -104,7 +105,11 @@ const Navbar = ({
           aria-label={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
           title={theme === 'dark' ? 'Açık tema' : 'Koyu tema'}
         >
-          {theme === 'dark' ? '☀️' : '🌙'}
+          {theme === 'dark' ? (
+            <Sun size={18} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Moon size={18} strokeWidth={2} aria-hidden="true" />
+          )}
         </button>
 
         {!isMobile && (

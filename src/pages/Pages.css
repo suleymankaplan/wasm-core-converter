@@ -269,8 +269,11 @@
 }
 
 .history-empty-icon {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-bottom: 12px;
 }
 
 .primary-link-btn {

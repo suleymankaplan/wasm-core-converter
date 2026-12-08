@@ -1,5 +1,21 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Cpu,
+  FileText,
+  Globe,
+  HardDrive,
+  Lock,
+  Package,
+  Plane,
+  Settings,
+  Sparkles,
+  Trash2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { formatBytes } from '../utils/formats';
 import {
   buildOfflinePacks,
@@ -262,7 +278,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     if (!res.supported) {
       setActionNotice('Bu tarayıcı kalıcı depolama isteğini desteklemiyor.');
     } else if (res.granted) {
-      setActionNotice('✅ Kalıcı depolama etkinleştirildi; tarayıcı motor önbelleğini korumaya alacak.');
+      setActionNotice('Kalıcı depolama etkinleştirildi; tarayıcı motor önbelleğini korumaya alacak.');
     } else {
       setActionNotice('Tarayıcı kalıcı depolama iznini henüz onaylamadı (PWA kurulumu sonrası otomatik onaylanır).');
     }
@@ -274,8 +290,19 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     cancelScan();
     await cancelOcr();
     setMemorySnap(captureMemorySnapshot());
-    setActionNotice('🧹 Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR) serbest bırakıldı.');
+    setActionNotice('Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR) serbest bırakıldı.');
   }, []);
+
+  useEffect(() => {
+    if (!panelOpen || typeof onTogglePanel !== 'function') return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onTogglePanel(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [panelOpen, onTogglePanel]);
 
   useEffect(() => {
     if (typeof onStatusChange !== 'function') return;
@@ -307,199 +334,248 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
   const sharedArraySupported = typeof SharedArrayBuffer !== 'undefined';
 
   const renderPackManagerDrawer = () => (
-    <section
-      className="pwa-status-card pwa-pack-drawer"
-      aria-label="Modüler çevrimdışı motor ve depolama yöneticisi"
+    <div
+      className="pwa-drawer-overlay"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && typeof onTogglePanel === 'function') {
+          onTogglePanel(false);
+        }
+      }}
     >
-      <div className="pwa-drawer-header">
-        <div>
-          <strong className="pwa-drawer-title">
-            📦 Çevrimdışı Motor Paketleri &amp; Depolama Yönetimi
-          </strong>
-          <p className="pwa-drawer-subtitle">
-            Yalnızca ihtiyacınız olan WebAssembly motorlarını önbelleğe alarak cihaz depolamasını
-            koruyun.
-          </p>
-        </div>
-        {typeof onTogglePanel === 'function' && (
-          <button
-            type="button"
-            className="pwa-btn pwa-btn-ghost"
-            onClick={() => onTogglePanel(false)}
-          >
-            Kapat ✕
-          </button>
-        )}
-      </div>
-
-      {/* Ağ, İzolasyon ve Bellek Durum Çipleri */}
-      <div className="pwa-env-chips">
-        <span className={`pwa-env-chip ${isOnline ? 'chip-ok' : 'chip-offline'}`}>
-          {isOnline ? '🌐 Çevrimiçi' : '✈️ Çevrimdışı (Uçak Modu)'}
-        </span>
-        <span className={`pwa-env-chip ${isIsolated ? 'chip-ok' : 'chip-warn'}`}>
-          {isIsolated ? '🔒 COOP/COEP Aktif (MT Hazır)' : '⚙️ Standart Mod (ST)'}
-        </span>
-        <span className={`pwa-env-chip ${sharedArraySupported ? 'chip-ok' : 'chip-muted'}`}>
-          {sharedArraySupported ? '⚡ SharedArrayBuffer' : 'Tek Çekirdek'}
-        </span>
-        {memorySnap && (
-          <span className="pwa-env-chip chip-muted">
-            🧠 JS Heap: {memorySnap.usedMb} MB
-            {memorySnap.limitMb ? ` / ${memorySnap.limitMb} MB` : ''}
-          </span>
-        )}
-      </div>
-
-      {/* Tarayıcı Depolama Kotası (StorageManager API) */}
-      {cacheState.storage?.supported && (
-        <div className="pwa-quota-box">
-          <div className="pwa-quota-row">
-            <span className="pwa-quota-label">
-              💾 Cihaz Depolama Kullanımı:{' '}
-              <strong>{formatBytes(cacheState.storage.usageBytes)}</strong> /{' '}
-              {formatBytes(cacheState.storage.quotaBytes)} (%{cacheState.storage.usagePercent})
-            </span>
-            {cacheState.storage.persisted ? (
-              <span className="pwa-pack-status status-ready">✅ Kalıcı Depolama</span>
-            ) : (
-              <button
-                type="button"
-                className="pwa-btn pwa-btn-ghost pwa-btn-sm"
-                onClick={handleRequestPersist}
-              >
-                Kalıcı Depolama İste
-              </button>
-            )}
+      <section
+        className="pwa-status-card pwa-pack-drawer pwa-pack-drawer-popover"
+        role="dialog"
+        aria-modal="false"
+        aria-label="Modüler çevrimdışı motor ve depolama yöneticisi"
+      >
+        <div className="pwa-drawer-header">
+          <div>
+            <strong className="pwa-drawer-title inline-icon-text">
+              <Package size={17} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+              <span>Çevrimdışı Motor Paketleri &amp; Depolama Yönetimi</span>
+            </strong>
+            <p className="pwa-drawer-subtitle">
+              Yalnızca ihtiyacınız olan WebAssembly motorlarını önbelleğe alarak cihaz depolamasını
+              koruyun.
+            </p>
           </div>
-          <div className="pwa-progress-bar-bg" aria-hidden="true">
-            <div
-              className="pwa-progress-bar-fill"
-              style={{ width: `${Math.min(100, Math.max(1, cacheState.storage.usagePercent))}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Aktif indirme ilerleme çubuğu */}
-      {activePackOp && (
-        <div className="pwa-drawer-progress" role="status" aria-live="polite">
-          <div className="pwa-card-row">
-            <span className="pwa-status-text">
-              ⚙️ Önbelleğe alınıyor... ({downloadProgress.current}/{downloadProgress.total}) %
-              {downloadProgress.percent}
-            </span>
+          {typeof onTogglePanel === 'function' && (
             <button
               type="button"
-              className="pwa-btn pwa-btn-danger pwa-btn-sm"
-              onClick={handleCancelDownload}
+              className="pwa-btn pwa-btn-ghost inline-icon-text"
+              onClick={() => onTogglePanel(false)}
             >
-              İptal Et
+              <span>Kapat</span>
+              <X size={14} strokeWidth={2.2} aria-hidden="true" />
             </button>
-          </div>
-          <div className="pwa-progress-bar-bg" aria-hidden="true">
-            {downloadProgress.percent > 0 ? (
-              <div
-                className="pwa-progress-bar-fill"
-                style={{ width: `${downloadProgress.percent}%` }}
-              />
-            ) : (
-              <div className="pwa-indeterminate-fill" />
-            )}
-          </div>
+          )}
         </div>
-      )}
 
-      {/* Modüler Motor Listesi */}
-      <ul className="pwa-pack-list">
-        {cacheState.packs.map((pack) => (
-          <li key={pack.id} className="pwa-pack-item">
-            <div className="pwa-pack-info">
-              <div className="pwa-pack-name-row">
-                <strong>{pack.name}</strong>
-                <span className="pwa-pack-size">~{formatBytes(pack.estimatedBytes)}</span>
-                <span
-                  className={`pwa-pack-status ${
-                    pack.ready ? 'status-ready' : pack.cachedCount > 0 ? 'status-partial' : 'status-missing'
-                  }`}
-                >
-                  {pack.ready
-                    ? `Hazır (${pack.cachedCount}/${pack.totalCount})`
-                    : `${pack.cachedCount}/${pack.totalCount}`}
+        {/* Ağ, İzolasyon ve Bellek Durum Çipleri */}
+        <div className="pwa-env-chips">
+          <span className={`pwa-env-chip ${isOnline ? 'chip-ok' : 'chip-offline'}`}>
+            {isOnline ? (
+              <>
+                <Globe size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Çevrimiçi
+              </>
+            ) : (
+              <>
+                <Plane size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Çevrimdışı
+                (Uçak Modu)
+              </>
+            )}
+          </span>
+          <span className={`pwa-env-chip ${isIsolated ? 'chip-ok' : 'chip-warn'}`}>
+            {isIsolated ? (
+              <>
+                <Lock size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" /> COOP/COEP
+                Aktif (MT Hazır)
+              </>
+            ) : (
+              <>
+                <Settings size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Standart
+                Mod (ST)
+              </>
+            )}
+          </span>
+          <span className={`pwa-env-chip ${sharedArraySupported ? 'chip-ok' : 'chip-muted'}`}>
+            {sharedArraySupported ? (
+              <>
+                <Zap size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
+                SharedArrayBuffer
+              </>
+            ) : (
+              'Tek Çekirdek'
+            )}
+          </span>
+          {memorySnap && (
+            <span className="pwa-env-chip chip-muted">
+              <Cpu size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" /> JS Heap:{' '}
+              {memorySnap.usedMb} MB
+              {memorySnap.limitMb ? ` / ${memorySnap.limitMb} MB` : ''}
+            </span>
+          )}
+        </div>
+
+        {/* Tarayıcı Depolama Kotası (StorageManager API) */}
+        {cacheState.storage?.supported && (
+          <div className="pwa-quota-box">
+            <div className="pwa-quota-row">
+              <span className="pwa-quota-label">
+                <HardDrive size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Cihaz
+                Depolama Kullanımı:{' '}
+                <strong>{formatBytes(cacheState.storage.usageBytes)}</strong> /{' '}
+                {formatBytes(cacheState.storage.quotaBytes)} (%{cacheState.storage.usagePercent})
+              </span>
+              {cacheState.storage.persisted ? (
+                <span className="pwa-pack-status status-ready inline-icon-text">
+                  <CheckCircle2 size={12} strokeWidth={2.2} aria-hidden="true" /> Kalıcı Depolama
                 </span>
-              </div>
-              <small className="pwa-pack-desc">{pack.description}</small>
-            </div>
-
-            <div className="pwa-pack-actions">
-              {!pack.ready && (
-                <button
-                  type="button"
-                  className="pwa-btn pwa-btn-primary pwa-btn-sm"
-                  onClick={() => handleDownloadPack(pack.id)}
-                  disabled={Boolean(activePackOp) || !isOnline}
-                >
-                  İndir
-                </button>
-              )}
-              {pack.removableFromEngineCache && (
+              ) : (
                 <button
                   type="button"
                   className="pwa-btn pwa-btn-ghost pwa-btn-sm"
-                  onClick={() => handleClearPack(pack.id)}
-                  disabled={Boolean(activePackOp)}
+                  onClick={handleRequestPersist}
                 >
-                  Sil
+                  Kalıcı Depolama İste
                 </button>
               )}
             </div>
-          </li>
-        ))}
-      </ul>
+            <div className="pwa-progress-bar-bg" aria-hidden="true">
+              <div
+                className="pwa-progress-bar-fill"
+                style={{ width: `${Math.min(100, Math.max(1, cacheState.storage.usagePercent))}%` }}
+              />
+            </div>
+          </div>
+        )}
 
-      {/* Toplu kısayol işlemleri ve Wasm RAM temizliği */}
-      <div className="pwa-drawer-footer">
-        {!cacheState.documentSuiteReady && (
+        {/* Aktif indirme ilerleme çubuğu */}
+        {activePackOp && (
+          <div className="pwa-drawer-progress" role="status" aria-live="polite">
+            <div className="pwa-card-row">
+              <span className="pwa-status-text">
+                <Settings size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
+                Önbelleğe alınıyor... ({downloadProgress.current}/{downloadProgress.total}) %
+                {downloadProgress.percent}
+              </span>
+              <button
+                type="button"
+                className="pwa-btn pwa-btn-danger pwa-btn-sm"
+                onClick={handleCancelDownload}
+              >
+                İptal Et
+              </button>
+            </div>
+            <div className="pwa-progress-bar-bg" aria-hidden="true">
+              {downloadProgress.percent > 0 ? (
+                <div
+                  className="pwa-progress-bar-fill"
+                  style={{ width: `${downloadProgress.percent}%` }}
+                />
+              ) : (
+                <div className="pwa-indeterminate-fill" />
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Modüler Motor Listesi */}
+        <ul className="pwa-pack-list">
+          {cacheState.packs.map((pack) => (
+            <li key={pack.id} className="pwa-pack-item">
+              <div className="pwa-pack-info">
+                <div className="pwa-pack-name-row">
+                  <strong>{pack.name}</strong>
+                  <span className="pwa-pack-size">~{formatBytes(pack.estimatedBytes)}</span>
+                  <span
+                    className={`pwa-pack-status ${
+                      pack.ready ? 'status-ready' : pack.cachedCount > 0 ? 'status-partial' : 'status-missing'
+                    }`}
+                  >
+                    {pack.ready
+                      ? `Hazır (${pack.cachedCount}/${pack.totalCount})`
+                      : `${pack.cachedCount}/${pack.totalCount}`}
+                  </span>
+                </div>
+                <small className="pwa-pack-desc">{pack.description}</small>
+              </div>
+
+              <div className="pwa-pack-actions">
+                {!pack.ready && (
+                  <button
+                    type="button"
+                    className="pwa-btn pwa-btn-primary pwa-btn-sm"
+                    onClick={() => handleDownloadPack(pack.id)}
+                    disabled={Boolean(activePackOp) || !isOnline}
+                  >
+                    İndir
+                  </button>
+                )}
+                {pack.removableFromEngineCache && (
+                  <button
+                    type="button"
+                    className="pwa-btn pwa-btn-ghost pwa-btn-sm"
+                    onClick={() => handleClearPack(pack.id)}
+                    disabled={Boolean(activePackOp)}
+                  >
+                    Sil
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Toplu kısayol işlemleri ve Wasm RAM temizliği */}
+        <div className="pwa-drawer-footer">
+          {!cacheState.documentSuiteReady && (
+            <button
+              type="button"
+              className="pwa-btn pwa-btn-primary pwa-btn-sm inline-icon-text"
+              onClick={() => handleDownloadPack('document_suite')}
+              disabled={Boolean(activePackOp) || !isOnline}
+            >
+              <FileText size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Belge Paketini İndir (~27 MB)</span>
+            </button>
+          )}
+          {!cacheState.allEnginesReady && (
+            <button
+              type="button"
+              className="pwa-btn pwa-btn-ghost pwa-btn-sm inline-icon-text"
+              onClick={() => handleDownloadPack('all')}
+              disabled={Boolean(activePackOp) || !isOnline}
+            >
+              <Package size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Tüm Motorları İndir</span>
+            </button>
+          )}
           <button
             type="button"
-            className="pwa-btn pwa-btn-primary pwa-btn-sm"
-            onClick={() => handleDownloadPack('document_suite')}
-            disabled={Boolean(activePackOp) || !isOnline}
+            className="pwa-btn pwa-btn-ghost pwa-btn-sm inline-icon-text"
+            onClick={handleReleaseWorkers}
+            disabled={Boolean(activePackOp)}
           >
-            📄 Belge Paketini İndir (~27 MB)
+            <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Wasm Worker Belleğini Temizle</span>
           </button>
-        )}
-        {!cacheState.allEnginesReady && (
-          <button
-            type="button"
-            className="pwa-btn pwa-btn-ghost pwa-btn-sm"
-            onClick={() => handleDownloadPack('all')}
-            disabled={Boolean(activePackOp) || !isOnline}
-          >
-            📦 Tüm Motorları İndir
-          </button>
-        )}
-        <button
-          type="button"
-          className="pwa-btn pwa-btn-ghost pwa-btn-sm"
-          onClick={handleReleaseWorkers}
-          disabled={Boolean(activePackOp)}
-        >
-          🧹 Wasm Worker Belleğini Temizle
-        </button>
-      </div>
+        </div>
 
-      {actionError && (
-        <span className="pwa-status-error" role="alert">
-          ⚠️ {actionError}
-        </span>
-      )}
-      {actionNotice && (
-        <span className="pwa-status-notice" role="status">
-          {actionNotice}
-        </span>
-      )}
-    </section>
+        {actionError && (
+          <span className="pwa-status-error inline-icon-text" role="alert">
+            <AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />
+            <span>{actionError}</span>
+          </span>
+        )}
+        {actionNotice && (
+          <span className="pwa-status-notice inline-icon-text" role="status">
+            <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
+            <span>{actionNotice}</span>
+          </span>
+        )}
+      </section>
+    </div>
   );
 
   // Kullanıcı Navbar'dan yöneticiyi açtıysa DEV veya PROD fark etmeksizin göster
@@ -519,7 +595,8 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     return (
       <div className="pwa-status-card pwa-update-card" role="status">
         <span className="pwa-status-text">
-          ✨ Yeni bir sürüm hazır. Güncellemek için yenileyin.
+          <Sparkles size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Yeni bir
+          sürüm hazır. Güncellemek için yenileyin.
         </span>
         <div className="pwa-update-actions">
           <button
@@ -549,8 +626,8 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     return (
       <div className="pwa-status-card pwa-update-card" role="status">
         <span className="pwa-status-text">
-          ⚙️ Çoklu çekirdek (Cross-Origin Isolation) modunu etkinleştirmek için sayfayı bir kez
-          yenileyin.
+          <Settings size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Çoklu
+          çekirdek (Cross-Origin Isolation) modunu etkinleştirmek için sayfayı bir kez yenileyin.
         </span>
         <div className="pwa-update-actions">
           <button
@@ -570,8 +647,9 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       <div className="pwa-status-card pwa-installing-card" role="status" aria-live="polite">
         <div className="pwa-card-row">
           <span className="pwa-status-text">
-            ⚙️ Çevrimdışı motor paketi önbelleğe alınıyor... ({downloadProgress.current}/
-            {downloadProgress.total}) %{downloadProgress.percent}
+            <Settings size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Çevrimdışı
+            motor paketi önbelleğe alınıyor... ({downloadProgress.current}/{downloadProgress.total})
+            %{downloadProgress.percent}
           </span>
           <button
             type="button"
@@ -600,7 +678,8 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       <div className="pwa-status-card pwa-engines-card" role="status">
         <div className="pwa-card-row">
           <span className="pwa-status-text">
-            ✅ Uygulama çekirdeği çevrimdışı hazır ({cacheState.engineCachedCount}/
+            <CheckCircle2 size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
+            Uygulama çekirdeği çevrimdışı hazır ({cacheState.engineCachedCount}/
             {cacheState.engineTotalCount} motor önbellekte). İstediğiniz paketleri seçerek uçak
             moduna hazırlayabilirsiniz.
           </span>
@@ -636,8 +715,9 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
           </div>
         </div>
         {actionError && (
-          <span className="pwa-status-error" role="alert">
-            ⚠️ {actionError}
+          <span className="pwa-status-error inline-icon-text" role="alert">
+            <AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />
+            <span>{actionError}</span>
           </span>
         )}
       </div>
@@ -648,9 +728,10 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     <div className="pwa-status-card pwa-installing-card" role="status">
       <div className="pwa-installing-header">
         <span className="pwa-status-text">
+          <Settings size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
           {cacheState.hasShellCached && !cacheState.hasController
-            ? '⚙️ Uygulama çekirdeği indirildi, çevrimdışı servis etkinleştiriliyor...'
-            : '⚙️ Uygulama çekirdeği çevrimdışı kullanım için hazırlanıyor...'}
+            ? 'Uygulama çekirdeği indirildi, çevrimdışı servis etkinleştiriliyor...'
+            : 'Uygulama çekirdeği çevrimdışı kullanım için hazırlanıyor...'}
         </span>
       </div>
       <div className="pwa-progress-bar-bg" aria-hidden="true">

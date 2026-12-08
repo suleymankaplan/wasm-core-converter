@@ -1,4 +1,16 @@
 import { useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Brain,
+  ChevronLeft,
+  ChevronRight,
+  EyeOff,
+  FileText,
+  Loader2,
+  Lock,
+  PenTool,
+  X,
+} from 'lucide-react';
 import { formatBytes } from '../utils/formats';
 import { REDACTION_STYLES } from '../engines/redactionEngine';
 import { OutputVerificationPanel } from './MetadataAuditPanel';
@@ -156,8 +168,9 @@ function RedactionPanel({
     <section className="redaction-panel" aria-labelledby="redaction-panel-heading">
       <div className="redaction-panel-header">
         <div>
-          <h2 id="redaction-panel-heading" className="redaction-panel-title">
-            🕶️ Otomatik PII Tespiti ve Kalıcı Redaksiyon (İnsan Denetimli)
+          <h2 id="redaction-panel-heading" className="redaction-panel-title inline-icon-text">
+            <EyeOff size={19} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>Otomatik PII Tespiti ve Kalıcı Redaksiyon (İnsan Denetimli)</span>
           </h2>
           <p className="ocr-panel-subtitle">
             TCKN (mod 10/11), IBAN (Mod-97), Kredi Kartı (Luhn), telefon, e-posta ve Türkçe kişi
@@ -182,8 +195,9 @@ function RedactionPanel({
               disabled={redactionBusy}
             />
             <span className="privacy-checkbox-text">
-              <strong className="privacy-checkbox-title">
-                🧠 Bağlamsal Türkçe Kişi Adı &amp; Adres Tespiti (Katman B)
+              <strong className="privacy-checkbox-title inline-icon-text">
+                <Brain size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                <span>Bağlamsal Türkçe Kişi Adı &amp; Adres Tespiti (Katman B)</span>
               </strong>
               <small className="option-hint">
                 Etiket ve hitap kalıplarıyla (Adı Soyadı, Müşteri, Hasta, Adres, Sayın vb.) serbest
@@ -285,9 +299,12 @@ function RedactionPanel({
       {(previewUrl || pagePreviewLoading || pageCount > 1) && pageW > 0 && pageH > 0 && (
         <div className="redaction-canvas-section">
           <div className="redaction-canvas-header">
-            <strong>
-              ✏️ Etkileşimli Redaksiyon Önizlemesi (Sayfa {safeActivePage}
-              {pageCount > 1 ? ` / ${pageCount}` : ''})
+            <strong className="inline-icon-text">
+              <PenTool size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+              <span>
+                Etkileşimli Redaksiyon Önizlemesi (Sayfa {safeActivePage}
+                {pageCount > 1 ? ` / ${pageCount}` : ''})
+              </span>
             </strong>
             <span className="option-hint">
               Kutuya tıklayarak aç/kapa yapabilir, boş alana sürükleyerek imza/fotoğraf için manuel
@@ -299,11 +316,12 @@ function RedactionPanel({
             <div className="studio-page-nav" role="navigation" aria-label="Redaksiyon sayfa gezgini">
               <button
                 type="button"
-                className="studio-tool-btn studio-page-nav-btn"
+                className="studio-tool-btn studio-page-nav-btn inline-icon-text"
                 onClick={() => handleNavigatePage(safeActivePage - 1)}
                 disabled={safeActivePage <= 1 || redactionBusy}
               >
-                ◀ Önceki
+                <ChevronLeft size={14} strokeWidth={2.2} aria-hidden="true" />
+                <span>Önceki</span>
               </button>
               <span className="studio-page-nav-indicator" aria-live="polite">
                 Sayfa {safeActivePage} / {pageCount}
@@ -311,19 +329,21 @@ function RedactionPanel({
               </span>
               <button
                 type="button"
-                className="studio-tool-btn studio-page-nav-btn"
+                className="studio-tool-btn studio-page-nav-btn inline-icon-text"
                 onClick={() => handleNavigatePage(safeActivePage + 1)}
                 disabled={safeActivePage >= pageCount || redactionBusy}
               >
-                Sonraki ▶
+                <span>Sonraki</span>
+                <ChevronRight size={14} strokeWidth={2.2} aria-hidden="true" />
               </button>
             </div>
           )}
 
           <div className="ocr-bbox-stage-wrap">
             {pagePreviewLoading && !previewUrl ? (
-              <div className="studio-page-loading" role="status" aria-live="polite">
-                ⏳ Sayfa {safeActivePage} önizlemesi hazırlanıyor...
+              <div className="studio-page-loading inline-icon-text" role="status" aria-live="polite">
+                <Loader2 size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                <span>Sayfa {safeActivePage} önizlemesi hazırlanıyor...</span>
               </div>
             ) : !previewUrl ? (
               <div className="studio-page-loading" role="status">
@@ -457,7 +477,7 @@ function RedactionPanel({
                     aria-label="Manuel kutuyu kaldır"
                     title="Kaldır"
                   >
-                    ✕
+                    <X size={13} strokeWidth={2.2} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -468,7 +488,10 @@ function RedactionPanel({
 
       {redactionError && (
         <div className="alert-banner alert-error" role="alert">
-          <span>⚠️ {redactionError}</span>
+          <span className="inline-icon-text">
+            <AlertTriangle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>{redactionError}</span>
+          </span>
         </div>
       )}
 
@@ -479,9 +502,14 @@ function RedactionPanel({
           onClick={onApplyRedaction}
           disabled={redactionBusy || enabledBoxCount === 0}
         >
-          {redactionBusy
-            ? `Kalıcı Karartma Uygulanıyor... %${redactionProgress || 0}`
-            : `🔒 ${enabledFindings.length} Alanı Kalıcı Karart ve Temiz Belge Oluştur`}
+          {redactionBusy ? (
+            `Kalıcı Karartma Uygulanıyor... %${redactionProgress || 0}`
+          ) : (
+            <span className="inline-icon-text">
+              <Lock size={16} strokeWidth={2} aria-hidden="true" />
+              <span>{enabledFindings.length} Alanı Kalıcı Karart ve Temiz Belge Oluştur</span>
+            </span>
+          )}
         </button>
 
         {redactionBusy && (
@@ -494,7 +522,10 @@ function RedactionPanel({
       {redactionResult && (
         <div className="output-preview-card redaction-result-card">
           <div className="output-preview-meta">
-            <span className="output-file-name">🔒 {redactionResult.fileName}</span>
+            <span className="output-file-name inline-icon-text">
+              <Lock size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+              <span>{redactionResult.fileName}</span>
+            </span>
             <span className="badge badge-privacy">
               {formatBytes(redactionResult.size)} · {redactionResult.redactedBoxCount} kutu kalıcı
               karartıldı
@@ -515,9 +546,10 @@ function RedactionPanel({
               href={redactionResult.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="preview-pdf-link"
+              className="preview-pdf-link inline-icon-text"
             >
-              📄 Kalıcı Redakte PDF Belgesini Yeni Sekmede Önizle
+              <FileText size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+              <span>Kalıcı Redakte PDF Belgesini Yeni Sekmede Önizle</span>
             </a>
           )}
 

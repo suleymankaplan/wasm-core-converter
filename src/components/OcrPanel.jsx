@@ -1,4 +1,18 @@
 import { useState } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  FileJson,
+  FileText,
+  Gauge,
+  Loader2,
+  MapPin,
+  Search,
+  Zap,
+} from 'lucide-react';
 import { SUPPORTED_OCR_LANGUAGES } from '../engines/ocrEngine';
 import { evaluateOcrAccuracy } from '../utils/ocrMetrics';
 import { OutputVerificationPanel } from './MetadataAuditPanel';
@@ -116,8 +130,9 @@ function OcrPanel({
     <section className="ocr-panel" aria-labelledby="ocr-panel-heading">
       <div className="ocr-panel-header">
         <div>
-          <h2 id="ocr-panel-heading" className="ocr-panel-title">
-            🔍 İstemci Taraflı Çevrimdışı Wasm OCR
+          <h2 id="ocr-panel-heading" className="ocr-panel-title inline-icon-text">
+            <Search size={19} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>İstemci Taraflı Çevrimdışı Wasm OCR</span>
           </h2>
           <p className="ocr-panel-subtitle">
             {isPdfMode
@@ -182,8 +197,9 @@ function OcrPanel({
                 disabled={ocrBusy}
               />
               <span className="privacy-checkbox-text">
-                <strong className="privacy-checkbox-title">
-                  ⚡ Tüm Sayfalarda Wasm OCR Zorla
+                <strong className="privacy-checkbox-title inline-icon-text">
+                  <Zap size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Tüm Sayfalarda Wasm OCR Zorla</span>
                 </strong>
                 <small className="option-hint">
                   Kapalıyken dijital metin katmanı bulunan sayfalar milisaniyeler içinde okunur;
@@ -197,7 +213,10 @@ function OcrPanel({
 
       {ocrError && (
         <div className="alert-banner alert-error" role="alert">
-          <span>⚠️ {ocrError}</span>
+          <span className="inline-icon-text">
+            <AlertTriangle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>{ocrError}</span>
+          </span>
         </div>
       )}
 
@@ -208,11 +227,18 @@ function OcrPanel({
           onClick={onRunOcr}
           disabled={ocrBusy}
         >
-          {ocrBusy
-            ? `${ocrProgress?.statusLabel || 'OCR işleniyor...'} %${ocrProgress?.progress || 0}`
-            : isPdfMode
-              ? '🔍 PDF Metin & Koordinat Çıkar (Hibrit Wasm OCR)'
-              : '🔍 Metin & Kelime Koordinatlarını Çıkar (Wasm OCR)'}
+          {ocrBusy ? (
+            `${ocrProgress?.statusLabel || 'OCR işleniyor...'} %${ocrProgress?.progress || 0}`
+          ) : (
+            <span className="inline-icon-text">
+              <Search size={17} strokeWidth={2} aria-hidden="true" />
+              <span>
+                {isPdfMode
+                  ? 'PDF Metin & Koordinat Çıkar (Hibrit Wasm OCR)'
+                  : 'Metin & Kelime Koordinatlarını Çıkar (Wasm OCR)'}
+              </span>
+            </span>
+          )}
         </button>
 
         {ocrBusy && (
@@ -257,10 +283,13 @@ function OcrPanel({
             activePage.height > 0 && (
               <div className="ocr-bbox-preview-section">
                 <div className="ocr-bbox-toolbar">
-                  <span className="ocr-bbox-title">
-                    📍 Sayfa {safeActivePage}
-                    {pageCount > 1 ? ` / ${pageCount}` : ''} Kelime Koordinat Haritası (
-                    {activePage.words.length} kutu)
+                  <span className="ocr-bbox-title inline-icon-text">
+                    <MapPin size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                    <span>
+                      Sayfa {safeActivePage}
+                      {pageCount > 1 ? ` / ${pageCount}` : ''} Kelime Koordinat Haritası (
+                      {activePage.words.length} kutu)
+                    </span>
                   </span>
                   <label className="ocr-bbox-toggle">
                     <input
@@ -276,11 +305,12 @@ function OcrPanel({
                   <div className="studio-page-nav" role="navigation" aria-label="OCR sayfa gezgini">
                     <button
                       type="button"
-                      className="studio-tool-btn studio-page-nav-btn"
+                      className="studio-tool-btn studio-page-nav-btn inline-icon-text"
                       onClick={() => onChangePage(safeActivePage - 1)}
                       disabled={safeActivePage <= 1 || ocrBusy}
                     >
-                      ◀ Önceki
+                      <ChevronLeft size={14} strokeWidth={2.2} aria-hidden="true" />
+                      <span>Önceki</span>
                     </button>
                     <span className="studio-page-nav-indicator" aria-live="polite">
                       Sayfa {safeActivePage} / {pageCount}
@@ -288,19 +318,21 @@ function OcrPanel({
                     </span>
                     <button
                       type="button"
-                      className="studio-tool-btn studio-page-nav-btn"
+                      className="studio-tool-btn studio-page-nav-btn inline-icon-text"
                       onClick={() => onChangePage(safeActivePage + 1)}
                       disabled={safeActivePage >= pageCount || ocrBusy}
                     >
-                      Sonraki ▶
+                      <span>Sonraki</span>
+                      <ChevronRight size={14} strokeWidth={2.2} aria-hidden="true" />
                     </button>
                   </div>
                 )}
 
                 <div className="ocr-bbox-stage-wrap">
                   {pagePreviewLoading && !ocrPreviewUrl ? (
-                    <div className="studio-page-loading" role="status" aria-live="polite">
-                      ⏳ Sayfa {safeActivePage} önizlemesi hazırlanıyor...
+                    <div className="studio-page-loading inline-icon-text" role="status" aria-live="polite">
+                      <Loader2 size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                      <span>Sayfa {safeActivePage} önizlemesi hazırlanıyor...</span>
                     </div>
                   ) : !ocrPreviewUrl ? (
                     <div className="studio-page-loading" role="status">
@@ -366,28 +398,45 @@ function OcrPanel({
           <div className="ocr-export-actions">
             <button
               type="button"
-              className="studio-tool-btn"
+              className="studio-tool-btn inline-icon-text"
               onClick={handleCopyText}
               disabled={!ocrResult.fullText}
             >
-              {copied ? '✅ Kopyalandı' : '📋 Metni Kopyala'}
+              {copied ? (
+                <>
+                  <Check size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>Kopyalandı</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={14} strokeWidth={2} aria-hidden="true" />
+                  <span>Metni Kopyala</span>
+                </>
+              )}
             </button>
             <button
               type="button"
-              className="studio-tool-btn"
+              className="studio-tool-btn inline-icon-text"
               onClick={handleDownloadTxt}
               disabled={!ocrResult.fullText}
             >
-              📄 TXT İndir
+              <FileText size={14} strokeWidth={2} aria-hidden="true" />
+              <span>TXT İndir</span>
             </button>
-            <button type="button" className="studio-tool-btn" onClick={handleDownloadBboxJson}>
-              📊 Kelime + BBox JSON İndir
+            <button
+              type="button"
+              className="studio-tool-btn inline-icon-text"
+              onClick={handleDownloadBboxJson}
+            >
+              <FileJson size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Kelime + BBox JSON İndir</span>
             </button>
           </div>
 
           <details className="ocr-metrics-details">
             <summary className="audit-details-summary">
-              📐 OCR Kalite Ölçümü (CER / WER — Chen vd., 2025)
+              <Gauge size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> OCR Kalite
+              Ölçümü (CER / WER — Chen vd., 2025)
             </summary>
             <div className="ocr-metrics-body">
               <label htmlFor="ocr-ground-truth-input" className="option-hint">

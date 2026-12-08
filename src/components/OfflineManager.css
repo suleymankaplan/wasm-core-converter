@@ -122,11 +122,31 @@
   cursor: not-allowed;
 }
 
-/* --- Modüler Çevrimdışı Paket Yöneticisi Çekmecesi --- */
+/* --- Modüler Çevrimdışı Paket Yöneticisi Çekmecesi (Sabit Açılır Katman) --- */
+.pwa-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background-color: rgba(15, 23, 42, 0.36);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 70px) 16px 24px;
+  overflow-y: auto;
+}
+
 .pwa-pack-drawer {
   max-width: 780px;
   padding: 16px 18px;
   gap: 12px;
+}
+
+.pwa-pack-drawer-popover {
+  margin: 0;
+  width: 100%;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
 }
 
 .pwa-drawer-header {
@@ -157,6 +177,7 @@
 .pwa-env-chip {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 3px 9px;
   border-radius: 999px;
   font-size: 0.74rem;

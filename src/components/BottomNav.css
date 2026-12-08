@@ -29,7 +29,9 @@
 }
 
 .bottom-nav .nav-icon {
-  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 3px;
   transition: transform 0.2s ease;
 }

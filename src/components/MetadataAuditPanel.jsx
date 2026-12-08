@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2, Clock, MapPin, Search } from 'lucide-react';
 import { formatBytes } from '../utils/formats';
 import {
   formatDurationMs,
@@ -40,7 +41,10 @@ export function InputMetadataAudit({ loading, report }) {
   if (loading) {
     return (
       <div className="audit-card audit-loading" role="status">
-        <span>🔍 Dosya üst verileri (EXIF / XMP / PDF %%EOF) yerel olarak taranıyor...</span>
+        <span className="inline-icon-text">
+          <Search size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+          <span>Dosya üst verileri (EXIF / XMP / PDF %%EOF) yerel olarak taranıyor...</span>
+        </span>
       </div>
     );
   }
@@ -57,7 +61,10 @@ export function InputMetadataAudit({ loading, report }) {
     <div className={`audit-card ${riskClass}`} role="region" aria-label="Girdi üst veri denetimi">
       <div className="audit-header">
         <div className="audit-title-group">
-          <strong className="audit-title">🔍 Üst Veri &amp; Gizlilik Denetimi (İşlem Öncesi)</strong>
+          <strong className="audit-title inline-icon-text">
+            <Search size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>Üst Veri &amp; Gizlilik Denetimi (İşlem Öncesi)</span>
+          </strong>
           <span className={`audit-risk-badge ${riskClass}`}>
             {RISK_LABELS[riskCode] || riskCode}
           </span>
@@ -78,7 +85,12 @@ export function InputMetadataAudit({ loading, report }) {
                 : ''}
             </span>
           )}
-          {summary.hasGps && <span className="audit-stat-chip audit-chip-danger">📍 GPS Konumu</span>}
+          {summary.hasGps && (
+            <span className="audit-stat-chip audit-chip-danger inline-icon-text">
+              <MapPin size={12} strokeWidth={2.2} aria-hidden="true" />
+              <span>GPS Konumu</span>
+            </span>
+          )}
           {summary.hasXmp && <span className="audit-stat-chip">XMP Akışı</span>}
         </div>
       </div>
@@ -133,10 +145,18 @@ export function OutputVerificationPanel({ auditDiff, outputAudit, telemetry }) {
           }`}
         >
           <div className="verification-header">
-            <strong>
-              {auditDiff?.verifiedClean || outputAudit.summary.totalFindings === 0
-                ? '✅ Üst Veri Temizliği Doğrulandı (İşlem Sonrası: R0)'
-                : `⚠️ Çıktıda ${outputAudit.summary.totalFindings} Üst Veri Alanı Kaldı`}
+            <strong className="inline-icon-text">
+              {auditDiff?.verifiedClean || outputAudit.summary.totalFindings === 0 ? (
+                <>
+                  <CheckCircle2 size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Üst Veri Temizliği Doğrulandı (İşlem Sonrası: R0)</span>
+                </>
+              ) : (
+                <>
+                  <AlertTriangle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Çıktıda {outputAudit.summary.totalFindings} Üst Veri Alanı Kaldı</span>
+                </>
+              )}
             </strong>
             {auditDiff && (
               <span className="verification-delta">
@@ -199,7 +219,8 @@ export function OutputVerificationPanel({ auditDiff, outputAudit, telemetry }) {
         <details className="telemetry-card">
           <summary className="telemetry-summary">
             <span>
-              ⏱️ Performans &amp; Telemetri Özeti ·{' '}
+              <Clock size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Performans
+              &amp; Telemetri Özeti ·{' '}
               <strong>{formatDurationMs(telemetry.totalDurationMs)}</strong>
               {telemetry.memory?.supported && telemetry.memory.heapPeakMb !== null
                 ? ` · JS Heap Tepe: ${telemetry.memory.heapPeakMb} MB`

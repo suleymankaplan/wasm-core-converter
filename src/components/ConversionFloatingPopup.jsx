@@ -1,3 +1,4 @@
+import { ArrowRight, X } from 'lucide-react';
 import { buildPopupSummary } from '../utils/conversionPopup';
 import './ConversionFloatingPopup.css';
 
@@ -38,7 +39,7 @@ const ConversionFloatingPopup = ({ snapshot, onReturn, onDismiss }) => {
             className="csb-return-btn"
             onClick={onReturn}
           >
-            Dönüştürücüye Dön →
+            Dönüştürücüye Dön <ArrowRight size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -47,7 +48,7 @@ const ConversionFloatingPopup = ({ snapshot, onReturn, onDismiss }) => {
             aria-label="Durum kutusunu gizle"
             title="Kutuyu gizle (işlem arka planda devam eder)"
           >
-            ✕
+            <X size={15} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
       </div>

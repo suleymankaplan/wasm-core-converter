@@ -1,10 +1,14 @@
+import { Lock, ShieldCheck } from 'lucide-react';
 import './Pages.css';
 
 const PrivacyPolicy = () => {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1 className="page-title">Gizlilik ve Veri Güvenliği 🛡️</h1>
+        <h1 className="page-title inline-icon-text">
+          <ShieldCheck size={26} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+          <span>Gizlilik ve Veri Güvenliği</span>
+        </h1>
         <p className="page-subtitle">
           WasmDoc — Sıfır Veri Transferi, Sıfır Harici CDN, Maksimum Şeffaflık.
         </p>
@@ -92,9 +96,10 @@ const PrivacyPolicy = () => {
       </section>
 
       <footer className="page-footer-note">
-        🔒 Çevrimdışı motorları önbelleğe aldıktan sonra internet bağlantınızı keserek (Uçak Modu)
-        veya tarayıcı Geliştirici Araçları &quot;Ağ (Network)&quot; sekmesini izleyerek sıfır veri
-        transferini kendiniz doğrulayabilirsiniz.
+        <Lock size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Çevrimdışı
+        motorları önbelleğe aldıktan sonra internet bağlantınızı keserek (Uçak Modu) veya tarayıcı
+        Geliştirici Araçları &quot;Ağ (Network)&quot; sekmesini izleyerek sıfır veri transferini
+        kendiniz doğrulayabilirsiniz.
       </footer>
     </div>
   );

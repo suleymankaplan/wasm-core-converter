@@ -1,4 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Camera,
+  Check,
+  CheckCircle2,
+  Crosshair,
+  FileText,
+  Info,
+  Lock,
+  Maximize2,
+  RotateCw,
+  Scissors,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  X,
+  Zap,
+} from 'lucide-react';
 import { formatBytes, isImageFile, isPdfFile } from '../utils/formats';
 import { deliverConvertedBlob } from '../utils/download';
 import { addHistoryEntry, isHistoryEnabled } from '../utils/historyStore';
@@ -447,6 +465,19 @@ function DocumentStudio() {
     setRedactionProgress(0);
     setErrorMsg('');
     setCompareTab('after');
+    // Belge bazlı işlem ayarlarını temiz varsayılanlara sıfırla (P2-11)
+    setEnhanceMode('scan_color');
+    setAspectMode('auto');
+    setSafetyShrink(true);
+    setOutputFormat('pdf');
+    setPdfPageSize('a4');
+    setQuality(92);
+    setOcrLang('tur');
+    setOcrTarget('scanned');
+    setForcePdfOcr(false);
+    setIncludeContextualPii(true);
+    setRedactionStyle('black');
+    setRedactionFormat('pdf');
   };
 
   const handleRunScan = async () => {
@@ -1222,13 +1253,14 @@ function DocumentStudio() {
           aria-label="Belgeyi kapat"
           title="Belgeyi kapat"
         >
-          ✕
+          <X size={16} strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
 
       <header className="studio-header">
-        <h1 id="studio-heading" className="converter-title">
-          🛡️ Gizlilik Korumalı Belge İşleme Stüdyosu
+        <h1 id="studio-heading" className="converter-title inline-icon-text">
+          <ShieldCheck size={24} strokeWidth={2.1} className="ui-icon" aria-hidden="true" />
+          <span>Gizlilik Korumalı Belge İşleme Stüdyosu</span>
         </h1>
         <p className="converter-subtitle">
           OpenCV.wasm ile akıllı tarama, Tesseract.wasm (SIMD) ile çevrimdışı OCR, otomatik PII
@@ -1237,7 +1269,9 @@ function DocumentStudio() {
 
         <ol className="studio-pipeline-steps" aria-label="Bütünleşik belge işleme boru hattı">
           <li className={`pipeline-step ${scanResult || isPdfDoc ? 'is-done' : 'is-active'}`}>
-            <span className="pipeline-step-num">{scanResult || isPdfDoc ? '✓' : '1'}</span>
+            <span className="pipeline-step-num">
+              {scanResult || isPdfDoc ? <Check size={12} strokeWidth={2.8} aria-hidden="true" /> : '1'}
+            </span>
             <span>Akıllı Tarama (OpenCV.wasm)</span>
           </li>
           <li
@@ -1248,18 +1282,24 @@ function DocumentStudio() {
             }`}
           >
             <span className="pipeline-step-num">
-              {scanResult?.auditDiff?.verifiedClean || redactionResult?.auditDiff?.verifiedClean
-                ? '✓'
-                : '2'}
+              {scanResult?.auditDiff?.verifiedClean || redactionResult?.auditDiff?.verifiedClean ? (
+                <Check size={12} strokeWidth={2.8} aria-hidden="true" />
+              ) : (
+                '2'
+              )}
             </span>
             <span>Üst Veri Arındırma</span>
           </li>
           <li className={`pipeline-step ${ocrResult ? 'is-done' : 'is-active'}`}>
-            <span className="pipeline-step-num">{ocrResult ? '✓' : '3'}</span>
+            <span className="pipeline-step-num">
+              {ocrResult ? <Check size={12} strokeWidth={2.8} aria-hidden="true" /> : '3'}
+            </span>
             <span>Wasm SIMD OCR</span>
           </li>
           <li className={`pipeline-step ${redactionResult ? 'is-done' : 'is-active'}`}>
-            <span className="pipeline-step-num">{redactionResult ? '✓' : '4'}</span>
+            <span className="pipeline-step-num">
+              {redactionResult ? <Check size={12} strokeWidth={2.8} aria-hidden="true" /> : '4'}
+            </span>
             <span>PII Maskeleme</span>
           </li>
         </ol>
@@ -1267,14 +1307,17 @@ function DocumentStudio() {
 
       {errorMsg && (
         <div className="alert-banner alert-error" role="alert">
-          <span>⚠️ {errorMsg}</span>
+          <span className="inline-icon-text">
+            <AlertTriangle size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </span>
           <button
             type="button"
             className="alert-close"
             onClick={() => setErrorMsg('')}
             aria-label="Hata mesajını kapat"
           >
-            ✕
+            <X size={15} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -1321,7 +1364,7 @@ function DocumentStudio() {
           />
 
           <div className="dropzone-icon" aria-hidden="true">
-            📄
+            <FileText size={38} strokeWidth={1.6} />
           </div>
           <p className="dropzone-title">
             {isDragging ? 'Belgeyi buraya bırakın' : 'Belge fotoğrafı veya PDF yükleyin'}
@@ -1335,20 +1378,29 @@ function DocumentStudio() {
             <span className="dropzone-cta">Belge / Fotoğraf Seç</span>
             <button
               type="button"
-              className="studio-camera-btn"
+              className="studio-camera-btn inline-icon-text"
               onClick={(e) => {
                 e.stopPropagation();
                 cameraInputRef.current?.click();
               }}
             >
-              📷 Kamera ile Çek
+              <Camera size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Kamera ile Çek</span>
             </button>
           </div>
 
           <p className="studio-engine-note">
-            {engineReady
-              ? '✅ OpenCV.wasm hazır · Tesseract.wasm (TR/EN) talep üzerine çevrimdışı yüklenir'
-              : '⚡ OpenCV 4.12 WASM ve Tesseract.wasm SIMD (TR/EN) harici CDN kullanmadan yerel olarak önbelleklenir.'}
+            {engineReady ? (
+              <>
+                <CheckCircle2 size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
+                OpenCV.wasm hazır · Tesseract.wasm (TR/EN) talep üzerine çevrimdışı yüklenir
+              </>
+            ) : (
+              <>
+                <Zap size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> OpenCV 4.12
+                WASM ve Tesseract.wasm SIMD (TR/EN) harici CDN kullanmadan yerel olarak önbelleklenir.
+              </>
+            )}
           </p>
         </div>
       )}
@@ -1401,10 +1453,17 @@ function DocumentStudio() {
               <div className="studio-detection-bar">
                 <div className="studio-detection-status">
                   {busyStage === 'detecting' ? (
-                    <span>🔍 OpenCV.wasm belge sınırlarını algılıyor...</span>
+                    <span className="inline-icon-text">
+                      <Search size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                      <span>OpenCV.wasm belge sınırlarını algılıyor...</span>
+                    </span>
                   ) : detectionMeta ? (
                     <span>
-                      {detectionMeta.detected ? '✅ ' : 'ℹ️ '}
+                      {detectionMeta.detected ? (
+                        <CheckCircle2 size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                      ) : (
+                        <Info size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                      )}{' '}
                       <strong>{METHOD_LABELS[detectionMeta.method] || detectionMeta.method}</strong>
                       {detectionMeta.detected && (
                         <>
@@ -1424,27 +1483,30 @@ function DocumentStudio() {
                 <div className="studio-toolbar">
                   <button
                     type="button"
-                    className="studio-tool-btn"
+                    className="studio-tool-btn inline-icon-text"
                     onClick={handleRedetect}
                     disabled={isBusy}
                   >
-                    🎯 Yeniden Algıla
+                    <Crosshair size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>Yeniden Algıla</span>
                   </button>
                   <button
                     type="button"
-                    className="studio-tool-btn"
+                    className="studio-tool-btn inline-icon-text"
                     onClick={handleSelectFullFrame}
                     disabled={isBusy}
                   >
-                    ⬜ Tam Sayfa
+                    <Maximize2 size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>Tam Sayfa</span>
                   </button>
                   <button
                     type="button"
-                    className="studio-tool-btn"
+                    className="studio-tool-btn inline-icon-text"
                     onClick={handleRotate90}
                     disabled={isBusy}
                   >
-                    ↻ 90° Döndür
+                    <RotateCw size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>90° Döndür</span>
                   </button>
                 </div>
               </div>
@@ -1565,8 +1627,9 @@ function DocumentStudio() {
                       disabled={isBusy}
                     />
                     <span className="privacy-checkbox-text">
-                      <strong className="privacy-checkbox-title">
-                        ✂️ Safety Shrink (%1,5 Kenar Güvenlik Kırpması)
+                      <strong className="privacy-checkbox-title inline-icon-text">
+                        <Scissors size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                        <span>Safety Shrink (%1,5 Kenar Güvenlik Kırpması)</span>
                       </strong>
                       <small className="option-hint">
                         Perspektif düzeltme sırasında belge kenarlarında kalabilecek koyu masa/arka
@@ -1584,13 +1647,18 @@ function DocumentStudio() {
                   onClick={handleRunScan}
                   disabled={isBusy || ocrBusy || redactionBusy || !corners}
                 >
-                  {busyStage === 'preparing'
-                    ? 'Görsel Hazırlanıyor...'
-                    : busyStage === 'detecting'
-                      ? 'Sınırlar Algılanıyor...'
-                      : busyStage === 'scanning'
-                        ? 'Perspektif Düzeltiliyor ve İyileştiriliyor...'
-                        : '✨ Belgeyi Tara ve Üst Verisiz Oluştur'}
+                  {busyStage === 'preparing' ? (
+                    'Görsel Hazırlanıyor...'
+                  ) : busyStage === 'detecting' ? (
+                    'Sınırlar Algılanıyor...'
+                  ) : busyStage === 'scanning' ? (
+                    'Perspektif Düzeltiliyor ve İyileştiriliyor...'
+                  ) : (
+                    <span className="inline-icon-text">
+                      <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
+                      <span>Belgeyi Tara ve Üst Verisiz Oluştur</span>
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -1600,11 +1668,16 @@ function DocumentStudio() {
                   disabled={isBusy || ocrBusy || redactionBusy || !corners}
                   title="OpenCV.wasm tarama, üst veri doğrulama, Wasm SIMD OCR ve otomatik PII tespitini tek seferde uçtan uca çalıştırır"
                 >
-                  {busyStage === 'pipeline_scan'
-                    ? '1/2 Perspektif Düzeltiliyor (OpenCV.wasm)...'
-                    : busyStage === 'pipeline_ocr'
-                      ? `2/2 OCR & PII Tespiti (${ocrProgress?.progress ?? 0}%)...`
-                      : '⚡ Tek Tıkla: Tara → OCR → PII Tespit Et'}
+                  {busyStage === 'pipeline_scan' ? (
+                    '1/2 Perspektif Düzeltiliyor (OpenCV.wasm)...'
+                  ) : busyStage === 'pipeline_ocr' ? (
+                    `2/2 OCR & PII Tespiti (${ocrProgress?.progress ?? 0}%)...`
+                  ) : (
+                    <span className="inline-icon-text">
+                      <Zap size={16} strokeWidth={2} aria-hidden="true" />
+                      <span>Tek Tıkla: Tara → OCR → PII Tespit Et</span>
+                    </span>
+                  )}
                 </button>
 
                 {isBusy && (
@@ -1619,7 +1692,10 @@ function DocumentStudio() {
           {scanResult && (
             <div className="output-preview-card studio-result-card">
               <div className="output-preview-meta">
-                <span className="output-file-name">✅ {scanResult.fileName}</span>
+                <span className="output-file-name inline-icon-text">
+                  <CheckCircle2 size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>{scanResult.fileName}</span>
+                </span>
                 <span className="badge">
                   {formatBytes(scanResult.size)} · {scanResult.width}×{scanResult.height} px
                 </span>
@@ -1689,9 +1765,10 @@ function DocumentStudio() {
                   href={scanResult.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="preview-pdf-link"
+                  className="preview-pdf-link inline-icon-text"
                 >
-                  📄 Temiz PDF Belgesini Yeni Sekmede Önizle
+                  <FileText size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Temiz PDF Belgesini Yeni Sekmede Önizle</span>
                 </a>
               )}
 
@@ -1773,8 +1850,9 @@ function DocumentStudio() {
       )}
 
       <footer className="converter-footer">
-        🔒 Sıfır Veri Çıkışı (Zero-Upload): Akıllı tarama, Wasm SIMD OCR, otomatik PII maskeleme
-        ve üst veri temizliği tamamen cihazınızın yerel belleğinde çalışır.
+        <Lock size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Sıfır Veri Çıkışı
+        (Zero-Upload): Akıllı tarama, Wasm SIMD OCR, otomatik PII maskeleme ve üst veri temizliği
+        tamamen cihazınızın yerel belleğinde çalışır.
       </footer>
     </section>
   );

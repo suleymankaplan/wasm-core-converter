@@ -14,6 +14,13 @@
   margin-bottom: 22px;
 }
 
+.studio-header .converter-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .studio-pipeline-steps {
   list-style: none;
   margin: 16px 0 0;
@@ -210,6 +217,26 @@
 
 .studio-select-wide {
   max-width: 100%;
+}
+
+/* Tüm tarama/OCR/redaksiyon seçenek satırlarında tutarlı hizalama (P2-12) */
+.studio-container .options-panel .option-row:not(.option-row-privacy) {
+  display: grid;
+  grid-template-columns: minmax(175px, 215px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.studio-container .options-panel .option-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.studio-container .dropzone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
 }
 
 .studio-action-buttons {
@@ -716,5 +743,10 @@
 
   .studio-split-grid {
     grid-template-columns: 1fr;
+  }
+
+  .studio-container .options-panel .option-row:not(.option-row-privacy) {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

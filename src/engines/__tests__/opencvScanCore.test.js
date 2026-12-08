@@ -275,4 +275,123 @@ describe('opencvScanCore (real OpenCV 4.12 WASM integration)', () => {
     expect(autoWarp.height).toBeGreaterThan(freeWarp.height * 1.4);
     expect(autoWarp.height).toBeGreaterThan(autoWarp.width);
   });
+
+  it('preserves dark-blue ID banner and white text while flattening diagonal paper shadows in scan_color', () => {
+    const width = 600;
+    const height = 480;
+    const rgba = new Uint8ClampedArray(width * height * 4);
+
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const idx = (y * width + x) * 4;
+        // Üstte koyu mavi kimlik kartı başlık şeridi rgb(30, 58, 138) + beyaz metin blokları
+        const inBanner = y >= 20 && y < 104 && x >= 20 && x < width - 20;
+        if (inBanner) {
+          const isWhiteText = y >= 48 && y < 72 && x >= 56 && x < 360 && x % 16 < 8;
+          rgba[idx] = isWhiteText ? 255 : 30;
+          rgba[idx + 1] = isWhiteText ? 255 : 58;
+          rgba[idx + 2] = isWhiteText ? 255 : 138;
+          rgba[idx + 3] = 255;
+        } else {
+          // Beyaz kağıt gövdesinde sol-üst 245 -> sağ-alt 145 çapraz gölge + koyu metin şeritleri
+          const t = (x / width + y / height) / 2;
+          const paperVal = Math.round(245 - 100 * t);
+          const isDarkText = y >= 180 && y < 380 && x >= 80 && x < 520 && y % 28 < 6;
+          const val = isDarkText ? Math.round(24 * (paperVal / 245)) : paperVal;
+          rgba[idx] = val;
+          rgba[idx + 1] = val;
+          rgba[idx + 2] = val;
+          rgba[idx + 3] = 255;
+        }
+      }
+    }
+
+    const fullQuad = [
+      { x: 0, y: 0 },
+      { x: width - 1, y: 0 },
+      { x: width - 1, y: height - 1 },
+      { x: 0, y: height - 1 },
+    ];
+
+    const rawWarp = warpAndEnhanceCv(cv, { rgba, width, height }, fullQuad, {
+      enhanceMode: 'warp_only',
+      safetyShrink: false,
+    });
+    const colorScan = warpAndEnhanceCv(cv, { rgba, width, height }, fullQuad, {
+      enhanceMode: 'scan_color',
+      safetyShrink: false,
+    });
+
+    const measureAvgRgb = (buf, w, x0, y0, x1, y1) => {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let n = 0;
+      for (let y = y0; y < y1; y += 1) {
+        for (let x = x0; x < x1; x += 1) {
+          const i = (y * w + x) * 4;
+          r += buf[i];
+          g += buf[i + 1];
+          b += buf[i + 2];
+          n += 1;
+        }
+      }
+      return {
+        r: r / n,
+        g: g / n,
+        b: b / n,
+        luma: (0.299 * r + 0.587 * g + 0.114 * b) / n,
+      };
+    };
+
+    // (a) Çapraz kağıt gölgesi temizce düzlenmiş ve gölgedeki koyu metin keskin kalmış olmalı
+    const rawBrightPaper = measureAvgRgb(rawWarp.rgba, rawWarp.width, 30, 120, 130, 170);
+    const rawShadowPaper = measureAvgRgb(rawWarp.rgba, rawWarp.width, 460, 390, 570, 460);
+    expect(rawBrightPaper.luma - rawShadowPaper.luma).toBeGreaterThan(60);
+
+    const scanBrightPaper = measureAvgRgb(colorScan.rgba, colorScan.width, 30, 120, 130, 170);
+    const scanShadowPaper = measureAvgRgb(colorScan.rgba, colorScan.width, 460, 390, 570, 460);
+    expect(Math.abs(scanBrightPaper.luma - scanShadowPaper.luma)).toBeLessThan(20);
+    expect(scanShadowPaper.luma).toBeGreaterThan(225);
+
+    let minShadowTextLuma = 255;
+    for (let y = 336; y < 342; y += 1) {
+      for (let x = 200; x < 420; x += 1) {
+        const i = (y * colorScan.width + x) * 4;
+        const luma =
+          0.299 * colorScan.rgba[i] +
+          0.587 * colorScan.rgba[i + 1] +
+          0.114 * colorScan.rgba[i + 2];
+        if (luma < minShadowTextLuma) minShadowTextLuma = luma;
+      }
+    }
+    expect(minShadowTextLuma).toBeLessThan(70);
+
+    // (b) Koyu mavi kimlik başlığı beyaza patlamamalı; mavi tonunu ve koyuluğunu korumalı
+    const bannerEmptyRight = measureAvgRgb(colorScan.rgba, colorScan.width, 400, 34, 560, 88);
+    const bannerAboveText = measureAvgRgb(colorScan.rgba, colorScan.width, 70, 26, 350, 42);
+
+    for (const region of [bannerEmptyRight, bannerAboveText]) {
+      expect(region.luma).toBeLessThan(100);
+      expect(region.b).toBeGreaterThan(region.r + 60);
+      expect(region.b).toBeGreaterThan(region.g + 40);
+      expect(region.r).toBeLessThan(65);
+    }
+    // Beyaz metin çevresi ile boş başlık bölgesi arasında parlak hale farkı olmamalı
+    expect(Math.abs(bannerEmptyRight.luma - bannerAboveText.luma)).toBeLessThan(20);
+
+    // Başlık içindeki beyaz metin parlak ve okunaklı kalmalı
+    let maxBannerTextLuma = 0;
+    for (let y = 52; y < 68; y += 1) {
+      for (let x = 56; x < 360; x += 1) {
+        const i = (y * colorScan.width + x) * 4;
+        const luma =
+          0.299 * colorScan.rgba[i] +
+          0.587 * colorScan.rgba[i + 1] +
+          0.114 * colorScan.rgba[i + 2];
+        if (luma > maxBannerTextLuma) maxBannerTextLuma = luma;
+      }
+    }
+    expect(maxBannerTextLuma).toBeGreaterThan(220);
+  });
 });

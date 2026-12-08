@@ -32,8 +32,8 @@ function createMatTracker() {
   };
 }
 
-function estimateGrayMedian(grayMat) {
-  const data = grayMat.data;
+function estimateChannelPercentile(channelMat, percentile = 0.5) {
+  const data = channelMat.data;
   if (!data || data.length === 0) return 128;
 
   const hist = new Uint32Array(256);
@@ -44,13 +44,18 @@ function estimateGrayMedian(grayMat) {
     total += 1;
   }
 
-  const target = total / 2;
+  const clamped = Math.max(0, Math.min(1, percentile));
+  const target = total * clamped;
   let acc = 0;
   for (let val = 0; val < 256; val += 1) {
     acc += hist[val];
     if (acc >= target) return val;
   }
-  return 128;
+  return 255;
+}
+
+function estimateGrayMedian(grayMat) {
+  return estimateChannelPercentile(grayMat, 0.5);
 }
 
 function extractContourPoints(approxMat) {
@@ -364,6 +369,152 @@ function retinexNormalizeChannel(cv, channelMat) {
   }
 }
 
+/**
+ * CIE Lab parlaklık (L) kanalı üzerinde kağıt-duyarlı Retinex gölge normalizasyonu:
+ * - Yalnızca L kanalını normalize eder; a/b renk kanalları korunduğu için renk tonu ve doygunluk bozulmaz.
+ * - Sayfanın küresel parlak kağıt referansını (92. yüzdelik) ve bölgesel/piksel renk doygunluğunu (chroma)
+ *   kullanarak koyu/renkli başlık şeritlerinde normalizasyon ağırlığını yumuşakça sıfıra indirir;
+ *   böylece beyaz patlama ve hale oluşmazken kağıt gölgeleri temizce düzlenir.
+ */
+function retinexNormalizeLabLuminance(cv, lCh, aCh, bCh) {
+  const local = createMatTracker();
+  try {
+    const origW = lCh.cols;
+    const origH = lCh.rows;
+
+    const smallW = Math.max(32, Math.round(origW / 4));
+    const smallH = Math.max(32, Math.round(origH / 4));
+    const smallSize = new cv.Size(smallW, smallH);
+    const fullSize = new cv.Size(origW, origH);
+
+    // 1) Küresel parlak kağıt referansı (92. yüzdelik)
+    const paperRefL = Math.max(120, Math.min(255, estimateChannelPercentile(lCh, 0.92)));
+    const targetL = Math.max(250, paperRefL);
+
+    // 2) 1/4 ölçekte yerel arka plan parlaklığı (dilate + GaussianBlur)
+    const smallL = local.track(new cv.Mat());
+    cv.resize(lCh, smallL, smallSize, 0, 0, cv.INTER_AREA);
+
+    const dilateSize = Math.max(5, Math.round(Math.min(smallW, smallH) * 0.025) | 1);
+    const dilateKernel = local.track(
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(dilateSize, dilateSize))
+    );
+    const dilatedL = local.track(new cv.Mat());
+    cv.dilate(smallL, dilatedL, dilateKernel);
+
+    let blurSize = Math.max(11, Math.round(Math.min(smallW, smallH) * 0.08) | 1);
+    if (blurSize > 71) blurSize = 71;
+    const blurKernelSize = new cv.Size(blurSize, blurSize);
+
+    const bgLSmall = local.track(new cv.Mat());
+    cv.GaussianBlur(dilatedL, bgLSmall, blurKernelSize, 0);
+
+    const bgLFull = local.track(new cv.Mat());
+    cv.resize(bgLSmall, bgLFull, fullSize, 0, 0, cv.INTER_LINEAR);
+
+    // 3) 1/4 ölçekte bölgesel renk doygunluğu (chroma) haritası
+    const smallA = local.track(new cv.Mat());
+    const smallB = local.track(new cv.Mat());
+    cv.resize(aCh, smallA, smallSize, 0, 0, cv.INTER_AREA);
+    cv.resize(bCh, smallB, smallSize, 0, 0, cv.INTER_AREA);
+
+    const smallChroma = local.track(new cv.Mat(smallH, smallW, cv.CV_8UC1));
+    const saData = smallA.data;
+    const sbData = smallB.data;
+    const scData = smallChroma.data;
+    for (let i = 0; i < scData.length; i += 1) {
+      const da = saData[i] - 128;
+      const db = sbData[i] - 128;
+      const c = Math.sqrt(da * da + db * db);
+      scData[i] = c > 255 ? 255 : Math.round(c);
+    }
+
+    const bgChromaSmall = local.track(new cv.Mat());
+    cv.GaussianBlur(smallChroma, bgChromaSmall, blurKernelSize, 0);
+
+    const bgChromaFull = local.track(new cv.Mat());
+    cv.resize(bgChromaSmall, bgChromaFull, fullSize, 0, 0, cv.INTER_LINEAR);
+
+    // 4) Kağıt-duyarlı yumuşak ağırlıklı parlaklık normalizasyonu
+    const outL = new cv.Mat(origH, origW, cv.CV_8UC1);
+    const lData = lCh.data;
+    const aData = aCh.data;
+    const bData = bCh.data;
+    const bgLData = bgLFull.data;
+    const bgCData = bgChromaFull.data;
+    const outData = outL.data;
+
+    const minLumaRatio = 0.3;
+    const fullLumaRatio = 0.44;
+    const invLumaSpan = 1 / (fullLumaRatio - minLumaRatio);
+    const invPaperRefL = 1 / paperRefL;
+    const maxGain = 2.6;
+
+    for (let i = 0; i < lData.length; i += 1) {
+      const srcL = lData[i];
+      const bgL = bgLData[i] > 8 ? bgLData[i] : 8;
+      const rawGain = Math.min(maxGain, targetL / bgL);
+
+      if (rawGain <= 1.001) {
+        outData[i] = srcL;
+        continue;
+      }
+
+      // Yerel arka plan parlaklık makuliyeti (koyu siyah/gri blokları kağıt gölgesi sanma)
+      const lumaRatio = bgL * invPaperRefL;
+      let wLuma = 0;
+      if (lumaRatio >= fullLumaRatio) {
+        wLuma = 1;
+      } else if (lumaRatio > minLumaRatio) {
+        const t = (lumaRatio - minLumaRatio) * invLumaSpan;
+        wLuma = t * t * (3 - 2 * t);
+      }
+
+      if (wLuma <= 0) {
+        outData[i] = srcL;
+        continue;
+      }
+
+      // Bölgesel renk doygunluğu koruması (renkli şerit içi beyaz metin etrafında hale önleme)
+      const bgC = bgCData[i];
+      let wBgChroma = 1;
+      if (bgC >= 28) {
+        wBgChroma = 0;
+      } else if (bgC > 14) {
+        const t = (bgC - 14) / 14;
+        wBgChroma = 1 - t * t * (3 - 2 * t);
+      }
+
+      if (wBgChroma <= 0) {
+        outData[i] = srcL;
+        continue;
+      }
+
+      // Piksel düzeyi renk doygunluğu koruması (renkli başlık kenarlarında taşma önleme)
+      const da = aData[i] - 128;
+      const db = bData[i] - 128;
+      const pxC2 = da * da + db * db;
+      let wPxChroma = 1;
+      if (pxC2 >= 36 * 36) {
+        wPxChroma = 0;
+      } else if (pxC2 > 18 * 18) {
+        const pxC = Math.sqrt(pxC2);
+        const t = (pxC - 18) / 18;
+        wPxChroma = 1 - t * t * (3 - 2 * t);
+      }
+
+      const weight = wLuma * wBgChroma * wPxChroma;
+      const gain = 1 + weight * (rawGain - 1);
+      const val = srcL * gain;
+      outData[i] = val >= 255 ? 255 : Math.round(val);
+    }
+
+    return outL;
+  } finally {
+    local.disposeAll();
+  }
+}
+
 function applyUnsharpMask(cv, srcMat, amount = 0.45, sigma = 1.4) {
   const blur = new cv.Mat();
   const sharp = new cv.Mat();
@@ -456,18 +607,28 @@ export function warpAndEnhanceCv(cv, { rgba, width, height }, corners, options =
       const rgb = tracker.track(new cv.Mat());
       cv.cvtColor(warpedRgba, rgb, cv.COLOR_RGBA2RGB);
 
-      const channels = tracker.track(new cv.MatVector());
-      cv.split(rgb, channels);
+      // Aydınlatma normalizasyonunu yalnızca CIE Lab parlaklık (L) kanalında yap; a/b rengini koru
+      const lab = tracker.track(new cv.Mat());
+      cv.cvtColor(rgb, lab, cv.COLOR_RGB2Lab);
 
-      const normChannels = tracker.track(new cv.MatVector());
-      for (let c = 0; c < 3; c += 1) {
-        const ch = tracker.track(channels.get(c));
-        const normCh = tracker.track(retinexNormalizeChannel(cv, ch));
-        normChannels.push_back(normCh);
-      }
+      const labChannels = tracker.track(new cv.MatVector());
+      cv.split(lab, labChannels);
+
+      const lCh = tracker.track(labChannels.get(0));
+      const aCh = tracker.track(labChannels.get(1));
+      const bCh = tracker.track(labChannels.get(2));
+      const normL = tracker.track(retinexNormalizeLabLuminance(cv, lCh, aCh, bCh));
+
+      const mergedLabChannels = tracker.track(new cv.MatVector());
+      mergedLabChannels.push_back(normL);
+      mergedLabChannels.push_back(aCh);
+      mergedLabChannels.push_back(bCh);
+
+      const mergedLab = tracker.track(new cv.Mat());
+      cv.merge(mergedLabChannels, mergedLab);
 
       const mergedRgb = tracker.track(new cv.Mat());
-      cv.merge(normChannels, mergedRgb);
+      cv.cvtColor(mergedLab, mergedRgb, cv.COLOR_Lab2RGB);
 
       // Hafif kontrast esnetme + Unsharp Masking (metin keskinleştirme)
       const contrastRgb = tracker.track(new cv.Mat());

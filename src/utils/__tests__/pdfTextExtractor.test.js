@@ -77,6 +77,14 @@ describe('pdfTextExtractor (Hybrid Digital PDF bbox extractor)', () => {
     );
     expect(tinyRes.hasUsableTextLayer).toBe(false);
 
+    // Kısa fakat geçerli dijital metin katmanı (ör. resmi PDF 2.0 "HelloWorld" örneği) OCR'a düşmemeli
+    const shortDigitalRes = extractPdfTextWords(
+      { items: [{ str: 'HelloWorld', transform: [12, 0, 0, 12, 72, 720], width: 62, height: 12 }] },
+      viewport
+    );
+    expect(shortDigitalRes.hasUsableTextLayer).toBe(true);
+    expect(shortDigitalRes.fullText).toBe('HelloWorld');
+
     expect(groupWordsIntoLines([])).toEqual({ lines: [], fullText: '' });
   });
 

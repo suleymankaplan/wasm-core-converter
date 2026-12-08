@@ -5,7 +5,7 @@
  * Faz 4 PII redaksiyon boru hattına uygun kelime+koordinat çıktısı üretir.
  */
 
-const MIN_DIGITAL_TEXT_CHARS = 12;
+const MIN_DIGITAL_TEXT_CHARS = 4;
 
 // Orantılı PDF fontları (Helvetica/Arial/DejaVu Sans) için normalize karakter genişlik ağırlıkları
 const THIN_LETTERS = new Set(['i', 'l', 'ı', 'j']);
@@ -305,7 +305,9 @@ export function extractPdfTextWords(textContent, viewport) {
   const { lines, fullText } = groupWordsIntoLines(rawWords);
   const words = lines.flatMap((l) => l.words);
   const nonSpaceChars = fullText.replace(/\s+/g, '').length;
-  const hasUsableTextLayer = nonSpaceChars >= MIN_DIGITAL_TEXT_CHARS || words.length >= 3;
+  const hasReadableToken = words.some((w) => /[\p{L}\d]{3,}/u.test(w.text));
+  const hasUsableTextLayer =
+    (nonSpaceChars >= MIN_DIGITAL_TEXT_CHARS && hasReadableToken) || words.length >= 3;
 
   return {
     words,

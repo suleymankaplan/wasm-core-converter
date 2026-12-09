@@ -3,6 +3,7 @@ import {
   ENGINE_CACHE_NAME,
   buildOfflinePacks,
   cacheOfflinePacks,
+  clearAllOfflineCaches,
   clearOfflinePack,
   estimateStorageQuota,
   inspectOfflinePacks,
@@ -23,6 +24,9 @@ function createMockCacheStorage(initialCaches = {}) {
     _stores: stores,
     async keys() {
       return Array.from(stores.keys());
+    },
+    async delete(name) {
+      return stores.delete(name);
     },
     async open(name) {
       if (!stores.has(name)) {
@@ -248,5 +252,37 @@ describe('offlinePacks', () => {
       usagePercent: 0,
       persisted: false,
     });
+  });
+
+  it('clears all caches including frontend precache and unregisters service workers', async () => {
+    const packs = buildOfflinePacks('/');
+    const pdfAssets = packs.find((p) => p.id === 'pdf').assets;
+    const opencvAssets = packs.find((p) => p.id === 'opencv').assets;
+
+    const cacheApi = createMockCacheStorage({
+      'workbox-precache-v2-local': ['https://wasmdoc.local/index.html', ...pdfAssets],
+      [ENGINE_CACHE_NAME]: opencvAssets.map((a) => `https://wasmdoc.local${a}`),
+      'runtime-other-cache': ['https://wasmdoc.local/manifest.webmanifest'],
+    });
+
+    const unregisterMock = vi.fn(async () => true);
+    const nav = {
+      ...createMockNavigator({ hasController: true }),
+      serviceWorker: {
+        controller: { state: 'activated' },
+        getRegistrations: vi.fn(async () => [{ unregister: unregisterMock }]),
+      },
+    };
+
+    const result = await clearAllOfflineCaches({ baseUrl: '/', cacheApi, nav });
+
+    expect(result.deletedCachesCount).toBe(3);
+    expect(result.unregisteredSwCount).toBe(1);
+    expect(unregisterMock).toHaveBeenCalledTimes(1);
+    expect(await cacheApi.keys()).toEqual([]);
+    expect(result.state.hasShellCached).toBe(false);
+    expect(result.state.shellReady).toBe(false);
+    expect(result.state.engineCachedCount).toBe(0);
+    expect(result.state.packs.every((p) => p.cachedCount === 0 && !p.ready)).toBe(true);
   });
 });

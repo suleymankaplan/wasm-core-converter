@@ -414,3 +414,51 @@ export async function clearOfflinePack(
 
   return inspectOfflinePacks({ baseUrl, cacheApi, nav });
 }
+
+/**
+ * Web sitesi ön yüzü (Workbox precache), tüm Wasm motor önbellekleri ve
+ * kayıtlı Service Worker'lar dahil cihazdaki tüm çevrimdışı önbelleği siler.
+ */
+export async function clearAllOfflineCaches({
+  baseUrl = '/',
+  cacheApi = typeof caches !== 'undefined' ? caches : null,
+  nav = typeof navigator !== 'undefined' ? navigator : null,
+} = {}) {
+  let deletedCachesCount = 0;
+  let unregisteredSwCount = 0;
+
+  if (cacheApi && typeof cacheApi.keys === 'function' && typeof cacheApi.delete === 'function') {
+    const cacheNames = await cacheApi.keys();
+    for (const name of cacheNames) {
+      try {
+        const deleted = await cacheApi.delete(name);
+        if (deleted) deletedCachesCount += 1;
+      } catch {
+        // yoksay
+      }
+    }
+  }
+
+  if (nav?.serviceWorker && typeof nav.serviceWorker.getRegistrations === 'function') {
+    try {
+      const registrations = await nav.serviceWorker.getRegistrations();
+      for (const reg of registrations) {
+        try {
+          const ok = await reg.unregister();
+          if (ok) unregisteredSwCount += 1;
+        } catch {
+          // yoksay
+        }
+      }
+    } catch {
+      // yoksay
+    }
+  }
+
+  const state = await inspectOfflinePacks({ baseUrl, cacheApi, nav });
+  return {
+    deletedCachesCount,
+    unregisteredSwCount,
+    state,
+  };
+}

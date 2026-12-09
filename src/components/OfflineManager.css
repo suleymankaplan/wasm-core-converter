@@ -112,6 +112,17 @@
   color: #ffffff;
 }
 
+.pwa-btn-danger-solid {
+  background-color: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.pwa-btn-danger-solid:hover:not(:disabled) {
+  background-color: var(--danger-hover);
+  border-color: var(--danger-hover);
+}
+
 .pwa-btn-sm {
   padding: 4px 10px;
   font-size: 0.78rem;
@@ -327,6 +338,67 @@
   flex-wrap: wrap;
   padding-top: 6px;
   border-top: 1px solid var(--border-color);
+}
+
+.pwa-purge-all-btn {
+  margin-left: auto;
+}
+
+.pwa-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background-color: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pwa-confirm-dialog {
+  width: 100%;
+  max-width: 440px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-error);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pwa-confirm-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-confirm-icon {
+  color: var(--danger);
+  flex-shrink: 0;
+}
+
+.pwa-confirm-title {
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.pwa-confirm-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.pwa-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 .pwa-status-notice {

@@ -20,6 +20,7 @@ import { formatBytes } from '../utils/formats';
 import {
   buildOfflinePacks,
   cacheOfflinePacks,
+  clearAllOfflineCaches,
   clearOfflinePack,
   inspectOfflinePacks,
   requestPersistentStorage,
@@ -88,6 +89,8 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
   });
   const [actionError, setActionError] = useState('');
   const [actionNotice, setActionNotice] = useState('');
+  const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
+  const [purgingAll, setPurgingAll] = useState(false);
   const [memorySnap, setMemorySnap] = useState(() => captureMemorySnapshot());
 
   const abortControllerRef = useRef(null);
@@ -293,16 +296,50 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     setActionNotice('Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR) serbest bırakıldı.');
   }, []);
 
+  const handleConfirmPurgeAll = useCallback(async () => {
+    if (activePackOp || purgingAll) return;
+    setPurgingAll(true);
+    setActionError('');
+    setActionNotice('');
+    try {
+      cancelFFmpeg();
+      cancelScan();
+      await cancelOcr();
+
+      try {
+        window.sessionStorage.removeItem(COI_RELOAD_KEY);
+      } catch {
+        // yoksay
+      }
+
+      const { state } = await clearAllOfflineCaches({ baseUrl: BASE_URL });
+      setCacheState({ verifying: false, ...state });
+      setMemorySnap(captureMemorySnapshot());
+      setConfirmPurgeOpen(false);
+      setActionNotice(
+        'Web sitesi ön yüzü, Service Worker ve tüm motorlar dahil tüm önbellek silindi.'
+      );
+    } catch (err) {
+      setActionError(err?.message || 'Tüm önbellek silinirken bir hata oluştu.');
+    } finally {
+      setPurgingAll(false);
+    }
+  }, [activePackOp, purgingAll]);
+
   useEffect(() => {
     if (!panelOpen || typeof onTogglePanel !== 'function') return undefined;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
+        if (confirmPurgeOpen) {
+          if (!purgingAll) setConfirmPurgeOpen(false);
+          return;
+        }
         onTogglePanel(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [panelOpen, onTogglePanel]);
+  }, [panelOpen, onTogglePanel, confirmPurgeOpen, purgingAll]);
 
   useEffect(() => {
     if (typeof onStatusChange !== 'function') return;
@@ -555,10 +592,19 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
             type="button"
             className="pwa-btn pwa-btn-ghost pwa-btn-sm inline-icon-text"
             onClick={handleReleaseWorkers}
-            disabled={Boolean(activePackOp)}
+            disabled={Boolean(activePackOp) || purgingAll}
           >
             <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
             <span>Wasm Worker Belleğini Temizle</span>
+          </button>
+          <button
+            type="button"
+            className="pwa-btn pwa-btn-danger pwa-btn-sm inline-icon-text pwa-purge-all-btn"
+            onClick={() => setConfirmPurgeOpen(true)}
+            disabled={Boolean(activePackOp) || purgingAll}
+          >
+            <AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Tüm Önbelleği Sil</span>
           </button>
         </div>
 
@@ -575,6 +621,56 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
           </span>
         )}
       </section>
+
+      {confirmPurgeOpen && (
+        <div
+          className="pwa-confirm-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !purgingAll) {
+              setConfirmPurgeOpen(false);
+            }
+          }}
+        >
+          <div
+            className="pwa-confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="pwa-purge-confirm-title"
+            aria-describedby="pwa-purge-confirm-desc"
+          >
+            <div className="pwa-confirm-header">
+              <AlertTriangle size={20} strokeWidth={2.2} className="pwa-confirm-icon" aria-hidden="true" />
+              <strong id="pwa-purge-confirm-title" className="pwa-confirm-title">
+                Tüm Önbelleği Silmek İstediğinize Emin Misiniz?
+              </strong>
+            </div>
+            <p id="pwa-purge-confirm-desc" className="pwa-confirm-desc">
+              Bu işlem <strong>web sitesi ön yüzü (HTML, JS, CSS)</strong>, Service Worker kaydı ve
+              önbellekteki tüm WebAssembly motorları (PDF, OpenCV, OCR, FFmpeg) dahil cihazınızdaki
+              tüm çevrimdışı verileri kalıcı olarak silecektir. Çevrimdışı kullanım için sayfayı
+              internet bağlantısıyla yeniden yüklemeniz gerekir.
+            </p>
+            <div className="pwa-confirm-actions">
+              <button
+                type="button"
+                className="pwa-btn pwa-btn-ghost"
+                onClick={() => setConfirmPurgeOpen(false)}
+                disabled={purgingAll}
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                className="pwa-btn pwa-btn-danger-solid"
+                onClick={handleConfirmPurgeAll}
+                disabled={purgingAll}
+              >
+                {purgingAll ? 'Siliniyor...' : 'Evet, Tüm Önbelleği Sil'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 

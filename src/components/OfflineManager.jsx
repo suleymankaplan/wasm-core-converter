@@ -59,6 +59,8 @@ function createInitialCacheState() {
     engineCachedCount: 0,
     engineTotalCount: totalCount,
     missingEngineAssets: packs.flatMap((p) => p.assets),
+    actualCacheBytes: 0,
+    cacheEntryCount: 0,
     packs,
     storage: {
       supported: false,
@@ -113,6 +115,8 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
   const abortControllerRef = useRef(null);
   const swRegisteredRef = useRef(false);
   const updateSwFnRef = useRef(null);
+  const activePackOpRef = useRef('');
+  const pendingCoiReloadRef = useRef(false);
 
   const ensureSwRegistered = useCallback(() => {
     if (!import.meta.env.PROD || !swSupported || swRegisteredRef.current) {
@@ -197,6 +201,12 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     }
 
     const triggerOneTimeReload = () => {
+      // Aktif motor indirmesi sürerken sayfayı yenilemek cache.put akışlarını yarıda kesip
+      // Safari/WebKit'te yetim blob birikmesine yol açabileceği için indirme bitimine ertele.
+      if (activePackOpRef.current) {
+        pendingCoiReloadRef.current = true;
+        return;
+      }
       try {
         if (window.sessionStorage.getItem(COI_RELOAD_KEY)) return;
         window.sessionStorage.setItem(COI_RELOAD_KEY, '1');
@@ -283,21 +293,8 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
 
       setActionError('');
       setActionNotice('');
-      if (offlineDisabled) {
-        setOfflineCacheDisabled(false);
-        setOfflineDisabled(false);
-        ensureSwRegistered();
-        if (swSupported && navigator.serviceWorker?.ready) {
-          try {
-            await Promise.race([
-              navigator.serviceWorker.ready,
-              new Promise((resolve) => setTimeout(resolve, 2500)),
-            ]);
-          } catch {
-            // yoksay
-          }
-        }
-      }
+      activePackOpRef.current = targetId;
+      pendingCoiReloadRef.current = false;
       setActivePackOp(targetId);
       setDownloadProgress({ current: 0, total: 0, percent: 0 });
 
@@ -305,6 +302,22 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       abortControllerRef.current = controller;
 
       try {
+        if (offlineDisabled) {
+          setOfflineCacheDisabled(false);
+          setOfflineDisabled(false);
+          ensureSwRegistered();
+          if (swSupported && navigator.serviceWorker?.ready) {
+            try {
+              await Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise((resolve) => setTimeout(resolve, 2500)),
+              ]);
+            } catch {
+              // yoksay
+            }
+          }
+        }
+
         const updated = await cacheOfflinePacks(targetId, {
           baseUrl: BASE_URL,
           signal: controller.signal,
@@ -337,7 +350,24 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
         if (abortControllerRef.current === controller) {
           abortControllerRef.current = null;
         }
+        activePackOpRef.current = '';
         setActivePackOp('');
+        if (
+          pendingCoiReloadRef.current &&
+          import.meta.env.PROD &&
+          typeof window !== 'undefined' &&
+          !window.crossOriginIsolated
+        ) {
+          pendingCoiReloadRef.current = false;
+          try {
+            if (!window.sessionStorage.getItem(COI_RELOAD_KEY)) {
+              window.sessionStorage.setItem(COI_RELOAD_KEY, '1');
+              window.location.reload();
+            }
+          } catch {
+            // yoksay
+          }
+        }
       }
     },
     [activePackOp, offlineDisabled, swSupported, ensureSwRegistered, refreshState]
@@ -580,38 +610,76 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
           )}
         </div>
 
-        {/* Tarayıcı Depolama Kotası (StorageManager API) */}
-        {cacheState.storage?.supported && (
-          <div className="pwa-quota-box">
-            <div className="pwa-quota-row">
-              <span className="pwa-quota-label">
-                <HardDrive size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Cihaz
-                Depolama Kullanımı:{' '}
-                <strong>{formatBytes(cacheState.storage.usageBytes)}</strong> /{' '}
-                {formatBytes(cacheState.storage.quotaBytes)} (%{cacheState.storage.usagePercent})
-              </span>
-              {cacheState.storage.persisted ? (
-                <span className="pwa-pack-status status-ready inline-icon-text">
-                  <CheckCircle2 size={12} strokeWidth={2.2} aria-hidden="true" /> Kalıcı Depolama
+        {/* Tarayıcı Depolama Kotası (StorageManager API + Gerçek Cache Storage Ölçümü) */}
+        {(cacheState.storage?.supported || cacheState.actualCacheBytes > 0) && (() => {
+          const actualBytes = Number(cacheState.actualCacheBytes) || 0;
+          const entryCount = Number(cacheState.cacheEntryCount) || 0;
+          const estimateUsage = Number(cacheState.storage?.usageBytes) || 0;
+          const quotaBytes = Number(cacheState.storage?.quotaBytes) || 0;
+          // Safari/WebKit, silinen CacheStorage bloklarını arka planda geç sıkıştırdığı için
+          // storage.estimate().usage değeri aktif önbellekten belirgin biçimde yüksek kalabilir.
+          const hasBrowserReclaimLag =
+            Boolean(cacheState.storage?.supported) &&
+            ((entryCount === 0 && estimateUsage > 1024 * 1024) ||
+              (estimateUsage > actualBytes + 15 * 1024 * 1024 &&
+                estimateUsage > actualBytes * 1.25));
+          const displayBytes =
+            hasBrowserReclaimLag || !cacheState.storage?.supported
+              ? actualBytes
+              : Math.max(actualBytes, estimateUsage);
+          const displayPercent =
+            quotaBytes > 0
+              ? Math.min(100, Math.round((displayBytes / quotaBytes) * 1000) / 10)
+              : 0;
+
+          return (
+            <div className="pwa-quota-box">
+              <div className="pwa-quota-row">
+                <span className="pwa-quota-label">
+                  <HardDrive size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Cihaz
+                  Depolama Kullanımı:{' '}
+                  <strong>{formatBytes(displayBytes)}</strong>
+                  {quotaBytes > 0 && (
+                    <>
+                      {' '}
+                      / {formatBytes(quotaBytes)} (%{displayPercent})
+                    </>
+                  )}
                 </span>
-              ) : (
-                <button
-                  type="button"
-                  className="pwa-btn pwa-btn-ghost pwa-btn-sm"
-                  onClick={handleRequestPersist}
-                >
-                  Kalıcı Depolama İste
-                </button>
+                {cacheState.storage?.supported &&
+                  (cacheState.storage.persisted ? (
+                    <span className="pwa-pack-status status-ready inline-icon-text">
+                      <CheckCircle2 size={12} strokeWidth={2.2} aria-hidden="true" /> Kalıcı Depolama
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="pwa-btn pwa-btn-ghost pwa-btn-sm"
+                      onClick={handleRequestPersist}
+                    >
+                      Kalıcı Depolama İste
+                    </button>
+                  ))}
+              </div>
+              <div className="pwa-progress-bar-bg" aria-hidden="true">
+                <div
+                  className="pwa-progress-bar-fill"
+                  style={{
+                    width: `${displayBytes > 0 ? Math.min(100, Math.max(1, displayPercent)) : 0}%`,
+                  }}
+                />
+              </div>
+              {hasBrowserReclaimLag && (
+                <small className="pwa-quota-note">
+                  Aktif önbellek: <strong>{formatBytes(actualBytes)}</strong> ({entryCount} dosya).
+                  Tarayıcı depolama sayacı ({formatBytes(estimateUsage)}) Safari/WebKit&apos;in
+                  silinen disk bloklarını gecikmeli sıkıştırması nedeniyle yüksek görünüyor; tarayıcı
+                  tamamen kapatılıp (Cmd+Q) yeniden açıldığında disk alanı otomatik sıfırlanır.
+                </small>
               )}
             </div>
-            <div className="pwa-progress-bar-bg" aria-hidden="true">
-              <div
-                className="pwa-progress-bar-fill"
-                style={{ width: `${Math.min(100, Math.max(1, cacheState.storage.usagePercent))}%` }}
-              />
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Aktif indirme ilerleme çubuğu */}
         {activePackOp && (

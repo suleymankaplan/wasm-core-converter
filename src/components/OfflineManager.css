@@ -239,6 +239,12 @@
   color: var(--text-secondary);
 }
 
+.pwa-quota-note {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 .pwa-drawer-progress {
   padding: 10px 12px;
   border-radius: 10px;

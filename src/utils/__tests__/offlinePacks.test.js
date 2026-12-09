@@ -53,7 +53,13 @@ function createMockCacheStorage(initialCaches = {}) {
   for (const [name, entries] of Object.entries(initialCaches)) {
     const map = new Map();
     for (const url of entries) {
-      map.set(url, new Response('cached', { status: 200 }));
+      map.set(
+        url,
+        new Response('cached', {
+          status: 200,
+          headers: { 'Content-Length': '6' },
+        })
+      );
     }
     stores.set(name, map);
   }
@@ -77,6 +83,11 @@ function createMockCacheStorage(initialCaches = {}) {
       return {
         async keys() {
           return Array.from(map.keys()).map((url) => ({ url }));
+        },
+        async match(req) {
+          const url = typeof req === 'string' ? req : req.url;
+          const hit = map.get(url);
+          return hit ? (hit.clone ? hit.clone() : hit) : undefined;
         },
         async put(req, res) {
           const url = typeof req === 'string' ? req : req.url;
@@ -163,6 +174,8 @@ describe('offlinePacks', () => {
     expect(report.allEnginesReady).toBe(false);
     expect(report.engineCachedCount).toBe(10); // 3 pdf + 1 opencv + 6 ocr
     expect(report.engineTotalCount).toBe(15); // + 5 ffmpeg
+    expect(report.cacheEntryCount).toBe(11); // 4 precache + 7 engine
+    expect(report.actualCacheBytes).toBe(66); // 11 * 6 bytes
     expect(report.storage).toEqual({
       supported: true,
       usageBytes: 50 * 1024 * 1024,
@@ -398,6 +411,8 @@ describe('offlinePacks', () => {
     expect(result.state.hasShellCached).toBe(false);
     expect(result.state.shellReady).toBe(false);
     expect(result.state.engineCachedCount).toBe(0);
+    expect(result.state.actualCacheBytes).toBe(0);
+    expect(result.state.cacheEntryCount).toBe(0);
     expect(result.state.packs.every((p) => p.cachedCount === 0 && !p.ready)).toBe(true);
   });
 });

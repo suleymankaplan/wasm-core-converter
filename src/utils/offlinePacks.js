@@ -277,28 +277,46 @@ export async function requestPersistentStorage(
   }
 }
 
-async function collectCachePathnames(cacheApi, cacheName) {
+async function collectCacheStats(cacheApi, cacheName) {
   const paths = new Set();
+  let totalBytes = 0;
+  let measuredCount = 0;
   const cache = await cacheApi.open(cacheName);
   const requests = await cache.keys();
   for (const req of requests) {
     try {
       const rawUrl = typeof req === 'string' ? req : req?.url;
-      if (!rawUrl) continue;
-      const pathname = rawUrl.startsWith('http')
-        ? new URL(rawUrl).pathname
-        : new URL(rawUrl, 'https://local.invalid').pathname;
-      paths.add(pathname);
+      if (rawUrl) {
+        const pathname = rawUrl.startsWith('http')
+          ? new URL(rawUrl).pathname
+          : new URL(rawUrl, 'https://local.invalid').pathname;
+        paths.add(pathname);
+      }
+      if (typeof cache.match === 'function') {
+        const res = await cache.match(req);
+        if (res) {
+          const lenHeader = res.headers?.get?.('Content-Length');
+          const len = lenHeader ? Number(lenHeader) : 0;
+          if (Number.isFinite(len) && len > 0) {
+            totalBytes += len;
+            measuredCount += 1;
+          }
+          // WebKit/Safari'de açık Response akışı tutamacı kalmaması için gövdeyi anında iptal et
+          if (res.body && typeof res.body.cancel === 'function') {
+            res.body.cancel().catch(() => {});
+          }
+        }
+      }
     } catch {
-      // geçersiz URL'yi yoksay
+      // geçersiz URL veya okuma hatasını yoksay
     }
   }
-  return paths;
+  return { paths, totalBytes, measuredCount, entryCount: requests.length };
 }
 
 /**
  * Workbox precache ve wasm-engines-v1 önbelleğini paket bazında tarayarak
- * gerçek çevrimdışı hazırlık durumunu ve depolama kotasını döndürür.
+ * gerçek çevrimdışı hazırlık durumunu, aktif önbellek boyutunu ve depolama kotasını döndürür.
  */
 export async function inspectOfflinePacks({
   baseUrl = '/',
@@ -330,25 +348,29 @@ export async function inspectOfflinePacks({
       engineCachedCount: 0,
       engineTotalCount: allAssets.length,
       missingEngineAssets: allAssets,
+      actualCacheBytes: 0,
+      cacheEntryCount: 0,
       packs: emptyPacks,
       storage,
     };
   }
 
   const cacheNames = await cacheApi.keys();
-  const precacheNames = cacheNames.filter((name) => name.includes('workbox-precache'));
-
   const precachePaths = new Set();
-  for (const name of precacheNames) {
-    const paths = await collectCachePathnames(cacheApi, name);
-    for (const p of paths) {
-      precachePaths.add(p);
+  const engineCachePaths = new Set();
+  let actualCacheBytes = 0;
+  let cacheEntryCount = 0;
+
+  for (const name of cacheNames) {
+    const stats = await collectCacheStats(cacheApi, name);
+    actualCacheBytes += stats.totalBytes;
+    cacheEntryCount += stats.entryCount;
+    if (name.includes('workbox-precache')) {
+      for (const p of stats.paths) precachePaths.add(p);
+    } else if (name === ENGINE_CACHE_NAME) {
+      for (const p of stats.paths) engineCachePaths.add(p);
     }
   }
-
-  const engineCachePaths = cacheNames.includes(ENGINE_CACHE_NAME)
-    ? await collectCachePathnames(cacheApi, ENGINE_CACHE_NAME)
-    : new Set();
 
   const combinedPaths = new Set([...precachePaths, ...engineCachePaths]);
 
@@ -396,6 +418,8 @@ export async function inspectOfflinePacks({
     engineCachedCount,
     engineTotalCount,
     missingEngineAssets,
+    actualCacheBytes,
+    cacheEntryCount,
     packs,
     storage,
   };
@@ -428,7 +452,25 @@ export async function fetchAndCacheAsset(
   }
 
   if (!response.body || typeof response.body.getReader !== 'function' || !Number.isFinite(contentLength) || contentLength <= 0) {
-    await cache.put(assetPath, response.clone ? response.clone() : response);
+    if (typeof response.arrayBuffer === 'function') {
+      const buffer = await response.arrayBuffer();
+      const headers = new Headers(response.headers);
+      headers.delete('Content-Encoding');
+      headers.delete('Transfer-Encoding');
+      if (buffer.byteLength > 0) {
+        headers.set('Content-Length', String(buffer.byteLength));
+      } else {
+        headers.delete('Content-Length');
+      }
+      const cacheableResponse = new Response(buffer, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+      await cache.put(assetPath, cacheableResponse);
+    } else {
+      await cache.put(assetPath, response.clone ? response.clone() : response);
+    }
     if (onFileProgress) onFileProgress(1);
     return;
   }
@@ -449,6 +491,13 @@ export async function fetchAndCacheAsset(
     }
   }
 
+  const mergedBytes = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    mergedBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
   const headers = new Headers(response.headers);
   headers.delete('Content-Encoding');
   headers.delete('Transfer-Encoding');
@@ -457,8 +506,7 @@ export async function fetchAndCacheAsset(
   } else {
     headers.delete('Content-Length');
   }
-  const contentType = headers.get('Content-Type') || 'application/octet-stream';
-  const cacheableResponse = new Response(new Blob(chunks, { type: contentType }), {
+  const cacheableResponse = new Response(mergedBytes, {
     status: response.status,
     statusText: response.statusText,
     headers,

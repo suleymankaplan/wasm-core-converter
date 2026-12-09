@@ -41,11 +41,15 @@ export function supportsMultiThread() {
 }
 
 async function fetchWithCacheFallback(url) {
-  try {
-    const response = await fetch(url);
-    if (response.ok) return response;
-  } catch {
-    // Ağ kapalıysa aşağıda Cache Storage'dan doğrudan kontrol edilecek
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+  if (!isOffline) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return response;
+    } catch {
+      // Ağ kapalıysa aşağıda Cache Storage'dan doğrudan kontrol edilecek
+    }
   }
 
   if (typeof caches !== 'undefined') {

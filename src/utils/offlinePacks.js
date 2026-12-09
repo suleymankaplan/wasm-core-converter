@@ -5,6 +5,155 @@
  */
 
 export const ENGINE_CACHE_NAME = 'wasm-engines-v1';
+export const OFFLINE_DISABLED_STORAGE_KEY = 'wasmdoc_offline_cache_disabled_v1';
+export const PURGE_COMPLETED_SESSION_KEY = 'wasmdoc_purge_completed_v1';
+export const DIRECT_FETCH_HEADER = 'X-WasmDoc-Direct-Fetch';
+
+const OCR_INDEXED_DB_NAMES = ['keyval-store', 'tesseract'];
+const STATIC_CACHE_INDEXED_DB_NAMES = [
+  ...OCR_INDEXED_DB_NAMES,
+  'workbox-expiration',
+  'workbox-background-sync',
+];
+
+function resolvePrefStorage(customStorage) {
+  if (customStorage !== undefined) return customStorage;
+  if (typeof window !== 'undefined' && window.localStorage) {
+    return window.localStorage;
+  }
+  return null;
+}
+
+export function isOfflineCacheDisabled(customStorage) {
+  const storage = resolvePrefStorage(customStorage);
+  if (!storage) return false;
+  try {
+    return storage.getItem(OFFLINE_DISABLED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setOfflineCacheDisabled(disabled, customStorage) {
+  const storage = resolvePrefStorage(customStorage);
+  if (!storage) return Boolean(disabled);
+  try {
+    if (disabled) {
+      storage.setItem(OFFLINE_DISABLED_STORAGE_KEY, '1');
+    } else {
+      storage.removeItem(OFFLINE_DISABLED_STORAGE_KEY);
+    }
+  } catch {
+    // Depolama erişimi kısıtlıysa sessizce yoksay
+  }
+  return Boolean(disabled);
+}
+
+function deleteIndexedDbDatabase(dbName, idb) {
+  if (!idb || typeof idb.deleteDatabase !== 'function' || !dbName) {
+    return Promise.resolve(false);
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), 1500);
+    try {
+      const req = idb.deleteDatabase(dbName);
+      req.onsuccess = () => {
+        clearTimeout(timer);
+        finish(true);
+      };
+      req.onerror = () => {
+        clearTimeout(timer);
+        finish(false);
+      };
+      req.onblocked = () => {
+        clearTimeout(timer);
+        finish(false);
+      };
+    } catch {
+      clearTimeout(timer);
+      finish(false);
+    }
+  });
+}
+
+async function clearEngineIndexedDbs({
+  idb = typeof indexedDB !== 'undefined' ? indexedDB : null,
+  onlyOcr = false,
+} = {}) {
+  if (!idb || typeof idb.deleteDatabase !== 'function') {
+    return 0;
+  }
+
+  const targets = new Set(onlyOcr ? OCR_INDEXED_DB_NAMES : STATIC_CACHE_INDEXED_DB_NAMES);
+
+  if (!onlyOcr && typeof idb.databases === 'function') {
+    try {
+      const existing = await idb.databases();
+      for (const info of existing || []) {
+        const name = info?.name;
+        if (!name) continue;
+        if (
+          name.startsWith('workbox-') ||
+          name === 'keyval-store' ||
+          name.toLowerCase().includes('tesseract')
+        ) {
+          targets.add(name);
+        }
+      }
+    } catch {
+      // databases() Safari'nin bazı sürümlerinde desteklenmeyebilir
+    }
+  }
+
+  let deletedCount = 0;
+  for (const name of targets) {
+    const ok = await deleteIndexedDbDatabase(name, idb);
+    if (ok) deletedCount += 1;
+  }
+  return deletedCount;
+}
+
+function notifyServiceWorkerPurge(nav, timeoutMs = 2000) {
+  const controller = nav?.serviceWorker?.controller;
+  if (!controller || typeof controller.postMessage !== 'function') {
+    return Promise.resolve(false);
+  }
+  if (typeof MessageChannel === 'undefined') {
+    try {
+      controller.postMessage({ type: 'PURGE_ALL_CACHES' });
+    } catch {
+      // yoksay
+    }
+    return Promise.resolve(true);
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    try {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => {
+        clearTimeout(timer);
+        finish(true);
+      };
+      controller.postMessage({ type: 'PURGE_ALL_CACHES' }, [channel.port2]);
+    } catch {
+      clearTimeout(timer);
+      finish(false);
+    }
+  });
+}
 
 export function buildOfflinePacks(baseUrl = '/') {
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -257,13 +406,26 @@ export async function fetchAndCacheAsset(
   assetPath,
   { fetchFn = fetch, signal, onFileProgress } = {}
 ) {
-  const response = await fetchFn(assetPath, { signal });
+  const response = await fetchFn(assetPath, {
+    signal,
+    cache: 'no-store',
+    headers: { [DIRECT_FETCH_HEADER]: '1' },
+  });
   if (!response.ok) {
     throw new Error(`${assetPath} indirilemedi (HTTP ${response.status}).`);
   }
 
   const contentLengthHeader = response.headers?.get?.('Content-Length');
   const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0;
+
+  // WebKit/Chromium'da aynı anahtar üzerine yazarken eski blob'un birikmesini önlemek için önce mevcut kaydı sil
+  if (typeof cache.delete === 'function') {
+    try {
+      await cache.delete(assetPath);
+    } catch {
+      // yoksay
+    }
+  }
 
   if (!response.body || typeof response.body.getReader !== 'function' || !Number.isFinite(contentLength) || contentLength <= 0) {
     await cache.put(assetPath, response.clone ? response.clone() : response);
@@ -375,6 +537,7 @@ export async function clearOfflinePack(
     baseUrl = '/',
     cacheApi = typeof caches !== 'undefined' ? caches : null,
     nav = typeof navigator !== 'undefined' ? navigator : null,
+    idb = typeof indexedDB !== 'undefined' ? indexedDB : null,
   } = {}
 ) {
   if (!cacheApi) {
@@ -410,26 +573,69 @@ export async function clearOfflinePack(
         // yoksay
       }
     }
+
+    // Motor önbelleği tamamen boşaldıysa boş cache kabuğunu da kaldır
+    try {
+      const remaining = await cache.keys();
+      if (remaining.length === 0 && typeof cacheApi.delete === 'function') {
+        await cacheApi.delete(ENGINE_CACHE_NAME);
+      }
+    } catch {
+      // yoksay
+    }
+  }
+
+  if (targetId === 'ocr' || targetId === 'all') {
+    await clearEngineIndexedDbs({ idb, onlyOcr: true });
   }
 
   return inspectOfflinePacks({ baseUrl, cacheApi, nav });
 }
 
 /**
- * Web sitesi ön yüzü (Workbox precache), tüm Wasm motor önbellekleri ve
- * kayıtlı Service Worker'lar dahil cihazdaki tüm çevrimdışı önbelleği siler.
+ * Web sitesi ön yüzü (Workbox precache), tüm Wasm motor önbellekleri,
+ * OCR/Workbox IndexedDB depoları ve kayıtlı Service Worker'lar dahil cihazdaki
+ * tüm çevrimdışı önbelleği kalıcı olarak siler.
+ *
+ * Önemli: Chromium ve WebKit'te `caches.delete(name)` tek başına çağrıldığında
+ * açık Cache/SW tutamaçları nedeniyle disk blob'ları hemen serbest bırakılmayıp
+ * yeniden indirmede depolama kullanımını katlayabilir. Bu nedenle her önbelleğin
+ * kayıtları önce tek tek `cache.delete(req)` ile boşaltılır, ardından cache silinir.
  */
 export async function clearAllOfflineCaches({
   baseUrl = '/',
   cacheApi = typeof caches !== 'undefined' ? caches : null,
   nav = typeof navigator !== 'undefined' ? navigator : null,
+  idb = typeof indexedDB !== 'undefined' ? indexedDB : null,
+  prefStorage,
+  settleMs = 150,
 } = {}) {
   let deletedCachesCount = 0;
+  let deletedEntriesCount = 0;
   let unregisteredSwCount = 0;
 
+  // 1. Yeniden yüklemede SW'nin otomatik tekrar kurulmasını engellemek için devre dışı bayrağını işaretle
+  setOfflineCacheDisabled(true, prefStorage);
+
+  // 2. Aktif Service Worker'a önbelleklemeyi anında durdurmasını ve kendi tutamaçlarını boşaltmasını bildir
+  await notifyServiceWorkerPurge(nav);
+
+  // 3. Her önbelleği önce kayıt bazında boşalt, sonra önbelleğin kendisini sil (disk alanını anında serbest bırakır)
   if (cacheApi && typeof cacheApi.keys === 'function' && typeof cacheApi.delete === 'function') {
     const cacheNames = await cacheApi.keys();
     for (const name of cacheNames) {
+      if (typeof cacheApi.open === 'function') {
+        try {
+          const cache = await cacheApi.open(name);
+          const keys = await cache.keys();
+          const results = await Promise.all(
+            keys.map((req) => cache.delete(req).catch(() => false))
+          );
+          deletedEntriesCount += results.filter(Boolean).length;
+        } catch {
+          // yoksay
+        }
+      }
       try {
         const deleted = await cacheApi.delete(name);
         if (deleted) deletedCachesCount += 1;
@@ -439,6 +645,10 @@ export async function clearAllOfflineCaches({
     }
   }
 
+  // 4. Tesseract OCR ve Workbox IndexedDB önbelleklerini temizle
+  const deletedIdbCount = await clearEngineIndexedDbs({ idb, onlyOcr: false });
+
+  // 5. Kalan tüm Service Worker kayıtlarını kaldır
   if (nav?.serviceWorker && typeof nav.serviceWorker.getRegistrations === 'function') {
     try {
       const registrations = await nav.serviceWorker.getRegistrations();
@@ -455,9 +665,16 @@ export async function clearAllOfflineCaches({
     }
   }
 
+  // Tarayıcı depolama tahmincisinin (StorageManager) serbest kalan disk alanını yansıtması için kısa bekleme
+  if (settleMs > 0 && (deletedCachesCount > 0 || deletedEntriesCount > 0 || deletedIdbCount > 0)) {
+    await new Promise((resolve) => setTimeout(resolve, settleMs));
+  }
+
   const state = await inspectOfflinePacks({ baseUrl, cacheApi, nav });
   return {
     deletedCachesCount,
+    deletedEntriesCount,
+    deletedIdbCount,
     unregisteredSwCount,
     state,
   };

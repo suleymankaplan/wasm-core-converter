@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRegisterSW } from 'virtual:pwa-register/react';
+import { registerSW } from 'virtual:pwa-register';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
   Lock,
   Package,
   Plane,
+  RefreshCw,
   Settings,
   Sparkles,
   Trash2,
@@ -18,12 +19,15 @@ import {
 } from 'lucide-react';
 import { formatBytes } from '../utils/formats';
 import {
+  PURGE_COMPLETED_SESSION_KEY,
   buildOfflinePacks,
   cacheOfflinePacks,
   clearAllOfflineCaches,
   clearOfflinePack,
   inspectOfflinePacks,
+  isOfflineCacheDisabled,
   requestPersistentStorage,
+  setOfflineCacheDisabled,
 } from '../utils/offlinePacks';
 import { captureMemorySnapshot } from '../utils/telemetry';
 import { cancelFFmpeg } from '../engines/ffmpegEngine';
@@ -67,15 +71,24 @@ function createInitialCacheState() {
 }
 
 function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
-  const {
-    offlineReady: [swOfflineReady],
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
-  } = useRegisterSW();
-
   const [swSupported] = useState(
     () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator
   );
+  const [offlineDisabled, setOfflineDisabled] = useState(() => isOfflineCacheDisabled());
+  const [justPurged] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.sessionStorage.getItem(PURGE_COMPLETED_SESSION_KEY) === '1') {
+        window.sessionStorage.removeItem(PURGE_COMPLETED_SESSION_KEY);
+        return true;
+      }
+    } catch {
+      // yoksay
+    }
+    return false;
+  });
+  const [swOfflineReady, setSwOfflineReady] = useState(false);
+  const [needRefresh, setNeedRefresh] = useState(false);
   const [isOnline, setIsOnline] = useState(
     () => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true)
   );
@@ -88,12 +101,75 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     percent: 0,
   });
   const [actionError, setActionError] = useState('');
-  const [actionNotice, setActionNotice] = useState('');
+  const [actionNotice, setActionNotice] = useState(() =>
+    justPurged
+      ? 'Web sitesi ön yüzü, Service Worker ve tüm yerel motor verileri silindi. Çevrimdışı önbellekleme kapalı.'
+      : ''
+  );
   const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
   const [purgingAll, setPurgingAll] = useState(false);
   const [memorySnap, setMemorySnap] = useState(() => captureMemorySnapshot());
 
   const abortControllerRef = useRef(null);
+  const swRegisteredRef = useRef(false);
+  const updateSwFnRef = useRef(null);
+
+  const ensureSwRegistered = useCallback(() => {
+    if (!import.meta.env.PROD || !swSupported || swRegisteredRef.current) {
+      return;
+    }
+    swRegisteredRef.current = true;
+    try {
+      updateSwFnRef.current = registerSW({
+        immediate: true,
+        onOfflineReady() {
+          setSwOfflineReady(true);
+        },
+        onNeedRefresh() {
+          setNeedRefresh(true);
+        },
+        onRegisterError(err) {
+          console.warn('Service Worker kaydı başarısız oldu:', err);
+          swRegisteredRef.current = false;
+        },
+      });
+    } catch (err) {
+      console.warn('Service Worker başlatılamadı:', err);
+      swRegisteredRef.current = false;
+    }
+  }, [swSupported]);
+
+  const updateServiceWorker = useCallback((reloadPage = true) => {
+    if (typeof updateSwFnRef.current === 'function') {
+      return updateSwFnRef.current(reloadPage);
+    }
+    if (reloadPage && typeof window !== 'undefined') {
+      window.location.reload();
+    }
+    return undefined;
+  }, []);
+
+  // Kullanıcı tüm önbelleği silmediyse Service Worker'ı normal şekilde kaydet;
+  // sildiyse sayfa yenilendiğinde yeniden önbellekleme yapma.
+  useEffect(() => {
+    if (!swSupported) return;
+    if (offlineDisabled) {
+      if (typeof navigator.serviceWorker.getRegistrations === 'function') {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister().catch(() => false))))
+          .catch(() => {});
+      }
+      return;
+    }
+    ensureSwRegistered();
+  }, [swSupported, offlineDisabled, ensureSwRegistered]);
+
+  useEffect(() => {
+    if (justPurged && typeof onTogglePanel === 'function') {
+      onTogglePanel(true);
+    }
+  }, [justPurged, onTogglePanel]);
 
   useEffect(() => {
     return () => {
@@ -116,7 +192,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
   // GitHub Pages gibi COOP/COEP başlığı göndermeyen ortamlarda, Service Worker ilk kez
   // kontrolü devraldığında sayfayı yalnızca 1 kez yenileyerek Cross-Origin Isolation'ı etkinleştir.
   useEffect(() => {
-    if (!import.meta.env.PROD || !swSupported || window.crossOriginIsolated) {
+    if (!import.meta.env.PROD || !swSupported || offlineDisabled || window.crossOriginIsolated) {
       return;
     }
 
@@ -139,7 +215,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     return () => {
       navigator.serviceWorker.removeEventListener('controllerchange', triggerOneTimeReload);
     };
-  }, [swSupported]);
+  }, [swSupported, offlineDisabled]);
 
   const refreshState = useCallback(async () => {
     try {
@@ -170,7 +246,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
         if (cancelled) return;
         setCacheState({ verifying: false, ...result });
         setMemorySnap(captureMemorySnapshot());
-        if ((result.shellReady || import.meta.env.DEV) && intervalId) {
+        if ((result.shellReady || offlineDisabled || import.meta.env.DEV) && intervalId) {
           clearInterval(intervalId);
           intervalId = null;
         }
@@ -187,7 +263,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       navigator.serviceWorker.addEventListener('controllerchange', check);
     }
     window.addEventListener('focus', check);
-    if (!import.meta.env.DEV) {
+    if (!import.meta.env.DEV && !offlineDisabled) {
       intervalId = setInterval(check, 800);
     }
 
@@ -199,7 +275,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       }
       window.removeEventListener('focus', check);
     };
-  }, [swSupported, swOfflineReady]);
+  }, [swSupported, swOfflineReady, offlineDisabled]);
 
   const handleDownloadPack = useCallback(
     async (targetId) => {
@@ -207,6 +283,21 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
 
       setActionError('');
       setActionNotice('');
+      if (offlineDisabled) {
+        setOfflineCacheDisabled(false);
+        setOfflineDisabled(false);
+        ensureSwRegistered();
+        if (swSupported && navigator.serviceWorker?.ready) {
+          try {
+            await Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise((resolve) => setTimeout(resolve, 2500)),
+            ]);
+          } catch {
+            // yoksay
+          }
+        }
+      }
       setActivePackOp(targetId);
       setDownloadProgress({ current: 0, total: 0, percent: 0 });
 
@@ -249,8 +340,19 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
         setActivePackOp('');
       }
     },
-    [activePackOp, refreshState]
+    [activePackOp, offlineDisabled, swSupported, ensureSwRegistered, refreshState]
   );
+
+  const handleReenableOffline = useCallback(() => {
+    if (!isOnline) return;
+    setActionError('');
+    setOfflineCacheDisabled(false);
+    setOfflineDisabled(false);
+    ensureSwRegistered();
+    setActionNotice(
+      'Çevrimdışı önbellekleme yeniden etkinleştirildi; uygulama çekirdeği hazırlanıyor.'
+    );
+  }, [isOnline, ensureSwRegistered]);
 
   const handleCancelDownload = useCallback(() => {
     abortControllerRef.current?.abort();
@@ -313,11 +415,29 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       }
 
       const { state } = await clearAllOfflineCaches({ baseUrl: BASE_URL });
+      swRegisteredRef.current = false;
+      updateSwFnRef.current = null;
+      setSwOfflineReady(false);
+      setNeedRefresh(false);
+      setOfflineDisabled(true);
       setCacheState({ verifying: false, ...state });
       setMemorySnap(captureMemorySnapshot());
       setConfirmPurgeOpen(false);
+
+      // Çevrimiçiysek sayfayı temiz bir şekilde yenileyerek eski Service Worker kontrolcüsünü,
+      // bellek içi JS/Wasm kabuğunu ve Safari/Chromium önbellek tutamaçlarını anında bırak.
+      if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+        try {
+          window.sessionStorage.setItem(PURGE_COMPLETED_SESSION_KEY, '1');
+        } catch {
+          // yoksay
+        }
+        window.location.reload();
+        return;
+      }
+
       setActionNotice(
-        'Web sitesi ön yüzü, Service Worker ve tüm motorlar dahil tüm önbellek silindi.'
+        'Tüm önbellek, Service Worker ve yerel motor verileri silindi. Sekme kapatıldığında veya yenilendiğinde çevrimdışı erişim tamamen duracaktır.'
       );
     } catch (err) {
       setActionError(err?.message || 'Tüm önbellek silinirken bir hata oluştu.');
@@ -445,6 +565,12 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
               'Tek Çekirdek'
             )}
           </span>
+          {offlineDisabled && (
+            <span className="pwa-env-chip chip-warn">
+              <AlertTriangle size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" />{' '}
+              Önbellek Kapalı
+            </span>
+          )}
           {memorySnap && (
             <span className="pwa-env-chip chip-muted">
               <Cpu size={13} strokeWidth={2} className="ui-icon" aria-hidden="true" /> JS Heap:{' '}
@@ -566,6 +692,17 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
 
         {/* Toplu kısayol işlemleri ve Wasm RAM temizliği */}
         <div className="pwa-drawer-footer">
+          {offlineDisabled && (
+            <button
+              type="button"
+              className="pwa-btn pwa-btn-primary pwa-btn-sm inline-icon-text"
+              onClick={handleReenableOffline}
+              disabled={Boolean(activePackOp) || purgingAll || !isOnline}
+            >
+              <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Çevrimdışı Modu Yeniden Etkinleştir</span>
+            </button>
+          )}
           {!cacheState.documentSuiteReady && (
             <button
               type="button"
@@ -646,9 +783,10 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
             </div>
             <p id="pwa-purge-confirm-desc" className="pwa-confirm-desc">
               Bu işlem <strong>web sitesi ön yüzü (HTML, JS, CSS)</strong>, Service Worker kaydı ve
-              önbellekteki tüm WebAssembly motorları (PDF, OpenCV, OCR, FFmpeg) dahil cihazınızdaki
-              tüm çevrimdışı verileri kalıcı olarak silecektir. Çevrimdışı kullanım için sayfayı
-              internet bağlantısıyla yeniden yüklemeniz gerekir.
+              önbellekteki tüm WebAssembly motorları (PDF, OpenCV, OCR, FFmpeg ile yerel OCR dil
+              verileri) dahil cihazınızdaki tüm çevrimdışı verileri kalıcı olarak silecektir.
+              Çevrimdışı önbellekleme kapatılacak ve etkin Service Worker&apos;ı tamamen ayırmak
+              için sayfa (çevrimiçiyseniz) temiz olarak yenilenecektir.
             </p>
             <div className="pwa-confirm-actions">
               <button
@@ -683,7 +821,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     return null;
   }
 
-  if (cacheState.verifying || !swSupported) {
+  if (cacheState.verifying || !swSupported || offlineDisabled) {
     return null;
   }
 

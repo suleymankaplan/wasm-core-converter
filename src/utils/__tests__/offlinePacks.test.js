@@ -1,14 +1,52 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  DIRECT_FETCH_HEADER,
   ENGINE_CACHE_NAME,
+  OFFLINE_DISABLED_STORAGE_KEY,
   buildOfflinePacks,
   cacheOfflinePacks,
   clearAllOfflineCaches,
   clearOfflinePack,
   estimateStorageQuota,
   inspectOfflinePacks,
+  isOfflineCacheDisabled,
   requestPersistentStorage,
+  setOfflineCacheDisabled,
 } from '../offlinePacks';
+
+function createMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, val) => {
+      map.set(key, String(val));
+    },
+    removeItem: (key) => {
+      map.delete(key);
+    },
+  };
+}
+
+function createMockIndexedDB(existingDbNames = []) {
+  const deleted = [];
+  const remaining = new Set(existingDbNames);
+  return {
+    _deleted: deleted,
+    _remaining: remaining,
+    async databases() {
+      return Array.from(remaining).map((name) => ({ name }));
+    },
+    deleteDatabase(name) {
+      const req = {};
+      queueMicrotask(() => {
+        deleted.push(name);
+        remaining.delete(name);
+        req.onsuccess?.();
+      });
+      return req;
+    },
+  };
+}
 
 function createMockCacheStorage(initialCaches = {}) {
   const stores = new Map();
@@ -22,10 +60,12 @@ function createMockCacheStorage(initialCaches = {}) {
 
   return {
     _stores: stores,
+    _callLog: [],
     async keys() {
       return Array.from(stores.keys());
     },
     async delete(name) {
+      this._callLog.push(`caches.delete:${name}`);
       return stores.delete(name);
     },
     async open(name) {
@@ -33,16 +73,19 @@ function createMockCacheStorage(initialCaches = {}) {
         stores.set(name, new Map());
       }
       const map = stores.get(name);
+      const callLog = this._callLog;
       return {
         async keys() {
           return Array.from(map.keys()).map((url) => ({ url }));
         },
         async put(req, res) {
           const url = typeof req === 'string' ? req : req.url;
+          callLog.push(`cache.put:${name}:${url}`);
           map.set(url, res);
         },
         async delete(req) {
           const url = typeof req === 'string' ? req : req.url;
+          callLog.push(`cache.delete:${name}:${url}`);
           return map.delete(url);
         },
       };
@@ -151,8 +194,10 @@ describe('offlinePacks', () => {
     const nav = createMockNavigator();
 
     const fetchedPaths = [];
-    const fetchFn = vi.fn(async (assetPath) => {
+    const fetchInitCalls = [];
+    const fetchFn = vi.fn(async (assetPath, init) => {
       fetchedPaths.push(assetPath);
+      fetchInitCalls.push(init);
       const bodyBytes = new Uint8Array([1, 2, 3, 4]);
       const stream = new ReadableStream({
         start(controller) {
@@ -181,6 +226,8 @@ describe('offlinePacks', () => {
 
     expect(fetchedPaths).toHaveLength(7); // 1 opencv + 6 ocr (pdf already precached)
     expect(fetchedPaths.some((p) => p.includes('/ffmpeg/'))).toBe(false);
+    expect(fetchInitCalls.every((init) => init?.cache === 'no-store')).toBe(true);
+    expect(fetchInitCalls.every((init) => init?.headers?.[DIRECT_FETCH_HEADER] === '1')).toBe(true);
     expect(updated.documentSuiteReady).toBe(true);
     expect(updated.allEnginesReady).toBe(false);
     expect(progressEvents.length).toBeGreaterThanOrEqual(7);
@@ -254,7 +301,34 @@ describe('offlinePacks', () => {
     });
   });
 
-  it('clears all caches including frontend precache and unregisters service workers', async () => {
+  it('clears OCR IndexedDB cache and removes empty engine cache shell on clearOfflinePack', async () => {
+    const ocrAssets = buildOfflinePacks('/').find((p) => p.id === 'ocr').assets;
+    const cacheApi = createMockCacheStorage({
+      [ENGINE_CACHE_NAME]: ocrAssets.map((a) => `https://wasmdoc.local${a}`),
+    });
+    const idb = createMockIndexedDB(['keyval-store', 'wasm_doc_privacy_db']);
+    const nav = createMockNavigator();
+
+    const updated = await clearOfflinePack('ocr', { baseUrl: '/', cacheApi, nav, idb });
+
+    expect(updated.packs.find((p) => p.id === 'ocr').cachedCount).toBe(0);
+    expect(await cacheApi.keys()).toEqual([]);
+    expect(idb._deleted).toContain('keyval-store');
+    expect(idb._remaining.has('wasm_doc_privacy_db')).toBe(true);
+  });
+
+  it('persists offline cache opt-out flag across reloads', () => {
+    const storage = createMemoryStorage();
+    expect(isOfflineCacheDisabled(storage)).toBe(false);
+    setOfflineCacheDisabled(true, storage);
+    expect(storage.getItem(OFFLINE_DISABLED_STORAGE_KEY)).toBe('1');
+    expect(isOfflineCacheDisabled(storage)).toBe(true);
+    setOfflineCacheDisabled(false, storage);
+    expect(storage.getItem(OFFLINE_DISABLED_STORAGE_KEY)).toBe(null);
+    expect(isOfflineCacheDisabled(storage)).toBe(false);
+  });
+
+  it('empties entries before deleting caches, clears engine IndexedDBs, notifies SW, unregisters SWs, and disables auto-registration', async () => {
     const packs = buildOfflinePacks('/');
     const pdfAssets = packs.find((p) => p.id === 'pdf').assets;
     const opencvAssets = packs.find((p) => p.id === 'opencv').assets;
@@ -264,22 +338,63 @@ describe('offlinePacks', () => {
       [ENGINE_CACHE_NAME]: opencvAssets.map((a) => `https://wasmdoc.local${a}`),
       'runtime-other-cache': ['https://wasmdoc.local/manifest.webmanifest'],
     });
+    const idb = createMockIndexedDB([
+      'keyval-store',
+      'workbox-expiration',
+      'wasm_doc_privacy_db',
+    ]);
+    const prefStorage = createMemoryStorage();
 
+    const postMessageMock = vi.fn((msg, ports) => {
+      if (ports && ports[0]) {
+        ports[0].postMessage({ ok: true });
+      }
+    });
     const unregisterMock = vi.fn(async () => true);
     const nav = {
       ...createMockNavigator({ hasController: true }),
       serviceWorker: {
-        controller: { state: 'activated' },
+        controller: { state: 'activated', postMessage: postMessageMock },
         getRegistrations: vi.fn(async () => [{ unregister: unregisterMock }]),
       },
     };
 
-    const result = await clearAllOfflineCaches({ baseUrl: '/', cacheApi, nav });
+    const result = await clearAllOfflineCaches({
+      baseUrl: '/',
+      cacheApi,
+      nav,
+      idb,
+      prefStorage,
+      settleMs: 0,
+    });
 
+    expect(postMessageMock).toHaveBeenCalledWith(
+      { type: 'PURGE_ALL_CACHES' },
+      expect.any(Array)
+    );
     expect(result.deletedCachesCount).toBe(3);
+    expect(result.deletedEntriesCount).toBe(6); // 4 precache + 1 opencv + 1 runtime
+    expect(result.deletedIdbCount).toBeGreaterThanOrEqual(2);
     expect(result.unregisteredSwCount).toBe(1);
     expect(unregisterMock).toHaveBeenCalledTimes(1);
     expect(await cacheApi.keys()).toEqual([]);
+
+    // Entry deletion must happen BEFORE caches.delete(name) so Chromium/WebKit reclaim disk blobs immediately
+    const entryDelIdx = cacheApi._callLog.findIndex((c) =>
+      c.startsWith(`cache.delete:${ENGINE_CACHE_NAME}:`)
+    );
+    const cacheDelIdx = cacheApi._callLog.indexOf(`caches.delete:${ENGINE_CACHE_NAME}`);
+    expect(entryDelIdx).toBeGreaterThanOrEqual(0);
+    expect(cacheDelIdx).toBeGreaterThan(entryDelIdx);
+
+    // Engine/Workbox IDBs deleted while preserving user history DB
+    expect(idb._deleted).toContain('keyval-store');
+    expect(idb._deleted).toContain('workbox-expiration');
+    expect(idb._remaining.has('wasm_doc_privacy_db')).toBe(true);
+
+    // Offline cache opt-out persisted
+    expect(isOfflineCacheDisabled(prefStorage)).toBe(true);
+
     expect(result.state.hasShellCached).toBe(false);
     expect(result.state.shellReady).toBe(false);
     expect(result.state.engineCachedCount).toBe(0);

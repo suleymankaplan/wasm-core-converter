@@ -5,13 +5,17 @@ let cvLoadPromise = null;
 
 async function fetchOpenCvSourceWithProgress(url, onProgress) {
   let response = null;
-  try {
-    const fetched = await fetch(url);
-    if (fetched.ok) {
-      response = fetched;
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+  if (!isOffline) {
+    try {
+      const fetched = await fetch(url);
+      if (fetched.ok) {
+        response = fetched;
+      }
+    } catch {
+      // Çevrimdışıysa aşağıda Cache Storage'dan oku
     }
-  } catch {
-    // Çevrimdışıysa aşağıda Cache Storage'dan oku
   }
 
   if (!response && typeof caches !== 'undefined') {

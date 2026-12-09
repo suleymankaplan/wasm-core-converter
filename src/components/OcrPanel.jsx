@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -67,6 +67,14 @@ function OcrPanel({
   const [showWordBoxes, setShowWordBoxes] = useState(true);
   const [copied, setCopied] = useState(false);
   const [referenceText, setReferenceText] = useState('');
+  const [accuracyState, setAccuracyState] = useState({
+    calculating: false,
+    metrics: null,
+    error: '',
+  });
+  const metricsWorkerRef = useRef(null);
+  const metricsReqIdRef = useRef(0);
+  const metricsInFlightRef = useRef(false);
 
   const pageCount = Math.max(
     1,
@@ -78,10 +86,133 @@ function OcrPanel({
     ocrResult?.pages?.[safeActivePage - 1] ||
     ocrResult?.pages?.[0] ||
     null;
-  const accuracyMetrics =
-    ocrResult && referenceText.trim().length > 0
-      ? evaluateOcrAccuracy(referenceText, ocrResult.fullText)
-      : null;
+
+  const hypothesisFullText = ocrResult?.fullText ?? '';
+  const hasReferenceInput = Boolean(ocrResult && referenceText.trim().length > 0);
+
+  // Bileşen kaldırıldığında arka plan CER/WER worker'ını temizle
+  useEffect(() => {
+    return () => {
+      if (metricsWorkerRef.current) {
+        try {
+          metricsWorkerRef.current.terminate();
+        } catch {
+          // yoksay
+        }
+        metricsWorkerRef.current = null;
+      }
+      metricsInFlightRef.current = false;
+    };
+  }, []);
+
+  // Uzun metin yapıştırıldığında ana iş parçacığını (UI) kilitlememek için
+  // CER/WER hesabını 220 ms debounce + Web Worker ile arka planda çalıştır.
+  useEffect(() => {
+    const reqId = ++metricsReqIdRef.current;
+
+    if (!hasReferenceInput) {
+      if (metricsInFlightRef.current && metricsWorkerRef.current) {
+        try {
+          metricsWorkerRef.current.terminate();
+        } catch {
+          // yoksay
+        }
+        metricsWorkerRef.current = null;
+        metricsInFlightRef.current = false;
+      }
+      return undefined;
+    }
+
+    const timerId = setTimeout(() => {
+      if (metricsReqIdRef.current !== reqId) return;
+
+      // Önceki çok uzun bir hesap hâlâ sürüyorsa eski worker'ı sonlandırıp yenisini başlat
+      if (metricsInFlightRef.current && metricsWorkerRef.current) {
+        try {
+          metricsWorkerRef.current.terminate();
+        } catch {
+          // yoksay
+        }
+        metricsWorkerRef.current = null;
+        metricsInFlightRef.current = false;
+      }
+
+      setAccuracyState((prev) => ({ ...prev, calculating: true, error: '' }));
+
+      if (typeof Worker !== 'undefined') {
+        try {
+          if (!metricsWorkerRef.current) {
+            metricsWorkerRef.current = new Worker(
+              new URL('../workers/ocrMetricsWorker.js', import.meta.url),
+              { type: 'module' }
+            );
+          }
+
+          const worker = metricsWorkerRef.current;
+          worker.onmessage = (event) => {
+            const { id, result, error } = event.data || {};
+            if (id !== metricsReqIdRef.current) return;
+            metricsInFlightRef.current = false;
+            if (error) {
+              setAccuracyState({ calculating: false, metrics: null, error });
+            } else {
+              setAccuracyState({ calculating: false, metrics: result, error: '' });
+            }
+          };
+          worker.onerror = () => {
+            if (metricsReqIdRef.current !== reqId) return;
+            metricsInFlightRef.current = false;
+            try {
+              worker.terminate();
+            } catch {
+              // yoksay
+            }
+            if (metricsWorkerRef.current === worker) {
+              metricsWorkerRef.current = null;
+            }
+            setAccuracyState({
+              calculating: false,
+              metrics: null,
+              error: 'CER/WER hesaplama motoru beklenmeyen bir hata aldı.',
+            });
+          };
+
+          metricsInFlightRef.current = true;
+          worker.postMessage({
+            id: reqId,
+            referenceText,
+            hypothesisText: hypothesisFullText,
+          });
+          return;
+        } catch {
+          // Worker oluşturulamazsa aşağıdaki güvenli senkron yedeğe düş
+        }
+      }
+
+      try {
+        const result = evaluateOcrAccuracy(referenceText, hypothesisFullText);
+        if (metricsReqIdRef.current === reqId) {
+          setAccuracyState({ calculating: false, metrics: result, error: '' });
+        }
+      } catch (err) {
+        if (metricsReqIdRef.current === reqId) {
+          setAccuracyState({
+            calculating: false,
+            metrics: null,
+            error: err?.message || 'CER/WER hesaplanamadı.',
+          });
+        }
+      }
+    }, 220);
+
+    return () => {
+      clearTimeout(timerId);
+    };
+  }, [hasReferenceInput, referenceText, hypothesisFullText]);
+
+  const accuracyMetrics = hasReferenceInput ? accuracyState.metrics : null;
+  const accuracyCalculating = hasReferenceInput && accuracyState.calculating;
+  const accuracyError = hasReferenceInput ? accuracyState.error : '';
 
   const baseStem = sourceFileName.replace(/\.[^/.]+$/, '').replace(/[^\w.-]/g, '_') || 'belge';
 
@@ -451,7 +582,17 @@ function OcrPanel({
                 onChange={(e) => setReferenceText(e.target.value)}
                 placeholder="Karşılaştırma için belgenin gerçek referans metnini buraya yapıştırın..."
               />
-              {accuracyMetrics && (
+              {accuracyCalculating && (
+                <p className="option-hint" role="status" aria-live="polite">
+                  CER / WER arka planda hesaplanıyor...
+                </p>
+              )}
+              {accuracyError && (
+                <p className="option-hint" role="alert">
+                  {accuracyError}
+                </p>
+              )}
+              {accuracyMetrics && !accuracyCalculating && (
                 <div className="telemetry-grid">
                   <div className="telemetry-metric">
                     <span className="telemetry-metric-label">CER (Karakter Hata Oranı)</span>

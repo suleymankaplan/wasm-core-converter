@@ -2,8 +2,16 @@ import { ArrowRight, X } from 'lucide-react';
 import { buildPopupSummary } from '../utils/conversionPopup';
 import './ConversionFloatingPopup.css';
 
-const ConversionFloatingPopup = ({ snapshot, onReturn, onDismiss }) => {
-  const summary = buildPopupSummary(snapshot);
+const ConversionFloatingPopup = ({
+  snapshot,
+  summary: customSummary = null,
+  onReturn,
+  onDismiss,
+  className = '',
+  returnLabel = 'Dönüştürücüye Dön',
+  ariaLabel = 'Arka plan dönüştürme durumu',
+}) => {
+  const summary = customSummary || buildPopupSummary(snapshot);
   if (!summary) return null;
 
   const showProgressBar =
@@ -13,10 +21,10 @@ const ConversionFloatingPopup = ({ snapshot, onReturn, onDismiss }) => {
 
   return (
     <aside
-      className={`conversion-status-banner is-${summary.variant}`}
+      className={`conversion-status-banner is-${summary.variant}${className ? ` ${className}` : ''}`}
       role="status"
       aria-live="polite"
-      aria-label="Arka plan dönüştürme durumu"
+      aria-label={ariaLabel}
     >
       <div className="csb-row">
         <div className="csb-info">
@@ -39,7 +47,7 @@ const ConversionFloatingPopup = ({ snapshot, onReturn, onDismiss }) => {
             className="csb-return-btn"
             onClick={onReturn}
           >
-            Dönüştürücüye Dön <ArrowRight size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            {returnLabel} <ArrowRight size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
           </button>
           <button
             type="button"

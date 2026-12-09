@@ -113,3 +113,78 @@ export function buildPopupSummary(snapshot) {
     fileName: snapshot.fileName,
   };
 }
+
+export function buildStudioPopupPhaseKey(snapshot) {
+  if (!snapshot || !snapshot.hasFile) return '';
+  return [
+    snapshot.fileName || '',
+    snapshot.activeKind || '',
+    snapshot.active ? '1' : '0',
+    snapshot.outcome || '',
+  ].join('|');
+}
+
+/**
+ * Belge Stüdyosu için yalnızca aktif işlem (Wasm OCR, Tara -> OCR -> PII,
+ * kalıcı redaksiyon, tarama/motor yükleme) veya arka planda yeni tamamlanma/hata
+ * durumlarında özet üretir; boşta (idle) iken null döner.
+ */
+export function buildStudioPopupSummary(snapshot) {
+  if (!snapshot || !snapshot.hasFile) {
+    return null;
+  }
+
+  const fileName = snapshot.fileName || 'Belge';
+  const rawPercent = Number.isFinite(snapshot.progress) ? snapshot.progress : 0;
+  const clampedPercent = Math.max(0, Math.min(100, Math.round(rawPercent)));
+
+  if (snapshot.active) {
+    if (snapshot.activeKind === 'engine_load') {
+      return {
+        variant: 'loading',
+        title: snapshot.stageLabel || 'OpenCV.wasm motoru hazırlanıyor',
+        percent: clampedPercent,
+        showPercent: clampedPercent > 0,
+        indeterminate: clampedPercent === 0,
+        routeBadge: snapshot.badge || 'Belge Stüdyosu',
+        fileName,
+      };
+    }
+
+    return {
+      variant: 'processing',
+      title: snapshot.stageLabel || 'Belge işleniyor',
+      percent: clampedPercent,
+      showPercent: Boolean(snapshot.hasNumericProgress),
+      indeterminate: !snapshot.hasNumericProgress || clampedPercent === 0,
+      routeBadge: snapshot.badge || 'Belge Stüdyosu',
+      fileName,
+    };
+  }
+
+  if (snapshot.outcome === 'done') {
+    return {
+      variant: 'done',
+      title: snapshot.outcomeLabel || 'Belge işlemi tamamlandı',
+      percent: 100,
+      showPercent: true,
+      indeterminate: false,
+      routeBadge: snapshot.badge || 'Belge Stüdyosu',
+      fileName,
+    };
+  }
+
+  if (snapshot.outcome === 'error') {
+    return {
+      variant: 'error',
+      title: snapshot.outcomeLabel || 'Belge işlemi başarısız oldu',
+      percent: clampedPercent,
+      showPercent: false,
+      indeterminate: false,
+      routeBadge: snapshot.badge || 'Belge Stüdyosu',
+      fileName,
+    };
+  }
+
+  return null;
+}

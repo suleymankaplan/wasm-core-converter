@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { ScanLine, Zap } from 'lucide-react';
 import Navbar from './components/Navbar';
@@ -9,7 +9,11 @@ import HowItWorks from './pages/HowItWorks';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import History from './pages/History';
 import NotFound from './pages/NotFound';
-import { buildPopupPhaseKey } from './utils/conversionPopup';
+import {
+  buildPopupPhaseKey,
+  buildStudioPopupPhaseKey,
+  buildStudioPopupSummary,
+} from './utils/conversionPopup';
 import { useMobile } from './hooks/useMobile';
 import { useTheme } from './hooks/useTheme';
 
@@ -27,8 +31,18 @@ function AppContent({ isMobile, theme, toggleTheme }) {
   const [hasVisitedStudio, setHasVisitedStudio] = useState(isStudioRoute);
   const [conversionSnapshot, setConversionSnapshot] = useState(null);
   const [dismissedPhaseKey, setDismissedPhaseKey] = useState('');
+  const [studioSnapshot, setStudioSnapshot] = useState(null);
+  const [studioBackgroundNotice, setStudioBackgroundNotice] = useState(null);
+  const [dismissedStudioPhaseKey, setDismissedStudioPhaseKey] = useState('');
   const [offlineStatus, setOfflineStatus] = useState(null);
   const [offlinePanelOpen, setOfflinePanelOpen] = useState(false);
+
+  const isStudioRouteRef = useRef(isStudioRoute);
+  const prevStudioActiveRef = useRef(null);
+
+  useEffect(() => {
+    isStudioRouteRef.current = isStudioRoute;
+  }, [isStudioRoute]);
 
   if (isConverterRoute && !hasVisitedConverter) {
     setHasVisitedConverter(true);
@@ -39,6 +53,36 @@ function AppContent({ isMobile, theme, toggleTheme }) {
   if (isConverterRoute && dismissedPhaseKey) {
     setDismissedPhaseKey('');
   }
+  if (isStudioRoute && (studioBackgroundNotice || dismissedStudioPhaseKey)) {
+    if (studioBackgroundNotice) setStudioBackgroundNotice(null);
+    if (dismissedStudioPhaseKey) setDismissedStudioPhaseKey('');
+  }
+
+  const handleStudioStateChange = useCallback((nextSnapshot) => {
+    const prevActive = prevStudioActiveRef.current;
+    if (nextSnapshot?.active) {
+      prevStudioActiveRef.current = nextSnapshot;
+      setStudioBackgroundNotice(null);
+    } else {
+      if (prevActive?.active && nextSnapshot?.hasFile && !isStudioRouteRef.current) {
+        setStudioBackgroundNotice({
+          hasFile: true,
+          fileName: nextSnapshot.fileName,
+          active: false,
+          activeKind: prevActive.activeKind,
+          badge: prevActive.badge,
+          outcome: nextSnapshot.hasError ? 'error' : 'done',
+          outcomeLabel: nextSnapshot.hasError
+            ? prevActive.errorLabel
+            : prevActive.completionLabel,
+        });
+      } else if (!nextSnapshot?.hasFile) {
+        setStudioBackgroundNotice(null);
+      }
+      prevStudioActiveRef.current = null;
+    }
+    setStudioSnapshot(nextSnapshot);
+  }, []);
 
   const popupPhaseKey = buildPopupPhaseKey(conversionSnapshot);
   const showFloatingPopup = Boolean(
@@ -48,6 +92,22 @@ function AppContent({ isMobile, theme, toggleTheme }) {
       dismissedPhaseKey !== popupPhaseKey
   );
 
+  const effectiveStudioSnapshot = studioSnapshot?.active ? studioSnapshot : studioBackgroundNotice;
+  const studioPopupSummary = buildStudioPopupSummary(effectiveStudioSnapshot);
+  const studioPhaseKey = buildStudioPopupPhaseKey(effectiveStudioSnapshot);
+  const showStudioPopup = Boolean(
+    !isStudioRoute &&
+      studioPopupSummary &&
+      studioPhaseKey &&
+      dismissedStudioPhaseKey !== studioPhaseKey
+  );
+
+  const bannerWidthClass = isConverterRoute
+    ? 'is-converter-width'
+    : isStudioRoute
+      ? 'is-studio-width'
+      : '';
+
   const handleReturnToConverter = useCallback(() => {
     setDismissedPhaseKey('');
     navigate('/');
@@ -56,6 +116,19 @@ function AppContent({ isMobile, theme, toggleTheme }) {
   const handleDismissPopup = useCallback(() => {
     setDismissedPhaseKey(popupPhaseKey);
   }, [popupPhaseKey]);
+
+  const handleReturnToStudio = useCallback(() => {
+    setDismissedStudioPhaseKey('');
+    setStudioBackgroundNotice(null);
+    navigate('/belge-isleme');
+  }, [navigate]);
+
+  const handleDismissStudioPopup = useCallback(() => {
+    setDismissedStudioPhaseKey(studioPhaseKey);
+    if (!studioSnapshot?.active) {
+      setStudioBackgroundNotice(null);
+    }
+  }, [studioPhaseKey, studioSnapshot?.active]);
 
   return (
     <div className="app-container">
@@ -73,6 +146,26 @@ function AppContent({ isMobile, theme, toggleTheme }) {
       />
 
       <main className="main-content">
+        {showFloatingPopup && (
+          <ConversionFloatingPopup
+            snapshot={conversionSnapshot}
+            onReturn={handleReturnToConverter}
+            onDismiss={handleDismissPopup}
+            className={bannerWidthClass}
+          />
+        )}
+
+        {showStudioPopup && (
+          <ConversionFloatingPopup
+            summary={studioPopupSummary}
+            onReturn={handleReturnToStudio}
+            onDismiss={handleDismissStudioPopup}
+            className={bannerWidthClass}
+            returnLabel="Belge Stüdyosuna Dön"
+            ariaLabel="Arka plan belge işleme durumu"
+          />
+        )}
+
         {hasVisitedConverter && (
           <div
             className={`converter-route-pane${isConverterRoute ? '' : ' is-hidden'}`}
@@ -104,17 +197,9 @@ function AppContent({ isMobile, theme, toggleTheme }) {
                 </div>
               }
             >
-              <DocumentStudio />
+              <DocumentStudio onStateChange={handleStudioStateChange} />
             </Suspense>
           </div>
-        )}
-
-        {showFloatingPopup && (
-          <ConversionFloatingPopup
-            snapshot={conversionSnapshot}
-            onReturn={handleReturnToConverter}
-            onDismiss={handleDismissPopup}
-          />
         )}
 
         <Routes>

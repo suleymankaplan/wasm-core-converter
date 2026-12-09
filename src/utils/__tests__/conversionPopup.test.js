@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildPopupPhaseKey, buildPopupSummary } from '../conversionPopup';
+import {
+  buildPopupPhaseKey,
+  buildPopupSummary,
+  buildStudioPopupPhaseKey,
+  buildStudioPopupSummary,
+} from '../conversionPopup';
 
 describe('conversionPopup utilities', () => {
   it('returns null summary and empty phase key when no file is selected', () => {
@@ -131,5 +136,99 @@ describe('conversionPopup utilities', () => {
 
     expect(tick1).toBe(tick2);
     expect(completed).not.toBe(tick1);
+  });
+
+  it('returns null for idle DocumentStudio state and summarizes active/done/error studio jobs', () => {
+    // Boşta (idle) iken pop-up üretmemeli
+    expect(
+      buildStudioPopupSummary({
+        hasFile: true,
+        fileName: 'sozlesme.pdf',
+        active: false,
+      })
+    ).toBeNull();
+
+    // Aktif Wasm OCR (Sayfa bazlı yüzde ile)
+    const activeOcr = buildStudioPopupSummary({
+      hasFile: true,
+      fileName: 'sozlesme.pdf',
+      active: true,
+      activeKind: 'ocr',
+      stageLabel: 'Metin tanınıyor... (Sayfa 3/10)',
+      badge: 'Wasm OCR · Zorla',
+      progress: 34.4,
+      hasNumericProgress: true,
+    });
+    expect(activeOcr).toEqual({
+      variant: 'processing',
+      title: 'Metin tanınıyor... (Sayfa 3/10)',
+      percent: 34,
+      showPercent: true,
+      indeterminate: false,
+      routeBadge: 'Wasm OCR · Zorla',
+      fileName: 'sozlesme.pdf',
+    });
+
+    // Motor yükleme durumu
+    const loading = buildStudioPopupSummary({
+      hasFile: true,
+      fileName: 'belge.jpg',
+      active: true,
+      activeKind: 'engine_load',
+      stageLabel: 'OpenCV.wasm tarama motoru yükleniyor',
+      badge: 'OpenCV.wasm',
+      progress: 0,
+      hasNumericProgress: false,
+    });
+    expect(loading?.variant).toBe('loading');
+    expect(loading?.indeterminate).toBe(true);
+
+    // Arka planda tamamlanma ve hata bildirimleri
+    const done = buildStudioPopupSummary({
+      hasFile: true,
+      fileName: 'sozlesme.pdf',
+      active: false,
+      badge: 'Wasm OCR · Zorla',
+      outcome: 'done',
+      outcomeLabel: 'Wasm OCR & PII tespiti tamamlandı',
+    });
+    expect(done?.variant).toBe('done');
+    expect(done?.percent).toBe(100);
+
+    const err = buildStudioPopupSummary({
+      hasFile: true,
+      fileName: 'sozlesme.pdf',
+      active: false,
+      badge: 'Wasm OCR',
+      outcome: 'error',
+      outcomeLabel: 'Wasm OCR başarısız oldu',
+    });
+    expect(err?.variant).toBe('error');
+    expect(err?.showPercent).toBe(false);
+
+    // Faz anahtarı yüzde artışında sabit kalıp tamamlanmada değişmeli
+    const k1 = buildStudioPopupPhaseKey({
+      hasFile: true,
+      fileName: 'sozlesme.pdf',
+      active: true,
+      activeKind: 'ocr',
+      progress: 20,
+    });
+    const k2 = buildStudioPopupPhaseKey({
+      hasFile: true,
+      fileName: 'sozlesme.pdf',
+      active: true,
+      activeKind: 'ocr',
+      progress: 75,
+    });
+    const kDone = buildStudioPopupPhaseKey({
+      hasFile: true,
+      fileName: 'sozlesme.pdf',
+      active: false,
+      activeKind: 'ocr',
+      outcome: 'done',
+    });
+    expect(k1).toBe(k2);
+    expect(kDone).not.toBe(k1);
   });
 });

@@ -14,6 +14,18 @@
   animation: csbFadeIn 0.2s ease-out;
 }
 
+.conversion-status-banner.is-studio-width {
+  max-width: 780px;
+}
+
+.conversion-status-banner.is-converter-width {
+  max-width: 680px;
+}
+
+.conversion-status-banner + .conversion-status-banner {
+  margin-top: 22px;
+}
+
 .conversion-status-banner.is-done {
   border-left-color: var(--success);
 }

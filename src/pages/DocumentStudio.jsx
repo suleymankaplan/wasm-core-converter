@@ -105,7 +105,7 @@ function revokeUrl(url) {
   }
 }
 
-function DocumentStudio() {
+function DocumentStudio({ onStateChange }) {
   const [sourceFile, setSourceFile] = useState(null);
   const [preparedDoc, setPreparedDoc] = useState(null); // { rgba, width, height, originalWidth, originalHeight, wasDownscaled, rotationDeg, previewUrl }
   const [corners, setCorners] = useState(null);
@@ -1234,6 +1234,119 @@ function DocumentStudio() {
   };
 
   const isBusy = Boolean(busyStage);
+
+  useEffect(() => {
+    if (typeof onStateChange !== 'function') return;
+
+    const hasFile = Boolean(sourceFile);
+    const fileName = sourceFile?.name || '';
+    const hasError = Boolean(errorMsg || ocrError || redactionError);
+
+    let active = false;
+    let activeKind = '';
+    let stageLabel = '';
+    let badge = 'Belge Stüdyosu';
+    let progress = 0;
+    let hasNumericProgress = false;
+    let completionLabel = 'Belge işlemi tamamlandı';
+    let errorLabel = 'Belge işlemi başarısız oldu';
+
+    if (redactionBusy) {
+      active = true;
+      activeKind = 'redaction';
+      stageLabel = 'Kalıcı PII redaksiyonu uygulanıyor';
+      badge = 'PII Redaksiyon';
+      progress = redactionProgress;
+      hasNumericProgress = true;
+      completionLabel = 'Kalıcı redaksiyon tamamlandı';
+      errorLabel = 'Redaksiyon başarısız oldu';
+    } else if (busyStage === 'pipeline_ocr' || ocrBusy) {
+      active = true;
+      activeKind = busyStage === 'pipeline_ocr' ? 'pipeline_ocr' : 'ocr';
+      const pageSuffix =
+        ocrProgress?.pageNumber && ocrProgress?.totalPages > 1
+          ? ` (Sayfa ${ocrProgress.pageNumber}/${ocrProgress.totalPages})`
+          : '';
+      stageLabel = ocrProgress?.statusLabel
+        ? `${ocrProgress.statusLabel}${pageSuffix}`
+        : busyStage === 'pipeline_ocr'
+          ? `2/2 OCR & PII Tespiti${pageSuffix}`
+          : `Wasm OCR çalışıyor${pageSuffix}`;
+      badge =
+        busyStage === 'pipeline_ocr'
+          ? 'Tara → OCR → PII'
+          : isPdfDoc && forcePdfOcr
+            ? 'Wasm OCR · Zorla'
+            : 'Wasm OCR';
+      progress = Number.isFinite(ocrProgress?.progress) ? ocrProgress.progress : 0;
+      hasNumericProgress = true;
+      completionLabel =
+        busyStage === 'pipeline_ocr'
+          ? 'Tam boru hattı (Tara → OCR → PII) tamamlandı'
+          : 'Wasm OCR & PII tespiti tamamlandı';
+      errorLabel = 'Wasm OCR başarısız oldu';
+    } else if (busyStage === 'pipeline_scan') {
+      active = true;
+      activeKind = 'pipeline_scan';
+      stageLabel = '1/2 Perspektif düzeltiliyor ve iyileştiriliyor';
+      badge = 'Tara → OCR → PII';
+      completionLabel = 'Tam boru hattı tamamlandı';
+      errorLabel = 'Belge taraması başarısız oldu';
+    } else if (busyStage === 'scanning') {
+      active = true;
+      activeKind = 'scan';
+      stageLabel = 'Belge taranıyor ve iyileştiriliyor';
+      badge = 'OpenCV Tarama';
+      completionLabel = 'Belge taraması tamamlandı';
+      errorLabel = 'Belge taraması başarısız oldu';
+    } else if (busyStage === 'detecting' || busyStage === 'preparing') {
+      active = true;
+      activeKind = busyStage;
+      stageLabel =
+        busyStage === 'detecting' ? 'Belge sınırları algılanıyor' : 'Belge hazırlanıyor';
+      badge = 'Belge Stüdyosu';
+      completionLabel = 'Belge hazırlandı';
+      errorLabel = 'Belge hazırlama başarısız oldu';
+    } else if (engineLoading) {
+      active = true;
+      activeKind = 'engine_load';
+      stageLabel = 'OpenCV.wasm tarama motoru yükleniyor';
+      badge = 'OpenCV.wasm';
+      progress = engineProgress;
+      hasNumericProgress = engineProgress > 0;
+      completionLabel = 'OpenCV.wasm motoru hazır';
+      errorLabel = 'OpenCV.wasm yüklenemedi';
+    }
+
+    onStateChange({
+      hasFile,
+      fileName,
+      active,
+      activeKind,
+      stageLabel,
+      badge,
+      progress,
+      hasNumericProgress,
+      hasError,
+      completionLabel,
+      errorLabel,
+    });
+  }, [
+    onStateChange,
+    sourceFile,
+    isPdfDoc,
+    forcePdfOcr,
+    busyStage,
+    engineLoading,
+    engineProgress,
+    ocrBusy,
+    ocrProgress,
+    redactionBusy,
+    redactionProgress,
+    errorMsg,
+    ocrError,
+    redactionError,
+  ]);
   const totalOcrPages = ocrResult?.totalPages || ocrResult?.pages?.length || 1;
   const effectiveActivePage = Math.max(1, Math.min(totalOcrPages, activePdfPage));
   const ocrPreviewUrl =

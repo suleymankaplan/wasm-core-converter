@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Brain,
@@ -47,6 +47,8 @@ function RedactionPanel({
   pagePreviewLoading = false,
 }) {
   const svgRef = useRef(null);
+  const pageNavRef = useRef(null);
+  const scrollAnchorTopRef = useRef(null);
   const manualSeqRef = useRef(0);
   const [draftBox, setDraftBox] = useState(null); // { startX, startY, currX, currY }
 
@@ -137,8 +139,34 @@ function RedactionPanel({
     onChangeFindings([...findings, manualItem]);
   };
 
+  const restoreNavScrollAnchor = (clearAfter = false) => {
+    if (scrollAnchorTopRef.current === null || !pageNavRef.current) return;
+    const currentTop = pageNavRef.current.getBoundingClientRect().top;
+    const deltaY = currentTop - scrollAnchorTopRef.current;
+    if (Math.abs(deltaY) > 0.5) {
+      window.scrollBy({ top: deltaY, behavior: 'instant' });
+    }
+    if (clearAfter) {
+      scrollAnchorTopRef.current = null;
+    }
+  };
+
+  useLayoutEffect(() => {
+    restoreNavScrollAnchor(!pagePreviewLoading && !previewUrl);
+    if (!pagePreviewLoading && previewUrl && scrollAnchorTopRef.current !== null) {
+      const rafId = requestAnimationFrame(() => {
+        restoreNavScrollAnchor(true);
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+    return undefined;
+  }, [safeActivePage, previewUrl, pagePreviewLoading]);
+
   const handleNavigatePage = (targetPage) => {
     if (!onChangePage) return;
+    if (pageNavRef.current) {
+      scrollAnchorTopRef.current = pageNavRef.current.getBoundingClientRect().top;
+    }
     setDraftBox(null);
     onChangePage(targetPage);
   };
@@ -313,7 +341,12 @@ function RedactionPanel({
           </div>
 
           {pageCount > 1 && onChangePage && (
-            <div className="studio-page-nav" role="navigation" aria-label="Redaksiyon sayfa gezgini">
+            <div
+              ref={pageNavRef}
+              className="studio-page-nav"
+              role="navigation"
+              aria-label="Redaksiyon sayfa gezgini"
+            >
               <button
                 type="button"
                 className="studio-tool-btn studio-page-nav-btn inline-icon-text"
@@ -356,6 +389,7 @@ function RedactionPanel({
                   alt={`Sayfa ${safeActivePage} redaksiyon önizleme belgesi`}
                   className="ocr-bbox-image"
                   draggable={false}
+                  onLoad={() => restoreNavScrollAnchor(true)}
                 />
                 <svg
                   ref={svgRef}

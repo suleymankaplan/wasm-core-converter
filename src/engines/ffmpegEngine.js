@@ -10,6 +10,15 @@ import {
 const VIDEO_FORMATS = new Set(['mp4', 'mkv', 'mov', 'avi', 'flv', 'wmv', 'webm']);
 const AUDIO_FORMATS = new Set(['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a']);
 const AUDIO_BITRATE_FORMATS = new Set(['mp3', 'aac', 'ogg', 'm4a']);
+const FAST_REMUX_CONTAINERS = new Set(['mp4', 'mkv', 'mov']);
+
+// @ffmpeg/core-mt (Emscripten) sabit pthreadPoolSize=32 ile derlenmiştir.
+// 12/16/24+ mantıksal çekirdekli Windows/Linux/Mac cihazlarda sınırsız çözücü+kodlayıcı
+// iş parçacığı (özellikle libx264 + h264 decoder) 32 havuzunu aşıp Atomics.wait üzerinde
+// %0'da kilitlenmeye (deadlock) yol açar. Bu sabitler toplamı güvenle <12 thread'de tutar.
+export const FFMPEG_DECODE_THREADS = '2';
+export const FFMPEG_ENCODE_THREADS = '4';
+export const FFMPEG_FILTER_THREADS = '2';
 
 let ffmpegInstance = null;
 let loadedMode = null; // 'mt' | 'st' | null
@@ -295,7 +304,16 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
   if (targetExt === 'avi') {
     // Çok çekirdekli modda varsayılan mpeg4 kodlayıcısı sınırsız iş parçacığıyla kilitlenebilir
     return {
-      primary: ['-i', inputName, '-threads', '1', ...metadataArgs, tempOutputName],
+      primary: [
+        '-threads',
+        '1',
+        '-i',
+        inputName,
+        '-threads',
+        '1',
+        ...metadataArgs,
+        tempOutputName,
+      ],
       fallback: null,
     };
   }
@@ -304,8 +322,14 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
     const extraArgs = targetExt === 'mp4' ? ['-movflags', '+faststart'] : [];
     return {
       primary: [
+        '-threads',
+        FFMPEG_DECODE_THREADS,
         '-i',
         inputName,
+        '-filter_threads',
+        FFMPEG_FILTER_THREADS,
+        '-threads',
+        FFMPEG_ENCODE_THREADS,
         '-vf',
         'scale=trunc(iw/2)*2:trunc(ih/2)*2',
         '-pix_fmt',
@@ -318,8 +342,41 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
     };
   }
 
+  const reencodeArgs = [
+    '-threads',
+    FFMPEG_DECODE_THREADS,
+    '-i',
+    inputName,
+    '-threads',
+    FFMPEG_ENCODE_THREADS,
+    ...metadataArgs,
+    tempOutputName,
+  ];
+
+  // Uyumlu kap dönüşümlerinde (MP4 ↔ MKV ↔ MOV) önce kayıpsız ve çok hızlı remux (-c copy) dene;
+  // kodek hedef kapla uyumsuzsa güvenli thread sınırıyla otomatik yeniden kodlamaya düş.
+  if (FAST_REMUX_CONTAINERS.has(sourceExt) && FAST_REMUX_CONTAINERS.has(targetExt)) {
+    return {
+      primary: [
+        '-threads',
+        FFMPEG_DECODE_THREADS,
+        '-i',
+        inputName,
+        '-map',
+        '0:v?',
+        '-map',
+        '0:a?',
+        '-c',
+        'copy',
+        ...metadataArgs,
+        tempOutputName,
+      ],
+      fallback: reencodeArgs,
+    };
+  }
+
   return {
-    primary: ['-i', inputName, ...metadataArgs, tempOutputName],
+    primary: reencodeArgs,
     fallback: null,
   };
 }
@@ -337,7 +394,16 @@ export function buildFFmpegCommands(
 
   if (targetExt === 'png' || targetExt === 'jpg') {
     return {
-      primary: ['-i', inputName, '-vframes', '1', ...metadataArgs, tempOutputName],
+      primary: [
+        '-threads',
+        FFMPEG_DECODE_THREADS,
+        '-i',
+        inputName,
+        '-vframes',
+        '1',
+        ...metadataArgs,
+        tempOutputName,
+      ],
       fallback: null,
     };
   }
@@ -347,8 +413,14 @@ export function buildFFmpegCommands(
     const width = Number(options.gifWidth) || 320;
     return {
       primary: [
+        '-threads',
+        FFMPEG_DECODE_THREADS,
         '-i',
         inputName,
+        '-filter_threads',
+        FFMPEG_FILTER_THREADS,
+        '-threads',
+        FFMPEG_DECODE_THREADS,
         '-vf',
         `fps=${fps},scale=${width}:-1:flags=lanczos`,
         ...metadataArgs,
@@ -366,29 +438,84 @@ export function buildFFmpegCommands(
       metadataArgs,
       sourceExt
     );
+    const fallbackArgs =
+      FAST_REMUX_CONTAINERS.has(sourceExt) && FAST_REMUX_CONTAINERS.has(targetExt)
+        ? reencode.fallback
+        : reencode.primary;
     return {
-      primary: ['-i', inputName, '-c', 'copy', ...metadataArgs, tempOutputName],
-      fallback: reencode.primary,
+      primary: [
+        '-threads',
+        FFMPEG_DECODE_THREADS,
+        '-i',
+        inputName,
+        '-c',
+        'copy',
+        ...metadataArgs,
+        tempOutputName,
+      ],
+      fallback: fallbackArgs,
     };
   }
 
   if (AUDIO_FORMATS.has(targetExt)) {
     if (AUDIO_BITRATE_FORMATS.has(targetExt) && options.audioBitrate) {
       return {
-        primary: ['-i', inputName, '-vn', '-b:a', options.audioBitrate, ...metadataArgs, tempOutputName],
+        primary: [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-vn',
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-b:a',
+          options.audioBitrate,
+          ...metadataArgs,
+          tempOutputName,
+        ],
         fallback: null,
       };
     }
 
     if (sameFormat) {
       return {
-        primary: ['-i', inputName, '-vn', '-c:a', 'copy', ...metadataArgs, tempOutputName],
-        fallback: ['-i', inputName, '-vn', ...metadataArgs, tempOutputName],
+        primary: [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-vn',
+          '-c:a',
+          'copy',
+          ...metadataArgs,
+          tempOutputName,
+        ],
+        fallback: [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-vn',
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          ...metadataArgs,
+          tempOutputName,
+        ],
       };
     }
 
     return {
-      primary: ['-i', inputName, '-vn', ...metadataArgs, tempOutputName],
+      primary: [
+        '-threads',
+        FFMPEG_DECODE_THREADS,
+        '-i',
+        inputName,
+        '-vn',
+        '-threads',
+        FFMPEG_DECODE_THREADS,
+        ...metadataArgs,
+        tempOutputName,
+      ],
       fallback: null,
     };
   }

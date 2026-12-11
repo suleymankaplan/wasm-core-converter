@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FFMPEG_DECODE_THREADS,
+  FFMPEG_ENCODE_THREADS,
+  FFMPEG_FILTER_THREADS,
   buildFFmpegCommands,
   buildFFmpegFailureError,
   extractFFmpegErrorMessage,
@@ -46,7 +49,17 @@ describe('ffmpegEngine command builder and error helpers', () => {
       'webm'
     );
 
-    expect(primary).toEqual(['-i', 'in.webm', '-c', 'copy', '-map_metadata', '-1', 'out.webm']);
+    expect(primary).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-i',
+      'in.webm',
+      '-c',
+      'copy',
+      '-map_metadata',
+      '-1',
+      'out.webm',
+    ]);
     expect(fallback).toContain('libvpx');
     expect(fallback).toContain('-threads');
     expect(fallback).toContain('libvorbis');
@@ -63,8 +76,88 @@ describe('ffmpegEngine command builder and error helpers', () => {
       'mp4'
     );
 
-    expect(primary).toEqual(['-i', 'in.mp4', '-threads', '1', '-map_metadata', '-1', 'out.avi']);
+    expect(primary).toEqual([
+      '-threads',
+      '1',
+      '-i',
+      'in.mp4',
+      '-threads',
+      '1',
+      '-map_metadata',
+      '-1',
+      'out.avi',
+    ]);
     expect(fallback).toBeNull();
+  });
+
+  it('uses fast remux with thread-capped re-encode fallback for MP4/MKV/MOV container swaps', () => {
+    const mp4ToMkv = buildFFmpegCommands('in.mp4', 'out.mkv', 'mkv', { stripMetadata: true }, false, 'mp4');
+    expect(mp4ToMkv.primary).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-i',
+      'in.mp4',
+      '-map',
+      '0:v?',
+      '-map',
+      '0:a?',
+      '-c',
+      'copy',
+      '-map_metadata',
+      '-1',
+      'out.mkv',
+    ]);
+    expect(mp4ToMkv.fallback).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-i',
+      'in.mp4',
+      '-threads',
+      FFMPEG_ENCODE_THREADS,
+      '-map_metadata',
+      '-1',
+      'out.mkv',
+    ]);
+
+    const mp4ToMov = buildFFmpegCommands('in.mp4', 'out.mov', 'mov', { stripMetadata: false }, false, 'mp4');
+    expect(mp4ToMov.primary).toContain('-c');
+    expect(mp4ToMov.primary).toContain('copy');
+    expect(mp4ToMov.fallback).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-i',
+      'in.mp4',
+      '-threads',
+      FFMPEG_ENCODE_THREADS,
+      'out.mov',
+    ]);
+
+    // Same-format MP4 metadata strip must fall back to thread-capped re-encode, not copy again
+    const mp4Same = buildFFmpegCommands('in.mp4', 'out.mp4', 'mp4', { stripMetadata: true }, true, 'mp4');
+    expect(mp4Same.primary).toContain('copy');
+    expect(mp4Same.fallback).not.toContain('copy');
+    expect(mp4Same.fallback).toContain(FFMPEG_ENCODE_THREADS);
+  });
+
+  it('caps decoder, filtergraph, and encoder threads for re-encoded video and GIF targets', () => {
+    const webmToMkv = buildFFmpegCommands('in.webm', 'out.mkv', 'mkv', { stripMetadata: true }, false, 'webm');
+    expect(webmToMkv.primary).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-i',
+      'in.webm',
+      '-threads',
+      FFMPEG_ENCODE_THREADS,
+      '-map_metadata',
+      '-1',
+      'out.mkv',
+    ]);
+    expect(webmToMkv.fallback).toBeNull();
+
+    const gifOut = buildFFmpegCommands('in.mp4', 'out.gif', 'gif', { gifFps: 12, gifWidth: 480 }, false, 'mp4');
+    expect(gifOut.primary).toContain('-filter_threads');
+    expect(gifOut.primary).toContain(FFMPEG_FILTER_THREADS);
+    expect(gifOut.primary.indexOf('-threads')).toBe(0);
   });
 
   it('ensures even dimensions and yuv420p when converting GIF to MP4 or MOV', () => {
@@ -73,10 +166,13 @@ describe('ffmpegEngine command builder and error helpers', () => {
     expect(mp4.primary).toContain('yuv420p');
     expect(mp4.primary).toContain('scale=trunc(iw/2)*2:trunc(ih/2)*2');
     expect(mp4.primary).toContain('+faststart');
+    expect(mp4.primary).toContain('-filter_threads');
+    expect(mp4.primary).toContain(FFMPEG_ENCODE_THREADS);
 
     const mov = buildFFmpegCommands('in.gif', 'out.mov', 'mov', { stripMetadata: false }, false, 'gif');
     expect(mov.primary).toContain('yuv420p');
     expect(mov.primary).not.toContain('-map_metadata');
+    expect(mov.primary).toContain(FFMPEG_ENCODE_THREADS);
   });
 
   it('builds audio extraction commands with bitrate and video stripping for MP3 targets', () => {
@@ -90,9 +186,13 @@ describe('ffmpegEngine command builder and error helpers', () => {
     );
 
     expect(primary).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
       '-i',
       'in.mkv',
       '-vn',
+      '-threads',
+      FFMPEG_DECODE_THREADS,
       '-b:a',
       '192k',
       '-map_metadata',

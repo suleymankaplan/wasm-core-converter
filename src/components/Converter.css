@@ -418,6 +418,20 @@
   flex-wrap: wrap;
 }
 
+.option-row-quality {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.option-hint-warn {
+  color: var(--warning-text);
+}
+
+.option-hint-ok {
+  color: var(--success-text);
+}
+
 .option-label {
   font-size: 0.9rem;
   color: var(--text-secondary);

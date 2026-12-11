@@ -1,4 +1,5 @@
 import { buildOutputFileName, isHeicFile } from '../utils/formats';
+import { isJpegInput, stripJpegMetadataLossless } from '../utils/jpegLosslessSanitizer';
 
 const PAGE_DIMENSIONS_PT = {
   a4: { width: 595.28, height: 841.89 },
@@ -411,6 +412,28 @@ async function rasterizeWithHtmlCanvas(blob, quality, signal) {
 }
 
 async function rasterizeImageFileToJpeg(file, quality, signal) {
+  // Orijinal JPEG %100 kalitede PDF'e gömülüyorsa Canvas'ta yeniden sıkıştırmadan
+  // üst verileri kayıpsız temizleyip doğrudan /DCTDecode akışına aktar (boyut şişmesini önler).
+  if (quality >= 0.99 && isJpegInput(file)) {
+    try {
+      const rawBytes = new Uint8Array(await file.arrayBuffer());
+      assertNotAborted(signal);
+      const stripped = stripJpegMetadataLossless(rawBytes);
+      if (stripped.ok && stripped.pdfCompatible) {
+        return {
+          jpegBytes: stripped.bytes,
+          width: stripped.width,
+          height: stripped.height,
+        };
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || signal?.aborted) {
+        throw new DOMException('İşlem iptal edildi.', 'AbortError');
+      }
+      // Uyumlu değilse standart Canvas yoluna düş
+    }
+  }
+
   const sourceBlob = await decodeHeicIfNeeded(file, quality, signal);
   assertNotAborted(signal);
 

@@ -5,6 +5,7 @@ import {
   FFMPEG_FILTER_THREADS,
   buildFFmpegCommands,
   buildFFmpegFailureError,
+  buildWebpFallbackCommand,
   extractFFmpegErrorMessage,
   isWasmCrashError,
 } from '../ffmpegEngine';
@@ -200,6 +201,27 @@ describe('ffmpegEngine command builder and error helpers', () => {
       'out.mp3',
     ]);
     expect(fallback).toBeNull();
+  });
+
+  it('builds thread-capped libwebp fallback command for Safari Canvas WebP fallback', () => {
+    const args = buildWebpFallbackCommand('in.png', 'out.webp', 0.85);
+    expect(args).toEqual([
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-i',
+      'in.png',
+      '-threads',
+      FFMPEG_DECODE_THREADS,
+      '-c:v',
+      'libwebp',
+      '-quality',
+      '85',
+      '-compression_level',
+      '4',
+      '-map_metadata',
+      '-1',
+      'out.webp',
+    ]);
   });
 
   it('extracts error messages from both string worker rejections and Error instances', () => {

@@ -4,6 +4,7 @@ import {
   getOutputMimeType,
   normalizeExtension,
 } from '../utils/formats';
+import { isJpegInput, stripJpegMetadataLossless } from '../utils/jpegLosslessSanitizer';
 
 function assertNotAborted(signal) {
   if (signal?.aborted) {
@@ -174,6 +175,30 @@ export async function convertWithCanvas(file, targetFormat, options = {}, onProg
 
   if (onProgress) onProgress(20);
 
+  // Aynı formatta JPG (%100 kalite) dönüşümünde Canvas yeniden sıkıştırması dosya boyutunu
+  // 2-3 kat şişirebileceğinden, yönlendirme (Orientation) normalse EXIF/XMP/IPTC segmentlerini
+  // doğrudan bayt akışından kayıpsız temizleyip orijinal sıkıştırılmış görüntüyü koru.
+  if (sameFormat && targetMime === 'image/jpeg' && quality >= 0.99 && isJpegInput(file)) {
+    try {
+      const rawBytes = new Uint8Array(await file.arrayBuffer());
+      assertNotAborted(signal);
+      const stripped = stripJpegMetadataLossless(rawBytes);
+      if (stripped.ok && stripped.losslessSafe) {
+        if (onProgress) onProgress(100);
+        return {
+          blob: new Blob([stripped.bytes], { type: 'image/jpeg' }),
+          mimeType: 'image/jpeg',
+          outputFileName: buildOutputFileName(file.name, targetFormat, { sameFormat }),
+        };
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || signal?.aborted) {
+        throw new DOMException('İşlem iptal edildi.', 'AbortError');
+      }
+      // Kayıpsız ayrıştırma başarısız olursa standart Canvas yoluna düş
+    }
+  }
+
   let blob = null;
   const canUseOffscreen =
     typeof OffscreenCanvas !== 'undefined' &&
@@ -197,6 +222,24 @@ export async function convertWithCanvas(file, targetFormat, options = {}, onProg
   }
 
   assertNotAborted(signal);
+
+  // Safari/WebKit'te Canvas `image/webp` desteklemediği için sessizce PNG döndürebilir.
+  // Sahte .webp uzantılı şişkin PNG üretmek yerine yerel FFmpeg.wasm (libwebp) ile gerçek WebP kodla.
+  if (targetMime === 'image/webp' && blob.type !== 'image/webp') {
+    try {
+      const { encodeBlobToWebpWithFFmpeg } = await import('./ffmpegEngine');
+      assertNotAborted(signal);
+      blob = await encodeBlobToWebpWithFFmpeg(blob, quality, onProgress);
+      assertNotAborted(signal);
+    } catch (err) {
+      if (err?.name === 'AbortError' || signal?.aborted) {
+        throw new DOMException('İşlem iptal edildi.', 'AbortError');
+      }
+      throw new Error(
+        'Tarayıcınız yerleşik WebP kodlamasını desteklemiyor ve yerel FFmpeg WebP kodlayıcısı başlatılamadı. Çevrimiçiyseniz tekrar deneyin veya JPG/PNG formatını seçin.'
+      );
+    }
+  }
 
   if (onProgress) onProgress(100);
 

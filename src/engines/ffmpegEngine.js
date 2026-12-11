@@ -523,6 +523,83 @@ export function buildFFmpegCommands(
   return buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataArgs, sourceExt);
 }
 
+export function buildWebpFallbackCommand(inputName, tempOutputName, quality = 0.9) {
+  const numericQuality = Number.isFinite(quality)
+    ? Math.max(10, Math.min(100, Math.round(quality * 100)))
+    : 90;
+  return [
+    '-threads',
+    FFMPEG_DECODE_THREADS,
+    '-i',
+    inputName,
+    '-threads',
+    FFMPEG_DECODE_THREADS,
+    '-c:v',
+    'libwebp',
+    '-quality',
+    String(numericQuality),
+    '-compression_level',
+    '4',
+    '-map_metadata',
+    '-1',
+    tempOutputName,
+  ];
+}
+
+/**
+ * Safari/WebKit gibi Canvas `image/webp` kodlamasını desteklemeyen tarayıcılarda
+ * yerel FFmpeg.wasm (`libwebp`) üzerinden gerçek WebP çıktısı üretir.
+ */
+export async function encodeBlobToWebpWithFFmpeg(sourceBlob, quality = 0.9, onProgress) {
+  await ensureFFmpegLoaded();
+  const ffmpeg = ffmpegInstance;
+  if (!ffmpeg) {
+    throw new Error('FFmpeg WebP kodlayıcısı başlatılamadı.');
+  }
+
+  const stamp = Date.now();
+  const ext = sourceBlob?.type === 'image/jpeg' ? 'jpg' : 'png';
+  const inputName = `webp_in_${stamp}.${ext}`;
+  const tempOutputName = `webp_out_${stamp}.webp`;
+
+  try {
+    await ffmpeg.writeFile(inputName, await fetchFile(sourceBlob));
+    if (onProgress) onProgress(75);
+
+    const args = buildWebpFallbackCommand(inputName, tempOutputName, quality);
+    let exitCode;
+    try {
+      exitCode = await ffmpeg.exec(args);
+    } catch (execErr) {
+      if (ffmpegInstance === ffmpeg) {
+        cancelFFmpeg();
+      }
+      throw execErr;
+    }
+
+    if (exitCode !== 0) {
+      throw new Error(`FFmpeg WebP kodlaması başarısız oldu (çıkış kodu: ${exitCode}).`);
+    }
+
+    const data = await ffmpeg.readFile(tempOutputName);
+    if (onProgress) onProgress(95);
+    return new Blob([data], { type: 'image/webp' });
+  } finally {
+    if (ffmpegInstance === ffmpeg) {
+      try {
+        await ffmpeg.deleteFile(inputName);
+      } catch {
+        // yoksay
+      }
+      try {
+        await ffmpeg.deleteFile(tempOutputName);
+      } catch {
+        // yoksay
+      }
+    }
+  }
+}
+
 export function buildFFmpegFailureError({ exitCode, logs = [], targetExt = '' }) {
   const logText = logs.join('\n');
 

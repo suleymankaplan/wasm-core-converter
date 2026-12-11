@@ -20,6 +20,7 @@ import {
   isPdfFile,
   resolveFileConfig,
 } from '../utils/formats';
+import { isJpegInput } from '../utils/jpegLosslessSanitizer';
 import { deliverConvertedBlob } from '../utils/download';
 import { HISTORY_UPDATED_EVENT } from '../utils/conversionPopup';
 import { addHistoryEntry, isHistoryEnabled } from '../utils/historyStore';
@@ -733,6 +734,14 @@ const Converter = ({ onStateChange }) => {
   const showAudioBitrateOption =
     effectiveEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
 
+  const isLosslessJpegEligible = Boolean(
+    files.length > 0 &&
+      (selectedOutput === 'jpg' || selectedOutput === 'pdf') &&
+      files.every((item) => isJpegInput(item))
+  );
+  const isLosslessJpegMode = isLosslessJpegEligible && quality >= 99;
+  const showQualityBloatWarning = !isLosslessJpegMode && quality >= 95;
+
   const engineStatusMessage = isImageToPdf
     ? 'Görsel → PDF Motoru Hazır (Yerel PDF Oluşturucu — Otomatik EXIF Temizliği)'
     : isPdfSanitize
@@ -1028,20 +1037,37 @@ const Converter = ({ onStateChange }) => {
             )}
 
             {showQualityOption && (
-              <div className="option-row">
-                <label htmlFor="quality-range" className="option-label">
-                  Görsel Kalitesi: <strong>%{quality}</strong>
-                </label>
-                <input
-                  id="quality-range"
-                  type="range"
-                  min="20"
-                  max="100"
-                  step="5"
-                  value={quality}
-                  onChange={(e) => setQuality(Number(e.target.value))}
-                  disabled={processing}
-                />
+              <div className="option-row-quality">
+                <div className="option-row">
+                  <label htmlFor="quality-range" className="option-label">
+                    Görsel Kalitesi: <strong>%{quality}</strong>
+                  </label>
+                  <input
+                    id="quality-range"
+                    type="range"
+                    min="20"
+                    max="100"
+                    step="5"
+                    value={quality}
+                    onChange={(e) => setQuality(Number(e.target.value))}
+                    disabled={processing}
+                  />
+                </div>
+                <small
+                  className={`option-hint ${
+                    isLosslessJpegMode
+                      ? 'option-hint-ok'
+                      : showQualityBloatWarning
+                        ? 'option-hint-warn'
+                        : ''
+                  }`}
+                >
+                  {isLosslessJpegMode
+                    ? 'Kayıpsız mod: Orijinal JPEG görüntü verisi yeniden sıkıştırılmadan korunur, yalnızca EXIF/üst veriler temizlenir (dosya boyutu şişmez).'
+                    : showQualityBloatWarning
+                      ? 'Not: Çözünürlük zaten 1:1 korunur. %95–%100 aralığı yeniden kodlamada ek netlik sağlamadan dosya boyutunu 2–3 kat artırabilir; en iyi kalite/boyut dengesi %85–%90 aralığıdır.'
+                      : 'Piksel çözünürlüğü orijinal boyutunda (1:1) korunur; yalnızca sıkıştırma oranı ayarlanır (önerilen: %85–%90).'}
+                </small>
               </div>
             )}
 

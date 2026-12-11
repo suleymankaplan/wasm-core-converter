@@ -432,6 +432,17 @@
   color: var(--success-text);
 }
 
+.option-row-video-mute {
+  justify-content: flex-start;
+}
+
+.video-mute-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
 .option-label {
   font-size: 0.9rem;
   color: var(--text-secondary);

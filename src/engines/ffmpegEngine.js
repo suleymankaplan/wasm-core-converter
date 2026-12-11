@@ -6,6 +6,7 @@ import {
   getOutputMimeType,
   normalizeExtension,
 } from '../utils/formats';
+import { buildDownscaleFilterExpr, getCompressionTierSpec } from '../utils/videoProbe';
 
 const VIDEO_FORMATS = new Set(['mp4', 'mkv', 'mov', 'avi', 'flv', 'wmv', 'webm']);
 const AUDIO_FORMATS = new Set(['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a']);
@@ -245,7 +246,65 @@ export function isWasmCrashError(error) {
   return Boolean(message && WASM_CRASH_PATTERN.test(message));
 }
 
-function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataArgs, sourceExt) {
+function parseVideoTransformOptions(options = {}) {
+  const rawRes = options.videoResolution;
+  const targetShortEdge =
+    rawRes && rawRes !== 'original' && Number.isFinite(Number(rawRes)) && Number(rawRes) > 0
+      ? Math.floor(Number(rawRes))
+      : 0;
+
+  const rawFps = options.videoFps;
+  const targetFps =
+    rawFps && rawFps !== 'original' && Number.isFinite(Number(rawFps)) && Number(rawFps) > 0
+      ? Math.round(Number(rawFps))
+      : 0;
+
+  const compressionSpec =
+    options.videoCompression && options.videoCompression !== 'original'
+      ? getCompressionTierSpec(options.videoCompression)
+      : null;
+
+  const maxrateKbps =
+    Number.isFinite(Number(options.videoMaxrateKbps)) && Number(options.videoMaxrateKbps) > 0
+      ? Math.round(Number(options.videoMaxrateKbps))
+      : 0;
+
+  const muteAudio = Boolean(options.muteAudio);
+  const hasVideoTransform = Boolean(targetShortEdge > 0 || targetFps > 0 || compressionSpec);
+
+  return {
+    targetShortEdge,
+    targetFps,
+    compressionSpec,
+    maxrateKbps,
+    muteAudio,
+    hasVideoTransform,
+  };
+}
+
+function buildVideoEncodeCommand(
+  inputName,
+  tempOutputName,
+  targetExt,
+  metadataArgs,
+  sourceExt,
+  options = {}
+) {
+  const {
+    targetShortEdge,
+    targetFps,
+    compressionSpec,
+    maxrateKbps,
+    muteAudio,
+    hasVideoTransform,
+  } = parseVideoTransformOptions(options);
+
+  const scaleFilter = targetShortEdge > 0 ? buildDownscaleFilterExpr(targetShortEdge) : '';
+  const filterArgs = scaleFilter
+    ? ['-filter_threads', FFMPEG_FILTER_THREADS, '-vf', scaleFilter]
+    : [];
+  const fpsArgs = targetFps > 0 ? ['-r', String(targetFps)] : [];
+
   if (targetExt === 'webm') {
     // @ffmpeg/core(-mt) 0.12.x'te:
     // 1) Varsayılan libvpx-vp9 her videoda WASM belleğini çökertiyor (out of bounds),
@@ -253,6 +312,16 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
     // 3) Çoklu iş parçacığı libvpx içinde Emscripten pthread havuzunu kilitleyebiliyor.
     // VP8 (libvpx) + Vorbis (libvorbis, 48kHz) + -threads 1 hem tek hem çok çekirdekli
     // çekirdekte (mono, stereo, 5.1, sessiz, 11kHz ve 4K dahil) kararlı çalışır.
+    const vp8Crf = compressionSpec ? String(compressionSpec.vp8Crf) : '24';
+    let vp8Bitrate = '2M';
+    if (compressionSpec) {
+      const targetKbps =
+        maxrateKbps > 0
+          ? Math.min(compressionSpec.vp8BitrateKbps, maxrateKbps)
+          : compressionSpec.vp8BitrateKbps;
+      vp8Bitrate = `${Math.max(180, targetKbps)}k`;
+    }
+
     const baseWebmVideoArgs = [
       '-threads',
       '1',
@@ -260,12 +329,14 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
       inputName,
       '-threads',
       '1',
+      ...filterArgs,
+      ...fpsArgs,
       '-c:v',
       'libvpx',
       '-b:v',
-      '2M',
+      vp8Bitrate,
       '-crf',
-      '24',
+      vp8Crf,
       '-deadline',
       'realtime',
       '-cpu-used',
@@ -273,6 +344,14 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
       '-pix_fmt',
       'yuv420p',
     ];
+
+    if (muteAudio) {
+      return {
+        primary: [...baseWebmVideoArgs, '-an', ...metadataArgs, tempOutputName],
+        fallback: null,
+      };
+    }
+
     return {
       primary: [
         ...baseWebmVideoArgs,
@@ -303,6 +382,8 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
 
   if (targetExt === 'avi') {
     // Çok çekirdekli modda varsayılan mpeg4 kodlayıcısı sınırsız iş parçacığıyla kilitlenebilir
+    const qualityArgs = compressionSpec ? ['-q:v', String(compressionSpec.qscale)] : [];
+    const audioArgs = muteAudio ? ['-an'] : [];
     return {
       primary: [
         '-threads',
@@ -311,6 +392,10 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
         inputName,
         '-threads',
         '1',
+        ...filterArgs,
+        ...fpsArgs,
+        ...qualityArgs,
+        ...audioArgs,
         ...metadataArgs,
         tempOutputName,
       ],
@@ -320,6 +405,9 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
 
   if (sourceExt === 'gif' && (targetExt === 'mp4' || targetExt === 'mov')) {
     const extraArgs = targetExt === 'mp4' ? ['-movflags', '+faststart'] : [];
+    const gifScale = scaleFilter || 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
+    const crfArgs = compressionSpec ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(compressionSpec.crf)] : [];
+    const audioArgs = muteAudio ? ['-an'] : [];
     return {
       primary: [
         '-threads',
@@ -331,15 +419,41 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
         '-threads',
         FFMPEG_ENCODE_THREADS,
         '-vf',
-        'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+        gifScale,
+        ...fpsArgs,
+        ...crfArgs,
         '-pix_fmt',
         'yuv420p',
+        ...audioArgs,
         ...extraArgs,
         ...metadataArgs,
         tempOutputName,
       ],
       fallback: null,
     };
+  }
+
+  const audioArgs = muteAudio ? ['-an'] : [];
+  let codecQualityArgs = [];
+  if (FAST_REMUX_CONTAINERS.has(targetExt) && hasVideoTransform) {
+    codecQualityArgs = [
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      String(compressionSpec ? compressionSpec.crf : 23),
+      '-pix_fmt',
+      'yuv420p',
+    ];
+    if (compressionSpec && maxrateKbps > 0) {
+      codecQualityArgs.push('-maxrate', `${maxrateKbps}k`, '-bufsize', `${maxrateKbps * 2}k`);
+    }
+    if (targetExt === 'mp4') {
+      codecQualityArgs.push('-movflags', '+faststart');
+    }
+  } else if (compressionSpec && (targetExt === 'flv' || targetExt === 'wmv')) {
+    codecQualityArgs = ['-q:v', String(compressionSpec.qscale)];
   }
 
   const reencodeArgs = [
@@ -349,28 +463,52 @@ function buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataA
     inputName,
     '-threads',
     FFMPEG_ENCODE_THREADS,
+    ...filterArgs,
+    ...fpsArgs,
+    ...codecQualityArgs,
+    ...audioArgs,
     ...metadataArgs,
     tempOutputName,
   ];
 
-  // Uyumlu kap dönüşümlerinde (MP4 ↔ MKV ↔ MOV) önce kayıpsız ve çok hızlı remux (-c copy) dene;
-  // kodek hedef kapla uyumsuzsa güvenli thread sınırıyla otomatik yeniden kodlamaya düş.
-  if (FAST_REMUX_CONTAINERS.has(sourceExt) && FAST_REMUX_CONTAINERS.has(targetExt)) {
+  // Video dönüştürmesi (çözünürlük/FPS/sıkıştırma) istenmediyse uyumlu kap dönüşümlerinde
+  // (MP4 ↔ MKV ↔ MOV) önce kayıpsız ve çok hızlı remux (-c copy) dene;
+  // ses kaldırma (-an) bile videoyu yeniden kodlamadan anında tamamlanır.
+  if (
+    !hasVideoTransform &&
+    FAST_REMUX_CONTAINERS.has(sourceExt) &&
+    FAST_REMUX_CONTAINERS.has(targetExt)
+  ) {
+    const primary = muteAudio
+      ? [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-map',
+          '0:v?',
+          '-c:v',
+          'copy',
+          '-an',
+          ...metadataArgs,
+          tempOutputName,
+        ]
+      : [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-map',
+          '0:v?',
+          '-map',
+          '0:a?',
+          '-c',
+          'copy',
+          ...metadataArgs,
+          tempOutputName,
+        ];
     return {
-      primary: [
-        '-threads',
-        FFMPEG_DECODE_THREADS,
-        '-i',
-        inputName,
-        '-map',
-        '0:v?',
-        '-map',
-        '0:a?',
-        '-c',
-        'copy',
-        ...metadataArgs,
-        tempOutputName,
-      ],
+      primary,
       fallback: reencodeArgs,
     };
   }
@@ -431,28 +569,47 @@ export function buildFFmpegCommands(
   }
 
   if (sameFormat && VIDEO_FORMATS.has(targetExt)) {
+    const { hasVideoTransform, muteAudio } = parseVideoTransformOptions(options);
     const reencode = buildVideoEncodeCommand(
       inputName,
       tempOutputName,
       targetExt,
       metadataArgs,
-      sourceExt
+      sourceExt,
+      options
     );
+    // Çözünürlük, FPS veya sıkıştırma istendiyse doğrudan yeniden kodla (-c copy kullanılamaz)
+    if (hasVideoTransform) {
+      return reencode;
+    }
     const fallbackArgs =
       FAST_REMUX_CONTAINERS.has(sourceExt) && FAST_REMUX_CONTAINERS.has(targetExt)
         ? reencode.fallback
         : reencode.primary;
+    const copyPrimary = muteAudio
+      ? [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-c:v',
+          'copy',
+          '-an',
+          ...metadataArgs,
+          tempOutputName,
+        ]
+      : [
+          '-threads',
+          FFMPEG_DECODE_THREADS,
+          '-i',
+          inputName,
+          '-c',
+          'copy',
+          ...metadataArgs,
+          tempOutputName,
+        ];
     return {
-      primary: [
-        '-threads',
-        FFMPEG_DECODE_THREADS,
-        '-i',
-        inputName,
-        '-c',
-        'copy',
-        ...metadataArgs,
-        tempOutputName,
-      ],
+      primary: copyPrimary,
       fallback: fallbackArgs,
     };
   }
@@ -520,7 +677,14 @@ export function buildFFmpegCommands(
     };
   }
 
-  return buildVideoEncodeCommand(inputName, tempOutputName, targetExt, metadataArgs, sourceExt);
+  return buildVideoEncodeCommand(
+    inputName,
+    tempOutputName,
+    targetExt,
+    metadataArgs,
+    sourceExt,
+    options
+  );
 }
 
 export function buildWebpFallbackCommand(inputName, tempOutputName, quality = 0.9) {

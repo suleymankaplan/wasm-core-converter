@@ -203,6 +203,71 @@ describe('ffmpegEngine command builder and error helpers', () => {
     expect(fallback).toBeNull();
   });
 
+  it('applies downscale, FPS cap, compression CRF/maxrate, and muteAudio when video options are set', () => {
+    // Same-format MP4 with 720p + 24fps + balanced compression must re-encode with libx264 veryfast (not copy)
+    const compressed = buildFFmpegCommands(
+      'in.mp4',
+      'out.mp4',
+      'mp4',
+      {
+        stripMetadata: true,
+        videoResolution: '720',
+        videoFps: '24',
+        videoCompression: 'balanced',
+        videoMaxrateKbps: 1800,
+        muteAudio: true,
+      },
+      true,
+      'mp4'
+    );
+    expect(compressed.primary).not.toContain('copy');
+    expect(compressed.primary).toContain('-filter_threads');
+    expect(compressed.primary).toContain('-vf');
+    expect(compressed.primary).toContain('-r');
+    expect(compressed.primary).toContain('24');
+    expect(compressed.primary).toContain('libx264');
+    expect(compressed.primary).toContain('veryfast');
+    expect(compressed.primary).toContain('-crf');
+    expect(compressed.primary).toContain('26');
+    expect(compressed.primary).toContain('-maxrate');
+    expect(compressed.primary).toContain('1800k');
+    expect(compressed.primary).toContain('-an');
+
+    // Mute-only on MP4 -> MKV without video transform keeps fast lossless video stream copy
+    const muteOnly = buildFFmpegCommands(
+      'in.mp4',
+      'out.mkv',
+      'mkv',
+      { stripMetadata: true, muteAudio: true },
+      false,
+      'mp4'
+    );
+    expect(muteOnly.primary).toContain('-c:v');
+    expect(muteOnly.primary).toContain('copy');
+    expect(muteOnly.primary).toContain('-an');
+    expect(muteOnly.fallback).toContain('-an');
+
+    // WebM with compact compression + muteAudio drops libvorbis and lowers bitrate
+    const webmCompact = buildFFmpegCommands(
+      'in.mp4',
+      'out.webm',
+      'webm',
+      {
+        videoResolution: '480',
+        videoCompression: 'compact',
+        videoMaxrateKbps: 700,
+        muteAudio: true,
+      },
+      false,
+      'mp4'
+    );
+    expect(webmCompact.primary).toContain('libvpx');
+    expect(webmCompact.primary).toContain('700k');
+    expect(webmCompact.primary).toContain('-an');
+    expect(webmCompact.primary).not.toContain('libvorbis');
+    expect(webmCompact.fallback).toBeNull();
+  });
+
   it('builds thread-capped libwebp fallback command for Safari Canvas WebP fallback', () => {
     const args = buildWebpFallbackCommand('in.png', 'out.webp', 0.85);
     expect(args).toEqual([

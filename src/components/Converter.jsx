@@ -21,6 +21,7 @@ import {
   resolveFileConfig,
 } from '../utils/formats';
 import { isJpegInput } from '../utils/jpegLosslessSanitizer';
+import { buildVideoOptionSets, probeVideoFile } from '../utils/videoProbe';
 import { deliverConvertedBlob } from '../utils/download';
 import { HISTORY_UPDATED_EVENT } from '../utils/conversionPopup';
 import { addHistoryEntry, isHistoryEnabled } from '../utils/historyStore';
@@ -46,6 +47,7 @@ import './Converter.css';
 
 const QUALITY_FORMATS = new Set(['jpg', 'jpeg', 'webp']);
 const AUDIO_BITRATE_FORMATS = new Set(['mp3', 'aac', 'ogg', 'm4a']);
+const VIDEO_OUTPUT_FORMATS = new Set(['mp4', 'mkv', 'mov', 'avi', 'flv', 'wmv', 'webm']);
 
 function getErrorMessage(error, fallback) {
   if (typeof error === 'string' && error.trim()) {
@@ -78,6 +80,11 @@ const Converter = ({ onStateChange }) => {
   const [gifFps, setGifFps] = useState(10);
   const [gifWidth, setGifWidth] = useState(480);
   const [audioBitrate, setAudioBitrate] = useState('192k');
+  const [videoResolution, setVideoResolution] = useState('original');
+  const [videoFps, setVideoFps] = useState('original');
+  const [videoCompression, setVideoCompression] = useState('original');
+  const [muteAudio, setMuteAudio] = useState(false);
+  const [videoProbe, setVideoProbe] = useState(null);
   const [stripMetadata, setStripMetadata] = useState(true);
 
   // Girdi üst veri denetim durumu
@@ -95,6 +102,7 @@ const Converter = ({ onStateChange }) => {
   const abortControllerRef = useRef(null);
   const loadTokenRef = useRef(0);
   const auditTokenRef = useRef(0);
+  const videoProbeTokenRef = useRef(0);
   const fileInputRef = useRef(null);
   const addImagesInputRef = useRef(null);
 
@@ -119,10 +127,36 @@ const Converter = ({ onStateChange }) => {
   useEffect(() => {
     return () => {
       auditTokenRef.current += 1;
+      videoProbeTokenRef.current += 1;
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
     };
+  }, []);
+
+  const runVideoProbe = useCallback(async (selectedFile, sourceExt) => {
+    const token = ++videoProbeTokenRef.current;
+    setVideoResolution('original');
+    setVideoFps('original');
+    setVideoCompression('original');
+    setMuteAudio(false);
+
+    if (!selectedFile || !VIDEO_OUTPUT_FORMATS.has(sourceExt)) {
+      setVideoProbe(null);
+      return;
+    }
+
+    setVideoProbe(null);
+    try {
+      const info = await probeVideoFile(selectedFile);
+      if (videoProbeTokenRef.current === token) {
+        setVideoProbe(info);
+      }
+    } catch {
+      if (videoProbeTokenRef.current === token) {
+        setVideoProbe(null);
+      }
+    }
   }, []);
 
   const runInputAudit = useCallback(async (selectedFile) => {
@@ -288,8 +322,9 @@ const Converter = ({ onStateChange }) => {
 
       prepareEngine(resolved.engine);
       runInputAudit(selectedFile);
+      runVideoProbe(selectedFile, resolved.normalizedSourceFormat || resolved.sourceFormat);
     },
-    [prepareEngine, revokeOutputPreview, runInputAudit]
+    [prepareEngine, revokeOutputPreview, runInputAudit, runVideoProbe]
   );
 
   const selectFiles = useCallback(
@@ -515,6 +550,25 @@ const Converter = ({ onStateChange }) => {
     errorMsg,
   ]);
 
+  const videoOptionSets = buildVideoOptionSets(videoProbe);
+  const effectiveVideoResolution = videoOptionSets.resolutionOptions.some(
+    (opt) => opt.value === videoResolution
+  )
+    ? videoResolution
+    : 'original';
+  const effectiveVideoFps = videoOptionSets.fpsOptions.some((opt) => opt.value === videoFps)
+    ? videoFps
+    : 'original';
+  const effectiveVideoCompression = videoOptionSets.compressionOptions.some(
+    (opt) => opt.value === videoCompression
+  )
+    ? videoCompression
+    : 'original';
+  const selectedCompressionOption = videoOptionSets.compressionOptions.find(
+    (opt) => opt.value === effectiveVideoCompression
+  );
+  const effectiveMuteAudio = videoOptionSets.hasAudio === false ? false : muteAudio;
+
   const convertFile = async () => {
     if (!file || !selectedOutput || !effectiveEngine || processing) return;
 
@@ -538,6 +592,11 @@ const Converter = ({ onStateChange }) => {
       gifFps,
       gifWidth,
       audioBitrate,
+      videoResolution: effectiveVideoResolution,
+      videoFps: effectiveVideoFps,
+      videoCompression: effectiveVideoCompression,
+      videoMaxrateKbps: selectedCompressionOption?.maxrateKbps || 0,
+      muteAudio: effectiveMuteAudio,
       stripMetadata: effectiveStripMetadata,
       sameFormat: isSameFormat,
     };
@@ -698,7 +757,13 @@ const Converter = ({ onStateChange }) => {
   const resetConverter = () => {
     if (processing) handleCancel();
     auditTokenRef.current += 1;
+    videoProbeTokenRef.current += 1;
     setInputAudit({ loading: false, report: null });
+    setVideoProbe(null);
+    setVideoResolution('original');
+    setVideoFps('original');
+    setVideoCompression('original');
+    setMuteAudio(false);
     setOutputResult((prev) => {
       revokeOutputPreview(prev);
       return null;
@@ -731,6 +796,14 @@ const Converter = ({ onStateChange }) => {
     effectiveEngine === 'pdfjs' || (isPdfSanitize && pdfSanitizeMode === 'flatten');
   const showPdfPageSizeOption = isImageToPdf;
   const showGifOptions = effectiveEngine === 'ffmpeg' && selectedOutput === 'gif';
+  const showVideoOptions =
+    effectiveEngine === 'ffmpeg' &&
+    VIDEO_OUTPUT_FORMATS.has(selectedOutput) &&
+    VIDEO_OUTPUT_FORMATS.has(normalizedSourceFormat);
+  const hasCustomVideoTransform =
+    effectiveVideoResolution !== 'original' ||
+    effectiveVideoFps !== 'original' ||
+    effectiveVideoCompression !== 'original';
   const showAudioBitrateOption =
     effectiveEngine === 'ffmpeg' && AUDIO_BITRATE_FORMATS.has(selectedOutput);
 
@@ -1107,6 +1180,90 @@ const Converter = ({ onStateChange }) => {
                   <option value={2}>2x (Yüksek Çözünürlük)</option>
                 </select>
               </div>
+            )}
+
+            {showVideoOptions && (
+              <>
+                <div className="option-row">
+                  <label htmlFor="video-resolution-select" className="option-label">
+                    Çözünürlük
+                  </label>
+                  <select
+                    id="video-resolution-select"
+                    className="option-select"
+                    value={effectiveVideoResolution}
+                    onChange={(e) => setVideoResolution(e.target.value)}
+                    disabled={processing}
+                  >
+                    {videoOptionSets.resolutionOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="option-row">
+                  <label htmlFor="video-compression-select" className="option-label">
+                    Video Sıkıştırma
+                  </label>
+                  <select
+                    id="video-compression-select"
+                    className="option-select"
+                    value={effectiveVideoCompression}
+                    onChange={(e) => setVideoCompression(e.target.value)}
+                    disabled={processing}
+                  >
+                    {videoOptionSets.compressionOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="option-row">
+                  <label htmlFor="video-fps-select" className="option-label">
+                    Kare Hızı (FPS)
+                  </label>
+                  <select
+                    id="video-fps-select"
+                    className="option-select"
+                    value={effectiveVideoFps}
+                    onChange={(e) => setVideoFps(e.target.value)}
+                    disabled={processing}
+                  >
+                    {videoOptionSets.fpsOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="option-row option-row-video-mute">
+                  <label htmlFor="video-mute-checkbox" className="video-mute-label">
+                    <input
+                      id="video-mute-checkbox"
+                      type="checkbox"
+                      className="privacy-checkbox"
+                      checked={effectiveMuteAudio}
+                      onChange={(e) => setMuteAudio(e.target.checked)}
+                      disabled={processing || videoOptionSets.hasAudio === false}
+                    />
+                    <span className="option-label">
+                      Sesi Kaldır (Sessiz Video)
+                      {videoOptionSets.hasAudio === false && ' — Kaynak videoda ses kanalı yok'}
+                    </span>
+                  </label>
+                </div>
+
+                <small className="option-hint">
+                  {hasCustomVideoTransform
+                    ? 'Seçilen düşürme/sıkıştırma ayarları uygulanırken video güvenli çoklu çekirdek sınırıyla yeniden kodlanır (asla büyütülmez).'
+                    : 'Tüm değerler Orijinal bırakıldığında uyumlu kaplarda (MP4 ↔ MKV ↔ MOV) video yeniden kodlanmadan saniyeler içinde aktarılır.'}
+                </small>
+              </>
             )}
 
             {showGifOptions && (

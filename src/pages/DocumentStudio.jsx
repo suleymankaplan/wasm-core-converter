@@ -48,7 +48,9 @@ import '../components/Converter.css';
 import './DocumentStudio.css';
 
 const METHOD_LABELS = {
+  flat_document: 'Düz Taranmış Belge (Tam Sayfa)',
   canny_dp: 'Canny + Douglas-Peucker (Birincil)',
+  border_contrast: 'Kenar-Kontrast Ön Plan Segmentasyonu',
   hsv_fallback: 'HSV Renk Segmentasyonu (Yedek)',
   fallback: 'Varsayılan Çerçeve (Manuel Ayar)',
 };
@@ -335,6 +337,9 @@ function DocumentStudio({ onStateChange }) {
         if (sessionTokenRef.current !== token) return;
         setCorners(detection.corners);
         setDetectionMeta({ ...detection, durationMs });
+        if (detection.isFlatScan) {
+          setSafetyShrink(false);
+        }
       } catch (err) {
         if (err?.name === 'AbortError' || controller.signal.aborted) {
           return;

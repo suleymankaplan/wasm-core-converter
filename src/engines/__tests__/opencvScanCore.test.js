@@ -394,4 +394,86 @@ describe('opencvScanCore (real OpenCV 4.12 WASM integration)', () => {
     }
     expect(maxBannerTextLuma).toBeGreaterThan(220);
   });
+
+  it('detects already-flat white scanned pages as full-frame without cropping internal tables', () => {
+    const width = 480;
+    const height = 640;
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    rgba.fill(250);
+    for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255;
+
+    // Sayfa ortasında keskin siyah çerçeveli bir iç tablo kutusu çiz
+    for (let y = 240; y <= 460; y += 1) {
+      for (let x = 80; x <= 400; x += 1) {
+        const isBorder = y <= 243 || y >= 457 || x <= 83 || x >= 397 || y === 300;
+        if (isBorder) {
+          const i = (y * width + x) * 4;
+          rgba[i] = 20;
+          rgba[i + 1] = 20;
+          rgba[i + 2] = 24;
+        }
+      }
+    }
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    expect(result.method).toBe('flat_document');
+    expect(result.isFlatScan).toBe(true);
+    expect(result.areaRatio).toBe(1);
+    expect(result.corners[0]).toEqual({ x: 0, y: 0 });
+    expect(result.corners[2]).toEqual({ x: width, y: height });
+  });
+
+  it('detects a small document (~6% area) on a contrasting surface instead of rejecting it', () => {
+    const width = 600;
+    const height = 800;
+    // Yaklaşık 150x190 = 28500 px (~%5.9 alan)
+    const gtQuad = [
+      { x: 225, y: 300 },
+      { x: 375, y: 305 },
+      { x: 370, y: 495 },
+      { x: 220, y: 490 },
+    ];
+    const { rgba } = renderSyntheticDocument({
+      width,
+      height,
+      quad: gtQuad,
+      bgColor: [115, 118, 122],
+      paperColor: [246, 245, 242],
+    });
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    expect(result.areaRatio).toBeGreaterThan(0.04);
+    expect(result.areaRatio).toBeLessThan(0.12);
+    for (let i = 0; i < 4; i += 1) {
+      expect(pointDistance(result.corners[i], gtQuad[i])).toBeLessThan(20);
+    }
+  });
+
+  it('detects a colored ID card on a light/bright background via border-contrast segmentation without flooding the frame', () => {
+    const width = 480;
+    const height = 640;
+    const gtQuad = [
+      { x: 110, y: 210 },
+      { x: 370, y: 218 },
+      { x: 365, y: 390 },
+      { x: 105, y: 382 },
+    ];
+    // Açık gri/bej arka plan (kamera beyaz kutu simülasyonu) üzerinde mavi-pembe kart
+    const { rgba } = renderSyntheticDocument({
+      width,
+      height,
+      quad: gtQuad,
+      bgColor: [208, 206, 200],
+      paperColor: [148, 198, 224],
+    });
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    expect(result.areaRatio).toBeLessThan(0.4);
+    for (let i = 0; i < 4; i += 1) {
+      expect(pointDistance(result.corners[i], gtQuad[i])).toBeLessThan(22);
+    }
+  });
 });

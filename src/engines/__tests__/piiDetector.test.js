@@ -217,4 +217,31 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
     const matches = detectPiiInText(cleanTechnicalText, { includeContextual: true });
     expect(matches).toHaveLength(0);
   });
+
+  it('detects Turkish role labels, unlabeled petition/email/signature persons, and Unicode street addresses without flagging organizations', () => {
+    const text = [
+      'Gönderen: Caner Aksoy <caner.aksoy@ornek.com>',
+      'Alıcı: Kurumsal Destek Birimi (Örnek Lojistik A.Ş.)',
+      'Hasta: Leyla Erdem',
+      'Ben Tarık Güneş, 10000000146 kimlik numarası ile başvuruyorum.',
+      'Yazışmaların Cumhuriyet Bulvarı No: 18/3 Konak, İzmir adresine iletilmesini rica ederim.',
+      'Atatürk Üniversitesi Merkez Kampüsü yakınındaki şubeden teslim alınmıştır.',
+      'Referans:',
+      'Ozan Karaca (Proje Yöneticisi, Örnek Yazılım Ltd. Şti.) — İletişim: 0532 123 45 67',
+      'Saygılarımla,',
+      'Tarık Güneş',
+    ].join('\n');
+
+    const matches = detectPiiInText(text, { includeContextual: true });
+    const persons = matches.filter((m) => m.category === 'PERSON').map((m) => m.value);
+    const addresses = matches.filter((m) => m.category === 'ADDRESS').map((m) => m.value);
+
+    expect(persons).toContain('Caner Aksoy');
+    expect(persons).toContain('Leyla Erdem');
+    expect(persons).toContain('Tarık Güneş');
+    expect(persons).toContain('Ozan Karaca');
+    expect(persons.some((p) => /Destek|Lojistik|Üniversite/i.test(p))).toBe(false);
+
+    expect(addresses).toEqual(['Cumhuriyet Bulvarı No: 18/3 Konak, İzmir']);
+  });
 });

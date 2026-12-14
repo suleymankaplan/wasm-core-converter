@@ -224,6 +224,22 @@ function addCandidate(list, candidate) {
   });
 }
 
+// Kurum, başlık, yer veya belge türü ifadelerini kişi adından ayıran genel Türkçe koruma filtresi
+const NON_PERSON_TERM_REGEX =
+  /(?:(?<![\p{L}])A\.\s*Ş\.?(?![\p{L}])|(?<![\p{L}])Ltd\.?(?![\p{L}])|(?<![\p{L}])Şti\.?(?![\p{L}])|(?<![\p{L}])Tic\.?(?![\p{L}])|(?<![\p{L}])San\.?(?![\p{L}])|Üniversite|Fakülte|Bölüm|Bakanlı[gğ]|Müdürlü[gğ]|Başkanlı[gğ]|Heyeti|Hastane|Sağlık|Merkezi|Banka|Bankacılık|Kurum|Kurumsal|Birim|Belediye|Mahkeme|Savcılı[gğ]|Şirket|Holding|Teknoloji|Danışmanlık|Endüstriyel|Lojistik|Taşımacılık|Ekipman|Yazılım|Finans|Destek|Katalog|Fatura|Sözleşme|Dilekçe|Özgeçmiş|Bilgi(?:ler)?i?|Raporu|Formu|Kartı|Özeti|Tarih|Sayfa|Toplam|Mahalle|Cadde|Bulvar|Sokak|Kampüs|Eğitim|Deneyim|Beceriler|Referans|Ekler|Konu|Merhaba|Saygılar|İyi\s+Çalışmalar|Aydınlatma|Onayı|Şartları|Hizmet|İşlemleri|Polikliniği|Müşteri|Hesap|Ödeme|Teslimat|Garanti|Standart|Kapsam|Vergi|Kimlik)/iu;
+
+function isLikelyOrganizationOrNonPerson(val) {
+  if (!val || typeof val !== 'string') return true;
+  const trimmed = val.trim();
+  if (trimmed.length < 4 || trimmed.length > 55) return true;
+  if (/\d/.test(trimmed)) return true;
+  if (NON_PERSON_TERM_REGEX.test(trimmed)) return true;
+  return false;
+}
+
+const TITLE_CASE_NAME_REGEX =
+  /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2}$/;
+
 function deduplicateOverlappingCandidates(candidates) {
   // Öncelik: daha yüksek güven -> deterministik checksum -> daha uzun eşleşme
   const methodRank = { checksum: 3, regex: 2, context_ner: 1 };
@@ -412,18 +428,25 @@ export function detectPiiInText(rawText, options = {}) {
 
     // 8. Etiketli Kişi Adı (satır sonuna veya sonraki alana kadar sadece değer kısmını yakala)
     const personLabelRegex =
-      /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri\s*Ad[ıi]?|Hasta\s*Ad[ıi]?(?:\s*Soyad[ıi])?|Yetkili(?:\s*Ki[şs]i)?|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,60})/gi;
+      /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri(?:\s*Ad[ıi])?|Hasta(?:\s*Ad[ıi]?(?:\s*Soyad[ıi])?)?|G[öo]nderen|Al[ıi]c[ıi]|Ba[şs]vuran|Dilek[çc]e\s*Sahibi|Hesap\s*Sahibi|Sigortal[ıi]|T[üu]ketici|Personel|[ÇC]al[ıi][şs]an|[ÖO][ğg]renci|Yetkili(?:\s*Ki[şs]i)?|[İI]lgili\s*Ki[şs]i|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,80})/gi;
     while ((match = personLabelRegex.exec(text)) !== null) {
       let val = match[1].trim();
-      // Aynı satırda başka bir alan etiketi başlıyorsa öncesinde kes (ör. "Ahmet Yılmaz  TCKN: ...")
+      // Aynı satırda başka alan etiketi, e-posta açılı parantezi (<...>) veya kurum/ünvan parantezi başlıyorsa kes
       val = val
+        .replace(/\s*<[^>]*>[\s\S]*$/, '')
+        .replace(/\s*\([^)]*\)[\s\S]*$/, '')
         .replace(
           /\s+(?:T\.?C\.?|TCKN|Tel|Telefon|GSM|E-?posta|Mail|IBAN|Adres|Do[gğ]um|VKN|Tarih)\b[\s\S]*$/i,
           ''
         )
         .trim();
 
-      if (val.length >= 2 && /[\p{L}]{2}/u.test(val) && !/^\d+$/.test(val)) {
+      if (
+        val.length >= 2 &&
+        /[\p{L}]{2}/u.test(val) &&
+        !/^\d+$/.test(val) &&
+        !isLikelyOrganizationOrNonPerson(val)
+      ) {
         const valueOffset = match[0].indexOf(val);
         addCandidate(candidates, {
           category: 'PERSON',
@@ -436,11 +459,12 @@ export function detectPiiInText(rawText, options = {}) {
       }
     }
 
-    // Hitaplı kişi adı ("Sayın Ahmet Yılmaz", "Dr. Ayşe Kaya", "Av. Mehmet Demir")
+    // 8b. Hitaplı kişi adı ("Sayın Ahmet Yılmaz", "Dr. Ayşe Kaya", "Av. Mehmet Demir")
     const honorificRegex =
-      /\b(?:Say[ıi]n|Sn\.|Dr\.|Prof\.\s*Dr\.|Av\.|Uzm\.\s*Dr\.)\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşüA-ZÇĞİÖŞÜ]+){1,2})\b/g;
+      /(?<![\p{L}])(?:Say[ıi]n|Sn\.|Dr\.|Prof\.\s*Dr\.|Av\.|Uzm\.\s*Dr\.)\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşüA-ZÇĞİÖŞÜ]+){1,2})(?![\p{L}])/gu;
     while ((match = honorificRegex.exec(text)) !== null) {
       const val = match[1].trim();
+      if (isLikelyOrganizationOrNonPerson(val)) continue;
       const valueOffset = match[0].indexOf(val);
       addCandidate(candidates, {
         category: 'PERSON',
@@ -450,6 +474,109 @@ export function detectPiiInText(rawText, options = {}) {
         confidence: 0.84,
         method: 'context_ner',
       });
+    }
+
+    // 8c. Birinci tekil şahıs Türkçe beyan/dilekçe kalıbı ("Ben <Ad Soyad>, ...")
+    const firstPersonDeclRegex =
+      /(?<![\p{L}])Ben\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})(?=[\s,.;:])/gu;
+    while ((match = firstPersonDeclRegex.exec(text)) !== null) {
+      const val = match[1].trim();
+      if (isLikelyOrganizationOrNonPerson(val)) continue;
+      const valueOffset = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'PERSON',
+        value: val,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + val.length,
+        confidence: 0.83,
+        method: 'context_ner',
+      });
+    }
+
+    // 8d. RFC 5322 e-posta görünen adı ("Ad Soyad <ornek@domain.com>")
+    const emailDisplayNameRegex =
+      /(?<![\p{L}])([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})\s*<[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+>/gu;
+    while ((match = emailDisplayNameRegex.exec(text)) !== null) {
+      const val = match[1].trim();
+      if (isLikelyOrganizationOrNonPerson(val)) continue;
+      const valueOffset = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'PERSON',
+        value: val,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + val.length,
+        confidence: 0.85,
+        method: 'context_ner',
+      });
+    }
+
+    // 8e. Dilekçe / yazışma kapanış imzası ("Saygılarımla,", "İyi çalışmalar," sonrası bağımsız ad satırı)
+    const signOffRegex =
+      /(?:Sayg[ıi]lar[ıi]mla|İyi\s*[çc]al[ıi][şs]malar|Bilgilerinize|Arz\s*ederim)[,.:]?\s*(?:\r?\n\s*(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*)?){1,3}([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})(?=\s*(?:\r?\n|$))/gu;
+    while ((match = signOffRegex.exec(text)) !== null) {
+      const val = match[1].trim();
+      if (isLikelyOrganizationOrNonPerson(val)) continue;
+      const valueOffset = match[0].lastIndexOf(val);
+      addCandidate(candidates, {
+        category: 'PERSON',
+        value: val,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + val.length,
+        confidence: 0.82,
+        method: 'context_ner',
+      });
+    }
+
+    // 8f. Referans / iletişim satırı ("Ad Soyad (Ünvan/Şirket) — İletişim: ...")
+    const refContactLineRegex =
+      /(?:^|\r?\n)\s*([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})\s*\([^)\n\r]{4,90}\)[^\n\r]{0,50}(?:[İI]leti[şs]im\s*:|Tel(?:efon)?\s*:|GSM\s*:|(?<!\d)(?:\+90|0)?\s*5\d{2}[\s.-]\d{3}|@)/gu;
+    while ((match = refContactLineRegex.exec(text)) !== null) {
+      const val = match[1].trim();
+      if (isLikelyOrganizationOrNonPerson(val)) continue;
+      const valueOffset = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'PERSON',
+        value: val,
+        start: match.index + valueOffset,
+        end: match.index + valueOffset + val.length,
+        confidence: 0.82,
+        method: 'context_ner',
+      });
+    }
+
+    // 8g. Kişisel profil / özgeçmiş üst başlığı (belge başında kişisel iletişim sinyali olan tek başına Ad Soyad)
+    const hasPersonalProfileCue =
+      /(?:[ÖO]zge[çc]mi[şs]|\bCV\b|E[ğg]itim\s*Bilgileri|[İI][şs]\s*Deneyimi)/i.test(text) &&
+      /(?:E-?posta|Telefon|Do[gğ]um\s*Tarihi)/i.test(text);
+    if (hasPersonalProfileCue) {
+      let lineCursor = 0;
+      let checkedNonEmpty = 0;
+      const lines = text.split('\n');
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        if (trimmed) {
+          checkedNonEmpty += 1;
+          if (
+            checkedNonEmpty <= 4 &&
+            !trimmed.includes(':') &&
+            TITLE_CASE_NAME_REGEX.test(trimmed) &&
+            !isLikelyOrganizationOrNonPerson(trimmed)
+          ) {
+            const lead = rawLine.indexOf(trimmed);
+            addCandidate(candidates, {
+              category: 'PERSON',
+              value: trimmed,
+              start: lineCursor + lead,
+              end: lineCursor + lead + trimmed.length,
+              confidence: 0.81,
+              method: 'context_ner',
+            });
+            break;
+          }
+          if (checkedNonEmpty >= 4) break;
+        }
+        lineCursor += rawLine.length + 1;
+      }
     }
 
     // 9. Etiketli Açık Adres ("Adres: ...", "İkametgah: ...", "Tebligat Adresi: ...")
@@ -473,21 +600,33 @@ export function detectPiiInText(rawText, options = {}) {
       }
     }
 
-    // Etiketsiz Türkçe mahalle/cadde/sokak adres kalıbı (ör. "Atatürk Mah. 123. Sok. No:4 ...")
+    // 9b. Unicode-güvenli etiketsiz Türkçe açık adres kalıbı
+    // (JS '\b' Türkçe 'ı/ğ/ş/ç/ö/ü' harflerinde kırıldığı için (?<![\p{L}\p{N}]) sınırları kullanılır;
+    // kurum/kampüs adlarıyla karışmaması için cadde/bulvar/mahalle + kapı/bina numarası ('No:') koşulu aranır.)
     const streetPatternRegex =
-      /\b[A-ZÇĞİÖŞÜ][\p{L}\d.\s/-]{2,50}\b(?:Mah\.|Mahallesi|Cad\.|Caddesi|Bulv\.|Bulvar[ıi]|Sok\.|Sk\.|Soka[gğ][ıi])\b[^\n\r]{0,90}/gu;
+      /(?<![\p{L}\p{N}])(?:(?:Organize\s+Sanayi\s+B[öo]lgesi|(?:[A-ZÇĞİÖŞÜ][\p{L}\d.]{1,22}\s+){1,3}(?:Mah\.|Mahallesi|Mahalle|Cad\.|Caddesi|Cadde|Blv\.|Bulv\.|Bulvar[ıi]|Bulvar|Sok\.|Sk\.|Soka[gğ][ıi]|Sokak))(?:\s+(?:[\p{L}\d./-]+)){0,6}\s+No\s*[:.]?\s*\d+(?:[/-]\d+)?(?:\s*(?:Kat|Daire|D)\s*[:.]?\s*\d+)?(?:\s+[A-ZÇĞİÖŞÜ][\p{L}]{1,20}(?:\s*[,/]\s*[A-ZÇĞİÖŞÜ][\p{L}]{1,20})?)?)(?![\p{L}\p{N}])/gu;
     while ((match = streetPatternRegex.exec(text)) !== null) {
       let val = match[0].trim();
+      let leadShift = 0;
+      const cleanedLead = val.replace(
+        /^(?:(?:Yeni|[İI]lgili|T[üu]m|Resmi|[\p{L}]{4,}(?:lar[ıi]n|lerin))\s+)+/iu,
+        ''
+      );
+      if (cleanedLead.length >= 10 && cleanedLead !== val) {
+        leadShift = val.length - cleanedLead.length;
+        val = cleanedLead;
+      }
       val = val
+        .replace(/\s+(?:adresine|adresinde|adresindeki|gönderilmesini|bulunan|yer\s+alan)\b[\s\S]*$/i, '')
         .replace(/\s+(?:Tel|Telefon|GSM|E-?posta|Mail|TCKN|IBAN|VKN)\s*[:-][\s\S]*$/i, '')
         .trim();
       if (val.length >= 10) {
         addCandidate(candidates, {
           category: 'ADDRESS',
           value: val,
-          start: match.index,
-          end: match.index + val.length,
-          confidence: 0.82,
+          start: match.index + leadShift,
+          end: match.index + leadShift + val.length,
+          confidence: 0.83,
           method: 'context_ner',
         });
       }

@@ -186,24 +186,31 @@ const HowItWorks = () => {
 
       <section className="page-section">
         <h2 className="page-section-title">
-          5. Deneysel Değerlendirme ve Akademik Kıyaslama (Sonraki Faz)
+          5. Doğrulanmış Nicel Deneysel Değerlendirme (UBMK / ISDFS Kıyaslama Paketi)
         </h2>
         <p>
-          Akıllı tarama, Wasm SIMD OCR, otomatik PII maskeleme, üst veri temizliği ve modüler
-          çevrimdışı PWA paket yönetimi tek bir sıfır-veri-çıkışlı mimaride bütünleşik olarak
-          tamamlanmıştır. Sonraki fazda akademik yayın hedefli nicel deneysel değerlendirme paketi
-          çalıştırılacaktır:
+          WasmDoc mimarisi, <strong>25 sentetik KVKK belgesi</strong> (198 doğruluk etiketli PII
+          varlığı + 4 sıfır-PII negatif kontrol + 1 üst verili medya dosyası) üzerinde{' '}
+          <code>Playwright + Chrome DevTools Protocol (CDP)</code> ile gerçek{' '}
+          <strong>Uçak Modu</strong> (<code>setOffline(true)</code>) altında nicel olarak
+          değerlendirilmiştir (<code>npm run bench:all</code>):
         </p>
         <div className="roadmap-cards">
           <div className="roadmap-card">
-            <span className="roadmap-badge">Faz 6</span>
+            <span className="roadmap-badge">Doğrulandı</span>
             <strong>
-              <BarChart3 size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Kapsamlı
-              Nicel Kıyaslama (UBMK / ISDFS):
+              <BarChart3 size={16} strokeWidth={2} className="ui-icon" aria-hidden="true" /> Sıfır
+              Veri Çıkışı, Doğruluk ve Performans Özeti (Apple M2 · Chrome CDP):
             </strong>{' '}
-            Sentetik KVKK veri seti, Playwright + CDP otomasyonu (gecikme, RAM, CPU, 0-byte ağ
-            doğrulaması), Native/Bulut kıyaslaması, <code>CER/WER</code> ve PII{' '}
-            <code>Precision/Recall/F1</code> tabloları.
+            <strong>0 harici/CDN isteği</strong> ve <strong>0 bayt dış veri aktarımı</strong> ile
+            24/24 belge tam çevrimdışı işlenmiştir. Dijital PDF&apos;lerde{' '}
+            <strong>%0,00 CER</strong>, eğik/gölgeli fotoğraflarda <strong>%0,35 ort. CER</strong>,
+            taranmış 2 sayfalık PDF&apos;lerde <strong>%0,95 ort. CER</strong>; 9 PII kategorisinde{' '}
+            <strong>%100 varlık-düzeyi F1</strong> (<code>%89,9</code> katı metin eşleşmesi,{' '}
+            <strong>%0</strong> aşırı redaksiyon) ve riskli belgelerde{' '}
+            <strong>%100 EXIF/GPS, /ObjStm ve %%EOF arındırma</strong> (<code>R3 → R0</code>)
+            elde edilmiştir. Ayrıntılı Markdown, CSV, JSON ve LaTeX (<code>booktabs</code>)
+            tabloları <code>benchmarks/results/</code> klasöründe üretilir.
           </div>
         </div>
       </section>

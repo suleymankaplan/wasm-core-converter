@@ -2,7 +2,7 @@
 
 **WasmDoc**, hassas belgelerin ve medya dosyalarının uzak sunuculara yüklenmeden doğrudan kullanıcının tarayıcısında işlenmesini sağlayan, sıfır veri çıkışlı (zero-upload), harici CDN bağımlılığı olmayan ve çevrimdışı (offline-first) WebAssembly uygulamasıdır.
 
-## 🌐 Canlı Kullanım
+## Canlı Kullanım
 
 Uygulamayı kurulum yapmadan doğrudan tarayıcınızda kullanabilirsiniz:
 
@@ -10,7 +10,7 @@ Uygulamayı kurulum yapmadan doğrudan tarayıcınızda kullanabilirsiniz:
 
 > Üst çubuktaki **Çevrimdışı** yöneticisinden ihtiyacınız olan WebAssembly motor paketlerini (Belge/OpenCV/OCR veya Medya/FFmpeg) cihazınıza önbelleğe alarak uygulamayı uçak modunda ve internet bağlantısı olmadan da kullanabilirsiniz.
 
-## ✨ Öne Çıkan Özellikler
+## Öne Çıkan Özellikler
 
 * **Sıfır Veri Çıkışı ve Sıfır Harici CDN:** Dosyalar hiçbir sunucuya gönderilmez. Çoklu/tek çekirdekli `FFmpeg.wasm`, `OpenCV 4.12 WASM`, `Tesseract.js` SIMD/LSTM çekirdekleri + Türkçe/İngilizce dil modelleri, `PDF.js`, `JSZip`, `pdf-lib` ve `heic2any` tamamen aynı kaynaktan yerel olarak sunulur.
 * **Gizlilik Korumalı Belge İşleme Stüdyosu (`/belge-isleme`):**
@@ -29,14 +29,14 @@ Uygulamayı kurulum yapmadan doğrudan tarayıcınızda kullanabilirsiniz:
 * **Privacy-by-Design `IndexedDB` Geçmişi (Varsayılan Kapalı):** Hassas belgelerin yerel iz bırakmaması için işlem geçmişi varsayılan olarak kapalıdır (opt-in); açıldığında dosya adları maskelenerek (`Ah***KN.pdf`) yerel `IndexedDB` (`wasm_doc_privacy_db`) içinde saklanır.
 * **Açık / Koyu Tema & Mobil Uyum:** Responsive arayüz, yerel `lucide-react` ikonları, Web Share API ve Capacitor (`Filesystem`, `Share`) paylaşım desteği.
 
-## 🛠️ Kullanılan Teknolojiler
+## Kullanılan Teknolojiler
 
 * **Arayüz:** React 19, Vite 8, React Router 7, `lucide-react`, CSS3 (Light/Dark CSS Variables)
 * **WebAssembly Motorları:** `@ffmpeg/ffmpeg`, `@ffmpeg/core-mt` (yerel MT), `@ffmpeg/core` (yerel ST fallback), `OpenCV 4.12 WASM`, `tesseract.js` v7 (yerel SIMD/LSTM + `tur`/`eng`), `heic2any`
 * **Belge & Tarayıcı API'leri:** `pdf-lib`, `PDF.js`, `JSZip`, `OffscreenCanvas` / HTML5 Canvas, `IndexedDB`, `Cache Storage`, `StorageManager`, Capacitor (`Filesystem`, `Share`)
 * **PWA & Test:** `vite-plugin-pwa`, Workbox (`injectManifest`), Vitest, ESLint
 
-## 🚀 Yerel Kurulum ve Çalıştırma
+## Yerel Kurulum ve Çalıştırma
 
 ### 1. Bağımlılıkları Yükleyin
 
@@ -61,15 +61,15 @@ npm run build
 npm run preview
 ```
 
-## 📦 Dağıtım (GitHub Pages / Cloudflare / Netlify)
+## Dağıtım (GitHub Pages / Cloudflare / Netlify)
 
 * Canlı sürüm `.github/workflows/deploy.yml` iş akışıyla otomatik lint, test ve derleme sonrası GitHub Pages üzerinden yayınlanır: [https://suleymankaplan.github.io/wasm-core-converter/](https://suleymankaplan.github.io/wasm-core-converter/)
 * `public/_headers` dosyası Cloudflare Pages ve Netlify üzerinde `COOP`, `COEP` ve `Cross-Origin-Resource-Policy: same-origin` başlıklarını uygular; GitHub Pages üzerinde bu başlıklar `src/sw.js` Service Worker katmanı tarafından sağlanır.
 
-## 📄 Lisans
+## Lisans
 
 Bu proje [MIT Lisansı](./LICENSE) ile lisanslanmıştır.
 
-## 👨‍💻 Geliştirici
+## Geliştirici
 
 Süleyman Kaplan — Computer Engineering

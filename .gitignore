@@ -25,3 +25,10 @@ dist-ssr
 
 # Local agent instructions
 AGENTS.md
+
+# Generated synthetic benchmark binary fixtures (reproducible via `npm run bench:dataset`)
+benchmarks/dataset/*.jpg
+benchmarks/dataset/*.png
+benchmarks/dataset/*.webp
+benchmarks/dataset/*.pdf
+benchmarks/dataset/*.mp4

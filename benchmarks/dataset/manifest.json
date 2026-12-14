@@ -1,0 +1,1389 @@
+{
+  "generatedAt": "2026-12-14T09:52:32.331Z",
+  "generator": "benchmarks/generate_dataset.mjs",
+  "totalDocuments": 25,
+  "totalGroundTruthPii": 198,
+  "classCounts": {
+    "A_skewed_doc": 8,
+    "B_id_card": 4,
+    "E_clean_control": 4,
+    "C_digital_pdf": 4,
+    "D_scanned_pdf": 4,
+    "F_media_mp4": 1
+  },
+  "documents": [
+    {
+      "id": "A01",
+      "fileName": "A01_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "KVKK HİZMET SÖZLEŞMESİ VE KİŞİSEL VERİ FORMU\nTarih: 01.12.2026   Belge No: WSM-2026-010\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Ayşe Demir\nT.C. Kimlik No: 10000000146\nVergi Kimlik No (VKN): 1234567890\nTelefon: +90 532 456 78 90\nE-posta: ayse.demir@ornek.com.tr\nAdres: Atatürk Mah. Cumhuriyet Cad. No: 42 Çankaya / Ankara\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR33 0006 1005 1978 6457 8413 26\nKredi Kartı: 4242 4242 4242 4242\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Ayşe Demir",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "10000000146",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "1234567890",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 532 456 78 90",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ayse.demir@ornek.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Atatürk Mah. Cumhuriyet Cad. No: 42 Çankaya / Ankara",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR33 0006 1005 1978 6457 8413 26",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "4242 4242 4242 4242",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 295564
+    },
+    {
+      "id": "A02",
+      "fileName": "A02_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "BANKA HAVALE VE ÖDEME TALİMAT FORMU\nTarih: 02.12.2026   Belge No: WSM-2026-011\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Mehmet Kaya\nT.C. Kimlik No: 21436587972\nDoğum Tarihi: 22.11.1987\nVergi Kimlik No (VKN): 2345678917\nTelefon: +90 533 987 65 43\nE-posta: mehmet.kaya@kurum.org.tr\nAdres: İnönü Mah. Bağdat Cad. No: 18 Kadıköy / İstanbul\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR30 0006 2000 4412 3456 7890 12\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Mehmet Kaya",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "21436587972",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "22.11.1987",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "2345678917",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 533 987 65 43",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "mehmet.kaya@kurum.org.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "İnönü Mah. Bağdat Cad. No: 18 Kadıköy / İstanbul",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR30 0006 2000 4412 3456 7890 12",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 333782
+    },
+    {
+      "id": "A03",
+      "fileName": "A03_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "ÖZEL KLİNİK HASTA KAYIT VE AYDINLATMA METNİ\nTarih: 03.12.2026   Belge No: WSM-2026-012\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Zeynep Öztürk\nT.C. Kimlik No: 34567891238\nVergi Kimlik No (VKN): 3456789127\nTelefon: +90 542 321 98 76\nE-posta: zeynep.ozturk@test.com.tr\nAdres: Kültür Mah. Plevne Bulv. No: 9 Konak / İzmir\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR16 0001 0002 3456 7890 1234 56\nKredi Kartı: 4539 1488 0343 6467\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Zeynep Öztürk",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "34567891238",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "3456789127",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 542 321 98 76",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "zeynep.ozturk@test.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Kültür Mah. Plevne Bulv. No: 9 Konak / İzmir",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR16 0001 0002 3456 7890 1234 56",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "4539 1488 0343 6467",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 327310
+    },
+    {
+      "id": "A04",
+      "fileName": "A04_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "İNSAN KAYNAKLARI İŞ BAŞVURU FORMU\nTarih: 04.12.2026   Belge No: WSM-2026-013\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Ahmet Çelik\nT.C. Kimlik No: 45678912316\nDoğum Tarihi: 03.09.1984\nTelefon: 0555 612 34 89\nE-posta: ahmet.celik@sirket.net.tr\nAdres: Nilüfer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilüfer / Bursa\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR45 0001 5001 5800 7294 1832 10\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Ahmet Çelik",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "45678912316",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "03.09.1984",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "0555 612 34 89",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ahmet.celik@sirket.net.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Nilüfer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilüfer / Bursa",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR45 0001 5001 5800 7294 1832 10",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 382625
+    },
+    {
+      "id": "A05",
+      "fileName": "A05_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "KONUT KİRA SÖZLEŞMESİ ÖZET SAYFASI\nTarih: 05.12.2026   Belge No: WSM-2026-014\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Fatma Şahin\nT.C. Kimlik No: 56789123416\nVergi Kimlik No (VKN): 5678912349\nTelefon: +90 505 741 23 56\nE-posta: fatma.sahin@saglik.org.tr\nAdres: Fener Mah. Lara Cad. No: 114 Muratpaşa / Antalya\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR31 0004 6007 2188 8000 1122 33\nKredi Kartı: 9792 1234 5678 9018\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Fatma Şahin",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "56789123416",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "5678912349",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 505 741 23 56",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "fatma.sahin@saglik.org.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Fener Mah. Lara Cad. No: 114 Muratpaşa / Antalya",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR31 0004 6007 2188 8000 1122 33",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "9792 1234 5678 9018",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 288553
+    },
+    {
+      "id": "A06",
+      "fileName": "A06_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "KURUMSAL FATURA VE TESLİMAT BİLGİ FORMU\nTarih: 06.12.2026   Belge No: WSM-2026-015\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Mustafa Yıldız\nT.C. Kimlik No: 67891234594\nDoğum Tarihi: 28.07.1981\nVergi Kimlik No (VKN): 6789123457\nTelefon: 0530 222 88 11\nE-posta: mustafa.yildiz@finans.com.tr\nAdres: Bahçelievler Mah. 7. Cad. No: 55 Çankaya / Ankara\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR29 0006 4000 0011 1222 3334 44\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Mustafa Yıldız",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "67891234594",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "28.07.1981",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "6789123457",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "0530 222 88 11",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "mustafa.yildiz@finans.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Bahçelievler Mah. 7. Cad. No: 55 Çankaya / Ankara",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR29 0006 4000 0011 1222 3334 44",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 344632
+    },
+    {
+      "id": "A07",
+      "fileName": "A07_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "SAĞLIK SİGORTASI POLİÇE BİLGİLENDİRME FORMU\nTarih: 07.12.2026   Belge No: WSM-2026-016\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Elif Arslan\nT.C. Kimlik No: 78912345694\nVergi Kimlik No (VKN): 7891234561\nTelefon: +90 544 890 12 34\nE-posta: elif.arslan@universite.edu.tr\nAdres: Moda Mah. Bahariye Cad. No: 23 Kadıköy / İstanbul\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR67 0003 2000 0000 4567 8901 23\nKredi Kartı: 5425 2334 3010 9903\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Elif Arslan",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "78912345694",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "7891234561",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 544 890 12 34",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "elif.arslan@universite.edu.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Moda Mah. Bahariye Cad. No: 23 Kadıköy / İstanbul",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR67 0003 2000 0000 4567 8901 23",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "5425 2334 3010 9903",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 319998
+    },
+    {
+      "id": "A08",
+      "fileName": "A08_kvkk_skewed_exif.jpg",
+      "docClass": "A_skewed_doc",
+      "mimeType": "image/jpeg",
+      "pageCount": 1,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": true,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "VEKALETNAME VE YETKİLİ KİŞİ BEYAN FORMU\nTarih: 08.12.2026   Belge No: WSM-2026-017\n1. KİŞİSEL VE İLETİŞİM BİLGİLERİ\nAdı Soyadı: Emre Koç\nT.C. Kimlik No: 89123456772\nDoğum Tarihi: 11.01.1994\nTelefon: +90 536 410 55 20\nE-posta: emre.koc@lojistik.com.tr\nAdres: Kızılay Mah. Gazi Mustafa Kemal Bulv. No: 31 Çankaya / Ankara\n2. ÖDEME VE HESAP BİLGİLERİ\nIBAN: TR70 0001 2009 1940 0005 0012 34\n3. GİZLİLİK VE KVKK NOTU\nBu sentetik belge 6698 sayılı KVKK kıyaslaması için yerel ortamda\nüretilmiştir. Tüm işlemler cihaz belleğinde çevrimdışı yürütülür.",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Emre Koç",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "89123456772",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "11.01.1994",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 536 410 55 20",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "emre.koc@lojistik.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Kızılay Mah. Gazi Mustafa Kemal Bulv. No: 31 Çankaya / Ankara",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR70 0001 2009 1940 0005 0012 34",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 386834
+    },
+    {
+      "id": "B01",
+      "fileName": "B01_id_card_tilted.png",
+      "docClass": "B_id_card",
+      "mimeType": "image/png",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "id_card",
+      "ocrLang": "tur",
+      "groundTruthText": "TÜRKİYE CUMHURİYETİ SENTETİK KİMLİK KARTI\nFOTO\nT.C. Kimlik No: 34567891238\nAdı Soyadı: Zeynep Öztürk\nDoğum Tarihi: 15.04.1996\nTelefon: +90 542 321 98 76\nE-posta: zeynep.ozturk@test.com.tr",
+      "groundTruthPii": [
+        {
+          "category": "TCKN",
+          "value": "34567891238",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Zeynep Öztürk",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "15.04.1996",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 542 321 98 76",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "zeynep.ozturk@test.com.tr",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 159177
+    },
+    {
+      "id": "B02",
+      "fileName": "B02_id_card_tilted.png",
+      "docClass": "B_id_card",
+      "mimeType": "image/png",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "id_card",
+      "ocrLang": "tur",
+      "groundTruthText": "TÜRKİYE CUMHURİYETİ SENTETİK KİMLİK KARTI\nFOTO\nT.C. Kimlik No: 45678912316\nAdı Soyadı: Ahmet Çelik\nDoğum Tarihi: 03.09.1984\nTelefon: 0555 612 34 89\nE-posta: ahmet.celik@sirket.net.tr",
+      "groundTruthPii": [
+        {
+          "category": "TCKN",
+          "value": "45678912316",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Ahmet Çelik",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "03.09.1984",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "0555 612 34 89",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ahmet.celik@sirket.net.tr",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 175617
+    },
+    {
+      "id": "B03",
+      "fileName": "B03_id_card_tilted.png",
+      "docClass": "B_id_card",
+      "mimeType": "image/png",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "id_card",
+      "ocrLang": "tur",
+      "groundTruthText": "TÜRKİYE CUMHURİYETİ SENTETİK KİMLİK KARTI\nFOTO\nT.C. Kimlik No: 56789123416\nAdı Soyadı: Fatma Şahin\nDoğum Tarihi: 19.02.1990\nTelefon: +90 505 741 23 56\nE-posta: fatma.sahin@saglik.org.tr",
+      "groundTruthPii": [
+        {
+          "category": "TCKN",
+          "value": "56789123416",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Fatma Şahin",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "19.02.1990",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 505 741 23 56",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "fatma.sahin@saglik.org.tr",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 158618
+    },
+    {
+      "id": "B04",
+      "fileName": "B04_id_card_tilted.png",
+      "docClass": "B_id_card",
+      "mimeType": "image/png",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "id_card",
+      "ocrLang": "tur",
+      "groundTruthText": "TÜRKİYE CUMHURİYETİ SENTETİK KİMLİK KARTI\nFOTO\nT.C. Kimlik No: 67891234594\nAdı Soyadı: Mustafa Yıldız\nDoğum Tarihi: 28.07.1981\nTelefon: 0530 222 88 11\nE-posta: mustafa.yildiz@finans.com.tr",
+      "groundTruthPii": [
+        {
+          "category": "TCKN",
+          "value": "67891234594",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Mustafa Yıldız",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "28.07.1981",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "0530 222 88 11",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "mustafa.yildiz@finans.com.tr",
+          "pageNumber": 1
+        }
+      ],
+      "sizeBytes": 178049
+    },
+    {
+      "id": "E01",
+      "fileName": "E01_clean_control_technical.webp",
+      "docClass": "E_clean_control",
+      "mimeType": "image/webp",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "WEBASSEMBLY MİMARİSİ TEKNİK ÖZETİ\nBu doküman kişisel veri içermeyen teknik kontrol belgesidir.\nWebAssembly modülleri tarayıcı belleğinde izole olarak çalışır.\nService Worker CacheFirst stratejisi çevrimdışı erişim sağlar.\nSürüm: 4.12.0   Mimari: SIMD-128   Tarih: 14.12.2026\nReferans Kodu: REF-2026-88412   Protokol: COOP/COEP",
+      "groundTruthPii": [],
+      "sizeBytes": 55752
+    },
+    {
+      "id": "E02",
+      "fileName": "E02_clean_control_catalog.webp",
+      "docClass": "E_clean_control",
+      "mimeType": "image/webp",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "aspectMode": "auto",
+      "ocrLang": "tur",
+      "groundTruthText": "SİSTEM DONANIM VE AĞ RAPORU\nİstemci taraflı belge işleme boru hattı ağ aktarımı gerektirmez.\nÇekirdek Sayısı: 8   Bellek Kotası: 2048 MB   Durum: Aktif\nStandartlar: ISO/IEC 32000-2, WebAssembly 2.0, PWA Manifest\nPaket Boyutu: 27,8 MB   Önbellek İsabet Oranı: %100\nBelge No: DOC-991042   Revizyon: 3   Bölüm: Performans",
+      "groundTruthPii": [],
+      "sizeBytes": 56460
+    },
+    {
+      "id": "C01",
+      "fileName": "C01_digital_multipage_incremental.pdf",
+      "docClass": "C_digital_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 1,
+      "ocrLang": "tur",
+      "groundTruthText": "KVKK MUSTERI SOZLESMESI (C01) - SAYFA 1\nBelge Tarihi: 10.12.2026   Ref: WSM-PDF-C01\nAdi Soyadi: Ayse Demir\nT.C. Kimlik No: 10000000146\nVergi No (VKN): 1234567890\nDogum Tarihi: 14.05.1992\nTelefon: +90 532 456 78 90\nE-posta: ayse.demir@ornek.com.tr\nIBAN: TR33 0006 1005 1978 6457 8413 26\nKredi Karti: 4242 4242 4242 4242\nAdres: Ataturk Mah. Cumhuriyet Cad. No: 42 Cankaya / Ankara\nIKINCI TARAF VE EK BILGILER (C01) - SAYFA 2\nYetkili Adi Soyadi: Ahmet Celik\nT.C. Kimlik No: 45678912316\nTelefon: 0555 612 34 89\nE-posta: ahmet.celik@sirket.net.tr\nIBAN: TR45 0001 5001 5800 7294 1832 10\nAdres: Nilufer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilufer / Bursa",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Ayse Demir",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "10000000146",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "1234567890",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "14.05.1992",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 532 456 78 90",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ayse.demir@ornek.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR33 0006 1005 1978 6457 8413 26",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "4242 4242 4242 4242",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Ataturk Mah. Cumhuriyet Cad. No: 42 Cankaya / Ankara",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Ahmet Celik",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "45678912316",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "0555 612 34 89",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "ahmet.celik@sirket.net.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR45 0001 5001 5800 7294 1832 10",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Nilufer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilufer / Bursa",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 3514
+    },
+    {
+      "id": "C02",
+      "fileName": "C02_digital_multipage_incremental.pdf",
+      "docClass": "C_digital_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 2,
+      "ocrLang": "tur",
+      "groundTruthText": "KVKK MUSTERI SOZLESMESI (C02) - SAYFA 1\nBelge Tarihi: 11.12.2026   Ref: WSM-PDF-C02\nAdi Soyadi: Mehmet Kaya\nT.C. Kimlik No: 21436587972\nVergi No (VKN): 2345678917\nDogum Tarihi: 22.11.1987\nTelefon: +90 533 987 65 43\nE-posta: mehmet.kaya@kurum.org.tr\nIBAN: TR30 0006 2000 4412 3456 7890 12\nKredi Karti: 5123 4567 8901 2346\nAdres: Inonu Mah. Bagdat Cad. No: 18 Kadikoy / Istanbul\nIKINCI TARAF VE EK BILGILER (C02) - SAYFA 2\nYetkili Adi Soyadi: Fatma Sahin\nT.C. Kimlik No: 56789123416\nTelefon: +90 505 741 23 56\nE-posta: fatma.sahin@saglik.org.tr\nIBAN: TR31 0004 6007 2188 8000 1122 33\nAdres: Fener Mah. Lara Cad. No: 114 Muratpasa / Antalya",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Mehmet Kaya",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "21436587972",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "2345678917",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "22.11.1987",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 533 987 65 43",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "mehmet.kaya@kurum.org.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR30 0006 2000 4412 3456 7890 12",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "5123 4567 8901 2346",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Inonu Mah. Bagdat Cad. No: 18 Kadikoy / Istanbul",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Fatma Sahin",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "56789123416",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 505 741 23 56",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "fatma.sahin@saglik.org.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR31 0004 6007 2188 8000 1122 33",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Fener Mah. Lara Cad. No: 114 Muratpasa / Antalya",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 3651
+    },
+    {
+      "id": "C03",
+      "fileName": "C03_digital_multipage_incremental.pdf",
+      "docClass": "C_digital_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 1,
+      "ocrLang": "tur",
+      "groundTruthText": "KVKK MUSTERI SOZLESMESI (C03) - SAYFA 1\nBelge Tarihi: 12.12.2026   Ref: WSM-PDF-C03\nAdi Soyadi: Zeynep Ozturk\nT.C. Kimlik No: 34567891238\nVergi No (VKN): 3456789127\nDogum Tarihi: 15.04.1996\nTelefon: +90 542 321 98 76\nE-posta: zeynep.ozturk@test.com.tr\nIBAN: TR16 0001 0002 3456 7890 1234 56\nKredi Karti: 4539 1488 0343 6467\nAdres: Kultur Mah. Plevne Bulv. No: 9 Konak / Izmir\nIKINCI TARAF VE EK BILGILER (C03) - SAYFA 2\nYetkili Adi Soyadi: Mustafa Yildiz\nT.C. Kimlik No: 67891234594\nTelefon: 0530 222 88 11\nE-posta: mustafa.yildiz@finans.com.tr\nIBAN: TR29 0006 4000 0011 1222 3334 44\nAdres: Bahcelievler Mah. 7. Cad. No: 55 Cankaya / Ankara",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Zeynep Ozturk",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "34567891238",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "3456789127",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "15.04.1996",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 542 321 98 76",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "zeynep.ozturk@test.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR16 0001 0002 3456 7890 1234 56",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "4539 1488 0343 6467",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Kultur Mah. Plevne Bulv. No: 9 Konak / Izmir",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Mustafa Yildiz",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "67891234594",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "0530 222 88 11",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "mustafa.yildiz@finans.com.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR29 0006 4000 0011 1222 3334 44",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Bahcelievler Mah. 7. Cad. No: 55 Cankaya / Ankara",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 3524
+    },
+    {
+      "id": "C04",
+      "fileName": "C04_digital_multipage_incremental.pdf",
+      "docClass": "C_digital_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 2,
+      "ocrLang": "tur",
+      "groundTruthText": "KVKK MUSTERI SOZLESMESI (C04) - SAYFA 1\nBelge Tarihi: 13.12.2026   Ref: WSM-PDF-C04\nAdi Soyadi: Ahmet Celik\nT.C. Kimlik No: 45678912316\nVergi No (VKN): 4567891233\nDogum Tarihi: 03.09.1984\nTelefon: 0555 612 34 89\nE-posta: ahmet.celik@sirket.net.tr\nIBAN: TR45 0001 5001 5800 7294 1832 10\nKredi Karti: 5210 9876 5432 1093\nAdres: Nilufer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilufer / Bursa\nIKINCI TARAF VE EK BILGILER (C04) - SAYFA 2\nYetkili Adi Soyadi: Elif Arslan\nT.C. Kimlik No: 78912345694\nTelefon: +90 544 890 12 34\nE-posta: elif.arslan@universite.edu.tr\nIBAN: TR67 0003 2000 0000 4567 8901 23\nAdres: Moda Mah. Bahariye Cad. No: 23 Kadikoy / Istanbul",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Ahmet Celik",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "45678912316",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "4567891233",
+          "pageNumber": 1
+        },
+        {
+          "category": "BIRTH_DATE",
+          "value": "03.09.1984",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "0555 612 34 89",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ahmet.celik@sirket.net.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR45 0001 5001 5800 7294 1832 10",
+          "pageNumber": 1
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "5210 9876 5432 1093",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Nilufer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilufer / Bursa",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Elif Arslan",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "78912345694",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 544 890 12 34",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "elif.arslan@universite.edu.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR67 0003 2000 0000 4567 8901 23",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Moda Mah. Bahariye Cad. No: 23 Kadikoy / Istanbul",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 3655
+    },
+    {
+      "id": "D01",
+      "fileName": "D01_scanned_image_only_objstm.pdf",
+      "docClass": "D_scanned_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "ocrLang": "tur",
+      "groundTruthText": "TARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 1 (D01)\nTarih: 02.12.2026   Dosya No: TAR-2026-01\n1. BİRİNCİ TARAF BİLGİLERİ\nAdı Soyadı: Ayşe Demir\nT.C. Kimlik No: 10000000146\nVergi Kimlik No (VKN): 1234567890\nTelefon: +90 532 456 78 90\nE-posta: ayse.demir@ornek.com.tr\nIBAN: TR33 0006 1005 1978 6457 8413 26\nAdres: Atatürk Mah. Cumhuriyet Cad. No: 42 Çankaya / Ankara\nTARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 2 (D01)\n2. İKİNCİ TARAF VE ÖDEME BİLGİLERİ\nYetkili Adı Soyadı: Fatma Şahin\nT.C. Kimlik No: 56789123416\nTelefon: +90 505 741 23 56\nE-posta: fatma.sahin@saglik.org.tr\nIBAN: TR31 0004 6007 2188 8000 1122 33\nKredi Kartı: 9792 1234 5678 9018\nAdres: Fener Mah. Lara Cad. No: 114 Muratpaşa / Antalya",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Ayşe Demir",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "10000000146",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "1234567890",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 532 456 78 90",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ayse.demir@ornek.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR33 0006 1005 1978 6457 8413 26",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Atatürk Mah. Cumhuriyet Cad. No: 42 Çankaya / Ankara",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Fatma Şahin",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "56789123416",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 505 741 23 56",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "fatma.sahin@saglik.org.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR31 0004 6007 2188 8000 1122 33",
+          "pageNumber": 2
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "9792 1234 5678 9018",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Fener Mah. Lara Cad. No: 114 Muratpaşa / Antalya",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 291057
+    },
+    {
+      "id": "D02",
+      "fileName": "D02_scanned_image_only_objstm.pdf",
+      "docClass": "D_scanned_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "ocrLang": "tur",
+      "groundTruthText": "TARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 1 (D02)\nTarih: 03.12.2026   Dosya No: TAR-2026-02\n1. BİRİNCİ TARAF BİLGİLERİ\nAdı Soyadı: Mehmet Kaya\nT.C. Kimlik No: 21436587972\nVergi Kimlik No (VKN): 2345678917\nTelefon: +90 533 987 65 43\nE-posta: mehmet.kaya@kurum.org.tr\nIBAN: TR30 0006 2000 4412 3456 7890 12\nAdres: İnönü Mah. Bağdat Cad. No: 18 Kadıköy / İstanbul\nTARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 2 (D02)\n2. İKİNCİ TARAF VE ÖDEME BİLGİLERİ\nYetkili Adı Soyadı: Mustafa Yıldız\nT.C. Kimlik No: 67891234594\nTelefon: 0530 222 88 11\nE-posta: mustafa.yildiz@finans.com.tr\nIBAN: TR29 0006 4000 0011 1222 3334 44\nKredi Kartı: 4111 1111 1111 1111\nAdres: Bahçelievler Mah. 7. Cad. No: 55 Çankaya / Ankara",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Mehmet Kaya",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "21436587972",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "2345678917",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 533 987 65 43",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "mehmet.kaya@kurum.org.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR30 0006 2000 4412 3456 7890 12",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "İnönü Mah. Bağdat Cad. No: 18 Kadıköy / İstanbul",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Mustafa Yıldız",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "67891234594",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "0530 222 88 11",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "mustafa.yildiz@finans.com.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR29 0006 4000 0011 1222 3334 44",
+          "pageNumber": 2
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "4111 1111 1111 1111",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Bahçelievler Mah. 7. Cad. No: 55 Çankaya / Ankara",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 290620
+    },
+    {
+      "id": "D03",
+      "fileName": "D03_scanned_image_only_objstm.pdf",
+      "docClass": "D_scanned_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "ocrLang": "tur",
+      "groundTruthText": "TARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 1 (D03)\nTarih: 04.12.2026   Dosya No: TAR-2026-03\n1. BİRİNCİ TARAF BİLGİLERİ\nAdı Soyadı: Zeynep Öztürk\nT.C. Kimlik No: 34567891238\nVergi Kimlik No (VKN): 3456789127\nTelefon: +90 542 321 98 76\nE-posta: zeynep.ozturk@test.com.tr\nIBAN: TR16 0001 0002 3456 7890 1234 56\nAdres: Kültür Mah. Plevne Bulv. No: 9 Konak / İzmir\nTARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 2 (D03)\n2. İKİNCİ TARAF VE ÖDEME BİLGİLERİ\nYetkili Adı Soyadı: Elif Arslan\nT.C. Kimlik No: 78912345694\nTelefon: +90 544 890 12 34\nE-posta: elif.arslan@universite.edu.tr\nIBAN: TR67 0003 2000 0000 4567 8901 23\nKredi Kartı: 5425 2334 3010 9903\nAdres: Moda Mah. Bahariye Cad. No: 23 Kadıköy / İstanbul",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Zeynep Öztürk",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "34567891238",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "3456789127",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 542 321 98 76",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "zeynep.ozturk@test.com.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR16 0001 0002 3456 7890 1234 56",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Kültür Mah. Plevne Bulv. No: 9 Konak / İzmir",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Elif Arslan",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "78912345694",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 544 890 12 34",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "elif.arslan@universite.edu.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR67 0003 2000 0000 4567 8901 23",
+          "pageNumber": 2
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "5425 2334 3010 9903",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Moda Mah. Bahariye Cad. No: 23 Kadıköy / İstanbul",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 291187
+    },
+    {
+      "id": "D04",
+      "fileName": "D04_scanned_image_only_objstm.pdf",
+      "docClass": "D_scanned_pdf",
+      "mimeType": "application/pdf",
+      "pageCount": 2,
+      "expectedInputRisk": "R3",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "ocrLang": "tur",
+      "groundTruthText": "TARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 1 (D04)\nTarih: 05.12.2026   Dosya No: TAR-2026-04\n1. BİRİNCİ TARAF BİLGİLERİ\nAdı Soyadı: Ahmet Çelik\nT.C. Kimlik No: 45678912316\nVergi Kimlik No (VKN): 4567891233\nTelefon: 0555 612 34 89\nE-posta: ahmet.celik@sirket.net.tr\nIBAN: TR45 0001 5001 5800 7294 1832 10\nAdres: Nilüfer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilüfer / Bursa\nTARANMIŞ KVKK SÖZLEŞMESİ — SAYFA 2 (D04)\n2. İKİNCİ TARAF VE ÖDEME BİLGİLERİ\nYetkili Adı Soyadı: Emre Koç\nT.C. Kimlik No: 89123456772\nTelefon: +90 536 410 55 20\nE-posta: emre.koc@lojistik.com.tr\nIBAN: TR70 0001 2009 1940 0005 0012 34\nKredi Kartı: 4012 8888 8888 1881\nAdres: Kızılay Mah. Gazi Mustafa Kemal Bulv. No: 31 Çankaya / Ankara",
+      "groundTruthPii": [
+        {
+          "category": "PERSON",
+          "value": "Ahmet Çelik",
+          "pageNumber": 1
+        },
+        {
+          "category": "TCKN",
+          "value": "45678912316",
+          "pageNumber": 1
+        },
+        {
+          "category": "VKN",
+          "value": "4567891233",
+          "pageNumber": 1
+        },
+        {
+          "category": "PHONE",
+          "value": "0555 612 34 89",
+          "pageNumber": 1
+        },
+        {
+          "category": "EMAIL",
+          "value": "ahmet.celik@sirket.net.tr",
+          "pageNumber": 1
+        },
+        {
+          "category": "IBAN",
+          "value": "TR45 0001 5001 5800 7294 1832 10",
+          "pageNumber": 1
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Nilüfer Mah. Fatih Sultan Mehmet Bulv. No: 75 Nilüfer / Bursa",
+          "pageNumber": 1
+        },
+        {
+          "category": "PERSON",
+          "value": "Emre Koç",
+          "pageNumber": 2
+        },
+        {
+          "category": "TCKN",
+          "value": "89123456772",
+          "pageNumber": 2
+        },
+        {
+          "category": "PHONE",
+          "value": "+90 536 410 55 20",
+          "pageNumber": 2
+        },
+        {
+          "category": "EMAIL",
+          "value": "emre.koc@lojistik.com.tr",
+          "pageNumber": 2
+        },
+        {
+          "category": "IBAN",
+          "value": "TR70 0001 2009 1940 0005 0012 34",
+          "pageNumber": 2
+        },
+        {
+          "category": "CREDIT_CARD",
+          "value": "4012 8888 8888 1881",
+          "pageNumber": 2
+        },
+        {
+          "category": "ADDRESS",
+          "value": "Kızılay Mah. Gazi Mustafa Kemal Bulv. No: 31 Çankaya / Ankara",
+          "pageNumber": 2
+        }
+      ],
+      "sizeBytes": 294479
+    },
+    {
+      "id": "E03",
+      "fileName": "E03_clean_control_architecture.pdf",
+      "docClass": "E_clean_control",
+      "mimeType": "application/pdf",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "ocrLang": "tur",
+      "groundTruthText": "WASMDOC MIMARI TEKNIK OZET\nBu PDF belgesi kisisel veri icermeyen negatif kontrol testidir.\nWebAssembly SIMD ve Service Worker CacheFirst birlikte calisir.\nSurum: 2.4.1   Paket Boyutu: 27.8 MB   Tarih: 14.12.2026\nKaynak URL: https://example.org/wasmdoc/architecture\nIslem Kodu: ARC-2026-55019   Durum: Dogrulandi",
+      "groundTruthPii": [],
+      "sizeBytes": 1570
+    },
+    {
+      "id": "E04",
+      "fileName": "E04_clean_control_benchmark.pdf",
+      "docClass": "E_clean_control",
+      "mimeType": "application/pdf",
+      "pageCount": 1,
+      "expectedInputRisk": "R0",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "ocrLang": "tur",
+      "groundTruthText": "PERFORMANS OLCUM METODOLOJISI\nGecikme, JS Heap bellek ve CPU metrikleri CDP ile toplanir.\nSifir veri cikisi prensibi geregi harici sunucu kullanilmaz.\nDonanim: Apple M2   Cekirdek: 8   RAM: 8192 MB\nOrneklem: 25 sentetik belge   Hata Orani Hedefi: < %5\nDokuman No: MET-882011   Bolum: Deneysel Degerlendirme",
+      "groundTruthPii": [],
+      "sizeBytes": 1557
+    },
+    {
+      "id": "F01",
+      "fileName": "F01_sample_media_metadata.mp4",
+      "docClass": "F_media_mp4",
+      "mimeType": "video/mp4",
+      "pageCount": 0,
+      "expectedInputRisk": "R2",
+      "expectedHasGps": false,
+      "expectedIncrementalEof": 0,
+      "groundTruthText": "",
+      "groundTruthPii": [],
+      "sizeBytes": 444788
+    }
+  ]
+}

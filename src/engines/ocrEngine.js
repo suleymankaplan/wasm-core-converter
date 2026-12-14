@@ -261,12 +261,117 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0) {
   };
 }
 
+export function computeOcrProcessingDimensions(width, height, maxEdge = DEFAULT_MAX_SCAN_EDGE) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return {
+      width: 0,
+      height: 0,
+      origWidth: 0,
+      origHeight: 0,
+      scaleX: 1,
+      scaleY: 1,
+      wasResized: false,
+      wasUpscaled: false,
+    };
+  }
+
+  const safe = computeSafeDimensions(width, height, maxEdge);
+  if (safe.wasDownscaled) {
+    return {
+      width: safe.width,
+      height: safe.height,
+      origWidth: safe.width,
+      origHeight: safe.height,
+      scaleX: 1,
+      scaleY: 1,
+      wasResized: true,
+      wasUpscaled: false,
+    };
+  }
+
+  // Düşük çözünürlüklü taramalar ve dar fişlerde (Tesseract LSTM ideal 300 DPI x-height için)
+  // 2×'e kadar yüksek kaliteli bicubic büyütme uygula; maxEdge bellek tavanını aşma.
+  const longEdge = Math.max(width, height);
+  const shortEdge = Math.min(width, height);
+  if (longEdge < 1600 || shortEdge < 950) {
+    const desiredByLong = longEdge < 1600 ? 1600 / longEdge : 1;
+    const desiredByShort = shortEdge < 950 ? 1100 / shortEdge : 1;
+    const rawScale = Math.max(desiredByLong, desiredByShort);
+    const maxScaleByCeiling = maxEdge / longEdge;
+    const scale = Math.max(1, Math.min(2, rawScale, maxScaleByCeiling));
+
+    if (scale > 1.05) {
+      const targetW = Math.max(1, Math.round(width * scale));
+      const targetH = Math.max(1, Math.round(height * scale));
+      return {
+        width: targetW,
+        height: targetH,
+        origWidth: width,
+        origHeight: height,
+        scaleX: targetW / width,
+        scaleY: targetH / height,
+        wasResized: true,
+        wasUpscaled: true,
+      };
+    }
+  }
+
+  return {
+    width,
+    height,
+    origWidth: width,
+    origHeight: height,
+    scaleX: 1,
+    scaleY: 1,
+    wasResized: false,
+    wasUpscaled: false,
+  };
+}
+
+export function rescaleNormalizedOcrResult(parsed, scaleX, scaleY, origWidth, origHeight) {
+  if (!parsed || (Math.abs(scaleX - 1) < 1e-4 && Math.abs(scaleY - 1) < 1e-4)) {
+    return parsed;
+  }
+
+  const scaleBox = (bbox) =>
+    normalizeBbox(
+      {
+        x0: (bbox?.x0 || 0) / scaleX,
+        y0: (bbox?.y0 || 0) / scaleY,
+        x1: (bbox?.x1 || 0) / scaleX,
+        y1: (bbox?.y1 || 0) / scaleY,
+      },
+      origWidth,
+      origHeight
+    );
+
+  const mapWord = (w) => ({
+    ...w,
+    bbox: scaleBox(w.bbox),
+  });
+
+  const words = Array.isArray(parsed.words) ? parsed.words.map(mapWord) : [];
+  const lines = Array.isArray(parsed.lines)
+    ? parsed.lines.map((line) => ({
+        ...line,
+        bbox: scaleBox(line.bbox),
+        words: Array.isArray(line.words) ? line.words.map(mapWord) : [],
+      }))
+    : [];
+
+  return {
+    ...parsed,
+    words,
+    lines,
+  };
+}
+
 async function normalizeImageInputForOcr(imageInput, maxEdge = DEFAULT_MAX_SCAN_EDGE, signal) {
   assertNotAborted(signal);
 
-  // Doğrudan RGBA tamponu verildiyse geçici canvas üzerinden PNG/JPEG Blob üret
+  // Doğrudan RGBA tamponu verildiyse geçici canvas üzerinden PNG Blob üret (gerekirse upscale/downscale)
   if (imageInput && imageInput.rgba && imageInput.width > 0 && imageInput.height > 0) {
-    const safe = computeSafeDimensions(imageInput.width, imageInput.height, maxEdge);
+    const dims = computeOcrProcessingDimensions(imageInput.width, imageInput.height, maxEdge);
     const srcCanvas = document.createElement('canvas');
     const outCanvas = document.createElement('canvas');
     try {
@@ -281,12 +386,14 @@ async function normalizeImageInputForOcr(imageInput, maxEdge = DEFAULT_MAX_SCAN_
       );
 
       let targetCanvas = srcCanvas;
-      if (safe.wasDownscaled) {
-        outCanvas.width = safe.width;
-        outCanvas.height = safe.height;
+      if (dims.wasResized) {
+        outCanvas.width = dims.width;
+        outCanvas.height = dims.height;
         const outCtx = outCanvas.getContext('2d');
         if (!outCtx) throw new Error('2D Canvas bağlamı oluşturulamadı.');
-        outCtx.drawImage(srcCanvas, 0, 0, safe.width, safe.height);
+        outCtx.imageSmoothingEnabled = true;
+        outCtx.imageSmoothingQuality = 'high';
+        outCtx.drawImage(srcCanvas, 0, 0, dims.width, dims.height);
         targetCanvas = outCanvas;
       }
 
@@ -296,7 +403,15 @@ async function normalizeImageInputForOcr(imageInput, maxEdge = DEFAULT_MAX_SCAN_
           'image/png'
         );
       });
-      return { blob, width: safe.width, height: safe.height };
+      return {
+        blob,
+        width: dims.origWidth,
+        height: dims.origHeight,
+        ocrWidth: dims.width,
+        ocrHeight: dims.height,
+        scaleX: dims.scaleX,
+        scaleY: dims.scaleY,
+      };
     } finally {
       srcCanvas.width = 0;
       srcCanvas.height = 0;
@@ -305,7 +420,7 @@ async function normalizeImageInputForOcr(imageInput, maxEdge = DEFAULT_MAX_SCAN_
     }
   }
 
-  // Blob / File verildiyse boyutunu oku; 32-bit Wasm belleğini korumak için gerekirse küçült
+  // Blob / File verildiyse boyutunu oku; büyükse 32-bit Wasm belleğini koru, küçükse LSTM için büyüt
   if (typeof Blob !== 'undefined' && imageInput instanceof Blob) {
     let bitmap = null;
     const canvas = document.createElement('canvas');
@@ -313,26 +428,44 @@ async function normalizeImageInputForOcr(imageInput, maxEdge = DEFAULT_MAX_SCAN_
       if (typeof createImageBitmap === 'function') {
         bitmap = await createImageBitmap(imageInput);
         assertNotAborted(signal);
-        const safe = computeSafeDimensions(bitmap.width, bitmap.height, maxEdge);
-        if (!safe.wasDownscaled) {
-          return { blob: imageInput, width: bitmap.width, height: bitmap.height };
+        const dims = computeOcrProcessingDimensions(bitmap.width, bitmap.height, maxEdge);
+        if (!dims.wasResized) {
+          return {
+            blob: imageInput,
+            width: dims.origWidth,
+            height: dims.origHeight,
+            ocrWidth: dims.width,
+            ocrHeight: dims.height,
+            scaleX: 1,
+            scaleY: 1,
+          };
         }
-        canvas.width = safe.width;
-        canvas.height = safe.height;
+        canvas.width = dims.width;
+        canvas.height = dims.height;
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('2D Canvas bağlamı oluşturulamadı.');
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, safe.width, safe.height);
-        ctx.drawImage(bitmap, 0, 0, safe.width, safe.height);
+        ctx.fillRect(0, 0, dims.width, dims.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bitmap, 0, 0, dims.width, dims.height);
         const scaledBlob = await new Promise((resolve, reject) => {
           canvas.toBlob(
             (res) => (res ? resolve(res) : reject(new Error('OCR görseli ölçeklenemedi.'))),
             'image/png'
           );
         });
-        return { blob: scaledBlob, width: safe.width, height: safe.height };
+        return {
+          blob: scaledBlob,
+          width: dims.origWidth,
+          height: dims.origHeight,
+          ocrWidth: dims.width,
+          ocrHeight: dims.height,
+          scaleX: dims.scaleX,
+          scaleY: dims.scaleY,
+        };
       }
-      return { blob: imageInput, width: 0, height: 0 };
+      return { blob: imageInput, width: 0, height: 0, ocrWidth: 0, ocrHeight: 0, scaleX: 1, scaleY: 1 };
     } finally {
       if (bitmap) {
         try {
@@ -410,7 +543,18 @@ export async function recognizeImageOcr(
     const result = await worker.recognize(prepared.blob, {}, { text: true, blocks: true });
     assertNotAborted(signal);
 
-    const parsed = normalizeTesseractBlocks(result?.data, prepared.width, prepared.height);
+    const rawParsed = normalizeTesseractBlocks(
+      result?.data,
+      prepared.ocrWidth || prepared.width,
+      prepared.ocrHeight || prepared.height
+    );
+    const parsed = rescaleNormalizedOcrResult(
+      rawParsed,
+      prepared.scaleX || 1,
+      prepared.scaleY || 1,
+      prepared.width,
+      prepared.height
+    );
     const page = {
       pageNumber: 1,
       width: prepared.width,

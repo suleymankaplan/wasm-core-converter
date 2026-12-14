@@ -3,9 +3,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { createWorker, OEM } from 'tesseract.js';
 import {
+  computeOcrProcessingDimensions,
   getTesseractLocalPaths,
   normalizeOcrLanguage,
   normalizeTesseractBlocks,
+  rescaleNormalizedOcrResult,
 } from '../ocrEngine';
 
 // 5x7 yüksek kontrastlı piksel font (sentetik çevrimdışı OCR testi için)
@@ -150,6 +152,42 @@ describe('ocrEngine (Zero-CDN Local Tesseract.wasm SIMD)', () => {
     expect(parsed.words[1].bbox.x1).toBe(400); // width sınırına kırpıldı
     expect(parsed.lines).toHaveLength(1);
     expect(parsed.lines[0].words).toHaveLength(2);
+  });
+
+  it('upscales low-resolution scans up to 2x within maxEdge ceiling and rescales bboxes back cleanly', () => {
+    const narrow = computeOcrProcessingDimensions(460, 900, 2400);
+    expect(narrow.wasUpscaled).toBe(true);
+    expect(narrow.width).toBe(920);
+    expect(narrow.height).toBe(1800);
+    expect(narrow.scaleX).toBe(2);
+    expect(narrow.scaleY).toBe(2);
+
+    const hiRes = computeOcrProcessingDimensions(1800, 2200, 2400);
+    expect(hiRes.wasUpscaled).toBe(false);
+    expect(hiRes.wasResized).toBe(false);
+    expect(hiRes.scaleX).toBe(1);
+
+    const rescaled = rescaleNormalizedOcrResult(
+      {
+        text: 'HELLO',
+        confidence: 90,
+        words: [{ text: 'HELLO', confidence: 90, bbox: { x0: 100, y0: 200, x1: 300, y1: 240 } }],
+        lines: [
+          {
+            text: 'HELLO',
+            confidence: 90,
+            bbox: { x0: 100, y0: 200, x1: 300, y1: 240 },
+            words: [{ text: 'HELLO', confidence: 90, bbox: { x0: 100, y0: 200, x1: 300, y1: 240 } }],
+          },
+        ],
+      },
+      2,
+      2,
+      460,
+      900
+    );
+    expect(rescaled.words[0].bbox).toEqual({ x0: 50, y0: 100, x1: 150, y1: 120 });
+    expect(rescaled.lines[0].bbox).toEqual({ x0: 50, y0: 100, x1: 150, y1: 120 });
   });
 
   it('runs real offline Tesseract.wasm recognition using local tur.traineddata.gz and returns word bboxes', async () => {

@@ -308,10 +308,12 @@ function OcrPanel({
             >
               {hasScannedImage && (
                 <option value="scanned">
-                  Taranmış &amp; İyileştirilmiş Belge (Önerilen — Düşük CER/WER)
+                  Taranmış &amp; İyileştirilmiş Belge (Gölgeli / Eğik Fotoğraflar İçin)
                 </option>
               )}
-              <option value="original">Orijinal Fotoğraf (İyileştirme Öncesi)</option>
+              <option value="original">
+                Orijinal Görüntü (Düz Taranmış Belge / Ekran Görüntüsü İçin)
+              </option>
             </select>
           </div>
         )}

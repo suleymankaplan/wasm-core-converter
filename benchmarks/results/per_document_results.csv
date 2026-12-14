@@ -1,0 +1,25 @@
+id,fileName,docClass,sizeBytes,pageCount,executedOffline,wallDurationMs,telemetryTotalMs,peakHeapMb,mainThreadCpuPct,inputRisk,inputFindings,outputClean,outputEofCount,cornerMethod,cornerConfPct,cornerMs,ocrSource,ocrWords,ocrConfPct,cerPct,werPct,gtPii,predPii,entityTp,entityFp,entityFn,entityPrecisionPct,entityRecallPct,entityF1Pct,strictF1Pct,redactedBoxes
+A01,A01_kvkk_skewed_exif.jpg,A_skewed_doc,295564,1,true,2633.88,1378.95,40.78,10.7,R3,5,true,1,Canny + Douglas-Peucker (Birincil),98,66,Tesseract.wasm (SIMD OCR),89,94,0.52,2.25,8,8,8,0,0,100,100,100,87.5,8
+A02,A02_kvkk_skewed_exif.jpg,A_skewed_doc,333782,1,true,2410.64,1175.08,45.65,7.9,R3,5,true,1,Canny + Douglas-Peucker (Birincil),97,40,Tesseract.wasm (SIMD OCR),85,93,0.53,2.35,8,8,8,0,0,100,100,100,87.5,8
+A03,A03_kvkk_skewed_exif.jpg,A_skewed_doc,327310,1,true,2412.44,1067.93,59.69,7.2,R3,5,true,1,Canny + Douglas-Peucker (Birincil),98,39,Tesseract.wasm (SIMD OCR),89,94,0.35,2.25,8,8,8,0,0,100,100,100,87.5,8
+A04,A04_kvkk_skewed_exif.jpg,A_skewed_doc,382625,1,true,2428.6,1172.41,52.1,8.1,R3,5,true,1,Canny + Douglas-Peucker (Birincil),98,40,Tesseract.wasm (SIMD OCR),80,94,0.19,1.25,7,7,7,0,0,100,100,100,85.71,7
+A05,A05_kvkk_skewed_exif.jpg,A_skewed_doc,288553,1,true,2378.07,1046.92,62.77,6.9,R3,5,true,1,Canny + Douglas-Peucker (Birincil),98,37,Tesseract.wasm (SIMD OCR),87,94,0.35,2.3,8,8,8,0,0,100,100,100,87.5,8
+A06,A06_kvkk_skewed_exif.jpg,A_skewed_doc,344632,1,true,2402.35,1151.42,50.44,7.4,R3,5,true,1,Canny + Douglas-Peucker (Birincil),97,40,Tesseract.wasm (SIMD OCR),84,94,0.18,1.19,8,8,8,0,0,100,100,100,87.5,8
+A07,A07_kvkk_skewed_exif.jpg,A_skewed_doc,319998,1,true,2429.7,1044.58,64.84,7.1,R3,5,true,1,Canny + Douglas-Peucker (Birincil),98,39,Tesseract.wasm (SIMD OCR),87,94,0.34,2.3,8,8,8,0,0,100,100,100,87.5,8
+A08,A08_kvkk_skewed_exif.jpg,A_skewed_doc,386834,1,true,2415.56,1201.53,69.3,8.2,R3,5,true,1,Canny + Douglas-Peucker (Birincil),98,39,Tesseract.wasm (SIMD OCR),82,93,0.37,2.44,7,7,7,0,0,100,100,100,85.71,7
+B01,B01_id_card_tilted.png,B_id_card,159177,1,true,1872.31,412.24,48.11,6.8,R0,0,true,1,Canny + Douglas-Peucker (Birincil),92,23,Tesseract.wasm (SIMD OCR),25,91,6.95,16,5,5,5,0,0,100,100,100,80,5
+B02,B02_id_card_tilted.png,B_id_card,175617,1,true,1871.77,407.87,40.1,7.1,R0,0,true,1,Canny + Douglas-Peucker (Birincil),90,25,Tesseract.wasm (SIMD OCR),24,92,6.04,12.5,5,5,5,0,0,100,100,100,80,5
+B03,B03_id_card_tilted.png,B_id_card,158618,1,true,1887.17,407.91,33.77,6.8,R0,0,true,1,Canny + Douglas-Peucker (Birincil),92,26,Tesseract.wasm (SIMD OCR),25,92,6.49,16,5,5,5,0,0,100,100,100,80,5
+B04,B04_id_card_tilted.png,B_id_card,178049,1,true,1869.3,414.25,33.2,7,R0,0,true,1,Canny + Douglas-Peucker (Birincil),90,25,Tesseract.wasm (SIMD OCR),24,92,5.85,12.5,5,5,5,0,0,100,100,100,80,5
+E01,E01_clean_control_technical.webp,E_clean_control,55752,1,true,898.06,597.95,43.99,7.9,R0,0,true,1,Canny + Douglas-Peucker (Birincil),99,33,Tesseract.wasm (SIMD OCR),37,93,0,0,0,0,0,0,0,100,100,100,100,0
+E02,E02_clean_control_catalog.webp,E_clean_control,56460,1,true,922.32,587,47.48,8.5,R0,0,true,1,Canny + Douglas-Peucker (Birincil),99,38,Tesseract.wasm (SIMD OCR),45,93,0.32,2.22,0,0,0,0,0,100,100,100,100,0
+C01,C01_digital_multipage_incremental.pdf,C_digital_pdf,3514,2,true,475.74,273.69,28.75,24.5,R3,10,true,1,,,,Dijital PDF Metin Katmanı,104,100,0,0,15,15,15,0,0,100,100,100,100,15
+C02,C02_digital_multipage_incremental.pdf,C_digital_pdf,3651,2,true,439.81,252.07,14.05,17.4,R3,10,true,1,,,,Dijital PDF Metin Katmanı,103,100,0,0,15,15,15,0,0,100,100,100,100,15
+C03,C03_digital_multipage_incremental.pdf,C_digital_pdf,3524,2,true,441.02,251.01,17.76,15.6,R3,10,true,1,,,,Dijital PDF Metin Katmanı,102,100,0,0,15,15,15,0,0,100,100,100,100,15
+C04,C04_digital_multipage_incremental.pdf,C_digital_pdf,3655,2,true,441.54,267.49,20.74,17.5,R3,10,true,1,,,,Dijital PDF Metin Katmanı,104,100,0,0,15,15,15,0,0,100,100,100,100,15
+D01,D01_scanned_image_only_objstm.pdf,D_scanned_pdf,291057,2,true,1647.26,1203.4,21.11,8.7,R3,6,true,1,,,,Tesseract.wasm (SIMD OCR),109,92.5,1.03,5.5,14,14,14,0,0,100,100,100,85.71,14
+D02,D02_scanned_image_only_objstm.pdf,D_scanned_pdf,290620,2,true,1627.42,1184.79,23.15,8.2,R3,6,true,1,,,,Tesseract.wasm (SIMD OCR),107,92.5,1.18,6.48,14,14,14,0,0,100,100,100,85.71,14
+D03,D03_scanned_image_only_objstm.pdf,D_scanned_pdf,291187,2,true,1629.82,1180.97,24.87,9.1,R3,6,true,1,,,,Tesseract.wasm (SIMD OCR),109,93,0.88,5.5,14,14,14,0,0,100,100,100,85.71,14
+D04,D04_scanned_image_only_objstm.pdf,D_scanned_pdf,294479,2,true,1645.9,1191.81,23.63,8.1,R3,6,true,1,,,,Tesseract.wasm (SIMD OCR),112,93,0.72,4.46,14,14,14,0,0,100,100,100,85.71,14
+E03,E03_clean_control_architecture.pdf,E_clean_control,1570,1,true,225.49,126.45,25.29,13.8,R2,2,,,,,,Dijital PDF Metin Katmanı,37,100,0,0,0,0,0,0,0,100,100,100,100,0
+E04,E04_clean_control_benchmark.pdf,E_clean_control,1557,1,true,224.84,126.44,26.83,13.5,R2,2,,,,,,Dijital PDF Metin Katmanı,44,100,0,0,0,0,0,0,0,100,100,100,100,0

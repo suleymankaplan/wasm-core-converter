@@ -1,0 +1,274 @@
+{
+  "timestamp": "2026-12-14T09:53:21.216Z",
+  "nativeImages": {
+    "count": 12,
+    "meanDurationMs": 81.51,
+    "maxRssMb": 311.67,
+    "items": [
+      {
+        "id": "A01",
+        "fileName": "A01_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 295564,
+        "outputBytes": 323918,
+        "durationMs": 105.05,
+        "rssMb": 84.44
+      },
+      {
+        "id": "A02",
+        "fileName": "A02_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 333782,
+        "outputBytes": 363527,
+        "durationMs": 97.27,
+        "rssMb": 160.42
+      },
+      {
+        "id": "A03",
+        "fileName": "A03_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 327310,
+        "outputBytes": 364059,
+        "durationMs": 88.78,
+        "rssMb": 161.06
+      },
+      {
+        "id": "A04",
+        "fileName": "A04_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 382625,
+        "outputBytes": 421238,
+        "durationMs": 121.84,
+        "rssMb": 256.62
+      },
+      {
+        "id": "A05",
+        "fileName": "A05_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 288553,
+        "outputBytes": 319549,
+        "durationMs": 79.45,
+        "rssMb": 256.69
+      },
+      {
+        "id": "A06",
+        "fileName": "A06_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 344632,
+        "outputBytes": 383217,
+        "durationMs": 95.71,
+        "rssMb": 256.94
+      },
+      {
+        "id": "A07",
+        "fileName": "A07_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 319998,
+        "outputBytes": 355638,
+        "durationMs": 87.81,
+        "rssMb": 256.97
+      },
+      {
+        "id": "A08",
+        "fileName": "A08_kvkk_skewed_exif.jpg",
+        "docClass": "A_skewed_doc",
+        "inputBytes": 386834,
+        "outputBytes": 425704,
+        "durationMs": 119.46,
+        "rssMb": 269.36
+      },
+      {
+        "id": "B01",
+        "fileName": "B01_id_card_tilted.png",
+        "docClass": "B_id_card",
+        "inputBytes": 159177,
+        "outputBytes": 165636,
+        "durationMs": 45.47,
+        "rssMb": 293.53
+      },
+      {
+        "id": "B02",
+        "fileName": "B02_id_card_tilted.png",
+        "docClass": "B_id_card",
+        "inputBytes": 175617,
+        "outputBytes": 167209,
+        "durationMs": 46.51,
+        "rssMb": 293.56
+      },
+      {
+        "id": "B03",
+        "fileName": "B03_id_card_tilted.png",
+        "docClass": "B_id_card",
+        "inputBytes": 158618,
+        "outputBytes": 168208,
+        "durationMs": 43.62,
+        "rssMb": 293.56
+      },
+      {
+        "id": "B04",
+        "fileName": "B04_id_card_tilted.png",
+        "docClass": "B_id_card",
+        "inputBytes": 178049,
+        "outputBytes": 164614,
+        "durationMs": 47.1,
+        "rssMb": 311.67
+      }
+    ]
+  },
+  "nativePdfs": {
+    "count": 8,
+    "meanDurationMs": 1.73,
+    "maxRssMb": 72.67,
+    "items": [
+      {
+        "id": "C01",
+        "fileName": "C01_digital_multipage_incremental.pdf",
+        "docClass": "C_digital_pdf",
+        "inputBytes": 3514,
+        "outputBytes": 2795,
+        "durationMs": 4.82,
+        "rssMb": 69.23
+      },
+      {
+        "id": "C02",
+        "fileName": "C02_digital_multipage_incremental.pdf",
+        "docClass": "C_digital_pdf",
+        "inputBytes": 3651,
+        "outputBytes": 2811,
+        "durationMs": 0.9,
+        "rssMb": 69.3
+      },
+      {
+        "id": "C03",
+        "fileName": "C03_digital_multipage_incremental.pdf",
+        "docClass": "C_digital_pdf",
+        "inputBytes": 3524,
+        "outputBytes": 2805,
+        "durationMs": 0.74,
+        "rssMb": 69.41
+      },
+      {
+        "id": "C04",
+        "fileName": "C04_digital_multipage_incremental.pdf",
+        "docClass": "C_digital_pdf",
+        "inputBytes": 3655,
+        "outputBytes": 2815,
+        "durationMs": 0.59,
+        "rssMb": 69.45
+      },
+      {
+        "id": "D01",
+        "fileName": "D01_scanned_image_only_objstm.pdf",
+        "docClass": "D_scanned_pdf",
+        "inputBytes": 291057,
+        "outputBytes": 291249,
+        "durationMs": 2.93,
+        "rssMb": 70
+      },
+      {
+        "id": "D02",
+        "fileName": "D02_scanned_image_only_objstm.pdf",
+        "docClass": "D_scanned_pdf",
+        "inputBytes": 290620,
+        "outputBytes": 290811,
+        "durationMs": 1.42,
+        "rssMb": 70.59
+      },
+      {
+        "id": "D03",
+        "fileName": "D03_scanned_image_only_objstm.pdf",
+        "docClass": "D_scanned_pdf",
+        "inputBytes": 291187,
+        "outputBytes": 291378,
+        "durationMs": 1.46,
+        "rssMb": 71.98
+      },
+      {
+        "id": "D04",
+        "fileName": "D04_scanned_image_only_objstm.pdf",
+        "docClass": "D_scanned_pdf",
+        "inputBytes": 294479,
+        "outputBytes": 294671,
+        "durationMs": 0.95,
+        "rssMb": 72.67
+      }
+    ]
+  },
+  "nativeFfmpeg": {
+    "id": "F01",
+    "fileName": "F01_sample_media_metadata.mp4",
+    "inputBytes": 444788,
+    "remuxCopy": {
+      "ok": true,
+      "durationMs": 69.15,
+      "rssMb": 17.44,
+      "outputBytes": 444646
+    },
+    "reencodeH264": {
+      "ok": true,
+      "durationMs": 59,
+      "rssMb": 53.09,
+      "outputBytes": 424138
+    }
+  },
+  "cloudBaseline": {
+    "methodologyNote": "Local HTTP multipart framing measured directly via Node loopback; WAN transfer & server-side OCR/LLM API latency modeled across standard bandwidth/RTT profiles (ref: Chen et al. 2025, Thetbanthad et al. 2025).",
+    "avgFileBytes": 193658,
+    "totalCorpusBytesUploaded": 4647785,
+    "avgLoopbackHttpMs": 1.52,
+    "profiles": [
+      {
+        "id": "fiber_100m",
+        "label": "Fiber (100/100 Mbps, 15 ms RTT)",
+        "upMbps": 100,
+        "downMbps": 100,
+        "rttMs": 15,
+        "serverOcrLlmMs": 1100,
+        "available": true,
+        "avgTransferMs": 59.4,
+        "avgEstimatedEndToEndMs": 1159.4,
+        "avgBytesUploadedPerDoc": 193658,
+        "totalBytesUploadedCorpus": 4647785
+      },
+      {
+        "id": "wifi_50m",
+        "label": "Wi-Fi (20 Up / 50 Down Mbps, 35 ms RTT)",
+        "upMbps": 20,
+        "downMbps": 50,
+        "rttMs": 35,
+        "serverOcrLlmMs": 1250,
+        "available": true,
+        "avgTransferMs": 173.77,
+        "avgEstimatedEndToEndMs": 1423.77,
+        "avgBytesUploadedPerDoc": 193658,
+        "totalBytesUploadedCorpus": 4647785
+      },
+      {
+        "id": "lte_4g",
+        "label": "Mobil 4G/LTE (10 Up / 25 Down Mbps, 65 ms RTT)",
+        "upMbps": 10,
+        "downMbps": 25,
+        "rttMs": 65,
+        "serverOcrLlmMs": 1400,
+        "available": true,
+        "avgTransferMs": 336.02,
+        "avgEstimatedEndToEndMs": 1736.02,
+        "avgBytesUploadedPerDoc": 193658,
+        "totalBytesUploadedCorpus": 4647785
+      },
+      {
+        "id": "offline",
+        "label": "Çevrimdışı / Uçak Modu (0 Mbps)",
+        "upMbps": 0,
+        "downMbps": 0,
+        "rttMs": null,
+        "serverOcrLlmMs": null,
+        "available": false,
+        "avgTransferMs": null,
+        "avgEstimatedEndToEndMs": null,
+        "avgBytesUploadedPerDoc": 193658,
+        "totalBytesUploadedCorpus": 4647785
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-15T12:41:15.989Z",
+  "gitCommit": "67fb390",
+  "frozenEngineCommit": "1905266",
+  "harFile": "benchmarks/results/step5_real/wasmdoc_real_zero_egress.har",
+  "fullPipelineHarFile": "benchmarks/results/step5_real/wasmdoc_real_full_pipeline.har",
+  "totalExternalOriginRequestsAcrossAllSessions": 0,
+  "totalExternalBytesUploaded": 0,
+  "zeroEgressVerified": true,
+  "crossOriginIsolatedVerified": true,
+  "sharedArrayBufferVerified": true,
+  "offlineProof": {
+    "cdpOfflineModeEnabled": true,
+    "offlineExecutionPassed": true,
+    "navigatorOnLine": false,
+    "totalMs": 1471.5,
+    "imageFindings": 8,
+    "imageRedactedBoxCount": 8,
+    "imageOutputBytes": 3707082,
+    "networkRequestsDuringOfflineCount": 0,
+    "externalRequestsAcrossEntireWarmSession": 0
+  },
+  "pwaOfflineProof": {
+    "supported": true,
+    "active": true,
+    "scope": "http://127.0.0.1:4853/wasm-core-converter/",
+    "navigatorOnLine": false,
+    "swControlled": true,
+    "offlineAppShellStatus": 200,
+    "offlinePdfWorkerStatus": 200,
+    "offlinePdfWorkerBytes": 1087212,
+    "pwaOfflineAssetsVerified": true
+  }
+}

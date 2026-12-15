@@ -1,0 +1,428 @@
+{
+  "generatedAt": "2026-12-15T12:41:15.998Z",
+  "gitCommit": "67fb390",
+  "frozenEngineCommit": "1905266",
+  "hardware": "darwin arm64 (Apple M2, 8 GB RAM)",
+  "nRunsPerCondition": 5,
+  "ciMethod": "Student-t 95% CI (df=4, t=2.7764)",
+  "realWorkloadsUsed": {
+    "iphone13Photo": "benchmarks/external/real_camera/P01_normal.jpg",
+    "doclaynetDigitalPdf": "benchmarks/external/real_datasets/doclaynet/doclaynet_01_financial_reports_off0.pdf",
+    "resmigazeteHybridPdf": "benchmarks/external/real_datasets/resmigazete/rg_18_20260122-9.pdf"
+  },
+  "coldStart": {
+    "productionDistPageLoadMs": {
+      "count": 5,
+      "mean": 544.5,
+      "std": 4.8,
+      "median": 547.8,
+      "p25": 542.8,
+      "p75": 548,
+      "iqr": 5.2,
+      "min": 535.9,
+      "max": 548.2,
+      "sampleStd": 5.3,
+      "ci95HalfWidth": 6.6,
+      "ci95Low": 537.9,
+      "ci95High": 551.2
+    },
+    "engineOpenCvAndFirstDetectMs": {
+      "count": 5,
+      "mean": 341.7,
+      "std": 4.7,
+      "median": 342.3,
+      "p25": 337.1,
+      "p75": 345.7,
+      "iqr": 8.6,
+      "min": 335.6,
+      "max": 347.6,
+      "sampleStd": 5.2,
+      "ci95HalfWidth": 6.5,
+      "ci95Low": 335.2,
+      "ci95High": 348.2
+    },
+    "engineTesseractTurInitMs": {
+      "count": 5,
+      "mean": 93.7,
+      "std": 4.9,
+      "median": 91,
+      "p25": 89.4,
+      "p75": 97.8,
+      "iqr": 8.4,
+      "min": 89,
+      "max": 101.3,
+      "sampleStd": 5.5,
+      "ci95HalfWidth": 6.9,
+      "ci95Low": 86.8,
+      "ci95High": 100.6
+    },
+    "engineFirst12MpInferMs": {
+      "count": 5,
+      "mean": 831.4,
+      "std": 11.3,
+      "median": 827.9,
+      "p25": 824.4,
+      "p75": 828.5,
+      "iqr": 4.1,
+      "min": 822.7,
+      "max": 853.5,
+      "sampleStd": 12.6,
+      "ci95HalfWidth": 15.6,
+      "ci95Low": 815.8,
+      "ci95High": 847
+    },
+    "engineTotalCold12MpMs": {
+      "count": 5,
+      "mean": 1980.7,
+      "std": 18.6,
+      "median": 1981.7,
+      "p25": 1968.8,
+      "p75": 1986.6,
+      "iqr": 17.8,
+      "min": 1955.4,
+      "max": 2011,
+      "sampleStd": 20.8,
+      "ci95HalfWidth": 25.9,
+      "ci95Low": 1954.8,
+      "ci95High": 2006.6
+    },
+    "prodColdRuns": [
+      {
+        "run": 1,
+        "pageLoadMs": 548.2,
+        "crossOriginIsolated": true,
+        "sharedArrayBuffer": true,
+        "rootTextChars": 791,
+        "swRegistered": true,
+        "totalRequests": 30,
+        "externalRequests": 0,
+        "localBytesDownloaded": 172807
+      },
+      {
+        "run": 2,
+        "pageLoadMs": 535.9,
+        "crossOriginIsolated": true,
+        "sharedArrayBuffer": true,
+        "rootTextChars": 791,
+        "swRegistered": true,
+        "totalRequests": 30,
+        "externalRequests": 0,
+        "localBytesDownloaded": 172807
+      },
+      {
+        "run": 3,
+        "pageLoadMs": 548,
+        "crossOriginIsolated": true,
+        "sharedArrayBuffer": true,
+        "rootTextChars": 791,
+        "swRegistered": true,
+        "totalRequests": 30,
+        "externalRequests": 0,
+        "localBytesDownloaded": 172807
+      },
+      {
+        "run": 4,
+        "pageLoadMs": 547.8,
+        "crossOriginIsolated": true,
+        "sharedArrayBuffer": true,
+        "rootTextChars": 791,
+        "swRegistered": true,
+        "totalRequests": 30,
+        "externalRequests": 0,
+        "localBytesDownloaded": 172807
+      },
+      {
+        "run": 5,
+        "pageLoadMs": 542.8,
+        "crossOriginIsolated": true,
+        "sharedArrayBuffer": true,
+        "rootTextChars": 791,
+        "swRegistered": true,
+        "totalRequests": 30,
+        "externalRequests": 0,
+        "localBytesDownloaded": 172807
+      }
+    ],
+    "engineColdRuns": [
+      {
+        "run": 1,
+        "coldCvAndDetectMs": 347.6,
+        "coldTesseractInitMs": 101.3,
+        "firstInferMs": 827.9,
+        "totalColdMs": 1981.7,
+        "findings": 8,
+        "outputBytes": 3707082,
+        "totalRequests": 72,
+        "externalRequests": 0,
+        "externalUploadBytes": 0
+      },
+      {
+        "run": 2,
+        "coldCvAndDetectMs": 345.7,
+        "coldTesseractInitMs": 97.8,
+        "firstInferMs": 828.5,
+        "totalColdMs": 2011,
+        "findings": 8,
+        "outputBytes": 3707082,
+        "totalRequests": 72,
+        "externalRequests": 0,
+        "externalUploadBytes": 0
+      },
+      {
+        "run": 3,
+        "coldCvAndDetectMs": 337.1,
+        "coldTesseractInitMs": 89,
+        "firstInferMs": 824.4,
+        "totalColdMs": 1955.4,
+        "findings": 8,
+        "outputBytes": 3707082,
+        "totalRequests": 72,
+        "externalRequests": 0,
+        "externalUploadBytes": 0
+      },
+      {
+        "run": 4,
+        "coldCvAndDetectMs": 335.6,
+        "coldTesseractInitMs": 89.4,
+        "firstInferMs": 853.5,
+        "totalColdMs": 1986.6,
+        "findings": 8,
+        "outputBytes": 3707082,
+        "totalRequests": 72,
+        "externalRequests": 0,
+        "externalUploadBytes": 0
+      },
+      {
+        "run": 5,
+        "coldCvAndDetectMs": 342.3,
+        "coldTesseractInitMs": 91,
+        "firstInferMs": 822.7,
+        "totalColdMs": 1968.8,
+        "findings": 8,
+        "outputBytes": 3707082,
+        "totalRequests": 72,
+        "externalRequests": 0,
+        "externalUploadBytes": 0
+      }
+    ]
+  },
+  "warmSteadyState": {
+    "realIphone13_12MpFullPipelineMs": {
+      "count": 5,
+      "mean": 1523.8,
+      "std": 86.5,
+      "median": 1493.6,
+      "p25": 1457.7,
+      "p75": 1528.2,
+      "iqr": 70.5,
+      "min": 1451.8,
+      "max": 1687.8,
+      "sampleStd": 96.7,
+      "ci95HalfWidth": 120,
+      "ci95Low": 1403.8,
+      "ci95High": 1643.9
+    },
+    "realDocLayNetDigitalPdfMs": {
+      "count": 5,
+      "mean": 128.7,
+      "std": 8.2,
+      "median": 126.7,
+      "p25": 121.1,
+      "p75": 133,
+      "iqr": 11.9,
+      "min": 120.2,
+      "max": 142.4,
+      "sampleStd": 9.2,
+      "ci95HalfWidth": 11.5,
+      "ci95Low": 117.2,
+      "ci95High": 140.1
+    },
+    "realResmiGazeteHybrid2PagePdfMs": {
+      "count": 5,
+      "mean": 4292.2,
+      "std": 45.9,
+      "median": 4274.5,
+      "p25": 4258,
+      "p75": 4323.5,
+      "iqr": 65.5,
+      "min": 4240,
+      "max": 4365.2,
+      "sampleStd": 51.3,
+      "ci95HalfWidth": 63.7,
+      "ci95Low": 4228.6,
+      "ci95High": 4355.9
+    },
+    "rawRuns": {
+      "real_iphone13_12mp_full": [
+        {
+          "run": 1,
+          "totalMs": 1687.8,
+          "detectMs": 321.4,
+          "ocrMs": 741.8,
+          "findings": 8,
+          "outputBytes": 3707082
+        },
+        {
+          "run": 2,
+          "totalMs": 1528.2,
+          "detectMs": 330.5,
+          "ocrMs": 714.1,
+          "findings": 8,
+          "outputBytes": 3707082
+        },
+        {
+          "run": 3,
+          "totalMs": 1493.6,
+          "detectMs": 338.1,
+          "ocrMs": 671.4,
+          "findings": 8,
+          "outputBytes": 3707082
+        },
+        {
+          "run": 4,
+          "totalMs": 1457.7,
+          "detectMs": 324.6,
+          "ocrMs": 662.3,
+          "findings": 8,
+          "outputBytes": 3707082
+        },
+        {
+          "run": 5,
+          "totalMs": 1451.8,
+          "detectMs": 322.2,
+          "ocrMs": 660.9,
+          "findings": 8,
+          "outputBytes": 3707082
+        }
+      ],
+      "real_doclaynet_digital_pdf": [
+        {
+          "run": 1,
+          "totalMs": 126.7,
+          "extractMs": 47.2,
+          "redactMs": 79.3,
+          "sourceSummary": "pdf_text",
+          "findings": 0,
+          "outputBytes": 356331
+        },
+        {
+          "run": 2,
+          "totalMs": 142.4,
+          "extractMs": 49.9,
+          "redactMs": 92.3,
+          "sourceSummary": "pdf_text",
+          "findings": 0,
+          "outputBytes": 356331
+        },
+        {
+          "run": 3,
+          "totalMs": 121.1,
+          "extractMs": 46.8,
+          "redactMs": 74.1,
+          "sourceSummary": "pdf_text",
+          "findings": 0,
+          "outputBytes": 356331
+        },
+        {
+          "run": 4,
+          "totalMs": 133,
+          "extractMs": 46.4,
+          "redactMs": 86.4,
+          "sourceSummary": "pdf_text",
+          "findings": 0,
+          "outputBytes": 356331
+        },
+        {
+          "run": 5,
+          "totalMs": 120.2,
+          "extractMs": 46.3,
+          "redactMs": 73.7,
+          "sourceSummary": "pdf_text",
+          "findings": 0,
+          "outputBytes": 356331
+        }
+      ],
+      "real_resmigazete_hybrid_2p_pdf": [
+        {
+          "run": 1,
+          "totalMs": 4323.5,
+          "ocrMs": 4106.8,
+          "redactMs": 216.3,
+          "sourceSummary": "hybrid",
+          "findings": 0,
+          "outputBytes": 438427
+        },
+        {
+          "run": 2,
+          "totalMs": 4365.2,
+          "ocrMs": 4146.6,
+          "redactMs": 218.2,
+          "sourceSummary": "hybrid",
+          "findings": 0,
+          "outputBytes": 438427
+        },
+        {
+          "run": 3,
+          "totalMs": 4274.5,
+          "ocrMs": 4065.5,
+          "redactMs": 208.7,
+          "sourceSummary": "hybrid",
+          "findings": 0,
+          "outputBytes": 438427
+        },
+        {
+          "run": 4,
+          "totalMs": 4240,
+          "ocrMs": 4030.5,
+          "redactMs": 209,
+          "sourceSummary": "hybrid",
+          "findings": 0,
+          "outputBytes": 438427
+        },
+        {
+          "run": 5,
+          "totalMs": 4258,
+          "ocrMs": 4034.2,
+          "redactMs": 223.5,
+          "sourceSummary": "hybrid",
+          "findings": 0,
+          "outputBytes": 438427
+        }
+      ]
+    }
+  },
+  "zeroEgressAudit": {
+    "generatedAt": "2026-12-15T12:41:15.989Z",
+    "gitCommit": "67fb390",
+    "frozenEngineCommit": "1905266",
+    "harFile": "benchmarks/results/step5_real/wasmdoc_real_zero_egress.har",
+    "fullPipelineHarFile": "benchmarks/results/step5_real/wasmdoc_real_full_pipeline.har",
+    "totalExternalOriginRequestsAcrossAllSessions": 0,
+    "totalExternalBytesUploaded": 0,
+    "zeroEgressVerified": true,
+    "crossOriginIsolatedVerified": true,
+    "sharedArrayBufferVerified": true,
+    "offlineProof": {
+      "cdpOfflineModeEnabled": true,
+      "offlineExecutionPassed": true,
+      "navigatorOnLine": false,
+      "totalMs": 1471.5,
+      "imageFindings": 8,
+      "imageRedactedBoxCount": 8,
+      "imageOutputBytes": 3707082,
+      "networkRequestsDuringOfflineCount": 0,
+      "externalRequestsAcrossEntireWarmSession": 0
+    },
+    "pwaOfflineProof": {
+      "supported": true,
+      "active": true,
+      "scope": "http://127.0.0.1:4853/wasm-core-converter/",
+      "navigatorOnLine": false,
+      "swControlled": true,
+      "offlineAppShellStatus": 200,
+      "offlinePdfWorkerStatus": 200,
+      "offlinePdfWorkerBytes": 1087212,
+      "pwaOfflineAssetsVerified": true
+    }
+  }
+}

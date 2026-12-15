@@ -189,8 +189,8 @@ export function maskPiiPreview(value, category) {
       return `${visible}***@${domain}`;
     }
 
-    // OCR '@' yanlış okuması (ör. "(D", "(O", "©") içeren e-posta önizlemesi
-    const ocrAtMatch = str.match(/(\([DOQ0aAoO]\)?|©|®)/);
+    // OCR '@' yanlış okuması (ör. "(D", "(O", "©", "&") içeren e-posta önizlemesi
+    const ocrAtMatch = str.match(/(\([DOQ0aAoO]\)?|©|®|&)/);
     if (ocrAtMatch && ocrAtMatch.index > 0) {
       const domain = str.slice(ocrAtMatch.index + ocrAtMatch[0].length).trim();
       if (domain.includes('.')) {
@@ -238,7 +238,13 @@ function isLikelyOrganizationOrNonPerson(val) {
 }
 
 const TITLE_CASE_NAME_REGEX =
-  /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2}$/;
+  /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2}$/;
+
+function normalizeOcrDigits(str) {
+  return String(str || '')
+    .replace(/[Oo]/g, '0')
+    .replace(/[Il|]/g, '1');
+}
 
 function deduplicateOverlappingCandidates(candidates) {
   // Öncelik: daha yüksek güven -> deterministik checksum -> daha uzun eşleşme
@@ -287,17 +293,22 @@ export function detectPiiInText(rawText, options = {}) {
     });
   }
 
-  // 2. IBAN (Türkiye 4'lü boşluklu/bitişik + uluslararası ISO 13616 Mod-97 doğrulamalı)
-  const ibanRegex = /\bTR(?:\s?-?\s?\d){24}\b|\b[A-Z]{2}\d{2}(?:[\s-]?[A-Z0-9]{4}){3,7}(?:[\s-]?[A-Z0-9]{1,4})?\b/gi;
+  // 2. IBAN (Türkiye 4'lü boşluklu/bitişik + OCR O/I->0/1 onarımlı + uluslararası ISO 13616 Mod-97)
+  const ibanRegex =
+    /\bTR(?:[\s-]?[0-9OoIl|]){24}\b|\b[A-Z]{2}\d{2}(?:[\s-]?[A-Z0-9]{4}){3,7}(?:[\s-]?[A-Z0-9]{1,4})?\b/gi;
   while ((match = ibanRegex.exec(text)) !== null) {
     const snippet = match[0];
-    if (isValidIban(snippet)) {
+    const upper = snippet.toUpperCase();
+    const candidateIban = upper.startsWith('TR')
+      ? `TR${normalizeOcrDigits(snippet.slice(2))}`
+      : snippet;
+    if (isValidIban(candidateIban)) {
       addCandidate(candidates, {
         category: 'IBAN',
         value: snippet,
         start: match.index,
         end: match.index + snippet.length,
-        confidence: 0.99,
+        confidence: candidateIban === snippet ? 0.99 : 0.96,
         method: 'checksum',
       });
     }
@@ -324,17 +335,20 @@ export function detectPiiInText(rawText, options = {}) {
     }
   }
 
-  // 4. T.C. KİMLİK NUMARASI (11 hane, resmi mod 10/11 doğrulamalı)
-  const tcknRegex = /(?<!\d)[1-9](?:[\s-]?\d){10}(?!\d)/g;
+  // 4. T.C. KİMLİK NUMARASI (11 hane, resmi mod 10/11 doğrulamalı; en fazla 2 OCR O/I karışıklığına dayanıklı)
+  const tcknRegex = /(?<![\p{L}\d])[1-9Il](?:[ \t-]?[0-9OoIl]){10}(?![\p{L}\d])/gu;
   while ((match = tcknRegex.exec(text)) !== null) {
     const raw = match[0];
-    if (isValidTckn(raw)) {
+    const realDigitCount = (raw.match(/\d/g) || []).length;
+    if (realDigitCount < 9) continue;
+    const normalized = normalizeOcrDigits(raw);
+    if (isValidTckn(normalized)) {
       addCandidate(candidates, {
         category: 'TCKN',
         value: raw,
         start: match.index,
         end: match.index + raw.length,
-        confidence: 0.99,
+        confidence: realDigitCount === 11 ? 0.99 : 0.95,
         method: 'checksum',
       });
     }
@@ -409,9 +423,9 @@ export function detectPiiInText(rawText, options = {}) {
 
   // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI, ADRES VE OCR-DAYANIKLI E-POSTA TESPİTİ ---
   if (includeContextual) {
-    // 7b. OCR-dayanıklı bağlamsal E-posta ('@' -> '(D', 'G', 'D', '(O', 'Q', '©' vb. yanlış okumaları)
+    // 7b. OCR-dayanıklı bağlamsal E-posta ('@' -> '(D', 'G', 'D', '(O', 'Q', '©', '&' vb. yanlış okumaları)
     const contextualOcrEmailRegex =
-      /(?:E[\s-]?posta(?:\s*Adresi)?|E[\s-]?mail(?:\s*Adresi)?|Mail(?:\s*Adresi)?)\s*[:;-]\s*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+-]{1,40}\s*(?:@|©|®|\([DOQ0aAoO]\)?)\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)|[A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+()[\]©®@-]{3,80}\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu))(?![A-Za-z0-9-])/gi;
+      /(?:E[\s-]?posta(?:\s*Adresi)?|E[\s-]?mail(?:\s*Adresi)?|Mail(?:\s*Adresi)?)[ \t]*[:;-][ \t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+-]{1,40}[ \t]*(?:@|&|©|®|\([DOQ0aAoO]\)?)[ \t]*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)|[A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+()[\]&©®@-]{3,80}\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu))(?![A-Za-z0-9-])/gi;
     while ((match = contextualOcrEmailRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (!val || /^(?:https?:\/\/|www\.)/i.test(val)) continue;
@@ -461,7 +475,7 @@ export function detectPiiInText(rawText, options = {}) {
 
     // 8b. Hitaplı kişi adı ("Sayın Ahmet Yılmaz", "Dr. Ayşe Kaya", "Av. Mehmet Demir")
     const honorificRegex =
-      /(?<![\p{L}])(?:Say[ıi]n|Sn\.|Dr\.|Prof\.\s*Dr\.|Av\.|Uzm\.\s*Dr\.)\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşüA-ZÇĞİÖŞÜ]+){1,2})(?![\p{L}])/gu;
+      /(?<![\p{L}])(?:Say[ıi]n|Sn\.|Dr\.|Prof\.[ \t]*Dr\.|Av\.|Uzm\.[ \t]*Dr\.)[ \t]+([A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşüA-ZÇĞİÖŞÜ]+){1,2})(?![\p{L}])/gu;
     while ((match = honorificRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (isLikelyOrganizationOrNonPerson(val)) continue;
@@ -478,7 +492,7 @@ export function detectPiiInText(rawText, options = {}) {
 
     // 8c. Birinci tekil şahıs Türkçe beyan/dilekçe kalıbı ("Ben <Ad Soyad>, ...")
     const firstPersonDeclRegex =
-      /(?<![\p{L}])Ben\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})(?=[\s,.;:])/gu;
+      /(?<![\p{L}])Ben[ \t]+([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})(?=[\s,.;:])/gu;
     while ((match = firstPersonDeclRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (isLikelyOrganizationOrNonPerson(val)) continue;
@@ -495,7 +509,7 @@ export function detectPiiInText(rawText, options = {}) {
 
     // 8d. RFC 5322 e-posta görünen adı ("Ad Soyad <ornek@domain.com>")
     const emailDisplayNameRegex =
-      /(?<![\p{L}])([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})\s*<[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+>/gu;
+      /(?<![\p{L}])([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})[ \t]*<[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+>/gu;
     while ((match = emailDisplayNameRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (isLikelyOrganizationOrNonPerson(val)) continue;
@@ -510,9 +524,9 @@ export function detectPiiInText(rawText, options = {}) {
       });
     }
 
-    // 8e. Dilekçe / yazışma kapanış imzası ("Saygılarımla,", "İyi çalışmalar," sonrası bağımsız ad satırı)
+    // 8e. Dilekçe / yazışma kapanış imzası ("Saygılarımla,", "arz ederim.", "rica ederim." sonrası bağımsız ad satırı)
     const signOffRegex =
-      /(?:Sayg[ıi]lar[ıi]mla|İyi\s*[çc]al[ıi][şs]malar|Bilgilerinize|Arz\s*ederim)[,.:]?\s*(?:\r?\n\s*(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*)?){1,3}([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})(?=\s*(?:\r?\n|$))/gu;
+      /(?:[Ss]ayg[ıi]lar[ıi]mla|[İIıi]yi[ \t]*[çcÇC]al[ıi][şs]malar|[Bb]ilgilerinize(?:[ \t]*sunar[ıi]m)?|[Aa]rz[ \t]*[Ee]derim|[Rr]ica[ \t]*[Ee]derim)[,.:]?[ \t]*(?:\r?\n[ \t]*(?:(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|[İI]mza\s*:?)[ \t]*)?){1,3}([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})(?=[ \t]*(?:\r?\n|$))/gu;
     while ((match = signOffRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (isLikelyOrganizationOrNonPerson(val)) continue;
@@ -527,9 +541,9 @@ export function detectPiiInText(rawText, options = {}) {
       });
     }
 
-    // 8f. Referans / iletişim satırı ("Ad Soyad (Ünvan/Şirket) — İletişim: ...")
+    // 8f. Referans / iletişim satırı ("Ad Soyad (Ünvan/Şirket) — İletişim: ..."; satır atlamadan yakalar)
     const refContactLineRegex =
-      /(?:^|\r?\n)\s*([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:\s+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})\s*\([^)\n\r]{4,90}\)[^\n\r]{0,50}(?:[İI]leti[şs]im\s*:|Tel(?:efon)?\s*:|GSM\s*:|(?<!\d)(?:\+90|0)?\s*5\d{2}[\s.-]\d{3}|@)/gu;
+      /(?:^|\r?\n)[ \t]*([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})[ \t]*\([^)\n\r]{4,90}\)[^\n\r]{0,50}(?:[İI]leti[şs]im\s*:|Tel(?:efon)?\s*:|GSM\s*:|(?<!\d)(?:\+90|0)?[ \t]*5\d{2}[\s.-]\d{3}|@)/gu;
     while ((match = refContactLineRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (isLikelyOrganizationOrNonPerson(val)) continue;

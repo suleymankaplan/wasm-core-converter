@@ -244,4 +244,34 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
 
     expect(addresses).toEqual(['Cumhuriyet Bulvarı No: 18/3 Konak, İzmir']);
   });
+
+  it('handles lowercase petition sign-offs, heading-preceded reference lines, and OCR digit/symbol confusions with checksum guard', () => {
+    const text = [
+      'Gereğini bilgilerinize arz ederim.',
+      '',
+      '14.05.2026',
+      'Deniz Karahan',
+      '',
+      'Referans',
+      'Mert Yılmazer (Kıdemli Uzman, Örnek Teknoloji) — İletişim: 0533 222 33 44',
+      'E-posta: deniz.karahan&kurum.com.tr',
+      'IBAN: TR33 OOO6 1005 1978 6457 8413 26',
+      'IBAN Hatali: TR34 OOO6 1005 1978 6457 8413 26',
+      'TCKN: 10000000l46',
+      'TCKN Hatali: 10000000l47',
+    ].join('\n');
+
+    const matches = detectPiiInText(text, { includeContextual: true });
+    const persons = matches.filter((m) => m.category === 'PERSON').map((m) => m.value);
+    const emails = matches.filter((m) => m.category === 'EMAIL').map((m) => m.value);
+    const ibans = matches.filter((m) => m.category === 'IBAN').map((m) => m.value);
+    const tckns = matches.filter((m) => m.category === 'TCKN').map((m) => m.value);
+
+    expect(persons).toContain('Deniz Karahan');
+    expect(persons).toContain('Mert Yılmazer');
+    expect(emails).toEqual(['deniz.karahan&kurum.com.tr']);
+    expect(maskPiiPreview('deniz.karahan&kurum.com.tr', 'EMAIL')).toBe('de***@kurum.com.tr');
+    expect(ibans).toEqual(['TR33 OOO6 1005 1978 6457 8413 26']);
+    expect(tckns).toEqual(['10000000l46']);
+  });
 });

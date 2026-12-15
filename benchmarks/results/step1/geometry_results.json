@@ -1,0 +1,823 @@
+{
+  "generatedAt": "2026-12-15T08:15:36.011Z",
+  "gitCommit": "46d7585",
+  "docscanner": {
+    "overall": {
+      "count": 48,
+      "iou": {
+        "count": 48,
+        "mean": 0.8702,
+        "std": 0.2555,
+        "median": 0.9664,
+        "p25": 0.9034,
+        "p75": 0.9872,
+        "iqr": 0.0838,
+        "min": 0,
+        "max": 0.9946
+      },
+      "pass80Pct": 87.5,
+      "pass85Pct": 81.3,
+      "pass90Pct": 75,
+      "methods": {
+        "border_contrast": 9,
+        "canny_dp": 12,
+        "hsv_fallback": 27
+      },
+      "elapsedMs": {
+        "count": 48,
+        "mean": 148.96,
+        "std": 11.4,
+        "median": 148.53,
+        "p25": 146.47,
+        "p75": 150.14,
+        "iqr": 3.67,
+        "min": 94.27,
+        "max": 202.23
+      },
+      "ncePct": {
+        "count": 48,
+        "mean": 4.86,
+        "std": 11.05,
+        "median": 0.45,
+        "p25": 0.26,
+        "p75": 1.74,
+        "iqr": 1.48,
+        "min": 0.12,
+        "max": 40.25
+      }
+    },
+    "byCategory": {
+      "handwritten": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.9707,
+          "std": 0.0229,
+          "median": 0.9833,
+          "p25": 0.9613,
+          "p75": 0.9872,
+          "iqr": 0.0259,
+          "min": 0.9114,
+          "max": 0.9889
+        },
+        "pass80Pct": 100,
+        "pass85Pct": 100,
+        "pass90Pct": 100,
+        "methods": {
+          "border_contrast": 4,
+          "canny_dp": 4,
+          "hsv_fallback": 4
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 157.45,
+          "std": 13.69,
+          "median": 152.98,
+          "p25": 152.28,
+          "p75": 155.38,
+          "iqr": 3.1,
+          "min": 149.63,
+          "max": 202.23
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 3.81,
+          "std": 10.99,
+          "median": 0.29,
+          "p25": 0.22,
+          "p75": 0.96,
+          "iqr": 0.74,
+          "min": 0.13,
+          "max": 40.25
+        }
+      },
+      "printed_a4": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.9683,
+          "std": 0.0452,
+          "median": 0.9862,
+          "p25": 0.9826,
+          "p75": 0.9905,
+          "iqr": 0.0079,
+          "min": 0.8436,
+          "max": 0.9946
+        },
+        "pass80Pct": 100,
+        "pass85Pct": 91.7,
+        "pass90Pct": 83.3,
+        "methods": {
+          "canny_dp": 1,
+          "hsv_fallback": 11
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 147.43,
+          "std": 1.33,
+          "median": 146.92,
+          "p25": 146.31,
+          "p75": 148.96,
+          "iqr": 2.65,
+          "min": 145.92,
+          "max": 149.51
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 0.62,
+          "std": 0.83,
+          "median": 0.28,
+          "p25": 0.23,
+          "p75": 0.43,
+          "iqr": 0.2,
+          "min": 0.16,
+          "max": 3.18
+        }
+      },
+      "receipts": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.7391,
+          "std": 0.3847,
+          "median": 0.9537,
+          "p25": 0.7145,
+          "p75": 0.9806,
+          "iqr": 0.2661,
+          "min": 0.0275,
+          "max": 0.9923
+        },
+        "pass80Pct": 75,
+        "pass85Pct": 75,
+        "pass90Pct": 75,
+        "methods": {
+          "canny_dp": 5,
+          "border_contrast": 5,
+          "hsv_fallback": 2
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 146.97,
+          "std": 1.11,
+          "median": 146.5,
+          "p25": 146.07,
+          "p75": 147.72,
+          "iqr": 1.65,
+          "min": 145.8,
+          "max": 149.05
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 9.05,
+          "std": 14.98,
+          "median": 0.55,
+          "p25": 0.27,
+          "p75": 7.77,
+          "iqr": 7.5,
+          "min": 0.12,
+          "max": 38.51
+        }
+      },
+      "textbook_pages": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.8029,
+          "std": 0.263,
+          "median": 0.8753,
+          "p25": 0.8084,
+          "p75": 0.9561,
+          "iqr": 0.1477,
+          "min": 0,
+          "max": 0.9935
+        },
+        "pass80Pct": 75,
+        "pass85Pct": 58.3,
+        "pass90Pct": 41.7,
+        "methods": {
+          "hsv_fallback": 10,
+          "canny_dp": 2
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 143.97,
+          "std": 15.03,
+          "median": 148.43,
+          "p25": 147.39,
+          "p75": 149.5,
+          "iqr": 2.11,
+          "min": 94.27,
+          "max": 150.48
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 5.98,
+          "std": 10.25,
+          "median": 2.47,
+          "p25": 1.17,
+          "p75": 5.56,
+          "iqr": 4.39,
+          "min": 0.26,
+          "max": 39.02
+        }
+      }
+    },
+    "byLevel": {
+      "S1": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.9708,
+          "std": 0.0332,
+          "median": 0.9855,
+          "p25": 0.9745,
+          "p75": 0.9894,
+          "iqr": 0.015,
+          "min": 0.879,
+          "max": 0.9935
+        },
+        "pass80Pct": 100,
+        "pass85Pct": 100,
+        "pass90Pct": 91.7,
+        "methods": {
+          "border_contrast": 3,
+          "hsv_fallback": 6,
+          "canny_dp": 3
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 153.06,
+          "std": 14.99,
+          "median": 148.54,
+          "p25": 146.94,
+          "p75": 150.94,
+          "iqr": 3.99,
+          "min": 145.92,
+          "max": 202.23
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 0.65,
+          "std": 0.73,
+          "median": 0.29,
+          "p25": 0.25,
+          "p75": 0.66,
+          "iqr": 0.41,
+          "min": 0.21,
+          "max": 2.77
+        }
+      },
+      "S2": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.9359,
+          "std": 0.0598,
+          "median": 0.9553,
+          "p25": 0.9099,
+          "p75": 0.9844,
+          "iqr": 0.0745,
+          "min": 0.7989,
+          "max": 0.9923
+        },
+        "pass80Pct": 91.7,
+        "pass85Pct": 83.3,
+        "pass90Pct": 83.3,
+        "methods": {
+          "border_contrast": 4,
+          "hsv_fallback": 7,
+          "canny_dp": 1
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 149.82,
+          "std": 4.15,
+          "median": 148.2,
+          "p25": 146.9,
+          "p75": 151.09,
+          "iqr": 4.19,
+          "min": 145.95,
+          "max": 158.8
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 4.6,
+          "std": 10.85,
+          "median": 0.72,
+          "p25": 0.34,
+          "p75": 2.5,
+          "iqr": 2.16,
+          "min": 0.12,
+          "max": 40.25
+        }
+      },
+      "S3": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.7801,
+          "std": 0.3583,
+          "median": 0.9738,
+          "p25": 0.8051,
+          "p75": 0.9865,
+          "iqr": 0.1814,
+          "min": 0,
+          "max": 0.9946
+        },
+        "pass80Pct": 75,
+        "pass85Pct": 75,
+        "pass90Pct": 66.7,
+        "methods": {
+          "canny_dp": 6,
+          "hsv_fallback": 5,
+          "border_contrast": 1
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 148.4,
+          "std": 2.43,
+          "median": 147.74,
+          "p25": 146.31,
+          "p75": 149.88,
+          "iqr": 3.56,
+          "min": 145.8,
+          "max": 153
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 7.4,
+          "std": 14.18,
+          "median": 0.27,
+          "p25": 0.17,
+          "p75": 3.17,
+          "iqr": 3,
+          "min": 0.13,
+          "max": 39.02
+        }
+      },
+      "S4": {
+        "count": 12,
+        "iou": {
+          "count": 12,
+          "mean": 0.7942,
+          "std": 0.3158,
+          "median": 0.9489,
+          "p25": 0.8356,
+          "p75": 0.9668,
+          "iqr": 0.1312,
+          "min": 0.0565,
+          "max": 0.9913
+        },
+        "pass80Pct": 83.3,
+        "pass85Pct": 66.7,
+        "pass90Pct": 58.3,
+        "methods": {
+          "hsv_fallback": 9,
+          "canny_dp": 2,
+          "border_contrast": 1
+        },
+        "elapsedMs": {
+          "count": 12,
+          "mean": 144.55,
+          "std": 15.32,
+          "median": 149.12,
+          "p25": 146.58,
+          "p75": 149.73,
+          "iqr": 3.15,
+          "min": 94.27,
+          "max": 153.67
+        },
+        "ncePct": {
+          "count": 12,
+          "mean": 6.81,
+          "std": 11.89,
+          "median": 1.15,
+          "p25": 0.76,
+          "p75": 4.14,
+          "iqr": 3.38,
+          "min": 0.24,
+          "max": 38.33
+        }
+      }
+    },
+    "worst8": [
+      {
+        "dataset": "docscanner",
+        "id": "docscan_43_textbook_pages_S3",
+        "group": "textbook_pages",
+        "level": "S3",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "canny_dp",
+        "confidence": 0.7,
+        "areaRatio": 0.036,
+        "iou": 0,
+        "ncePct": 39.02,
+        "elapsedMs": 148.32
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_35_receipts_S3",
+        "group": "receipts",
+        "level": "S3",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.56,
+        "areaRatio": 0.478,
+        "iou": 0.0275,
+        "ncePct": 38.51,
+        "elapsedMs": 148.52
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_36_receipts_S4",
+        "group": "receipts",
+        "level": "S4",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.59,
+        "areaRatio": 0.548,
+        "iou": 0.0565,
+        "ncePct": 38.33,
+        "elapsedMs": 149.05
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_32_receipts_S4",
+        "group": "receipts",
+        "level": "S4",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "border_contrast",
+        "confidence": 0.52,
+        "areaRatio": 0.346,
+        "iou": 0.1421,
+        "ncePct": 26.79,
+        "elapsedMs": 146.26
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_39_textbook_pages_S3",
+        "group": "textbook_pages",
+        "level": "S3",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "canny_dp",
+        "confidence": 0.76,
+        "areaRatio": 0.358,
+        "iou": 0.6058,
+        "ncePct": 7.89,
+        "elapsedMs": 149.43
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_42_textbook_pages_S2",
+        "group": "textbook_pages",
+        "level": "S2",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.79,
+        "areaRatio": 0.688,
+        "iou": 0.7989,
+        "ncePct": 5.08,
+        "elapsedMs": 147.5
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_44_textbook_pages_S4",
+        "group": "textbook_pages",
+        "level": "S4",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.7,
+        "areaRatio": 0.82,
+        "iou": 0.8116,
+        "ncePct": 7.01,
+        "elapsedMs": 150.03
+      },
+      {
+        "dataset": "docscanner",
+        "id": "docscan_20_printed_a4_S4",
+        "group": "printed_a4",
+        "level": "S4",
+        "width": 960,
+        "height": 1280,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.73,
+        "areaRatio": 0.246,
+        "iou": 0.8436,
+        "ncePct": 3.18,
+        "elapsedMs": 147.65
+      }
+    ]
+  },
+  "midv500": {
+    "overall": {
+      "count": 60,
+      "iou": {
+        "count": 60,
+        "mean": 0.7185,
+        "std": 0.2705,
+        "median": 0.8339,
+        "p25": 0.5575,
+        "p75": 0.9413,
+        "iqr": 0.3838,
+        "min": 0,
+        "max": 0.9683
+      },
+      "pass80Pct": 55,
+      "pass85Pct": 41.7,
+      "pass90Pct": 33.3,
+      "methods": {
+        "hsv_fallback": 37,
+        "canny_dp": 8,
+        "border_contrast": 15
+      },
+      "elapsedMs": {
+        "count": 60,
+        "mean": 119.27,
+        "std": 1.34,
+        "median": 119.12,
+        "p25": 118.66,
+        "p75": 120.01,
+        "iqr": 1.35,
+        "min": 116.46,
+        "max": 122.34
+      }
+    },
+    "fullInFrame": {
+      "count": 44,
+      "iou": {
+        "count": 44,
+        "mean": 0.7679,
+        "std": 0.2602,
+        "median": 0.8765,
+        "p25": 0.661,
+        "p75": 0.9484,
+        "iqr": 0.2874,
+        "min": 0,
+        "max": 0.9683
+      },
+      "pass80Pct": 68.2,
+      "pass85Pct": 56.8,
+      "pass90Pct": 45.5,
+      "methods": {
+        "hsv_fallback": 26,
+        "canny_dp": 7,
+        "border_contrast": 11
+      },
+      "elapsedMs": {
+        "count": 44,
+        "mean": 119.17,
+        "std": 1.35,
+        "median": 118.95,
+        "p25": 118.61,
+        "p75": 120.01,
+        "iqr": 1.39,
+        "min": 116.46,
+        "max": 122.34
+      }
+    },
+    "partialCrop": {
+      "count": 16,
+      "iou": {
+        "count": 16,
+        "mean": 0.5828,
+        "std": 0.2509,
+        "median": 0.6599,
+        "p25": 0.505,
+        "p75": 0.7706,
+        "iqr": 0.2656,
+        "min": 0,
+        "max": 0.8327
+      },
+      "pass80Pct": 18.8,
+      "pass85Pct": 0,
+      "pass90Pct": 0,
+      "methods": {
+        "hsv_fallback": 11,
+        "canny_dp": 1,
+        "border_contrast": 4
+      },
+      "elapsedMs": {
+        "count": 16,
+        "mean": 119.53,
+        "std": 1.28,
+        "median": 119.28,
+        "p25": 118.94,
+        "p75": 119.97,
+        "iqr": 1.03,
+        "min": 116.96,
+        "max": 122.03
+      }
+    },
+    "worst8": [
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_29",
+        "group": "full_in_frame",
+        "level": "full",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.49,
+        "areaRatio": 0.292,
+        "iou": 0,
+        "ncePct": null,
+        "gtAreaRatio": 0.2791,
+        "partialBorderTouch": false,
+        "elapsedMs": 118.77
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_45",
+        "group": "partial_crop",
+        "level": "partial",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.57,
+        "areaRatio": 0.761,
+        "iou": 0,
+        "ncePct": null,
+        "gtAreaRatio": 0.0526,
+        "partialBorderTouch": true,
+        "elapsedMs": 119.06
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_46",
+        "group": "partial_crop",
+        "level": "partial",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "border_contrast",
+        "confidence": 0.48,
+        "areaRatio": 0.281,
+        "iou": 0,
+        "ncePct": null,
+        "gtAreaRatio": 0.2588,
+        "partialBorderTouch": true,
+        "elapsedMs": 120.19
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_48",
+        "group": "full_in_frame",
+        "level": "full",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.4,
+        "areaRatio": 0.05,
+        "iou": 0,
+        "ncePct": null,
+        "gtAreaRatio": 0.2284,
+        "partialBorderTouch": false,
+        "elapsedMs": 118.56
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_42",
+        "group": "full_in_frame",
+        "level": "full",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "hsv_fallback",
+        "confidence": 0.62,
+        "areaRatio": 0.052,
+        "iou": 0.008,
+        "ncePct": null,
+        "gtAreaRatio": 0.2524,
+        "partialBorderTouch": false,
+        "elapsedMs": 118.88
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_41",
+        "group": "full_in_frame",
+        "level": "full",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "border_contrast",
+        "confidence": 0.57,
+        "areaRatio": 0.357,
+        "iou": 0.3926,
+        "ncePct": null,
+        "gtAreaRatio": 0.2561,
+        "partialBorderTouch": false,
+        "elapsedMs": 119.78
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_30",
+        "group": "partial_crop",
+        "level": "partial",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "border_contrast",
+        "confidence": 0.63,
+        "areaRatio": 0.17,
+        "iou": 0.4717,
+        "ncePct": null,
+        "gtAreaRatio": 0.2368,
+        "partialBorderTouch": true,
+        "elapsedMs": 119.72
+      },
+      {
+        "dataset": "midv500",
+        "id": "midv500_val_47",
+        "group": "partial_crop",
+        "level": "partial",
+        "width": 1080,
+        "height": 1920,
+        "detected": true,
+        "method": "border_contrast",
+        "confidence": 0.54,
+        "areaRatio": 0.471,
+        "iou": 0.5032,
+        "ncePct": null,
+        "gtAreaRatio": 0.2482,
+        "partialBorderTouch": true,
+        "elapsedMs": 119.89
+      }
+    ]
+  },
+  "funsdFlatGuard": {
+    "total": 50,
+    "flatDocumentDetected": 42,
+    "overCroppedUnder85": 7,
+    "iou": {
+      "count": 50,
+      "mean": 0.9666,
+      "std": 0.0813,
+      "median": 1,
+      "p25": 1,
+      "p75": 1,
+      "iqr": 0,
+      "min": 0.6138,
+      "max": 1
+    },
+    "elapsedMs": {
+      "count": 50,
+      "mean": 36.08,
+      "std": 57.94,
+      "median": 10.85,
+      "p25": 10.63,
+      "p75": 11.29,
+      "iqr": 0.66,
+      "min": 10.51,
+      "max": 176.78
+    }
+  },
+  "realCameraDetection": {
+    "total": 22,
+    "detectedCount": 22,
+    "methods": {
+      "canny_dp": 4,
+      "hsv_fallback": 14,
+      "border_contrast": 4
+    },
+    "confidence": {
+      "count": 22,
+      "mean": 0.923,
+      "std": 0.053,
+      "median": 0.94,
+      "p25": 0.91,
+      "p75": 0.958,
+      "iqr": 0.047,
+      "min": 0.81,
+      "max": 0.99
+    },
+    "elapsedMs": {
+      "count": 22,
+      "mean": 166.44,
+      "std": 2.16,
+      "median": 165.77,
+      "p25": 164.88,
+      "p75": 167.9,
+      "iqr": 3.02,
+      "min": 163.59,
+      "max": 172.92
+    }
+  }
+}

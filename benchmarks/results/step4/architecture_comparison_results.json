@@ -1,0 +1,362 @@
+{
+  "generatedAt": "2026-12-15T12:03:20.893Z",
+  "gitCommit": "0056a28",
+  "hardware": "darwin arm64 (Apple M2, 8 GB RAM)",
+  "networkProfiles": {
+    "fiber_wifi": {
+      "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+      "offline": false,
+      "latency": 20,
+      "downloadThroughput": 6553600,
+      "uploadThroughput": 2621440
+    },
+    "fast_4g": {
+      "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+      "offline": false,
+      "latency": 60,
+      "downloadThroughput": 1310720,
+      "uploadThroughput": 655360
+    },
+    "slow_4g": {
+      "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+      "offline": false,
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 98304
+    }
+  },
+  "summary": {
+    "imageWorkloadsCount": 3,
+    "imageWasmdocTotalMs": {
+      "count": 3,
+      "mean": 1816.9,
+      "std": 222.7,
+      "median": 1662.9,
+      "p25": 1659.5,
+      "p75": 1897.4,
+      "iqr": 237.9,
+      "min": 1656.1,
+      "max": 2131.8
+    },
+    "imageNativeTotalMs": {
+      "count": 3,
+      "mean": 624.6,
+      "std": 41.6,
+      "median": 626.4,
+      "p25": 599.6,
+      "p75": 650.5,
+      "iqr": 50.9,
+      "min": 572.9,
+      "max": 674.7
+    },
+    "imageWasmToNativeRatioMean": 2.9,
+    "imageHttpFiberTotalMs": {
+      "count": 3,
+      "mean": 2751.6,
+      "std": 29.8,
+      "median": 2736.3,
+      "p25": 2730.8,
+      "p75": 2764.8,
+      "iqr": 34.1,
+      "min": 2725.2,
+      "max": 2793.3
+    },
+    "imageHttpFast4gTotalMs": {
+      "count": 3,
+      "mean": 9254.4,
+      "std": 56.7,
+      "median": 9255,
+      "p25": 9219.9,
+      "p75": 9289.3,
+      "iqr": 69.4,
+      "min": 9184.7,
+      "max": 9323.6
+    },
+    "totalBytesUploadedByWasmdoc": 0,
+    "totalBytesUploadedByHttpPerRun": 13350824
+  },
+  "workloads": [
+    {
+      "workloadId": "P01_normal",
+      "kind": "image",
+      "inputBytes": 4447489,
+      "wasmdocBrowserWasm": {
+        "detectMs": 325.6,
+        "warpMs": 528.5,
+        "ocrMs": 724,
+        "piiMs": 6.26,
+        "redactMs": 78.5,
+        "totalMs": 1662.9,
+        "outputBytes": 3707082,
+        "findings": 8,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 4447489,
+        "outputBytes": 2216555,
+        "detectMs": 14.77,
+        "warpMs": 56.89,
+        "ocrMs": 337.08,
+        "piiMs": 0.43,
+        "redactMs": 33.66,
+        "totalMs": 626.41,
+        "matchCount": 8,
+        "boxCount": 21,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 2.65,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 549.06,
+          "networkTransferMs": 2176.1,
+          "totalMs": 2725.2,
+          "wasmdocSpeedupVsHttp": 1.64
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 589.04,
+          "networkTransferMs": 8595.7,
+          "totalMs": 9184.7,
+          "wasmdocSpeedupVsHttp": 5.52
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 585.64,
+          "networkTransferMs": 55972.6,
+          "totalMs": 56558.2,
+          "wasmdocSpeedupVsHttp": 34.01
+        }
+      }
+    },
+    {
+      "workloadId": "P02_egik",
+      "kind": "image",
+      "inputBytes": 4076185,
+      "wasmdocBrowserWasm": {
+        "detectMs": 319.2,
+        "warpMs": 730.1,
+        "ocrMs": 933.7,
+        "piiMs": 3.96,
+        "redactMs": 144.8,
+        "totalMs": 2131.8,
+        "outputBytes": 6916382,
+        "findings": 4,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 4076185,
+        "outputBytes": 3064050,
+        "detectMs": 8.89,
+        "warpMs": 57.3,
+        "ocrMs": 398.11,
+        "piiMs": 0.51,
+        "redactMs": 46.09,
+        "totalMs": 674.66,
+        "matchCount": 6,
+        "boxCount": 9,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 3.16,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4076185,
+          "outputBytes": 3064050,
+          "serverComputeMs": 628.33,
+          "networkTransferMs": 2165,
+          "totalMs": 2793.3,
+          "wasmdocSpeedupVsHttp": 1.31
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4076185,
+          "outputBytes": 3064050,
+          "serverComputeMs": 622.42,
+          "networkTransferMs": 8701.2,
+          "totalMs": 9323.6,
+          "wasmdocSpeedupVsHttp": 4.37
+        }
+      }
+    },
+    {
+      "workloadId": "P04_golge",
+      "kind": "image",
+      "inputBytes": 4055135,
+      "wasmdocBrowserWasm": {
+        "detectMs": 329.5,
+        "warpMs": 484.6,
+        "ocrMs": 732.3,
+        "piiMs": 4.83,
+        "redactMs": 104.9,
+        "totalMs": 1656.1,
+        "outputBytes": 5332655,
+        "findings": 6,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 4055135,
+        "outputBytes": 3069342,
+        "detectMs": 9.81,
+        "warpMs": 54.32,
+        "ocrMs": 311.88,
+        "piiMs": 0.36,
+        "redactMs": 42.77,
+        "totalMs": 572.88,
+        "matchCount": 4,
+        "boxCount": 14,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 2.89,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4055135,
+          "outputBytes": 3069342,
+          "serverComputeMs": 577.49,
+          "networkTransferMs": 2158.8,
+          "totalMs": 2736.3,
+          "wasmdocSpeedupVsHttp": 1.65
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4055135,
+          "outputBytes": 3069342,
+          "serverComputeMs": 575.15,
+          "networkTransferMs": 8679.9,
+          "totalMs": 9255,
+          "wasmdocSpeedupVsHttp": 5.59
+        }
+      }
+    },
+    {
+      "workloadId": "T3_01_tarali_sozlesme_2s",
+      "kind": "pdf",
+      "inputBytes": 621427,
+      "wasmdocBrowserWasm": {
+        "sourceSummary": "wasm_ocr",
+        "ocrMs": 815.9,
+        "piiMs": 4.31,
+        "redactMs": 185.8,
+        "totalMs": 1006,
+        "outputBytes": 688970,
+        "findings": 9,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "pdf",
+        "isDigital": false,
+        "pages": 2,
+        "inputBytes": 621427,
+        "outputBytes": 372030,
+        "renderMs": 3441.95,
+        "ocrMs": 345.18,
+        "piiMs": 0.3,
+        "redactMs": 129.06,
+        "totalMs": 4051.11,
+        "matchCount": 7,
+        "boxCount": 19,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 0.25,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 621427,
+          "outputBytes": 372022,
+          "serverComputeMs": 4011.39,
+          "networkTransferMs": 426.3,
+          "totalMs": 4437.7,
+          "wasmdocSpeedupVsHttp": 4.41
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 621427,
+          "outputBytes": 372022,
+          "serverComputeMs": 4004.42,
+          "networkTransferMs": 1357.5,
+          "totalMs": 5361.9,
+          "wasmdocSpeedupVsHttp": 5.33
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 621427,
+          "outputBytes": 372022,
+          "serverComputeMs": 4021.25,
+          "networkTransferMs": 8261.6,
+          "totalMs": 12282.9,
+          "wasmdocSpeedupVsHttp": 12.21
+        }
+      }
+    },
+    {
+      "workloadId": "T1_01_personel_ozluk_2s",
+      "kind": "pdf",
+      "inputBytes": 150588,
+      "wasmdocBrowserWasm": {
+        "sourceSummary": "pdf_text",
+        "ocrMs": 80.9,
+        "piiMs": 4.39,
+        "redactMs": 88.1,
+        "totalMs": 173.3,
+        "outputBytes": 145075,
+        "findings": 11,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "pdf",
+        "isDigital": true,
+        "pages": 2,
+        "inputBytes": 150588,
+        "outputBytes": 159578,
+        "renderMs": 170.31,
+        "ocrMs": 357.57,
+        "piiMs": 0.38,
+        "redactMs": 44.68,
+        "totalMs": 646.2,
+        "matchCount": 7,
+        "boxCount": 23,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 0.27,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 150588,
+          "outputBytes": 159572,
+          "serverComputeMs": 644.76,
+          "networkTransferMs": 182.5,
+          "totalMs": 827.3,
+          "wasmdocSpeedupVsHttp": 4.77
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 150588,
+          "outputBytes": 159572,
+          "serverComputeMs": 642.41,
+          "networkTransferMs": 481.4,
+          "totalMs": 1123.8,
+          "wasmdocSpeedupVsHttp": 6.48
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 150588,
+          "outputBytes": 159572,
+          "serverComputeMs": 643.04,
+          "networkTransferMs": 2440.4,
+          "totalMs": 3083.4,
+          "wasmdocSpeedupVsHttp": 17.79
+        }
+      }
+    }
+  ]
+}

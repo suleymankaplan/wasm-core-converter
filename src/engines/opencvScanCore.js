@@ -97,8 +97,10 @@ function detectFlatScannedPage(detRgba) {
   const data = detRgba.data;
   if (w < 64 || h < 64 || !data) return false;
 
-  const stripX = Math.max(2, Math.round(w * 0.03));
-  const stripY = Math.max(2, Math.round(h * 0.03));
+  const stripX = Math.max(2, Math.round(w * 0.035));
+  const stripY = Math.max(2, Math.round(h * 0.035));
+  const innerSkipX = Math.max(1, Math.round(w * 0.01));
+  const innerSkipY = Math.max(1, Math.round(h * 0.01));
   const stepX = Math.max(1, Math.floor(w / 160));
   const stepY = Math.max(1, Math.floor(h / 160));
 
@@ -108,7 +110,7 @@ function detectFlatScannedPage(detRgba) {
     const b = data[idx + 2];
     const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
     const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
-    return minC >= 232 && maxC - minC <= 18;
+    return minC >= 220 && maxC - minC <= 18;
   };
 
   const horizBorderRatio = (yStart, yEnd) => {
@@ -116,7 +118,7 @@ function detectFlatScannedPage(detRgba) {
     let total = 0;
     const yStep = Math.max(1, Math.floor((yEnd - yStart) / 4));
     for (let y = yStart; y < yEnd; y += yStep) {
-      for (let x = 0; x < w; x += stepX) {
+      for (let x = innerSkipX; x < w - innerSkipX; x += stepX) {
         total += 1;
         if (isScannerWhite((y * w + x) * 4)) white += 1;
       }
@@ -128,7 +130,7 @@ function detectFlatScannedPage(detRgba) {
     let white = 0;
     let total = 0;
     const xStep = Math.max(1, Math.floor((xEnd - xStart) / 4));
-    for (let y = 0; y < h; y += stepY) {
+    for (let y = innerSkipY; y < h - innerSkipY; y += stepY) {
       for (let x = xStart; x < xEnd; x += xStep) {
         total += 1;
         if (isScannerWhite((y * w + x) * 4)) white += 1;
@@ -137,32 +139,65 @@ function detectFlatScannedPage(detRgba) {
     return total > 0 ? white / total : 0;
   };
 
-  if (
-    horizBorderRatio(0, stripY) < 0.88 ||
-    horizBorderRatio(h - stripY, h) < 0.88 ||
-    vertBorderRatio(0, stripX) < 0.88 ||
-    vertBorderRatio(w - stripX, w) < 0.88
-  ) {
-    return false;
-  }
+  // Fotokopi kenarındaki 1% ince siyah şeridi atlayarak hem dış hem hafif iç kenar şeridini ölç
+  const topRatio = Math.max(
+    horizBorderRatio(0, stripY),
+    horizBorderRatio(innerSkipY, Math.min(h, innerSkipY + stripY))
+  );
+  const botRatio = Math.max(
+    horizBorderRatio(h - stripY, h),
+    horizBorderRatio(Math.max(0, h - innerSkipY - stripY), h - innerSkipY)
+  );
+  const leftRatio = Math.max(
+    vertBorderRatio(0, stripX),
+    vertBorderRatio(innerSkipX, Math.min(w, innerSkipX + stripX))
+  );
+  const rightRatio = Math.max(
+    vertBorderRatio(w - stripX, w),
+    vertBorderRatio(Math.max(0, w - innerSkipX - stripX), w - innerSkipX)
+  );
 
-  // Boş bembeyaz fotoğrafı değil, içinde metin/çizgi bulunan gerçek sayfayı doğrula
+  const sideRatios = [topRatio, botRatio, leftRatio, rightRatio].sort((a, b) => a - b);
+
+  // İç bölgede mürekkep varlığı + tüm görselin monokrom/düz tarayıcı karakteristiği
   let ink = 0;
+  let brightWhite = 0;
+  let chromaSum = 0;
   let total = 0;
-  const x0 = Math.round(w * 0.1);
-  const x1 = Math.round(w * 0.9);
-  const y0 = Math.round(h * 0.1);
-  const y1 = Math.round(h * 0.9);
+  const x0 = Math.round(w * 0.08);
+  const x1 = Math.round(w * 0.92);
+  const y0 = Math.round(h * 0.08);
+  const y1 = Math.round(h * 0.92);
   for (let y = y0; y < y1; y += stepY) {
     for (let x = x0; x < x1; x += stepX) {
       const idx = (y * w + x) * 4;
-      const lum = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const lum = (r * 77 + g * 150 + b * 29) >> 8;
+      const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+      const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+      chromaSum += maxC - minC;
       total += 1;
       if (lum < 185) ink += 1;
+      if (lum >= 215 && maxC - minC <= 14) brightWhite += 1;
     }
   }
 
-  return total > 0 && ink / total >= 0.004;
+  if (total === 0 || ink / total < 0.004) return false;
+
+  const meanChroma = chromaSum / total;
+  const brightRatio = brightWhite / total;
+
+  // Durum 1: 4 kenarın tamamı saf tarayıcı beyazı
+  if (sideRatios[0] >= 0.85) return true;
+
+  // Durum 2: Gerçek monokrom/gri-ton düz tarama (kamera fotoğrafında asla meanChroma <= 3.5 olmaz)
+  if (meanChroma <= 3.5 && brightRatio >= 0.65 && sideRatios[1] >= 0.72 && sideRatios[0] >= 0.45) {
+    return true;
+  }
+
+  return false;
 }
 
 function estimateBorderMedianRgb(detRgba) {
@@ -218,6 +253,74 @@ function estimateBorderMedianRgb(detRgba) {
  * her pikselin bu arka plan rengine Öklid uzaklığını üreten genel ön-plan haritası.
  * Beyaz kağıt / renkli kimlik / gri masa / beyaz karton ayrımı için sabit kağıt rengi varsaymaz.
  */
+/**
+ * Gölge-değişmez (illumination-invariant) kromatiklik maskesi:
+ * Dökülen gölge RGB parlaklığını çarpan olarak düşürür ancak normalize kromatiklik (R/S, G/S, B/S)
+ * kağıt üzerinde sabit kalırken kağıt-masa/zemin sınırında keskin basamak oluşturur.
+ */
+function buildChromaticityContrastMask(cv, detRgba, bgRgb) {
+  const local = createMatTracker();
+  try {
+    const w = detRgba.cols;
+    const h = detRgba.rows;
+    const data = detRgba.data;
+    const bg = bgRgb || estimateBorderMedianRgb(detRgba);
+    const bgSum = Math.max(15, bg.r + bg.g + bg.b);
+    const bgNr = bg.r / bgSum;
+    const bgNg = bg.g / bgSum;
+    const bgNb = bg.b / bgSum;
+
+    // Arka plan zaten nötr gri/beyaz ise kromatiklik tek başına ayırt edici değildir
+    const bgChroma = Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b);
+    if (bgChroma < 14) {
+      return null;
+    }
+
+    const distMat = local.track(new cv.Mat(h, w, cv.CV_8UC1));
+    const distData = distMat.data;
+    const pxCount = w * h;
+    for (let i = 0; i < pxCount; i += 1) {
+      const idx = i * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const sum = r + g + b;
+      if (sum < 45) {
+        distData[i] = 0;
+        continue;
+      }
+      const dr = r / sum - bgNr;
+      const dg = g / sum - bgNg;
+      const db = b / sum - bgNb;
+      // Kromatiklik mesafesini 0..255 aralığına ölçekle (tipik ahşap masa -> beyaz kağıt ~0.08..0.20)
+      const val = Math.round(Math.sqrt(dr * dr + dg * dg + db * db) * 900);
+      distData[i] = val > 255 ? 255 : val;
+    }
+
+    const blurred = local.track(new cv.Mat());
+    cv.GaussianBlur(distMat, blurred, new cv.Size(5, 5), 0);
+
+    const otsuTmp = local.track(new cv.Mat());
+    const otsuThresh = cv.threshold(blurred, otsuTmp, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU);
+    const finalThresh = Math.max(24, Math.min(95, Math.round(otsuThresh)));
+
+    const mask = new cv.Mat();
+    cv.threshold(blurred, mask, finalThresh, 255, cv.THRESH_BINARY);
+
+    const openKernel = local.track(
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5))
+    );
+    const closeKernel = local.track(
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(13, 13))
+    );
+    cv.morphologyEx(mask, mask, cv.MORPH_OPEN, openKernel);
+    cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, closeKernel);
+    return mask;
+  } finally {
+    local.disposeAll();
+  }
+}
+
 function buildBorderContrastMask(cv, detRgba, bgRgb) {
   const local = createMatTracker();
   try {
@@ -489,7 +592,14 @@ function extractCandidatesFromMask(
       }
 
       let geomScore =
-        geomConfidence * Math.pow(check.areaRatio, 0.22) * (0.65 + 0.35 * rectangularity);
+        geomConfidence * Math.pow(check.areaRatio, 0.30) * (0.65 + 0.35 * rectangularity);
+      // Çok küçük (<%9 alan) kenar-dışı parçacıkların ana belgeyi bastırmasını önlemek için hafif merkez/alan dengesi
+      if (check.areaRatio < 0.09) {
+        const cx = (check.ordered[0].x + check.ordered[1].x + check.ordered[2].x + check.ordered[3].x) * 0.25;
+        const cy = (check.ordered[0].y + check.ordered[1].y + check.ordered[2].y + check.ordered[3].y) * 0.25;
+        const normDist = Math.hypot((cx - detW * 0.5) / detW, (cy - detH * 0.5) / detH);
+        geomScore *= Math.max(0.55, 0.92 - normDist * 0.6);
+      }
       if (isFrameFlood) {
         geomScore *= 0.35;
       }
@@ -524,6 +634,38 @@ function extractCandidatesFromMask(
             }
           } finally {
             approx.delete();
+          }
+        }
+
+        // Gölge, parmak veya kağıt kırışıklığının konturda oluşturduğu iç girintileri köprülemek için
+        // dışbükey zarf (convexHull) + Douglas-Peucker ile gerçek perspektif dörtgeni kurtar.
+        if (cand.area >= imgArea * 0.05) {
+          const hull = new cv.Mat();
+          try {
+            cv.convexHull(cnt, hull, false, true);
+            const hullArea = cv.contourArea(hull);
+            const solidity = hullArea > 0 ? cand.area / hullArea : 0;
+            if (solidity >= 0.72) {
+              const hullPeri = cv.arcLength(hull, true);
+              if (hullPeri > 0) {
+                for (const eps of [0.02, 0.03, 0.04, 0.05]) {
+                  const approxHull = new cv.Mat();
+                  try {
+                    cv.approxPolyDP(hull, approxHull, eps * hullPeri, true);
+                    if (approxHull.rows === 4) {
+                      const pts = extractContourPoints(approxHull);
+                      evaluateCandidate(pts, cand.area, false);
+                      matchedPoly = true;
+                      break;
+                    }
+                  } finally {
+                    approxHull.delete();
+                  }
+                }
+              }
+            }
+          } finally {
+            hull.delete();
           }
         }
 
@@ -689,6 +831,21 @@ export function detectDocumentQuadCv(cv, { rgba, width, height }, options = {}) 
       }),
       'border_contrast'
     );
+
+    // --- 2A-2. GÖLGE-DEĞİŞMEZ KROMATİKLİK SEGMENTASYONU ---
+    // Renkli/ahşap masa üzerinde sert gölge düşen belgelerde (L düşse de kromatiklik sabit kalır)
+    const chromaMask = buildChromaticityContrastMask(cv, detRgba, bgRgb);
+    if (chromaMask) {
+      tracker.track(chromaMask);
+      pushCandidates(
+        extractCandidatesFromMask(cv, chromaMask, detW, detH, {
+          allowMinAreaRect: true,
+          rejectFrameFlood: true,
+          maxResults: 3,
+        }),
+        'chroma_contrast'
+      );
+    }
 
     // --- 2B. YEDEK YOL: DÜŞÜK DOYGUNLUKLU KAĞIT HSV SEGMENTASYONU (Sıkı + Geniş) ---
     const rgb = tracker.track(new cv.Mat());

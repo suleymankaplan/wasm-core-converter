@@ -547,4 +547,66 @@ describe('opencvScanCore (real OpenCV 4.12 WASM integration)', () => {
     // Sağ üst köşe (index 1) gölgeden kesilmeden gerçek köşeye yakın kalmalı
     expect(pointDistance(result.corners[1], gtQuad[1])).toBeLessThan(25);
   });
+
+  it('detects monochrome flatbed scans with a thin dark photocopy edge border as full-frame without over-cropping', () => {
+    const width = 480;
+    const height = 640;
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const i = (y * width + x) * 4;
+        // Sol kenarda 3 px ince fotokopi kenar şeridi + içeride metin satırları
+        const isEdgeStrip = x < 3;
+        const isText = x > 60 && x < 420 && y > 80 && y < 560 && y % 26 < 5;
+        const val = isEdgeStrip ? 35 : isText ? 25 : 228;
+        rgba[i] = val;
+        rgba[i + 1] = val;
+        rgba[i + 2] = val;
+        rgba[i + 3] = 255;
+      }
+    }
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    expect(result.method).toBe('flat_document');
+    expect(result.areaRatio).toBe(1);
+  });
+
+  it('bridges an indented thumb/edge shadow via convexHull to preserve the full perspective quad', () => {
+    const width = 480;
+    const height = 640;
+    const gtQuad = [
+      { x: 100, y: 105 },
+      { x: 380, y: 112 },
+      { x: 395, y: 530 },
+      { x: 85, y: 525 },
+    ];
+    const { rgba } = renderSyntheticDocument({
+      width,
+      height,
+      quad: gtQuad,
+      bgColor: [128, 92, 62],
+      paperColor: [240, 238, 234],
+    });
+
+    // Sağ kenar ortasında kağıdın içine taşan küçük parmak/nesne girintisi simüle et
+    for (let y = 270; y < 350; y += 1) {
+      for (let x = 355; x < 410; x += 1) {
+        const dx = (x - 392) / 36;
+        const dy = (y - 310) / 34;
+        if (dx * dx + dy * dy <= 1) {
+          const i = (y * width + x) * 4;
+          rgba[i] = 132;
+          rgba[i + 1] = 94;
+          rgba[i + 2] = 66;
+        }
+      }
+    }
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    for (let i = 0; i < 4; i += 1) {
+      expect(pointDistance(result.corners[i], gtQuad[i])).toBeLessThan(25);
+    }
+  });
 });

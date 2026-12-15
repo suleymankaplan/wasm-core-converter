@@ -1,0 +1,618 @@
+{
+  "generatedAt": "2026-12-15T12:38:19.137Z",
+  "gitCommit": "06febcd",
+  "frozenEngineCommit": "1905266",
+  "hardware": "darwin arm64 (Apple M2, 8 GB RAM)",
+  "methodologyNotes": [
+    "Tüm iş yükleri gerçek dünyadan ve kabul görmüş açık veri setlerinden (iPhone 13 12 MP, DocScanner, IBM DocLayNet-v1.2, T.C. Resmî Gazete 2026) alınmıştır; sentetik PDF yoktur.",
+    "Hem WasmDoc hem Native C++ boru hattı aynı donanımda (Apple M2) aynı Tesseract tur dil modelini çalıştırır. WasmDoc dijital PDF sayfalarında gömülü PDF.js metin katmanını otomatik seçerken, native_pipeline.py her PDF sayfasını raster+OCR ile işler."
+  ],
+  "networkProfiles": {
+    "fiber_wifi": {
+      "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+      "offline": false,
+      "latency": 20,
+      "downloadThroughput": 6553600,
+      "uploadThroughput": 2621440
+    },
+    "fast_4g": {
+      "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+      "offline": false,
+      "latency": 60,
+      "downloadThroughput": 1310720,
+      "uploadThroughput": 655360
+    },
+    "slow_4g": {
+      "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+      "offline": false,
+      "latency": 150,
+      "downloadThroughput": 209715.2,
+      "uploadThroughput": 98304
+    }
+  },
+  "summary": {
+    "workloadCount": 8,
+    "iphone13Count": 3,
+    "iphone13WasmdocTotalMs": {
+      "count": 3,
+      "mean": 1878.1,
+      "std": 256.5,
+      "median": 1710.5,
+      "p25": 1697,
+      "p75": 1975.5,
+      "iqr": 278.5,
+      "min": 1683.4,
+      "max": 2240.5
+    },
+    "iphone13NativeTotalMs": {
+      "count": 3,
+      "mean": 728.6,
+      "std": 128.5,
+      "median": 647.1,
+      "p25": 638,
+      "p75": 778.6,
+      "iqr": 140.6,
+      "min": 628.8,
+      "max": 910
+    },
+    "iphone13WasmToNativeRatioMean": 2.59,
+    "iphone13HttpFiberTotalMs": {
+      "count": 3,
+      "mean": 2771.3,
+      "std": 50.8,
+      "median": 2740.3,
+      "p25": 2735.4,
+      "p75": 2791.6,
+      "iqr": 56.2,
+      "min": 2730.6,
+      "max": 2842.9
+    },
+    "iphone13HttpFast4gTotalMs": {
+      "count": 3,
+      "mean": 9286.9,
+      "std": 41.2,
+      "median": 9283,
+      "p25": 9260.7,
+      "p75": 9311.1,
+      "iqr": 50.4,
+      "min": 9238.4,
+      "max": 9339.2
+    },
+    "allImagesCount": 4,
+    "allImagesWasmToNativeRatioMean": 2.75,
+    "realPdfsCount": 4,
+    "realPdfsWasmdocTotalMs": {
+      "count": 4,
+      "mean": 1501.8,
+      "std": 1598.5,
+      "median": 772.3,
+      "p25": 568.7,
+      "p75": 1705.3,
+      "iqr": 1136.6,
+      "min": 221.7,
+      "max": 4240.8
+    },
+    "realPdfsNativeTotalMs": {
+      "count": 4,
+      "mean": 1771.9,
+      "std": 1024.1,
+      "median": 1391.1,
+      "p25": 1116.8,
+      "p75": 2046.2,
+      "iqr": 929.4,
+      "min": 819.5,
+      "max": 3485.7
+    },
+    "realPdfsHttpFiberTotalMs": {
+      "count": 4,
+      "mean": 2061.3,
+      "std": 963.1,
+      "median": 1554.8,
+      "p25": 1424.3,
+      "p75": 2191.7,
+      "iqr": 767.3,
+      "min": 1416.4,
+      "max": 3719.1
+    },
+    "realPdfsHttpFast4gTotalMs": {
+      "count": 4,
+      "mean": 2626.1,
+      "std": 851.2,
+      "median": 2380.4,
+      "p25": 1881.4,
+      "p75": 3125.2,
+      "iqr": 1243.8,
+      "min": 1824,
+      "max": 3919.6
+    },
+    "realPdfsHttpSlow4gTotalMs": {
+      "count": 4,
+      "mean": 6876.8,
+      "std": 4032.3,
+      "median": 5180,
+      "p25": 4298.4,
+      "p75": 7758.3,
+      "iqr": 3460,
+      "min": 3434.6,
+      "max": 13712.5
+    },
+    "totalBytesUploadedByWasmdoc": 0,
+    "totalBytesUploadedByHttpPerRun": 14200049
+  },
+  "workloads": [
+    {
+      "dataset": "real_iphone13",
+      "workloadId": "P01_normal",
+      "kind": "image",
+      "inputBytes": 4447489,
+      "wasmdocBrowserWasm": {
+        "detectMs": 324.2,
+        "warpMs": 535.7,
+        "ocrMs": 734.9,
+        "piiMs": 9.84,
+        "redactMs": 78.7,
+        "totalMs": 1683.4,
+        "outputBytes": 3707082,
+        "findings": 8,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 4447489,
+        "outputBytes": 2216555,
+        "detectMs": 16.49,
+        "warpMs": 60.21,
+        "ocrMs": 341.98,
+        "piiMs": 2.93,
+        "redactMs": 33.53,
+        "totalMs": 647.11,
+        "matchCount": 8,
+        "boxCount": 21,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 2.6,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 543.78,
+          "networkTransferMs": 2186.8,
+          "totalMs": 2730.6,
+          "wasmdocSpeedupVsHttp": 1.62
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 612.88,
+          "networkTransferMs": 8625.5,
+          "totalMs": 9238.4,
+          "wasmdocSpeedupVsHttp": 5.49
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 641.33,
+          "networkTransferMs": 56056.4,
+          "totalMs": 56697.7,
+          "wasmdocSpeedupVsHttp": 33.68
+        }
+      }
+    },
+    {
+      "dataset": "real_iphone13",
+      "workloadId": "P02_egik",
+      "kind": "image",
+      "inputBytes": 4076185,
+      "wasmdocBrowserWasm": {
+        "detectMs": 362.8,
+        "warpMs": 741,
+        "ocrMs": 983.7,
+        "piiMs": 4.17,
+        "redactMs": 148.9,
+        "totalMs": 2240.5,
+        "outputBytes": 6916382,
+        "findings": 4,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 4076185,
+        "outputBytes": 3064050,
+        "detectMs": 17.56,
+        "warpMs": 75.61,
+        "ocrMs": 572.28,
+        "piiMs": 1.67,
+        "redactMs": 47.11,
+        "totalMs": 910.01,
+        "matchCount": 6,
+        "boxCount": 9,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 2.46,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4076185,
+          "outputBytes": 3064050,
+          "serverComputeMs": 678.76,
+          "networkTransferMs": 2164.1,
+          "totalMs": 2842.9,
+          "wasmdocSpeedupVsHttp": 1.27
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4076185,
+          "outputBytes": 3064050,
+          "serverComputeMs": 628.11,
+          "networkTransferMs": 8711.1,
+          "totalMs": 9339.2,
+          "wasmdocSpeedupVsHttp": 4.17
+        }
+      }
+    },
+    {
+      "dataset": "real_iphone13",
+      "workloadId": "P04_golge",
+      "kind": "image",
+      "inputBytes": 4055135,
+      "wasmdocBrowserWasm": {
+        "detectMs": 344.2,
+        "warpMs": 499.6,
+        "ocrMs": 749.8,
+        "piiMs": 5.28,
+        "redactMs": 111.5,
+        "totalMs": 1710.5,
+        "outputBytes": 5332655,
+        "findings": 6,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 4055135,
+        "outputBytes": 3069342,
+        "detectMs": 9.68,
+        "warpMs": 57.38,
+        "ocrMs": 323.59,
+        "piiMs": 0.37,
+        "redactMs": 44,
+        "totalMs": 628.81,
+        "matchCount": 4,
+        "boxCount": 14,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 2.72,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4055135,
+          "outputBytes": 3069342,
+          "serverComputeMs": 585.12,
+          "networkTransferMs": 2155.2,
+          "totalMs": 2740.3,
+          "wasmdocSpeedupVsHttp": 1.6
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4055135,
+          "outputBytes": 3069342,
+          "serverComputeMs": 598.62,
+          "networkTransferMs": 8684.4,
+          "totalMs": 9283,
+          "wasmdocSpeedupVsHttp": 5.43
+        }
+      }
+    },
+    {
+      "dataset": "docscanner",
+      "workloadId": "docscan_17_printed_a4_S1",
+      "kind": "image",
+      "inputBytes": 136042,
+      "wasmdocBrowserWasm": {
+        "detectMs": 183.1,
+        "warpMs": 150.7,
+        "ocrMs": 917.7,
+        "piiMs": 3.42,
+        "redactMs": 17.4,
+        "totalMs": 1272.4,
+        "outputBytes": 748760,
+        "findings": 0,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "image",
+        "inputBytes": 136042,
+        "outputBytes": 1061978,
+        "detectMs": 6.62,
+        "warpMs": 43.13,
+        "ocrMs": 299.18,
+        "piiMs": 0.61,
+        "redactMs": 17.52,
+        "totalMs": 396.52,
+        "matchCount": 2,
+        "boxCount": 2,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 3.21,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 136042,
+          "outputBytes": 1061978,
+          "serverComputeMs": 385.65,
+          "networkTransferMs": 309,
+          "totalMs": 694.6,
+          "wasmdocSpeedupVsHttp": 0.55
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 136042,
+          "outputBytes": 1061978,
+          "serverComputeMs": 401.59,
+          "networkTransferMs": 1133.3,
+          "totalMs": 1534.9,
+          "wasmdocSpeedupVsHttp": 1.21
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 136042,
+          "outputBytes": 1061978,
+          "serverComputeMs": 390.59,
+          "networkTransferMs": 6592.8,
+          "totalMs": 6983.4,
+          "wasmdocSpeedupVsHttp": 5.49
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "workloadId": "doclaynet_01_financial_reports_off0",
+      "kind": "pdf",
+      "inputBytes": 67924,
+      "wasmdocBrowserWasm": {
+        "sourceSummary": "pdf_text",
+        "pageCount": 1,
+        "ocrMs": 116.2,
+        "piiMs": 3.28,
+        "redactMs": 102.2,
+        "totalMs": 221.7,
+        "outputBytes": 356331,
+        "findings": 0,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "pdf",
+        "isDigital": true,
+        "pages": 1,
+        "inputBytes": 67924,
+        "outputBytes": 225231,
+        "renderMs": 1030.91,
+        "ocrMs": 396.51,
+        "piiMs": 0.51,
+        "redactMs": 72.48,
+        "totalMs": 1566.39,
+        "matchCount": 0,
+        "boxCount": 0,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 0.14,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 67924,
+          "outputBytes": 225201,
+          "serverComputeMs": 1521.75,
+          "networkTransferMs": 160.8,
+          "totalMs": 1682.5,
+          "wasmdocSpeedupVsHttp": 7.59
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 67924,
+          "outputBytes": 225201,
+          "serverComputeMs": 1522.97,
+          "networkTransferMs": 377.5,
+          "totalMs": 1900.5,
+          "wasmdocSpeedupVsHttp": 8.57
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 67924,
+          "outputBytes": 225201,
+          "serverComputeMs": 1523.04,
+          "networkTransferMs": 1911.6,
+          "totalMs": 3434.6,
+          "wasmdocSpeedupVsHttp": 15.49
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "workloadId": "doclaynet_02_financial_reports_off150",
+      "kind": "pdf",
+      "inputBytes": 130735,
+      "wasmdocBrowserWasm": {
+        "sourceSummary": "wasm_ocr",
+        "pageCount": 1,
+        "ocrMs": 502.9,
+        "piiMs": 0.07,
+        "redactMs": 181.4,
+        "totalMs": 684.4,
+        "outputBytes": 350287,
+        "findings": 0,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "pdf",
+        "isDigital": false,
+        "pages": 1,
+        "inputBytes": 130735,
+        "outputBytes": 178270,
+        "renderMs": 3182.7,
+        "ocrMs": 154.89,
+        "piiMs": 0.06,
+        "redactMs": 74.18,
+        "totalMs": 3485.71,
+        "matchCount": 0,
+        "boxCount": 0,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 0.2,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 130735,
+          "outputBytes": 178236,
+          "serverComputeMs": 3536.26,
+          "networkTransferMs": 182.8,
+          "totalMs": 3719.1,
+          "wasmdocSpeedupVsHttp": 5.43
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 130735,
+          "outputBytes": 178236,
+          "serverComputeMs": 3467.03,
+          "networkTransferMs": 452.6,
+          "totalMs": 3919.6,
+          "wasmdocSpeedupVsHttp": 5.73
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 130735,
+          "outputBytes": 178236,
+          "serverComputeMs": 3446.18,
+          "networkTransferMs": 2327.4,
+          "totalMs": 5773.6,
+          "wasmdocSpeedupVsHttp": 8.44
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "workloadId": "rg_05_20260108-7",
+      "kind": "pdf",
+      "inputBytes": 193879,
+      "wasmdocBrowserWasm": {
+        "sourceSummary": "hybrid",
+        "pageCount": 3,
+        "ocrMs": 699.7,
+        "piiMs": 5.02,
+        "redactMs": 155.4,
+        "totalMs": 860.1,
+        "outputBytes": 270298,
+        "findings": 0,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "pdf",
+        "isDigital": true,
+        "pages": 3,
+        "inputBytes": 193879,
+        "outputBytes": 267257,
+        "renderMs": 391.64,
+        "ocrMs": 660.21,
+        "piiMs": 0.68,
+        "redactMs": 59.86,
+        "totalMs": 1215.9,
+        "matchCount": 1,
+        "boxCount": 1,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 0.71,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 193879,
+          "outputBytes": 267265,
+          "serverComputeMs": 1207.65,
+          "networkTransferMs": 219.3,
+          "totalMs": 1427,
+          "wasmdocSpeedupVsHttp": 1.66
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 193879,
+          "outputBytes": 267265,
+          "serverComputeMs": 1190.5,
+          "networkTransferMs": 633.5,
+          "totalMs": 1824,
+          "wasmdocSpeedupVsHttp": 2.12
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 193879,
+          "outputBytes": 267265,
+          "serverComputeMs": 1189.23,
+          "networkTransferMs": 3397.1,
+          "totalMs": 4586.3,
+          "wasmdocSpeedupVsHttp": 5.33
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "workloadId": "rg_18_20260122-9",
+      "kind": "pdf",
+      "inputBytes": 1092660,
+      "wasmdocBrowserWasm": {
+        "sourceSummary": "hybrid",
+        "pageCount": 2,
+        "ocrMs": 4012.5,
+        "piiMs": 0.38,
+        "redactMs": 227.9,
+        "totalMs": 4240.8,
+        "outputBytes": 438427,
+        "findings": 0,
+        "uploadedBytes": 0
+      },
+      "nativeLocalCpp": {
+        "kind": "pdf",
+        "isDigital": true,
+        "pages": 2,
+        "inputBytes": 1092660,
+        "outputBytes": 312496,
+        "renderMs": 353.31,
+        "ocrMs": 327.35,
+        "piiMs": 0.33,
+        "redactMs": 58.44,
+        "totalMs": 819.55,
+        "matchCount": 1,
+        "boxCount": 1,
+        "uploadedBytes": 0
+      },
+      "wasmToNativeLatencyRatio": 5.17,
+      "httpServerThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 1092660,
+          "outputBytes": 312504,
+          "serverComputeMs": 818.77,
+          "networkTransferMs": 597.6,
+          "totalMs": 1416.4,
+          "wasmdocSpeedupVsHttp": 0.33
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 1092660,
+          "outputBytes": 312504,
+          "serverComputeMs": 816.71,
+          "networkTransferMs": 2043.7,
+          "totalMs": 2860.4,
+          "wasmdocSpeedupVsHttp": 0.67
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 1092660,
+          "outputBytes": 312504,
+          "serverComputeMs": 918.12,
+          "networkTransferMs": 12794.4,
+          "totalMs": 13712.5,
+          "wasmdocSpeedupVsHttp": 3.23
+        }
+      }
+    }
+  ]
+}

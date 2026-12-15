@@ -165,57 +165,66 @@ function detectFlatScannedPage(detRgba) {
   return total > 0 && ink / total >= 0.004;
 }
 
+function estimateBorderMedianRgb(detRgba) {
+  const w = detRgba.cols;
+  const h = detRgba.rows;
+  const data = detRgba.data;
+  const stripX = Math.max(2, Math.round(w * 0.03));
+  const stripY = Math.max(2, Math.round(h * 0.03));
+
+  const histR = new Uint32Array(256);
+  const histG = new Uint32Array(256);
+  const histB = new Uint32Array(256);
+  let borderCount = 0;
+
+  const addPx = (x, y) => {
+    const idx = (y * w + x) * 4;
+    histR[data[idx]] += 1;
+    histG[data[idx + 1]] += 1;
+    histB[data[idx + 2]] += 1;
+    borderCount += 1;
+  };
+
+  const stepX = Math.max(1, Math.floor(w / 120));
+  const stepY = Math.max(1, Math.floor(h / 120));
+  for (let x = 0; x < w; x += stepX) {
+    addPx(x, Math.min(h - 1, Math.floor(stripY / 2)));
+    addPx(x, Math.max(0, h - 1 - Math.floor(stripY / 2)));
+  }
+  for (let y = 0; y < h; y += stepY) {
+    addPx(Math.min(w - 1, Math.floor(stripX / 2)), y);
+    addPx(Math.max(0, w - 1 - Math.floor(stripX / 2)), y);
+  }
+
+  const medianHist = (hist) => {
+    const target = borderCount * 0.5;
+    let acc = 0;
+    for (let v = 0; v < 256; v += 1) {
+      acc += hist[v];
+      if (acc >= target) return v;
+    }
+    return 128;
+  };
+
+  return {
+    r: medianHist(histR),
+    g: medianHist(histG),
+    b: medianHist(histB),
+  };
+}
+
 /**
  * Dış çerçeve (%3 kenar) piksellerinden arka plan medyan RGB rengini kestirip,
- * her pikselin bu arka plan rengine Öklid uzaklığını (0..255) üreten genel ön-plan haritası.
+ * her pikselin bu arka plan rengine Öklid uzaklığını üreten genel ön-plan haritası.
  * Beyaz kağıt / renkli kimlik / gri masa / beyaz karton ayrımı için sabit kağıt rengi varsaymaz.
  */
-function buildBorderContrastMask(cv, detRgba) {
+function buildBorderContrastMask(cv, detRgba, bgRgb) {
   const local = createMatTracker();
   try {
     const w = detRgba.cols;
     const h = detRgba.rows;
     const data = detRgba.data;
-    const stripX = Math.max(2, Math.round(w * 0.03));
-    const stripY = Math.max(2, Math.round(h * 0.03));
-
-    const histR = new Uint32Array(256);
-    const histG = new Uint32Array(256);
-    const histB = new Uint32Array(256);
-    let borderCount = 0;
-
-    const addPx = (x, y) => {
-      const idx = (y * w + x) * 4;
-      histR[data[idx]] += 1;
-      histG[data[idx + 1]] += 1;
-      histB[data[idx + 2]] += 1;
-      borderCount += 1;
-    };
-
-    const stepX = Math.max(1, Math.floor(w / 120));
-    const stepY = Math.max(1, Math.floor(h / 120));
-    for (let x = 0; x < w; x += stepX) {
-      addPx(x, Math.min(h - 1, Math.floor(stripY / 2)));
-      addPx(x, Math.max(0, h - 1 - Math.floor(stripY / 2)));
-    }
-    for (let y = 0; y < h; y += stepY) {
-      addPx(Math.min(w - 1, Math.floor(stripX / 2)), y);
-      addPx(Math.max(0, w - 1 - Math.floor(stripX / 2)), y);
-    }
-
-    const medianHist = (hist) => {
-      const target = borderCount * 0.5;
-      let acc = 0;
-      for (let v = 0; v < 256; v += 1) {
-        acc += hist[v];
-        if (acc >= target) return v;
-      }
-      return 128;
-    };
-
-    const bgR = medianHist(histR);
-    const bgG = medianHist(histG);
-    const bgB = medianHist(histB);
+    const { r: bgR, g: bgG, b: bgB } = bgRgb || estimateBorderMedianRgb(detRgba);
 
     const distMat = local.track(new cv.Mat(h, w, cv.CV_8UC1));
     const distData = distMat.data;
@@ -240,26 +249,191 @@ function buildBorderContrastMask(cv, detRgba) {
     const mask = new cv.Mat();
     cv.threshold(blurred, mask, finalThresh, 255, cv.THRESH_BINARY);
 
-    const closeKernel = local.track(
-      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(11, 11))
-    );
+    // İnce köprüleri (kablo/kalem/parmak) önce OPEN ile kır, sonra iç boşlukları CLOSE ile doldur
     const openKernel = local.track(
       cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5))
     );
-    cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, closeKernel);
+    const closeKernel = local.track(
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(11, 11))
+    );
     cv.morphologyEx(mask, mask, cv.MORPH_OPEN, openKernel);
+    cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, closeKernel);
     return mask;
   } finally {
     local.disposeAll();
   }
 }
 
-function extractBestQuadFromMask(
+/**
+ * Bir aday dörtgeni salt geometriyle değil, doğrudan görüntü pikselleriyle puanlar:
+ * 1) 4-Kenar Basamak Kontrastı: Her kenarın iç (belge) ve dış (masa/arka plan) tarafında gerçek renk basamağı var mı?
+ *    Görüntü sınırına (x=0 / width) yapışan sahte kenarların basamak desteği sıfırdır.
+ * 2) İç Homojenlik (MAD) ve Arka Plan Kirliliği: Dörtgenin içi tekdüze kağıt/kart yüzeyi mi,
+ *    yoksa yarısı ahşap masa / ten rengi arka planla mı dolu?
+ */
+function scoreQuadVisualEvidence(detRgba, corners, bgRgb) {
+  const w = detRgba.cols;
+  const h = detRgba.rows;
+  const data = detRgba.data;
+  const [tl, tr, br, bl] = corners;
+
+  const cx = (tl.x + tr.x + br.x + bl.x) * 0.25;
+  const cy = (tl.y + tr.y + br.y + bl.y) * 0.25;
+
+  const sampleRgb = (fx, fy) => {
+    const x = Math.max(0, Math.min(w - 1, Math.round(fx)));
+    const y = Math.max(0, Math.min(h - 1, Math.round(fy)));
+    const idx = (y * w + x) * 4;
+    return [data[idx], data[idx + 1], data[idx + 2]];
+  };
+
+  const inOff = Math.max(5, Math.round(Math.min(w, h) * 0.014));
+  const outOff = Math.max(6, Math.round(Math.min(w, h) * 0.018));
+  const borderTol = Math.max(3, Math.round(Math.min(w, h) * 0.006));
+
+  // --- (1) 4 Kenar Basamak Kontrastı ---
+  const edgeScores = [];
+  let borderGluedEdges = 0;
+
+  for (let i = 0; i < 4; i += 1) {
+    const a = corners[i];
+    const b = corners[(i + 1) % 4];
+    const ex = b.x - a.x;
+    const ey = b.y - a.y;
+    const len = Math.hypot(ex, ey);
+    if (len < 8) {
+      edgeScores.push(0);
+      continue;
+    }
+
+    // Merkeze doğru iç birim normal
+    let nx = -ey / len;
+    let ny = ex / len;
+    const midX = (a.x + b.x) * 0.5;
+    const midY = (a.y + b.y) * 0.5;
+    if (nx * (cx - midX) + ny * (cy - midY) < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+
+    const samples = 14;
+    let supported = 0;
+    let borderHits = 0;
+    let deltaSum = 0;
+
+    for (let s = 0; s < samples; s += 1) {
+      const t = 0.12 + (0.76 * s) / (samples - 1);
+      const px = a.x + ex * t;
+      const py = a.y + ey * t;
+
+      const onBorder =
+        px <= borderTol || px >= w - 1 - borderTol || py <= borderTol || py >= h - 1 - borderTol;
+      if (onBorder) {
+        borderHits += 1;
+        continue;
+      }
+
+      const ox = px - nx * outOff;
+      const oy = py - ny * outOff;
+      if (ox < 0 || ox >= w || oy < 0 || oy >= h) {
+        borderHits += 1;
+        continue;
+      }
+
+      const ix = px + nx * inOff;
+      const iy = py + ny * inOff;
+      const [ir, ig, ib] = sampleRgb(ix, iy);
+      const [or, og, ob] = sampleRgb(ox, oy);
+      const delta = Math.sqrt((ir - or) ** 2 + (ig - og) ** 2 + (ib - ob) ** 2);
+      deltaSum += Math.min(100, delta);
+      if (delta >= 22) supported += 1;
+    }
+
+    if (borderHits >= samples * 0.6) {
+      borderGluedEdges += 1;
+    }
+
+    const supportFrac = supported / samples;
+    const strengthFrac = Math.min(1, deltaSum / (samples * 55));
+    edgeScores.push(0.65 * supportFrac + 0.35 * strengthFrac);
+  }
+
+  const sortedEdges = [...edgeScores].sort((a, b) => a - b);
+  const edgeMean = (sortedEdges[0] + sortedEdges[1] + sortedEdges[2] + sortedEdges[3]) * 0.25;
+  const weakTwoMean = (sortedEdges[0] + sortedEdges[1]) * 0.5;
+  const edgeSupport = 0.52 * edgeMean + 0.48 * weakTwoMean;
+
+  // --- (2) İç Homojenlik (MAD) ve Arka Plan Kirliliği ---
+  const gridN = 9;
+  const lumas = [];
+  const surfacePixels = [];
+  let bgMatchCount = 0;
+
+  for (let gy = 0; gy < gridN; gy += 1) {
+    const v = 0.1 + (0.8 * gy) / (gridN - 1);
+    const lx = tl.x + (bl.x - tl.x) * v;
+    const ly = tl.y + (bl.y - tl.y) * v;
+    const rx = tr.x + (br.x - tr.x) * v;
+    const ry = tr.y + (br.y - tr.y) * v;
+
+    for (let gx = 0; gx < gridN; gx += 1) {
+      const u = 0.1 + (0.8 * gx) / (gridN - 1);
+      const px = lx + (rx - lx) * u;
+      const py = ly + (ry - ly) * u;
+      const [r, g, b] = sampleRgb(px, py);
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      // Koyu metin ve koyu kimlik başlıklarını yüzey homojenliği cezasına dahil etme
+      if (luma < 82) continue;
+      lumas.push(luma);
+      surfacePixels.push([r, g, b]);
+
+      const bgDist = Math.sqrt((r - bgRgb.r) ** 2 + (g - bgRgb.g) ** 2 + (b - bgRgb.b) ** 2);
+      if (bgDist < 24) {
+        bgMatchCount += 1;
+      }
+    }
+  }
+
+  let interiorQuality = 0.5;
+  if (surfacePixels.length >= 12) {
+    const sortedL = [...lumas].sort((a, b) => a - b);
+    const medL = sortedL[Math.floor(sortedL.length / 2)];
+    const absDevs = sortedL.map((val) => Math.abs(val - medL)).sort((a, b) => a - b);
+    const madL = absDevs[Math.floor(absDevs.length / 2)];
+
+    const medR = [...surfacePixels].map((p) => p[0]).sort((a, b) => a - b)[Math.floor(surfacePixels.length / 2)];
+    const medG = [...surfacePixels].map((p) => p[1]).sort((a, b) => a - b)[Math.floor(surfacePixels.length / 2)];
+    const medB = [...surfacePixels].map((p) => p[2]).sort((a, b) => a - b)[Math.floor(surfacePixels.length / 2)];
+
+    let colorDevSum = 0;
+    for (const [r, g, b] of surfacePixels) {
+      colorDevSum += Math.sqrt((r - medR) ** 2 + (g - medG) ** 2 + (b - medB) ** 2);
+    }
+    const meanColorDev = colorDevSum / surfacePixels.length;
+    const bgMatchRatio = bgMatchCount / surfacePixels.length;
+
+    const uniformityScore = Math.max(0.15, Math.min(1, 1 - Math.max(0, madL - 10) / 42));
+    const colorCleanScore = Math.max(0.15, Math.min(1, 1 - Math.max(0, meanColorDev - 14) / 52));
+    const nonBgScore = Math.max(0.1, Math.min(1, 1 - bgMatchRatio * 1.55));
+    interiorQuality = 0.35 * uniformityScore + 0.3 * colorCleanScore + 0.35 * nonBgScore;
+  }
+
+  const borderPenalty = borderGluedEdges >= 2 ? 0.55 : borderGluedEdges === 1 ? 0.85 : 1;
+
+  return {
+    edgeSupport,
+    interiorQuality,
+    borderGluedEdges,
+    visualScore: (0.58 * edgeSupport + 0.42 * interiorQuality) * borderPenalty,
+  };
+}
+
+function extractCandidatesFromMask(
   cv,
   maskMat,
   detW,
   detH,
-  { allowMinAreaRect = false, rejectFrameFlood = false } = {}
+  { allowMinAreaRect = false, rejectFrameFlood = false, maxResults = 3 } = {}
 ) {
   const local = createMatTracker();
   try {
@@ -285,7 +459,7 @@ function extractBestQuadFromMask(
     const topCandidates = candidates.slice(0, 10);
     const epsilons = [0.02, 0.03, 0.04, 0.015, 0.05];
 
-    let best = null;
+    const found = [];
 
     const evaluateCandidate = (pts, contourArea, isMinRect = false) => {
       const check = validateDocumentQuad(pts, detW, detH, { minAreaRatio: 0.035 });
@@ -306,29 +480,29 @@ function extractBestQuadFromMask(
         return;
       }
 
-      let calibratedConfidence = check.confidence;
+      let geomConfidence = check.confidence;
       if (isMinRect) {
-        calibratedConfidence *= 0.85;
+        geomConfidence *= 0.88;
       }
       if (isFrameFlood) {
-        calibratedConfidence = Math.min(calibratedConfidence * 0.55, 0.52);
+        geomConfidence = Math.min(geomConfidence * 0.55, 0.52);
       }
 
-      let score =
-        calibratedConfidence * Math.sqrt(check.areaRatio) * (0.65 + 0.35 * rectangularity);
+      let geomScore =
+        geomConfidence * Math.pow(check.areaRatio, 0.22) * (0.65 + 0.35 * rectangularity);
       if (isFrameFlood) {
-        score *= 0.35;
+        geomScore *= 0.35;
       }
 
-      if (!best || score > best.score) {
-        best = {
-          corners: check.ordered,
-          confidence: Math.round(calibratedConfidence * 100) / 100,
-          areaRatio: check.areaRatio,
-          score,
-          isFrameFlood,
-        };
-      }
+      found.push({
+        corners: check.ordered,
+        confidence: Math.round(geomConfidence * 100) / 100,
+        areaRatio: check.areaRatio,
+        rectangularity,
+        geomScore,
+        isFrameFlood,
+        isMinRect,
+      });
     };
 
     for (const cand of topCandidates) {
@@ -370,7 +544,8 @@ function extractBestQuadFromMask(
       }
     }
 
-    return best;
+    found.sort((a, b) => b.geomScore - a.geomScore);
+    return found.slice(0, maxResults);
   } finally {
     local.disposeAll();
   }
@@ -437,109 +612,128 @@ export function detectDocumentQuadCv(cv, { rgba, width, height }, options = {}) 
       };
     }
 
-    // --- 1. BİRİNCİL YOL (MP): Canny + Morfolojik Kapatma + Douglas-Peucker ---
+    // Çoklu genel ipucu havuzu: ilk eşleşmede durmak yerine tüm genel yöntemlerden aday topla,
+    // ardından doğrudan görüntü pikselleriyle (4-kenar kontrastı + iç homojenlik) en doğru belgeyi seç.
+    const bgRgb = estimateBorderMedianRgb(detRgba);
+    const candidatePool = [];
+    const pushCandidates = (list, method) => {
+      for (const item of list) {
+        candidatePool.push({ ...item, method });
+      }
+    };
+
+    // --- 1A. CANNY ÖNCESİ DOKU BASTIRMA (Morphological Close + Median + Canny) ---
+    // Ahşap masa damarları, kumaş dokusu ve belge içi metni Canny öncesinde bastırarak
+    // kağıt kenarının arka plan dokusuyla kaynamasını önler.
     const gray = tracker.track(new cv.Mat());
-    const blurred = tracker.track(new cv.Mat());
     cv.cvtColor(detRgba, gray, cv.COLOR_RGBA2GRAY);
+
+    const preCloseKernel = tracker.track(
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(9, 9))
+    );
+    const morphGray = tracker.track(new cv.Mat());
+    cv.morphologyEx(gray, morphGray, cv.MORPH_CLOSE, preCloseKernel);
+    const smoothMorph = tracker.track(new cv.Mat());
+    cv.medianBlur(morphGray, smoothMorph, 5);
+
+    const blurred = tracker.track(new cv.Mat());
     cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
 
-    const median = estimateGrayMedian(blurred);
-    const adaptiveLow = Math.max(15, Math.round(0.5 * median));
-    const adaptiveHigh = Math.min(250, Math.max(adaptiveLow + 35, Math.round(1.33 * median)));
+    const median = estimateGrayMedian(smoothMorph);
+    const adaptiveLow = Math.max(15, Math.round(0.45 * median));
+    const adaptiveHigh = Math.min(245, Math.max(adaptiveLow + 35, Math.round(1.25 * median)));
 
-    const cannyPairs = [
-      [adaptiveLow, adaptiveHigh],
-      [30, 100],
-      [65, 190],
-    ];
-
-    const closeKernel = tracker.track(
-      cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(5, 5))
-    );
-    const dilateKernel = tracker.track(
+    const tightCloseKernel = tracker.track(
       cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3))
     );
 
-    let bestCanny = null;
-    for (const [lowT, highT] of cannyPairs) {
-      const edges = new cv.Mat();
-      const closed = new cv.Mat();
-      try {
-        cv.Canny(blurred, edges, lowT, highT);
-        cv.morphologyEx(edges, closed, cv.MORPH_CLOSE, closeKernel);
-        cv.dilate(closed, closed, dilateKernel);
-
-        const match = extractBestQuadFromMask(cv, closed, detW, detH);
-        if (match) {
-          if (!match.isFrameFlood && match.confidence >= 0.58) {
-            return {
-              detected: true,
-              method: 'canny_dp',
-              corners: scaleUpCorners(match.corners),
-              confidence: match.confidence,
-              areaRatio: match.areaRatio,
-            };
-          }
-          if (!bestCanny || match.score > bestCanny.score) {
-            bestCanny = match;
-          }
+    const runCannyCue = (srcMat, pairs, method) => {
+      for (const [lowT, highT] of pairs) {
+        const edges = new cv.Mat();
+        const closed = new cv.Mat();
+        try {
+          cv.Canny(srcMat, edges, lowT, highT);
+          cv.morphologyEx(edges, closed, cv.MORPH_CLOSE, tightCloseKernel);
+          pushCandidates(extractCandidatesFromMask(cv, closed, detW, detH, { maxResults: 3 }), method);
+        } finally {
+          edges.delete();
+          closed.delete();
         }
-      } finally {
-        edges.delete();
-        closed.delete();
       }
-    }
+    };
 
-    // Güçlü ve kadraj-taşması olmayan bir Canny dörtgeni bulunduysa doğrudan döndür
-    if (bestCanny && !bestCanny.isFrameFlood && bestCanny.confidence >= 0.58) {
-      return {
-        detected: true,
-        method: 'canny_dp',
-        corners: scaleUpCorners(bestCanny.corners),
-        confidence: bestCanny.confidence,
-        areaRatio: bestCanny.areaRatio,
-      };
-    }
+    runCannyCue(
+      smoothMorph,
+      [
+        [adaptiveLow, adaptiveHigh],
+        [25, 90],
+      ],
+      'canny_dp'
+    );
+    runCannyCue(
+      blurred,
+      [
+        [adaptiveLow, adaptiveHigh],
+        [50, 150],
+      ],
+      'canny_dp'
+    );
 
     // --- 2A. GENEL KENAR-RENGİ KONTRAST ÖN-PLAN SEGMENTASYONU ---
-    // Beyaz/açık masa üzerindeki fişler veya beyaz kutu önündeki renkli kartlar için
-    const borderContrastMask = tracker.track(buildBorderContrastMask(cv, detRgba));
-    const contrastMatch = extractBestQuadFromMask(cv, borderContrastMask, detW, detH, {
-      allowMinAreaRect: true,
-      rejectFrameFlood: true,
-    });
+    const borderContrastMask = tracker.track(buildBorderContrastMask(cv, detRgba, bgRgb));
+    pushCandidates(
+      extractCandidatesFromMask(cv, borderContrastMask, detW, detH, {
+        allowMinAreaRect: true,
+        rejectFrameFlood: true,
+        maxResults: 3,
+      }),
+      'border_contrast'
+    );
 
-    // --- 2B. YEDEK YOL (MF): HSV Renk Segmentasyonu + Otsu Yedeği ---
+    // --- 2B. YEDEK YOL: DÜŞÜK DOYGUNLUKLU KAĞIT HSV SEGMENTASYONU (Sıkı + Geniş) ---
     const rgb = tracker.track(new cv.Mat());
     const hsv = tracker.track(new cv.Mat());
     cv.cvtColor(detRgba, rgb, cv.COLOR_RGBA2RGB);
     cv.cvtColor(rgb, hsv, cv.COLOR_RGB2HSV);
 
-    const lowPaper = tracker.track(
-      new cv.Mat(detH, detW, cv.CV_8UC3, new cv.Scalar(0, 0, 130))
-    );
-    const highPaper = tracker.track(
-      new cv.Mat(detH, detW, cv.CV_8UC3, new cv.Scalar(180, 75, 255))
-    );
-    const hsvMask = tracker.track(new cv.Mat());
-    cv.inRange(hsv, lowPaper, highPaper, hsvMask);
-
-    const hsvCloseKernel = tracker.track(
-      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(11, 11))
-    );
     const hsvOpenKernel = tracker.track(
       cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(5, 5))
     );
-    cv.morphologyEx(hsvMask, hsvMask, cv.MORPH_CLOSE, hsvCloseKernel);
-    cv.morphologyEx(hsvMask, hsvMask, cv.MORPH_OPEN, hsvOpenKernel);
+    const hsvCloseKernel = tracker.track(
+      cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(11, 11))
+    );
 
-    const hsvMatch = extractBestQuadFromMask(cv, hsvMask, detW, detH, {
-      allowMinAreaRect: true,
-      rejectFrameFlood: true,
-    });
+    // Önce sıkı nötr beyaz kağıt (el/ten rengi ve sıcak ahşap masayı dışlar), sonra geniş sıcak ışık yedeği
+    const hsvRanges = [
+      [new cv.Scalar(0, 0, 155), new cv.Scalar(180, 45, 255)],
+      [new cv.Scalar(0, 0, 130), new cv.Scalar(180, 72, 255)],
+    ];
 
-    let otsuMatch = null;
-    if (!contrastMatch && !hsvMatch) {
+    for (const [lowScalar, highScalar] of hsvRanges) {
+      const lowMat = new cv.Mat(detH, detW, cv.CV_8UC3, lowScalar);
+      const highMat = new cv.Mat(detH, detW, cv.CV_8UC3, highScalar);
+      const hsvMask = new cv.Mat();
+      try {
+        cv.inRange(hsv, lowMat, highMat, hsvMask);
+        // İnce parmak/kablo bağlantılarını kırmak için önce OPEN, sonra metin boşlukları için CLOSE
+        cv.morphologyEx(hsvMask, hsvMask, cv.MORPH_OPEN, hsvOpenKernel);
+        cv.morphologyEx(hsvMask, hsvMask, cv.MORPH_CLOSE, hsvCloseKernel);
+        pushCandidates(
+          extractCandidatesFromMask(cv, hsvMask, detW, detH, {
+            allowMinAreaRect: true,
+            rejectFrameFlood: true,
+            maxResults: 3,
+          }),
+          'hsv_fallback'
+        );
+      } finally {
+        lowMat.delete();
+        highMat.delete();
+        hsvMask.delete();
+      }
+    }
+
+    if (candidatePool.length === 0) {
       // Düşük ışıklı ortamlar için HSV V-kanalı üzerinde adaptif Otsu yedeği
       const hsvChannels = tracker.track(new cv.MatVector());
       cv.split(hsv, hsvChannels);
@@ -547,33 +741,47 @@ export function detectDocumentQuadCv(cv, { rgba, width, height }, options = {}) 
       const otsuMask = tracker.track(new cv.Mat());
       cv.GaussianBlur(vChannel, vChannel, new cv.Size(5, 5), 0);
       cv.threshold(vChannel, otsuMask, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU);
-      cv.morphologyEx(otsuMask, otsuMask, cv.MORPH_CLOSE, hsvCloseKernel);
       cv.morphologyEx(otsuMask, otsuMask, cv.MORPH_OPEN, hsvOpenKernel);
-
-      otsuMatch = extractBestQuadFromMask(cv, otsuMask, detW, detH, {
-        allowMinAreaRect: true,
-        rejectFrameFlood: true,
-      });
+      cv.morphologyEx(otsuMask, otsuMask, cv.MORPH_CLOSE, hsvCloseKernel);
+      pushCandidates(
+        extractCandidatesFromMask(cv, otsuMask, detW, detH, {
+          allowMinAreaRect: true,
+          rejectFrameFlood: true,
+          maxResults: 3,
+        }),
+        'hsv_fallback'
+      );
     }
 
-    // Tüm geçerli adaylar arasından en yüksek kalibreli skora sahip olanı seç
-    const pool = [
-      bestCanny ? { ...bestCanny, method: 'canny_dp' } : null,
-      contrastMatch ? { ...contrastMatch, method: 'border_contrast' } : null,
-      hsvMatch ? { ...hsvMatch, method: 'hsv_fallback' } : null,
-      otsuMatch ? { ...otsuMatch, method: 'hsv_fallback' } : null,
-    ].filter(Boolean);
+    // --- 3. GÖRSEL KANIT PUANLAMASI İLE EN İYİ ADAYI SEÇ ---
+    if (candidatePool.length > 0) {
+      let winner = null;
+      for (const cand of candidatePool) {
+        const evidence = scoreQuadVisualEvidence(detRgba, cand.corners, bgRgb);
+        // Gerçek kenar basamağı ve iç homojenlik + geometri birleşik skoru
+        const combinedScore = evidence.visualScore * (0.4 + 0.6 * cand.geomScore);
+        const calibratedConf = Math.min(
+          0.99,
+          Math.max(0.15, Math.round((0.55 * cand.confidence + 0.45 * evidence.visualScore) * 100) / 100)
+        );
+        if (!winner || combinedScore > winner.combinedScore) {
+          winner = {
+            ...cand,
+            combinedScore,
+            confidence: calibratedConf,
+          };
+        }
+      }
 
-    if (pool.length > 0) {
-      pool.sort((a, b) => b.score - a.score);
-      const winner = pool[0];
-      return {
-        detected: true,
-        method: winner.method,
-        corners: scaleUpCorners(winner.corners),
-        confidence: winner.confidence,
-        areaRatio: winner.areaRatio,
-      };
+      if (winner) {
+        return {
+          detected: true,
+          method: winner.method,
+          corners: scaleUpCorners(winner.corners),
+          confidence: winner.confidence,
+          areaRatio: winner.areaRatio,
+        };
+      }
     }
 
     // --- 3. MANUEL DÜZELTME İÇİN VARSAYILAN ÇERÇEVE ---

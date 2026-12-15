@@ -476,4 +476,40 @@ describe('opencvScanCore (real OpenCV 4.12 WASM integration)', () => {
       expect(pointDistance(result.corners[i], gtQuad[i])).toBeLessThan(22);
     }
   });
+
+  it('locks onto the paper quad rather than horizontal wood-grain texture lines on a striped desk', () => {
+    const width = 480;
+    const height = 640;
+    const gtQuad = [
+      { x: 105, y: 120 },
+      { x: 375, y: 128 },
+      { x: 385, y: 525 },
+      { x: 95, y: 518 },
+    ];
+    const { rgba } = renderSyntheticDocument({
+      width,
+      height,
+      quad: gtQuad,
+      bgColor: [122, 104, 82],
+      paperColor: [236, 235, 232],
+    });
+
+    // Kağıt dışındaki masa yüzeyine yüksek kontrastlı yatay ahşap damar çizgileri ekle
+    for (let y = 0; y < height; y += 1) {
+      const grain = Math.round(Math.sin(y * 0.65) * 28 + Math.cos(y * 0.21) * 16);
+      for (let x = 0; x < width; x += 1) {
+        if (pointInConvexQuad(x, y, gtQuad)) continue;
+        const i = (y * width + x) * 4;
+        rgba[i] = Math.max(0, Math.min(255, rgba[i] + grain));
+        rgba[i + 1] = Math.max(0, Math.min(255, rgba[i + 1] + grain));
+        rgba[i + 2] = Math.max(0, Math.min(255, rgba[i + 2] + Math.round(grain * 0.8)));
+      }
+    }
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    for (let i = 0; i < 4; i += 1) {
+      expect(pointDistance(result.corners[i], gtQuad[i])).toBeLessThan(20);
+    }
+  });
 });

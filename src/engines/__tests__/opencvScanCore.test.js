@@ -512,4 +512,39 @@ describe('opencvScanCore (real OpenCV 4.12 WASM integration)', () => {
       expect(pointDistance(result.corners[i], gtQuad[i])).toBeLessThan(20);
     }
   });
+
+  it('retains a heavily shadowed white paper corner on a warm desk via low-saturation shadow cue', () => {
+    const width = 480;
+    const height = 640;
+    const gtQuad = [
+      { x: 95, y: 110 },
+      { x: 385, y: 115 },
+      { x: 390, y: 530 },
+      { x: 90, y: 525 },
+    ];
+    const { rgba } = renderSyntheticDocument({
+      width,
+      height,
+      quad: gtQuad,
+      bgColor: [132, 108, 82],
+      paperColor: [238, 238, 236],
+    });
+
+    // Sağ üst köşeye yoğun nötr gölge düşür (V ≈ 115, düşük S korunur)
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        if (x > 250 && y < 230 && x - 250 > (y - 100) * 0.7) {
+          const i = (y * width + x) * 4;
+          rgba[i] = Math.round(rgba[i] * 0.48);
+          rgba[i + 1] = Math.round(rgba[i + 1] * 0.48);
+          rgba[i + 2] = Math.round(rgba[i + 2] * 0.49);
+        }
+      }
+    }
+
+    const result = detectDocumentQuadCv(cv, { rgba, width, height });
+    expect(result.detected).toBe(true);
+    // Sağ üst köşe (index 1) gölgeden kesilmeden gerçek köşeye yakın kalmalı
+    expect(pointDistance(result.corners[1], gtQuad[1])).toBeLessThan(25);
+  });
 });

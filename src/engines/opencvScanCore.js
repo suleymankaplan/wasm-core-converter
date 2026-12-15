@@ -703,9 +703,12 @@ export function detectDocumentQuadCv(cv, { rgba, width, height }, options = {}) 
       cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(11, 11))
     );
 
-    // Önce sıkı nötr beyaz kağıt (el/ten rengi ve sıcak ahşap masayı dışlar), sonra geniş sıcak ışık yedeği
+    // 1) Sıkı nötr beyaz kağıt (el/ten ve sıcak ahşap masayı dışlar),
+    // 2) Gölge-dayanıklı nötr kağıt (Lambertian gölge V parlaklığını düşürür ama nötr kağıtta S<=35 korunur),
+    // 3) Geniş sıcak ışık yedeği
     const hsvRanges = [
       [new cv.Scalar(0, 0, 155), new cv.Scalar(180, 45, 255)],
+      [new cv.Scalar(0, 0, 90), new cv.Scalar(180, 35, 255)],
       [new cv.Scalar(0, 0, 130), new cv.Scalar(180, 72, 255)],
     ];
 

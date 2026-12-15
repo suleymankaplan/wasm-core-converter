@@ -244,3 +244,64 @@ export async function startStaticServer(rootDir, { coopCoep = true, extraRoutes 
     close: () => new Promise((resolve) => server.close(resolve)),
   };
 }
+
+/**
+ * Büyük ikili dosyaları (12 MP JPEG / PNG / PDF) CDP WebSocket sınırına takılmadan
+ * doğrudan 127.0.0.1 üzerinden tarayıcıya verip geri almak için yerel köprü sunucusu.
+ */
+export async function startLocalFileBridge(fileMap = {}) {
+  const savedOutputs = new Map();
+  const server = http.createServer(async (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const urlObj = new URL(req.url || '/', 'http://127.0.0.1');
+    if (req.method === 'GET' && urlObj.pathname.startsWith('/get/')) {
+      const key = decodeURIComponent(urlObj.pathname.slice(5));
+      const fpath = fileMap[key];
+      if (!fpath || !fs.existsSync(fpath)) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ext = path.extname(fpath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_MAP[ext] || 'application/octet-stream' });
+      fs.createReadStream(fpath).pipe(res);
+      return;
+    }
+
+    if (req.method === 'POST' && urlObj.pathname.startsWith('/put/')) {
+      const key = decodeURIComponent(urlObj.pathname.slice(5));
+      const chunks = [];
+      for await (const ch of req) chunks.push(ch);
+      const buf = Buffer.concat(chunks);
+      savedOutputs.set(key, buf);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, bytes: buf.byteLength }));
+      return;
+    }
+
+    res.writeHead(404);
+    res.end('Not found');
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  return {
+    baseUrl: `http://127.0.0.1:${port}`,
+    registerFile(key, filePath) {
+      fileMap[key] = filePath;
+    },
+    getSavedOutput(key) {
+      return savedOutputs.get(key) || null;
+    },
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}

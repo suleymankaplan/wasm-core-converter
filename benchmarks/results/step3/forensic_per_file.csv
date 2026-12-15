@@ -1,0 +1,12 @@
+category,caseId,inputSensitiveTags,outputSensitiveTags,inputEof,outputEof,inputObjStm,outputObjStm,binaryOrQdfLeaks,pdfToTextLeaks,externalOcrVisualLeaks,passed
+pdf_sanitize,H1_meta_xmp_annot__rewrite,12,0,1,1,false,false,2,0,,false
+pdf_sanitize,H1_meta_xmp_annot__flatten,12,0,1,1,false,false,0,0,,true
+pdf_sanitize,H2_incremental_eof_objstm__rewrite,12,0,2,1,true,false,2,0,,false
+pdf_sanitize,H2_incremental_eof_objstm__flatten,12,0,2,1,true,false,0,0,,true
+pdf_redaction,H3_redaction_digital_pii,,0,,1,,false,0,0,0,true
+pdf_redaction,H4_redaction_scanned_pii,,0,,1,,false,0,0,0,true
+image_forensic,P01_normal.jpg,56,0,,,,,0,,0,true
+image_forensic,P02_egik.jpg,59,0,,,,,0,,1,false
+image_forensic,P04_golge.jpg,56,0,,,,,0,,0,true
+image_forensic,P06_daginik.jpg,56,0,,,,,0,,0,true
+image_forensic,P08_egik.jpg,56,0,,,,,0,,0,true

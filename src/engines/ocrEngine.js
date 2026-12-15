@@ -187,13 +187,87 @@ function normalizeBbox(bbox, maxW, maxH) {
   return { x0, y0, x1, y1 };
 }
 
+const PURE_SYMBOL_OR_LINE_REGEX = /^[\s|_—–=~·•.,:;'"`^~\\/\-*+<>()[\]{}«»“”‘’]+$/;
+
+/**
+ * Yazıcı lekesi, tablo çizgisi, kenar gürültüsü veya düşük güvenli Tesseract
+ * halüsinasyon token'larını gerçek metin kelimelerini kaybetmeden ayıklar.
+ */
+export function isLikelyOcrNoiseWord(word) {
+  const text = typeof word?.text === 'string' ? word.text.trim() : '';
+  if (!text) return true;
+
+  const conf = Number.isFinite(word?.confidence) ? word.confidence : 0;
+  const hasAlnum = /[\p{L}\p{N}]/u.test(text);
+
+  // 1) Yalnızca noktalama / çizgi / sembol içeren token'lar (tablo çizgisi, leke, tırnak artığı)
+  if (!hasAlnum || PURE_SYMBOL_OR_LINE_REGEX.test(text)) {
+    // Yüksek güvenli tekil standart bağlaç/para birimi (&, %, +, -, /) korunabilir; gerisi gürültü
+    if (text.length === 1 && /^[&%$€£₺@]$/.test(text) && conf >= 75) {
+      return false;
+    }
+    return true;
+  }
+
+  // 2) Aşırı ince/uzun çizgi benzeri bbox'a düşen düşük güvenli halüsinasyonlar
+  const bbox = word?.bbox;
+  if (bbox) {
+    const bw = Math.max(1, (bbox.x1 || 0) - (bbox.x0 || 0));
+    const bh = Math.max(1, (bbox.y1 || 0) - (bbox.y0 || 0));
+    if (conf < 65 && ((bw / bh > 18 && bh <= 12) || (bh / bw > 14 && bw <= 12))) {
+      return true;
+    }
+  }
+
+  // 3) Kısa (1-2 karakter) düşük güvenli benek/çizgi uydurmaları ("fi", "Yr", "ih", "Ea")
+  const alnumOnly = text.replace(/[^\p{L}\p{N}]/gu, '');
+  if (alnumOnly.length === 1 && conf < 52) {
+    // Tek rakamlar (ör. miktar, madde no) biraz daha düşük eşikle korunur
+    if (!/^\d$/.test(alnumOnly) || conf < 38) return true;
+  }
+  if (alnumOnly.length === 2 && conf < 46) {
+    return true;
+  }
+
+  // 4) Çok düşük güvenli genel gürültü token'ları (uzun kelimeler/numaralar daha esnek)
+  if (alnumOnly.length <= 4 && conf < 32) {
+    return true;
+  }
+  if (conf < 18) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Tamamı düşük güvenli kısa uydurma token'lardan oluşan çizgi/kenar gürültüsü satırlarını eler.
+ */
+function isLikelyOcrNoiseLine(lineWords) {
+  if (!Array.isArray(lineWords) || lineWords.length === 0) return true;
+  const avgConf = lineWords.reduce((s, w) => s + (Number(w.confidence) || 0), 0) / lineWords.length;
+  const maxConf = lineWords.reduce((m, w) => Math.max(m, Number(w.confidence) || 0), 0);
+  const hasSolidWord = lineWords.some((w) => {
+    const alnumLen = w.text.replace(/[^\p{L}\p{N}]/gu, '').length;
+    return (alnumLen >= 3 && w.confidence >= 55) || (alnumLen >= 2 && w.confidence >= 72);
+  });
+
+  if (!hasSolidWord && avgConf < 52 && maxConf < 68) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Tesseract.js v7 recognize({ text: true, blocks: true }) çıktısından düzleştirilmiş
  * kelime + satır koordinat listesi (bbox: { x0, y0, x1, y1 }) ve güven skorları çıkarır.
+ * İsteğe bağlı filterNoise (varsayılan: true) ile yazıcı lekesi/çizgi halüsinasyonlarını temizler.
  */
-export function normalizeTesseractBlocks(data, width = 0, height = 0) {
+export function normalizeTesseractBlocks(data, width = 0, height = 0, options = {}) {
+  const filterNoise = options.filterNoise !== false;
   const words = [];
   const lines = [];
+  let droppedWordCount = 0;
 
   const blocks = Array.isArray(data?.blocks) ? data.blocks : [];
   for (const block of blocks) {
@@ -211,19 +285,41 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0) {
             confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
             bbox: normalizeBbox(w?.bbox, width, height),
           };
-          words.push(wordItem);
+          if (filterNoise && isLikelyOcrNoiseWord(wordItem)) {
+            droppedWordCount += 1;
+            continue;
+          }
           lineWords.push(wordItem);
         }
 
-        const lineText = (typeof line?.text === 'string' ? line.text.trim() : '') ||
-          lineWords.map((item) => item.text).join(' ');
-        if (lineText) {
+        if (filterNoise && lineWords.length > 0 && isLikelyOcrNoiseLine(lineWords)) {
+          droppedWordCount += lineWords.length;
+          continue;
+        }
+
+        if (lineWords.length > 0) {
+          for (const item of lineWords) words.push(item);
+          const lineText = lineWords.map((item) => item.text).join(' ');
+          const lineConf =
+            Math.round(
+              (lineWords.reduce((s, item) => s + item.confidence, 0) / lineWords.length) * 10
+            ) / 10;
           lines.push({
             text: lineText,
-            confidence: Math.round((Number(line?.confidence) || 0) * 10) / 10,
+            confidence: lineConf,
             bbox: normalizeBbox(line?.bbox, width, height),
             words: lineWords,
           });
+        } else if (!filterNoise) {
+          const fallbackLineText = typeof line?.text === 'string' ? line.text.trim() : '';
+          if (fallbackLineText) {
+            lines.push({
+              text: fallbackLineText,
+              confidence: Math.round((Number(line?.confidence) || 0) * 10) / 10,
+              bbox: normalizeBbox(line?.bbox, width, height),
+              words: [],
+            });
+          }
         }
       }
     }
@@ -234,24 +330,35 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0) {
     for (const w of data.words) {
       const text = typeof w?.text === 'string' ? w.text.trim() : '';
       if (!text) continue;
-      words.push({
+      const wordItem = {
         text,
         confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
         bbox: normalizeBbox(w?.bbox, width, height),
-      });
+      };
+      if (filterNoise && isLikelyOcrNoiseWord(wordItem)) {
+        droppedWordCount += 1;
+        continue;
+      }
+      words.push(wordItem);
     }
   }
 
+  const rebuiltFromLines = lines.map((l) => l.text).join('\n').trim();
   const rawText = typeof data?.text === 'string' ? data.text.trim() : '';
-  const text = rawText || lines.map((l) => l.text).join('\n');
+  const text =
+    rebuiltFromLines ||
+    (words.length > 0 ? words.map((w) => w.text).join(' ') : filterNoise ? '' : rawText);
+
   const confidence =
-    Number.isFinite(data?.confidence) && data.confidence >= 0
+    droppedWordCount === 0 && Number.isFinite(data?.confidence) && data.confidence >= 0
       ? Math.round(data.confidence * 10) / 10
       : words.length > 0
         ? Math.round(
             (words.reduce((sum, item) => sum + item.confidence, 0) / words.length) * 10
           ) / 10
-        : 0;
+        : Number.isFinite(data?.confidence) && data.confidence >= 0
+          ? Math.round(data.confidence * 10) / 10
+          : 0;
 
   return {
     text,

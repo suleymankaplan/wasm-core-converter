@@ -190,6 +190,52 @@ describe('ocrEngine (Zero-CDN Local Tesseract.wasm SIMD)', () => {
     expect(rescaled.lines[0].bbox).toEqual({ x0: 50, y0: 100, x1: 150, y1: 120 });
   });
 
+  it('filters low-confidence speckle, punctuation-line, and border hallucinations while preserving valid words', () => {
+    const noisyData = {
+      text: '. , | fi Yr\nNAME: GEORGE R. TELFORD | Ea\n',
+      confidence: 55,
+      blocks: [
+        {
+          paragraphs: [
+            {
+              lines: [
+                {
+                  text: '. , | fi Yr',
+                  confidence: 28,
+                  bbox: { x0: 10, y0: 10, x1: 200, y1: 30 },
+                  words: [
+                    { text: '.', confidence: 35, bbox: { x0: 10, y0: 12, x1: 14, y1: 16 } },
+                    { text: '|', confidence: 40, bbox: { x0: 20, y0: 10, x1: 23, y1: 30 } },
+                    { text: 'fi', confidence: 31, bbox: { x0: 40, y0: 10, x1: 54, y1: 28 } },
+                    { text: 'Yr', confidence: 29, bbox: { x0: 70, y0: 10, x1: 88, y1: 28 } },
+                  ],
+                },
+                {
+                  text: 'NAME: GEORGE R. TELFORD | Ea',
+                  confidence: 78,
+                  bbox: { x0: 10, y0: 60, x1: 400, y1: 90 },
+                  words: [
+                    { text: 'NAME:', confidence: 92, bbox: { x0: 10, y0: 60, x1: 80, y1: 88 } },
+                    { text: 'GEORGE', confidence: 91, bbox: { x0: 90, y0: 60, x1: 180, y1: 88 } },
+                    { text: 'R.', confidence: 76, bbox: { x0: 190, y0: 60, x1: 210, y1: 88 } },
+                    { text: 'TELFORD', confidence: 93, bbox: { x0: 220, y0: 60, x1: 330, y1: 88 } },
+                    { text: '|', confidence: 88, bbox: { x0: 340, y0: 60, x1: 344, y1: 88 } },
+                    { text: 'Ea', confidence: 34, bbox: { x0: 360, y0: 60, x1: 382, y1: 88 } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const parsed = normalizeTesseractBlocks(noisyData, 500, 200);
+    expect(parsed.lines).toHaveLength(1);
+    expect(parsed.text).toBe('NAME: GEORGE R. TELFORD');
+    expect(parsed.words.map((w) => w.text)).toEqual(['NAME:', 'GEORGE', 'R.', 'TELFORD']);
+  });
+
   it('runs real offline Tesseract.wasm recognition using local tur.traineddata.gz and returns word bboxes', async () => {
     const localLangDir = fileURLToPath(new URL('../../../public/tesseract/lang-data', import.meta.url));
     const { buffer, width, height } = renderTextToBmpBuffer('TEST BELGE', 8);

@@ -1,0 +1,2389 @@
+{
+  "generatedAt": "2026-12-15T13:01:40.255Z",
+  "gitCommit": "5c056c4",
+  "frozenEngineCommit": "1905266",
+  "independentTools": {
+    "exiftool": "13.68",
+    "qpdf": "qpdf version 12.4.3",
+    "tesseract": "tesseract 5.5.5"
+  },
+  "summary": {
+    "totalCases": 43,
+    "passedCases": 43,
+    "failedCases": 0,
+    "passRatePct": 100,
+    "resmiGazeteRewritePass": "12/12",
+    "resmiGazeteFlattenPass": "12/12",
+    "doclaynetRewritePass": "6/6",
+    "doclaynetFlattenPass": "6/6",
+    "realImagesPass": "7/7",
+    "resmiGazeteNaturalInputMetadata": {
+      "docsWithXmp": 12,
+      "docsWithMultiEof": 11,
+      "docsWithObjStm": 1,
+      "avgSensitiveTagsBefore": 17,
+      "avgSensitiveTagsAfterRewrite": 0,
+      "avgSensitiveTagsAfterFlatten": 0
+    }
+  },
+  "pdfAuditResults": [
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_01_20260102-3",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 226990,
+        "eofCount": 1,
+        "hasObjStm": true,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 51,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 225673,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 51,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_01_20260102-3",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 226990,
+        "eofCount": 1,
+        "hasObjStm": true,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 51,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 67816,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_03_20260107-2",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 97425,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 198,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 93094,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 198,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_03_20260107-2",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 97425,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 198,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 100565,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_04_20260108-2",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 87296,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 196,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 82940,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 196,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_04_20260108-2",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 87296,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 196,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 79522,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_05_20260108-7",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 193879,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 214,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 189720,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 214,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_05_20260108-7",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 193879,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 214,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 254967,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_06_20260110-2",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 206569,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 193,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 202387,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 193,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_06_20260110-2",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 206569,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 193,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 164292,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_07_20260114-10",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 489118,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 213,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 484941,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 213,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_07_20260114-10",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 489118,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 213,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 1351419,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_09_20260115-3",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 81695,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 194,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 77339,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 194,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_09_20260115-3",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 81695,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 194,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 63668,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_10_20260116-4",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 78802,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 115,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 74432,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 115,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_10_20260116-4",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 78802,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 115,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 177079,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_12_20260117-5",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 150472,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 197,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 146270,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 197,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_12_20260117-5",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 150472,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 197,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 171725,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_13_20260118-7",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 698042,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 209,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 693668,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 209,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_13_20260118-7",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 698042,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 209,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 341715,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_14_20260119-15",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 535093,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 128,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 531094,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 128,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_14_20260119-15",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 535093,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 128,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 1236742,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_15_20260120-11",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 491111,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 70,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 487120,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 70,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "id": "rg_15_20260120-11",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 491111,
+        "eofCount": 2,
+        "hasObjStm": false,
+        "hasXmp": true,
+        "hasInfo": true,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 70,
+        "exif": {
+          "sensitiveTagCount": 17,
+          "gpsTagCount": 0,
+          "xmpTagCount": 11,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": [
+            "PDF:CreateDate",
+            "PDF:Creator",
+            "PDF:ModifyDate",
+            "PDF:Producer",
+            "PDF:Title",
+            "PDF:XPressPrivate",
+            "XMP-dc:Format",
+            "XMP-dc:Title",
+            "XMP-pdf:Producer",
+            "XMP-pdfx:XPressPrivate",
+            "XMP-x:XMPToolkit",
+            "XMP-xmp:CreateDate",
+            "XMP-xmp:CreatorTool",
+            "XMP-xmp:MetadataDate",
+            "XMP-xmp:ModifyDate",
+            "XMP-xmpMM:DocumentID",
+            "XMP-xmpMM:InstanceID"
+          ]
+        }
+      },
+      "output": {
+        "bytes": 1362362,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_01_financial_reports_off0",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 67924,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 1199,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 67886,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 1199,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_01_financial_reports_off0",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 67924,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 1199,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 331270,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_09_scientific_articles_off1550",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 30260,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": true,
+        "qpdfOk": true,
+        "pdfToTextChars": 2036,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 29636,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 2036,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_09_scientific_articles_off1550",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 30260,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": true,
+        "qpdfOk": true,
+        "pdfToTextChars": 2036,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 275260,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_14_government_tenders_off2550",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 85018,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 2069,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 84980,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 2069,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_14_government_tenders_off2550",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 85018,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 2069,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 318096,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_16_laws_and_regulations_off2950",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 78361,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 3883,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 78358,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 3883,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_16_laws_and_regulations_off2950",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 78361,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 3883,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 577650,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_19_manuals_off3550",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 5823,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 1936,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 5762,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 1936,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_19_manuals_off3550",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 5823,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 1936,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 206238,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_22_patents_off4150",
+      "mode": "rewrite",
+      "passed": true,
+      "input": {
+        "bytes": 18824,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 67,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 18750,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 67,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "id": "doclaynet_22_patents_off4150",
+      "mode": "flatten",
+      "passed": true,
+      "input": {
+        "bytes": 18824,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 67,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      },
+      "output": {
+        "bytes": 86423,
+        "eofCount": 1,
+        "hasObjStm": false,
+        "hasXmp": false,
+        "hasInfo": false,
+        "hasAnnots": false,
+        "qpdfOk": true,
+        "pdfToTextChars": 0,
+        "exif": {
+          "sensitiveTagCount": 0,
+          "gpsTagCount": 0,
+          "xmpTagCount": 0,
+          "makerOrMpoCount": 0,
+          "sensitiveTagKeys": []
+        }
+      }
+    }
+  ],
+  "imageAuditResults": [
+    {
+      "dataset": "real_iphone13",
+      "id": "P01_normal",
+      "inputExif": {
+        "sensitiveTagCount": 56,
+        "gpsTagCount": 20,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 71,
+        "sensitiveTagKeys": [
+          "Apple:MakerNoteVersion",
+          "Composite:GPSAltitude",
+          "Composite:GPSDateTime",
+          "Composite:GPSLatitude",
+          "Composite:GPSLongitude",
+          "Composite:GPSPosition",
+          "Composite:LensID",
+          "Composite:SubSecCreateDate",
+          "Composite:SubSecDateTimeOriginal",
+          "Composite:SubSecModifyDate",
+          "ExifIFD:CreateDate",
+          "ExifIFD:DateTimeOriginal",
+          "ExifIFD:LensInfo",
+          "ExifIFD:LensMake",
+          "ExifIFD:LensModel",
+          "ExifIFD:OffsetTime",
+          "ExifIFD:OffsetTimeDigitized",
+          "ExifIFD:OffsetTimeOriginal",
+          "ExifIFD:SubjectArea",
+          "GPS:GPSAltitude",
+          "GPS:GPSAltitudeRef",
+          "GPS:GPSDateStamp",
+          "GPS:GPSDestBearing",
+          "GPS:GPSDestBearingRef",
+          "GPS:GPSHPositioningError",
+          "GPS:GPSImgDirection",
+          "GPS:GPSImgDirectionRef",
+          "GPS:GPSLatitude",
+          "GPS:GPSLatitudeRef",
+          "GPS:GPSLongitude",
+          "GPS:GPSLongitudeRef",
+          "GPS:GPSSpeed",
+          "GPS:GPSSpeedRef",
+          "GPS:GPSTimeStamp",
+          "IFD0:Make",
+          "IFD0:Model",
+          "IFD0:ModifyDate",
+          "IFD0:Software",
+          "IFD1:ThumbnailImage",
+          "IFD1:ThumbnailLength",
+          "IFD1:ThumbnailOffset",
+          "MPImage1:DependentImage1EntryNumber",
+          "MPImage1:DependentImage2EntryNumber",
+          "MPImage1:MPImageFlags",
+          "MPImage1:MPImageFormat",
+          "MPImage1:MPImageLength",
+          "MPImage1:MPImageStart",
+          "MPImage1:MPImageType",
+          "MPImage2:DependentImage1EntryNumber",
+          "MPImage2:DependentImage2EntryNumber",
+          "MPImage2:MPImage2",
+          "MPImage2:MPImageFlags",
+          "MPImage2:MPImageFormat",
+          "MPImage2:MPImageLength",
+          "MPImage2:MPImageStart",
+          "MPImage2:MPImageType"
+        ]
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 6,
+        "losslessSafe": false,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 9,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    },
+    {
+      "dataset": "real_iphone13",
+      "id": "P02_egik",
+      "inputExif": {
+        "sensitiveTagCount": 59,
+        "gpsTagCount": 20,
+        "xmpTagCount": 6,
+        "makerOrMpoCount": 71,
+        "sensitiveTagKeys": [
+          "Apple:MakerNoteVersion",
+          "Composite:GPSAltitude",
+          "Composite:GPSDateTime",
+          "Composite:GPSLatitude",
+          "Composite:GPSLongitude",
+          "Composite:GPSPosition",
+          "Composite:LensID",
+          "Composite:SubSecCreateDate",
+          "Composite:SubSecDateTimeOriginal",
+          "Composite:SubSecModifyDate",
+          "ExifIFD:CreateDate",
+          "ExifIFD:DateTimeOriginal",
+          "ExifIFD:LensInfo",
+          "ExifIFD:LensMake",
+          "ExifIFD:LensModel",
+          "ExifIFD:OffsetTime",
+          "ExifIFD:OffsetTimeDigitized",
+          "ExifIFD:OffsetTimeOriginal",
+          "ExifIFD:SubjectArea",
+          "GPS:GPSAltitude",
+          "GPS:GPSAltitudeRef",
+          "GPS:GPSDateStamp",
+          "GPS:GPSDestBearing",
+          "GPS:GPSDestBearingRef",
+          "GPS:GPSHPositioningError",
+          "GPS:GPSImgDirection",
+          "GPS:GPSImgDirectionRef",
+          "GPS:GPSLatitude",
+          "GPS:GPSLatitudeRef",
+          "GPS:GPSLongitude",
+          "GPS:GPSLongitudeRef",
+          "GPS:GPSSpeed",
+          "GPS:GPSSpeedRef",
+          "GPS:GPSTimeStamp",
+          "IFD0:Make",
+          "IFD0:Model",
+          "IFD0:ModifyDate",
+          "IFD0:Software",
+          "MPImage1:DependentImage1EntryNumber",
+          "MPImage1:DependentImage2EntryNumber",
+          "MPImage1:MPImageFlags",
+          "MPImage1:MPImageFormat",
+          "MPImage1:MPImageLength",
+          "MPImage1:MPImageStart",
+          "MPImage1:MPImageType",
+          "MPImage2:DependentImage1EntryNumber",
+          "MPImage2:DependentImage2EntryNumber",
+          "MPImage2:MPImage2",
+          "MPImage2:MPImageFlags",
+          "MPImage2:MPImageFormat",
+          "MPImage2:MPImageLength",
+          "MPImage2:MPImageStart",
+          "MPImage2:MPImageType",
+          "XMP-exif:CompositeImage",
+          "XMP-photoshop:DateCreated",
+          "XMP-x:XMPToolkit",
+          "XMP-xmp:CreateDate",
+          "XMP-xmp:CreatorTool",
+          "XMP-xmp:ModifyDate"
+        ]
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 1,
+        "losslessSafe": true,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 5,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    },
+    {
+      "dataset": "real_iphone13",
+      "id": "P04_golge",
+      "inputExif": {
+        "sensitiveTagCount": 56,
+        "gpsTagCount": 20,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 71,
+        "sensitiveTagKeys": [
+          "Apple:MakerNoteVersion",
+          "Composite:GPSAltitude",
+          "Composite:GPSDateTime",
+          "Composite:GPSLatitude",
+          "Composite:GPSLongitude",
+          "Composite:GPSPosition",
+          "Composite:LensID",
+          "Composite:SubSecCreateDate",
+          "Composite:SubSecDateTimeOriginal",
+          "Composite:SubSecModifyDate",
+          "ExifIFD:CreateDate",
+          "ExifIFD:DateTimeOriginal",
+          "ExifIFD:LensInfo",
+          "ExifIFD:LensMake",
+          "ExifIFD:LensModel",
+          "ExifIFD:OffsetTime",
+          "ExifIFD:OffsetTimeDigitized",
+          "ExifIFD:OffsetTimeOriginal",
+          "ExifIFD:SubjectArea",
+          "GPS:GPSAltitude",
+          "GPS:GPSAltitudeRef",
+          "GPS:GPSDateStamp",
+          "GPS:GPSDestBearing",
+          "GPS:GPSDestBearingRef",
+          "GPS:GPSHPositioningError",
+          "GPS:GPSImgDirection",
+          "GPS:GPSImgDirectionRef",
+          "GPS:GPSLatitude",
+          "GPS:GPSLatitudeRef",
+          "GPS:GPSLongitude",
+          "GPS:GPSLongitudeRef",
+          "GPS:GPSSpeed",
+          "GPS:GPSSpeedRef",
+          "GPS:GPSTimeStamp",
+          "IFD0:Make",
+          "IFD0:Model",
+          "IFD0:ModifyDate",
+          "IFD0:Software",
+          "IFD1:ThumbnailImage",
+          "IFD1:ThumbnailLength",
+          "IFD1:ThumbnailOffset",
+          "MPImage1:DependentImage1EntryNumber",
+          "MPImage1:DependentImage2EntryNumber",
+          "MPImage1:MPImageFlags",
+          "MPImage1:MPImageFormat",
+          "MPImage1:MPImageLength",
+          "MPImage1:MPImageStart",
+          "MPImage1:MPImageType",
+          "MPImage2:DependentImage1EntryNumber",
+          "MPImage2:DependentImage2EntryNumber",
+          "MPImage2:MPImage2",
+          "MPImage2:MPImageFlags",
+          "MPImage2:MPImageFormat",
+          "MPImage2:MPImageLength",
+          "MPImage2:MPImageStart",
+          "MPImage2:MPImageType"
+        ]
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 6,
+        "losslessSafe": false,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 7,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    },
+    {
+      "dataset": "real_iphone13",
+      "id": "P06_daginik",
+      "inputExif": {
+        "sensitiveTagCount": 56,
+        "gpsTagCount": 20,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 71,
+        "sensitiveTagKeys": [
+          "Apple:MakerNoteVersion",
+          "Composite:GPSAltitude",
+          "Composite:GPSDateTime",
+          "Composite:GPSLatitude",
+          "Composite:GPSLongitude",
+          "Composite:GPSPosition",
+          "Composite:LensID",
+          "Composite:SubSecCreateDate",
+          "Composite:SubSecDateTimeOriginal",
+          "Composite:SubSecModifyDate",
+          "ExifIFD:CreateDate",
+          "ExifIFD:DateTimeOriginal",
+          "ExifIFD:LensInfo",
+          "ExifIFD:LensMake",
+          "ExifIFD:LensModel",
+          "ExifIFD:OffsetTime",
+          "ExifIFD:OffsetTimeDigitized",
+          "ExifIFD:OffsetTimeOriginal",
+          "ExifIFD:SubjectArea",
+          "GPS:GPSAltitude",
+          "GPS:GPSAltitudeRef",
+          "GPS:GPSDateStamp",
+          "GPS:GPSDestBearing",
+          "GPS:GPSDestBearingRef",
+          "GPS:GPSHPositioningError",
+          "GPS:GPSImgDirection",
+          "GPS:GPSImgDirectionRef",
+          "GPS:GPSLatitude",
+          "GPS:GPSLatitudeRef",
+          "GPS:GPSLongitude",
+          "GPS:GPSLongitudeRef",
+          "GPS:GPSSpeed",
+          "GPS:GPSSpeedRef",
+          "GPS:GPSTimeStamp",
+          "IFD0:Make",
+          "IFD0:Model",
+          "IFD0:ModifyDate",
+          "IFD0:Software",
+          "IFD1:ThumbnailImage",
+          "IFD1:ThumbnailLength",
+          "IFD1:ThumbnailOffset",
+          "MPImage1:DependentImage1EntryNumber",
+          "MPImage1:DependentImage2EntryNumber",
+          "MPImage1:MPImageFlags",
+          "MPImage1:MPImageFormat",
+          "MPImage1:MPImageLength",
+          "MPImage1:MPImageStart",
+          "MPImage1:MPImageType",
+          "MPImage2:DependentImage1EntryNumber",
+          "MPImage2:DependentImage2EntryNumber",
+          "MPImage2:MPImage2",
+          "MPImage2:MPImageFlags",
+          "MPImage2:MPImageFormat",
+          "MPImage2:MPImageLength",
+          "MPImage2:MPImageStart",
+          "MPImage2:MPImageType"
+        ]
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 6,
+        "losslessSafe": false,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 5,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    },
+    {
+      "dataset": "real_iphone13",
+      "id": "P08_egik",
+      "inputExif": {
+        "sensitiveTagCount": 56,
+        "gpsTagCount": 20,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 71,
+        "sensitiveTagKeys": [
+          "Apple:MakerNoteVersion",
+          "Composite:GPSAltitude",
+          "Composite:GPSDateTime",
+          "Composite:GPSLatitude",
+          "Composite:GPSLongitude",
+          "Composite:GPSPosition",
+          "Composite:LensID",
+          "Composite:SubSecCreateDate",
+          "Composite:SubSecDateTimeOriginal",
+          "Composite:SubSecModifyDate",
+          "ExifIFD:CreateDate",
+          "ExifIFD:DateTimeOriginal",
+          "ExifIFD:LensInfo",
+          "ExifIFD:LensMake",
+          "ExifIFD:LensModel",
+          "ExifIFD:OffsetTime",
+          "ExifIFD:OffsetTimeDigitized",
+          "ExifIFD:OffsetTimeOriginal",
+          "ExifIFD:SubjectArea",
+          "GPS:GPSAltitude",
+          "GPS:GPSAltitudeRef",
+          "GPS:GPSDateStamp",
+          "GPS:GPSDestBearing",
+          "GPS:GPSDestBearingRef",
+          "GPS:GPSHPositioningError",
+          "GPS:GPSImgDirection",
+          "GPS:GPSImgDirectionRef",
+          "GPS:GPSLatitude",
+          "GPS:GPSLatitudeRef",
+          "GPS:GPSLongitude",
+          "GPS:GPSLongitudeRef",
+          "GPS:GPSSpeed",
+          "GPS:GPSSpeedRef",
+          "GPS:GPSTimeStamp",
+          "IFD0:Make",
+          "IFD0:Model",
+          "IFD0:ModifyDate",
+          "IFD0:Software",
+          "IFD1:ThumbnailImage",
+          "IFD1:ThumbnailLength",
+          "IFD1:ThumbnailOffset",
+          "MPImage1:DependentImage1EntryNumber",
+          "MPImage1:DependentImage2EntryNumber",
+          "MPImage1:MPImageFlags",
+          "MPImage1:MPImageFormat",
+          "MPImage1:MPImageLength",
+          "MPImage1:MPImageStart",
+          "MPImage1:MPImageType",
+          "MPImage2:DependentImage1EntryNumber",
+          "MPImage2:DependentImage2EntryNumber",
+          "MPImage2:MPImage2",
+          "MPImage2:MPImageFlags",
+          "MPImage2:MPImageFormat",
+          "MPImage2:MPImageLength",
+          "MPImage2:MPImageStart",
+          "MPImage2:MPImageType"
+        ]
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 6,
+        "losslessSafe": false,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 0,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    },
+    {
+      "dataset": "docscanner",
+      "id": "docscan_01_handwritten_S1",
+      "inputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 1,
+        "losslessSafe": true,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 0,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    },
+    {
+      "dataset": "docscanner",
+      "id": "docscan_17_printed_a4_S1",
+      "inputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "losslessStrip": {
+        "ok": true,
+        "orientation": 1,
+        "losslessSafe": true,
+        "outputSensitiveTags": 0,
+        "outputGpsTags": 0
+      },
+      "outputExif": {
+        "sensitiveTagCount": 0,
+        "gpsTagCount": 0,
+        "xmpTagCount": 0,
+        "makerOrMpoCount": 0,
+        "sensitiveTagKeys": []
+      },
+      "redactedBoxCount": 0,
+      "externalOcrVisualLeaks": [],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+metric,v1,v2,delta
+FUNSD 50 Flat-Scan Tespiti (/50),42,48,6
+FUNSD 50 Aşırı Kırpma (<0.85),7,2,-5
+FUNSD 50 Ort. IoU,0.9666,0.9924,0.0258
+MIDV-500 60 Ort. IoU,0.7185,0.7567,0.0382
+MIDV-500 60 Pass@80 (%),55,61.7,6.7
+MIDV-500 60 Pass@85 (%),41.7,50,8.3
+MIDV-500 Full-in-Frame Ort. IoU,0.7679,0.8146,0.0467
+DocScanner 48 Medyan IoU,0.9664,0.9739,0.0075
+DocScanner 48 Medyan NCE (%),0.45,0.39,-0.06
+FUNSD 50 OCR Ort. CER (%),24.46,20.09,-4.37
+FUNSD 50 OCR Ort. WER (%),57.18,40.34,-16.84
+FUNSD 50 OCR BoW-F1 (%),76.8,81.1,4.3
+SROIE 30 OCR Ort. WER (%),70.62,62.83,-7.79
+SROIE 30 OCR BoW-F1 (%),76.93,78.72,1.79
+iPhone 13 22 Foto OCR Ort. CER (%),21.54,15.45,-6.09
+iPhone 13 22 Foto OCR Ort. WER (%),36.81,21.98,-14.83
+iPhone 13 22 Foto OCR BoW-F1 (%),87.4,92.26,4.86
+iPhone 13 22 Foto PII Varlık Precision (%),100,100,0
+iPhone 13 22 Foto PII Varlık Recall (%),85.25,91.8,6.55
+iPhone 13 22 Foto PII Varlık F1 (%),92.04,95.73,3.69
+Gerçek Veri Adli Denetim Geçiş (%),95.35,100,4.65
+Gerçek Veri Adli Denetim Geçen (/43),41,43,2

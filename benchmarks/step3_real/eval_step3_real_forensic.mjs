@@ -19,7 +19,9 @@ const RG_DIR = path.join(REAL_DIR, 'resmigazete');
 const DL_DIR = path.join(REAL_DIR, 'doclaynet');
 const CAM_DIR = path.join(EXTERNAL_DIR, 'real_camera');
 const DS_DIR = path.join(EXTERNAL_DIR, 'docscanner/images');
-const OUT_DIR = path.join(REPO_ROOT, 'benchmarks/results/step3_real');
+const OUT_DIR = process.env.STEP3_OUT_DIR
+  ? path.resolve(REPO_ROOT, process.env.STEP3_OUT_DIR)
+  : path.join(REPO_ROOT, 'benchmarks/results/step3_real');
 
 const SENSITIVE_EXIF_KEY_REGEX =
   /(author|creator|producer|title|subject|keywords|gps|make|model|serial|lens|software|thumbnail|mpimage|makernote|xmp|creatortool|documentid|instanceid|history|comment|iptc|photoshop|createdate|modifydate|datetimeoriginal|offsettime)/i;

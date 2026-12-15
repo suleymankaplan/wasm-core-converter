@@ -1,0 +1,547 @@
+{
+  "generatedAt": "2026-12-15T13:01:48.356Z",
+  "v1BaselineCommit": "1905266",
+  "v2Commit": "5c056c4",
+  "geometryV2": {
+    "docscanner48": {
+      "count": 48,
+      "mean": 0.8699,
+      "median": 0.9739,
+      "pass80Pct": 87.5,
+      "pass85Pct": 81.3,
+      "pass90Pct": 75,
+      "nceMeanPct": 4.86,
+      "nceMedianPct": 0.39
+    },
+    "midv500_60": {
+      "overall": {
+        "count": 60,
+        "mean": 0.7567,
+        "median": 0.8561,
+        "pass80Pct": 61.7,
+        "pass85Pct": 50,
+        "pass90Pct": 43.3
+      },
+      "fullInFrame": {
+        "count": 44,
+        "mean": 0.8146,
+        "median": 0.9157,
+        "pass80Pct": 72.7,
+        "pass85Pct": 63.6,
+        "pass90Pct": 56.8
+      }
+    },
+    "funsd50": {
+      "flatDocumentDetected": 48,
+      "overCroppedUnder85": 2,
+      "meanIoU": 0.9924
+    }
+  },
+  "ocrV2": {
+    "funsd50": {
+      "cerMeanPct": 20.09,
+      "cerMedianPct": 17.02,
+      "werMeanPct": 40.34,
+      "werMedianPct": 38.03,
+      "bowF1MeanPct": 81.1,
+      "bowF1MedianPct": 84
+    },
+    "sroie30RawUpscaled": {
+      "cerMeanPct": 42.65,
+      "werMeanPct": 62.83,
+      "bowF1MeanPct": 78.72,
+      "entityRecallMeanPct": 65
+    }
+  },
+  "realCameraV2": {
+    "totalFiles": 22,
+    "ocr": {
+      "cerMeanPct": 15.45,
+      "cerMedianPct": 16.51,
+      "werMeanPct": 21.98,
+      "werMedianPct": 20.14,
+      "bowF1MeanPct": 92.26,
+      "bowF1MedianPct": 91.93
+    },
+    "piiEntityLevel": {
+      "tp": 112,
+      "fp": 0,
+      "fn": 10,
+      "precisionPct": 100,
+      "recallPct": 91.8,
+      "f1Pct": 95.73
+    },
+    "piiStrictLevel": {
+      "tp": 97,
+      "fp": 15,
+      "fn": 25,
+      "precisionPct": 86.61,
+      "recallPct": 79.51,
+      "f1Pct": 82.91
+    },
+    "hardNegativeFalsePositives": 0,
+    "perFile": [
+      {
+        "file": "P01_golge.jpg",
+        "method": "chroma_contrast",
+        "areaRatio": 0.497,
+        "cerPct": 13.81,
+        "werPct": 20.86,
+        "bowF1Pct": 91.93,
+        "gtPii": 9,
+        "entTp": 9,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P01_normal.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.37,
+        "cerPct": 13.81,
+        "werPct": 19.42,
+        "bowF1Pct": 91.93,
+        "gtPii": 9,
+        "entTp": 9,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P02_egik.jpg",
+        "method": "chroma_contrast",
+        "areaRatio": 0.462,
+        "cerPct": 0.9,
+        "werPct": 5.47,
+        "bowF1Pct": 99.19,
+        "gtPii": 5,
+        "entTp": 4,
+        "entFp": 0,
+        "entFn": 1,
+        "missed": [
+          "EMAIL:kerem.yalcin@deneme.org"
+        ]
+      },
+      {
+        "file": "P02_kirisik.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.443,
+        "cerPct": 0.9,
+        "werPct": 5.47,
+        "bowF1Pct": 99.19,
+        "gtPii": 5,
+        "entTp": 4,
+        "entFp": 0,
+        "entFn": 1,
+        "missed": [
+          "EMAIL:kerem.yalcin@deneme.org"
+        ]
+      },
+      {
+        "file": "P03_daginik.jpg",
+        "method": "chroma_contrast",
+        "areaRatio": 0.432,
+        "cerPct": 33.62,
+        "werPct": 41.53,
+        "bowF1Pct": 95.57,
+        "gtPii": 8,
+        "entTp": 6,
+        "entFp": 0,
+        "entFn": 2,
+        "missed": [
+          "PERSON:Zeynep Kılıç",
+          "IBAN:TR62 0001 0012 3456 7890 1234 56"
+        ]
+      },
+      {
+        "file": "P03_normal.jpg",
+        "method": "chroma_contrast",
+        "areaRatio": 0.458,
+        "cerPct": 58.28,
+        "werPct": 59.32,
+        "bowF1Pct": 80.29,
+        "gtPii": 8,
+        "entTp": 6,
+        "entFp": 0,
+        "entFn": 2,
+        "missed": [
+          "PERSON:Zeynep Kılıç",
+          "IBAN:TR62 0001 0012 3456 7890 1234 56"
+        ]
+      },
+      {
+        "file": "P04_egik.jpg",
+        "method": "canny_dp",
+        "areaRatio": 0.467,
+        "cerPct": 3.75,
+        "werPct": 15.13,
+        "bowF1Pct": 96,
+        "gtPii": 7,
+        "entTp": 7,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P04_golge.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.494,
+        "cerPct": 3.51,
+        "werPct": 13.45,
+        "bowF1Pct": 96.37,
+        "gtPii": 7,
+        "entTp": 7,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P05_kirisik.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.591,
+        "cerPct": 20.18,
+        "werPct": 30.17,
+        "bowF1Pct": 85.92,
+        "gtPii": 10,
+        "entTp": 9,
+        "entFp": 0,
+        "entFn": 1,
+        "missed": [
+          "PERSON:Elif Arslan"
+        ]
+      },
+      {
+        "file": "P05_normal.jpg",
+        "method": "border_contrast",
+        "areaRatio": 0.547,
+        "cerPct": 18.48,
+        "werPct": 18.1,
+        "bowF1Pct": 87.94,
+        "gtPii": 10,
+        "entTp": 9,
+        "entFp": 0,
+        "entFn": 1,
+        "missed": [
+          "EMAIL:elif.arslan@kurumsal-ornek.com"
+        ]
+      },
+      {
+        "file": "P06_daginik.jpg",
+        "method": "chroma_contrast",
+        "areaRatio": 0.45,
+        "cerPct": 1.86,
+        "werPct": 7.78,
+        "bowF1Pct": 97.98,
+        "gtPii": 6,
+        "entTp": 6,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P06_egik.jpg",
+        "method": "border_contrast",
+        "areaRatio": 0.587,
+        "cerPct": 18.89,
+        "werPct": 22.22,
+        "bowF1Pct": 89.29,
+        "gtPii": 6,
+        "entTp": 6,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P07_golge.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.503,
+        "cerPct": 1.63,
+        "werPct": 6.61,
+        "bowF1Pct": 97.95,
+        "gtPii": 6,
+        "entTp": 5,
+        "entFp": 0,
+        "entFn": 1,
+        "missed": [
+          "EMAIL:murat.yildirim@ticaret-ornek.com.tr"
+        ]
+      },
+      {
+        "file": "P07_normal.jpg",
+        "method": "border_contrast",
+        "areaRatio": 0.661,
+        "cerPct": 1.52,
+        "werPct": 6.61,
+        "bowF1Pct": 98.53,
+        "gtPii": 6,
+        "entTp": 5,
+        "entFp": 0,
+        "entFn": 1,
+        "missed": [
+          "EMAIL:murat.yildirim@ticaret-ornek.com.tr"
+        ]
+      },
+      {
+        "file": "P08_egik.jpg",
+        "method": "chroma_contrast",
+        "areaRatio": 0.523,
+        "cerPct": 19.58,
+        "werPct": 28.66,
+        "bowF1Pct": 86.24,
+        "gtPii": 0,
+        "entTp": 0,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P08_kirisik.jpg",
+        "method": "canny_dp",
+        "areaRatio": 0.575,
+        "cerPct": 23.9,
+        "werPct": 35.37,
+        "bowF1Pct": 83.3,
+        "gtPii": 0,
+        "entTp": 0,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P09_daginik.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.527,
+        "cerPct": 14.54,
+        "werPct": 18.42,
+        "bowF1Pct": 90.62,
+        "gtPii": 0,
+        "entTp": 0,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P09_normal.jpg",
+        "method": "border_contrast",
+        "areaRatio": 0.477,
+        "cerPct": 11.12,
+        "werPct": 15.79,
+        "bowF1Pct": 90.72,
+        "gtPii": 0,
+        "entTp": 0,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P10A_elde.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.202,
+        "cerPct": 19.55,
+        "werPct": 27.59,
+        "bowF1Pct": 94.74,
+        "gtPii": 5,
+        "entTp": 5,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P10A_normal.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.183,
+        "cerPct": 19.55,
+        "werPct": 27.59,
+        "bowF1Pct": 94.74,
+        "gtPii": 5,
+        "entTp": 5,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P10B_egik.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.191,
+        "cerPct": 20.7,
+        "werPct": 29.03,
+        "bowF1Pct": 90.53,
+        "gtPii": 5,
+        "entTp": 5,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      },
+      {
+        "file": "P10B_elde.jpg",
+        "method": "hsv_fallback",
+        "areaRatio": 0.209,
+        "cerPct": 19.82,
+        "werPct": 29.03,
+        "bowF1Pct": 90.72,
+        "gtPii": 5,
+        "entTp": 5,
+        "entFp": 0,
+        "entFn": 0,
+        "missed": []
+      }
+    ]
+  },
+  "forensicRealV2Summary": {
+    "totalCases": 43,
+    "passedCases": 43,
+    "failedCases": 0,
+    "passRatePct": 100,
+    "resmiGazeteRewritePass": "12/12",
+    "resmiGazeteFlattenPass": "12/12",
+    "doclaynetRewritePass": "6/6",
+    "doclaynetFlattenPass": "6/6",
+    "realImagesPass": "7/7",
+    "resmiGazeteNaturalInputMetadata": {
+      "docsWithXmp": 12,
+      "docsWithMultiEof": 11,
+      "docsWithObjStm": 1,
+      "avgSensitiveTagsBefore": 17,
+      "avgSensitiveTagsAfterRewrite": 0,
+      "avgSensitiveTagsAfterFlatten": 0
+    }
+  },
+  "tab127ZeroFpCheck": {
+    "docs": 127,
+    "totalPredictions": 0
+  },
+  "v1VsV2Comparison": [
+    {
+      "metric": "FUNSD 50 Flat-Scan Tespiti (/50)",
+      "v1": 42,
+      "v2": 48,
+      "delta": 6
+    },
+    {
+      "metric": "FUNSD 50 Aşırı Kırpma (<0.85)",
+      "v1": 7,
+      "v2": 2,
+      "delta": -5
+    },
+    {
+      "metric": "FUNSD 50 Ort. IoU",
+      "v1": 0.9666,
+      "v2": 0.9924,
+      "delta": 0.0258
+    },
+    {
+      "metric": "MIDV-500 60 Ort. IoU",
+      "v1": 0.7185,
+      "v2": 0.7567,
+      "delta": 0.0382
+    },
+    {
+      "metric": "MIDV-500 60 Pass@80 (%)",
+      "v1": 55,
+      "v2": 61.7,
+      "delta": 6.7
+    },
+    {
+      "metric": "MIDV-500 60 Pass@85 (%)",
+      "v1": 41.7,
+      "v2": 50,
+      "delta": 8.3
+    },
+    {
+      "metric": "MIDV-500 Full-in-Frame Ort. IoU",
+      "v1": 0.7679,
+      "v2": 0.8146,
+      "delta": 0.0467
+    },
+    {
+      "metric": "DocScanner 48 Medyan IoU",
+      "v1": 0.9664,
+      "v2": 0.9739,
+      "delta": 0.0075
+    },
+    {
+      "metric": "DocScanner 48 Medyan NCE (%)",
+      "v1": 0.45,
+      "v2": 0.39,
+      "delta": -0.06
+    },
+    {
+      "metric": "FUNSD 50 OCR Ort. CER (%)",
+      "v1": 24.46,
+      "v2": 20.09,
+      "delta": -4.37
+    },
+    {
+      "metric": "FUNSD 50 OCR Ort. WER (%)",
+      "v1": 57.18,
+      "v2": 40.34,
+      "delta": -16.84
+    },
+    {
+      "metric": "FUNSD 50 OCR BoW-F1 (%)",
+      "v1": 76.8,
+      "v2": 81.1,
+      "delta": 4.3
+    },
+    {
+      "metric": "SROIE 30 OCR Ort. WER (%)",
+      "v1": 70.62,
+      "v2": 62.83,
+      "delta": -7.79
+    },
+    {
+      "metric": "SROIE 30 OCR BoW-F1 (%)",
+      "v1": 76.93,
+      "v2": 78.72,
+      "delta": 1.79
+    },
+    {
+      "metric": "iPhone 13 22 Foto OCR Ort. CER (%)",
+      "v1": 21.54,
+      "v2": 15.45,
+      "delta": -6.09
+    },
+    {
+      "metric": "iPhone 13 22 Foto OCR Ort. WER (%)",
+      "v1": 36.81,
+      "v2": 21.98,
+      "delta": -14.83
+    },
+    {
+      "metric": "iPhone 13 22 Foto OCR BoW-F1 (%)",
+      "v1": 87.4,
+      "v2": 92.26,
+      "delta": 4.86
+    },
+    {
+      "metric": "iPhone 13 22 Foto PII Varlık Precision (%)",
+      "v1": 100,
+      "v2": 100,
+      "delta": 0
+    },
+    {
+      "metric": "iPhone 13 22 Foto PII Varlık Recall (%)",
+      "v1": 85.25,
+      "v2": 91.8,
+      "delta": 6.55
+    },
+    {
+      "metric": "iPhone 13 22 Foto PII Varlık F1 (%)",
+      "v1": 92.04,
+      "v2": 95.73,
+      "delta": 3.69
+    },
+    {
+      "metric": "Gerçek Veri Adli Denetim Geçiş (%)",
+      "v1": 95.35,
+      "v2": 100,
+      "delta": 4.65
+    },
+    {
+      "metric": "Gerçek Veri Adli Denetim Geçen (/43)",
+      "v1": 41,
+      "v2": 43,
+      "delta": 2
+    }
+  ]
+}

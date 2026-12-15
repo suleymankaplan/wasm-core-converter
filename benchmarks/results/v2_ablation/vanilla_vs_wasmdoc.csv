@@ -1,0 +1,12 @@
+metric,vanillaOpenCv,wasmdocV1,wasmdocV2
+DocScanner 48 — Ort. IoU,0.5722,0.8702,0.8699
+DocScanner 48 — Medyan IoU,0.6197,0.9664,0.9739
+DocScanner 48 — Pass@80 (%),31.3,87.5,87.5
+DocScanner 48 — Pass@85 (%),29.2,81.3,81.3
+DocScanner 48 — Medyan NCE (%),12.46,0.45,0.39
+MIDV-500 60 — Ort. IoU,0.3846,0.7185,0.7567
+MIDV-500 60 — Pass@80 (%),21.7,55,61.7
+MIDV-500 60 — Pass@85 (%),21.7,41.7,50
+MIDV-500 44 Full-in-Frame — Ort. IoU,0.4444,0.7679,0.8146
+FUNSD 50 — Ort. IoU,0.691,0.9666,0.9924
+FUNSD 50 — Aşırı Kırpma (<0.85),21,7,2

@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-15T16:42:47.452Z",
+  "gitCommit": "52ba902",
+  "vanillaSummary": {
+    "algorithm": "Textbook OpenCV (GaussianBlur 5x5 + Canny 75/200 + findContours RETR_LIST + top-5 approxPolyDP 0.02*peri, fallback=full-frame)",
+    "docscanner48": {
+      "count": 48,
+      "mean": 0.5722,
+      "median": 0.6197,
+      "pass80Pct": 31.3,
+      "pass85Pct": 29.2,
+      "pass90Pct": 29.2,
+      "detectedQuadCount": 13,
+      "nceMeanPct": 15.54,
+      "nceMedianPct": 12.46
+    },
+    "midv500_60": {
+      "detectedQuadCount": 14,
+      "overall": {
+        "count": 60,
+        "mean": 0.3846,
+        "median": 0.2586,
+        "pass80Pct": 21.7,
+        "pass85Pct": 21.7,
+        "pass90Pct": 21.7
+      },
+      "fullInFrame": {
+        "count": 44,
+        "mean": 0.4444,
+        "median": 0.2637,
+        "pass80Pct": 29.5,
+        "pass85Pct": 29.5,
+        "pass90Pct": 29.5
+      }
+    },
+    "funsd50": {
+      "falseInternalCropCount": 21,
+      "overCroppedUnder85": 21,
+      "meanIoU": 0.691,
+      "medianIoU": 1
+    }
+  },
+  "comparisonTable": [
+    {
+      "metric": "DocScanner 48 — Ort. IoU",
+      "vanillaOpenCv": 0.5722,
+      "wasmdocV1": 0.8702,
+      "wasmdocV2": 0.8699
+    },
+    {
+      "metric": "DocScanner 48 — Medyan IoU",
+      "vanillaOpenCv": 0.6197,
+      "wasmdocV1": 0.9664,
+      "wasmdocV2": 0.9739
+    },
+    {
+      "metric": "DocScanner 48 — Pass@80 (%)",
+      "vanillaOpenCv": 31.3,
+      "wasmdocV1": 87.5,
+      "wasmdocV2": 87.5
+    },
+    {
+      "metric": "DocScanner 48 — Pass@85 (%)",
+      "vanillaOpenCv": 29.2,
+      "wasmdocV1": 81.3,
+      "wasmdocV2": 81.3
+    },
+    {
+      "metric": "DocScanner 48 — Medyan NCE (%)",
+      "vanillaOpenCv": 12.46,
+      "wasmdocV1": 0.45,
+      "wasmdocV2": 0.39
+    },
+    {
+      "metric": "MIDV-500 60 — Ort. IoU",
+      "vanillaOpenCv": 0.3846,
+      "wasmdocV1": 0.7185,
+      "wasmdocV2": 0.7567
+    },
+    {
+      "metric": "MIDV-500 60 — Pass@80 (%)",
+      "vanillaOpenCv": 21.7,
+      "wasmdocV1": 55,
+      "wasmdocV2": 61.7
+    },
+    {
+      "metric": "MIDV-500 60 — Pass@85 (%)",
+      "vanillaOpenCv": 21.7,
+      "wasmdocV1": 41.7,
+      "wasmdocV2": 50
+    },
+    {
+      "metric": "MIDV-500 44 Full-in-Frame — Ort. IoU",
+      "vanillaOpenCv": 0.4444,
+      "wasmdocV1": 0.7679,
+      "wasmdocV2": 0.8146
+    },
+    {
+      "metric": "FUNSD 50 — Ort. IoU",
+      "vanillaOpenCv": 0.691,
+      "wasmdocV1": 0.9666,
+      "wasmdocV2": 0.9924
+    },
+    {
+      "metric": "FUNSD 50 — Aşırı Kırpma (<0.85)",
+      "vanillaOpenCv": 21,
+      "wasmdocV1": 7,
+      "wasmdocV2": 2
+    }
+  ]
+}

@@ -168,7 +168,29 @@ DocScanner üzerinde ise sonuçlar daha sınırlıdır. Medyan IoU iyileşmesine
 
 Özellikle S3 seviyesindeki bir kitap sayfasında IoU değerinin 0, bir makbuzda 0.0275 ve S4 seviyesindeki bir makbuzda 0.0565 olması, sistemin bazı örneklerde yanlış belge bölgesini seçebildiğini ortaya koymaktadır.
 
-**Veri kaynakları:** `geometry_results.json`, `real_camera_results.json`, `v1_vs_v2_ablation.json`
+**Veri kaynakları:** `geometry_results.json`, `real_camera_results.json`, `v1_vs_v2_ablation.json`, `vanilla_opencv_baseline.json`
+
+### 2.3. Aynı sınıf (eğitimsiz klasik) karşılaştırma: Yalın OpenCV vs WasmDoc
+
+Derin öğrenme modelleriyle (GPU + büyük eğitim verisi + model ağırlığı) doğrudan kıyaslamanın yarattığı sınıf farkını gidermek amacıyla, aynı 158 gerçek görüntü üzerinde standart ders kitabı **yalın OpenCV** (`GaussianBlur 5×5 → Canny 75/200 → findContours → en büyük 5 konturda approxPolyDP 0.02×çevre`, dörtgen bulunamazsa tam çerçeve) taban çizgisi doğrudan ölçülmüştür.
+
+| Veri seti ve metrik (Eğitimsiz klasik sınıf) | Yalın OpenCV | WasmDoc v1 | WasmDoc v2 | v2 − Yalın OpenCV |
+|---|---:|---:|---:|---:|
+| DocScanner 48 — Dörtgen tespit edilen / 48 | 13/48 | 48/48 | **48/48** | +35 belge |
+| DocScanner 48 — Ortalama IoU ↑ | 0.5722 | 0.8702 | **0.8699** | **+0.2977** |
+| DocScanner 48 — Medyan IoU ↑ | 0.6197 | 0.9664 | **0.9739** | **+0.3542** |
+| DocScanner 48 — Pass@80 ↑ | %31.3 | %87.5 | **%87.5** | **+56.2 puan** |
+| DocScanner 48 — Pass@85 ↑ | %29.2 | %81.3 | **%81.3** | **+52.1 puan** |
+| DocScanner 48 — Medyan NCE ↓ | %12.46 | %0.45 | **%0.39** | **−12.07 puan** |
+| MIDV-500 60 — Dörtgen tespit edilen / 60 | 14/60 | 60/60 | **60/60** | +46 kare |
+| MIDV-500 60 — Ortalama IoU ↑ | 0.3846 | 0.7185 | **0.7567** | **+0.3721** |
+| MIDV-500 60 — Pass@80 ↑ | %21.7 | %55 | **%61.7** | **+40.0 puan** |
+| MIDV-500 60 — Pass@85 ↑ | %21.7 | %41.7 | **%50** | **+28.3 puan** |
+| MIDV-500 44 Tam kadraj — Ortalama IoU ↑ | 0.4444 | 0.7679 | **0.8146** | **+0.3702** |
+| FUNSD 50 — Ortalama IoU ↑ | 0.691 | 0.9666 | **0.9924** | **+0.3014** |
+| FUNSD 50 — Yanlış iç kırpma (`IoU < 0.85`) ↓ | 21/50 | 7/50 | **2/50** | **−19 belge** |
+
+Standart yalın OpenCV, gerçek kamera belgelerinde (`DocScanner` 13/48, `MIDV-500` 14/60) çoğu karede kapalı dörtgen bulamamakta; düz taramalarda (`FUNSD`) ise 50 formun 21'inde iç tablo/kutu kenarlarını yanlışlıkla belge sınırı sanarak aşırı kırpma yapmaktadır. WasmDoc'un çoklu görsel kanıt havuzu (`canny_dp` + `border_contrast` + `chroma_contrast` + `hsv_fallback` + `convexHull` + düz tarama koruması), aynı sıfır-eğitimli klasik sınıfta ortalama IoU'yu **+0.30 ile +0.37**, `Pass@80`'i ise **+40 ile +56 puan** artırmaktadır.
 
 ---
 
@@ -753,6 +775,17 @@ SROIE üzerinde WER iyileşmesine rağmen alan Recall değerinin düşmesi, gene
 
 9. **Adli denetim örneklemle sınırlıdır.** 43 başarılı test vakası bütün olası belge biçimlerinde mutlak veri güvenliği garantisi sağlamamaktadır.
 
+### 8.7. Aynı sınıf (eğitimsiz / hazır motor / istemci tarafı) literatür konumlandırması
+
+Eğitilmiş derin öğrenme ve bulut tabanlı sistemler üst tavan (upper bound) referansı olarak faydalı olmakla birlikte, WasmDoc'un gerçek bilimsel karşılaştırma sınıfı **sıfır-eğitimli, hazır motor veya istemci tarafı WebAssembly** çözümleridir:
+
+| Katman | Aynı Sınıf Literatür Referansı | Referans Bulgusu | WasmDoc v2 Konumu |
+| :--- | :--- | :--- | :--- |
+| **Belge geometrisi (eğitimsiz)** | Standart yalın OpenCV (bu çalışma, Bölüm 2.3) & Tropin vd. (2021, *Computer Optics*, arXiv:2106.09987 — MIDV-500 cihaz içi derin öğrenmesiz Hough) | Yalın OpenCV: DocScanner ort. IoU `0.5722` (Pass@80 `%31.3`), MIDV-500 ort. IoU `0.3846`, FUNSD `21/50` aşırı kırpma | DocScanner ort. `0.8699` / medyan `0.9739` (Pass@80 `%87.5`), MIDV-500 ort. `0.7567` (Full `0.8146`), FUNSD `2/50` (`0.9924`) |
+| **OCR (eğitimsiz hazır motor)** | Jaume, Ekenel & Thiran (ICDAR 2019, arXiv:1905.13538 — FUNSD yeniden eğitilmemiş ham Tesseract tabanı) & ham Tesseract.wasm (v1) | Orijinal FUNSD makalesinde eğitimsiz Tesseract kelime tespiti `F1 = 0.54` (`P=%45.4, R=%68.0`); ham `Tesseract.wasm` v1 `WER=%57.18` | Tarayıcı içi gürültü filtreli `Tesseract.wasm` v2 ile `FUNSD WER %40.34` (`-16.84` puan), `iPhone WER %21.98` (`-14.83` puan) |
+| **PII tespiti (kural / hazır tanıyıcı)** | Microsoft Presidio (sunucu tarafı Python + kural/regex tabanı) | Kutudan çıktığı hâliyle Türkçe `TCKN/VKN/Plaka` Recall `%0`; yerel KVKK için özel checksum tanıyıcı ve sunucu kurulumu gerektirir | Sıfır sunucu, tarayıcı içi checksum + bağlamsal Türkçe kurallarla gerçek iPhone 13 görüntülerinde `P=%100`, `R=%91.80`, `F1=%95.73` (`0` FP) |
+| **Wasm vs Native çalışma zamanı** | Jangda, Powers, Berger & Guha (USENIX ATC 2019 — *"Not So Fast: Analyzing the Performance of WebAssembly vs. Native Code"*) | Chrome'da WebAssembly Native koda göre ortalama `1.55×`, tepe `2.5×` yavaşlama gösterir | 12 MP gerçek fotoğraflarda `2.59×` Wasm/Native oranı Jangda vd. Chrome tepe bandıyla uyumludur; ağ aktarımı eklendiğinde Fiber/4G'de sunucuyu geçer |
+
 ---
 
 ## 9. Sonuç
@@ -793,6 +826,7 @@ Raporun hazırlanmasında aşağıdaki 10 sonuç dosyası doğrudan okunmuştur.
 | 8 | `benchmarks/results/step5_real/step5_real_zero_egress_audit.json` | Zero-Egress, çevrimdışı çalışma ve PWA |
 | 9 | `benchmarks/results/v2_ablation/v1_vs_v2_ablation.json` | Sürümler arası karşılaştırma |
 | 10 | `benchmarks/results/v2_ablation/step3_real_v2/step3_real_forensic_results.json` | v2 bağımsız adli denetim |
+| 11 | `benchmarks/results/v2_ablation/vanilla_opencv_baseline.json` | Aynı sınıf (eğitimsiz) yalın OpenCV taban karşılaştırması |
 
 ### Deney kayıtlarının sürüm bilgileri
 

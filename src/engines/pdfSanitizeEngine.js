@@ -8,13 +8,23 @@ function assertNotAborted(signal) {
   }
 }
 
-function scrubPageDictionary(page, context, stripAnnotations, { PDFArray, PDFDict, PDFName }) {
+function scrubPageDictionary(
+  page,
+  context,
+  stripAnnotations,
+  preserveSafeLinks,
+  { PDFArray, PDFDict, PDFName, PDFRef }
+) {
   const node = page?.node;
   if (!node) return;
 
-  node.delete(PDFName.of('Metadata'));
-  node.delete(PDFName.of('PieceInfo'));
-  node.delete(PDFName.of('AA'));
+  for (const key of ['Metadata', 'PieceInfo', 'AA', 'Thumb']) {
+    const entry = node.get(PDFName.of(key));
+    if (entry instanceof PDFRef) {
+      context.delete(entry);
+    }
+    node.delete(PDFName.of(key));
+  }
 
   if (!stripAnnotations) return;
 
@@ -22,25 +32,43 @@ function scrubPageDictionary(page, context, stripAnnotations, { PDFArray, PDFDic
   if (!annotsEntry) return;
 
   const annotsArray = context.lookupMaybe(annotsEntry, PDFArray);
-  if (!annotsArray) {
+  if (!annotsArray || !preserveSafeLinks) {
+    // Tüm ek açıklamaları (/Text, /FreeText, /Widget, /Link vb.) ve yetim nesnelerini tamamen kaldır
+    if (annotsArray) {
+      for (let i = 0; i < annotsArray.size(); i += 1) {
+        const item = annotsArray.get(i);
+        const dict = context.lookupMaybe(item, PDFDict);
+        if (dict) {
+          const popupRef = dict.get(PDFName.of('Popup'));
+          if (popupRef instanceof PDFRef) context.delete(popupRef);
+        }
+        if (item instanceof PDFRef) context.delete(item);
+      }
+    }
+    if (annotsEntry instanceof PDFRef) {
+      context.delete(annotsEntry);
+    }
     node.delete(PDFName.of('Annots'));
     return;
   }
 
-  // Sadece zararsız dahili/harici bağlantıları (/Link) korumak yerine gizlilik odaklı
-  // olarak yorum, not, metin işaretleme ve yazar sızdırabilecek tüm ek açıklamaları temizle.
+  // Yalnızca preserveSafeLinks=true istendiğinde JS içermeyen temiz /Link anotasyonlarını koru
   const keptRefs = [];
   for (let i = 0; i < annotsArray.size(); i += 1) {
     const item = annotsArray.get(i);
     const dict = context.lookupMaybe(item, PDFDict);
-    if (!dict) continue;
+    if (!dict) {
+      if (item instanceof PDFRef) context.delete(item);
+      continue;
+    }
     const subtype = dict.get(PDFName.of('Subtype'));
     const isLink = subtype instanceof PDFName && subtype.asString() === '/Link';
     if (isLink) {
-      // Link anotasyonunda da varsa yazar/tarih/gizli aksiyon alanlarını temizle
       dict.delete(PDFName.of('T'));
       dict.delete(PDFName.of('M'));
       dict.delete(PDFName.of('Contents'));
+      const popupRef = dict.get(PDFName.of('Popup'));
+      if (popupRef instanceof PDFRef) context.delete(popupRef);
       dict.delete(PDFName.of('Popup'));
       const action = dict.lookupMaybe(PDFName.of('A'), PDFDict);
       const actionType = action?.get(PDFName.of('S'));
@@ -48,11 +76,16 @@ function scrubPageDictionary(page, context, stripAnnotations, { PDFArray, PDFDic
         actionType instanceof PDFName && actionType.asString() === '/JavaScript';
       if (!isJsAction) {
         keptRefs.push(item);
+        continue;
       }
     }
+    const popupRef = dict.get(PDFName.of('Popup'));
+    if (popupRef instanceof PDFRef) context.delete(popupRef);
+    if (item instanceof PDFRef) context.delete(item);
   }
 
   if (keptRefs.length === 0) {
+    if (annotsEntry instanceof PDFRef) context.delete(annotsEntry);
     node.delete(PDFName.of('Annots'));
   } else {
     const nextArray = PDFArray.withContext(context);
@@ -66,16 +99,18 @@ function scrubPageDictionary(page, context, stripAnnotations, { PDFArray, PDFDic
 /**
  * PDF baytlarını metin ve vektör yapısını koruyarak sıfırdan yeni bir PDF belgesine
  * yeniden yazar. Tüm /Info üst verilerini, XMP akışlarını, gömülü dosyaları,
- * JavaScript aksiyonlarını ve eski artımlı güncelleme (%%EOF) katmanlarını düşürür.
+ * JavaScript aksiyonlarını, ek açıklama (/Annot) yetim nesnelerini ve eski artımlı
+ * güncelleme (%%EOF) katmanlarını düşürür.
  */
 export async function sanitizePdfBytesRewrite(pdfBytes, options = {}, onProgress, signal) {
   assertNotAborted(signal);
   const bytes = pdfBytes instanceof Uint8Array ? pdfBytes : new Uint8Array(pdfBytes);
   const stripAnnotations = options.stripAnnotations !== false;
+  const preserveSafeLinks = Boolean(options.preserveSafeLinks);
 
   if (onProgress) onProgress(10);
 
-  const { PDFArray, PDFDict, PDFDocument, PDFName } = await import('pdf-lib');
+  const { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef } = await import('pdf-lib');
   assertNotAborted(signal);
 
   if (onProgress) onProgress(15);
@@ -104,7 +139,22 @@ export async function sanitizePdfBytesRewrite(pdfBytes, options = {}, onProgress
     throw new Error('PDF dosyasında arındırılacak sayfa bulunamadı.');
   }
 
-  if (onProgress) onProgress(35);
+  if (onProgress) onProgress(30);
+
+  // Önce kaynak sayfa sözlüklerini temizle ki copyPages() yetim /Annot, /Popup, /Metadata
+  // veya /PieceInfo dolaylı nesnelerini yeni belgenin nesne grafiğine hiç kopyalamasın.
+  const sourcePages = sourceDoc.getPages();
+  sourcePages.forEach((page) => {
+    assertNotAborted(signal);
+    scrubPageDictionary(page, sourceDoc.context, stripAnnotations, preserveSafeLinks, {
+      PDFArray,
+      PDFDict,
+      PDFName,
+      PDFRef,
+    });
+  });
+
+  if (onProgress) onProgress(45);
 
   const cleanDoc = await PDFDocument.create({ updateMetadata: false });
   const copiedPages = await cleanDoc.copyPages(sourceDoc, pageIndices);
@@ -112,14 +162,15 @@ export async function sanitizePdfBytesRewrite(pdfBytes, options = {}, onProgress
 
   copiedPages.forEach((page, index) => {
     assertNotAborted(signal);
-    scrubPageDictionary(page, cleanDoc.context, stripAnnotations, {
+    scrubPageDictionary(page, cleanDoc.context, stripAnnotations, preserveSafeLinks, {
       PDFArray,
       PDFDict,
       PDFName,
+      PDFRef,
     });
     cleanDoc.addPage(page);
     if (onProgress) {
-      const pct = Math.round(35 + ((index + 1) / copiedPages.length) * 45);
+      const pct = Math.round(45 + ((index + 1) / copiedPages.length) * 35);
       onProgress(pct);
     }
   });

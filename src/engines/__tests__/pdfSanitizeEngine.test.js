@@ -81,6 +81,12 @@ describe('pdfSanitizeEngine', () => {
     expect(reloaded.getPageCount()).toBe(2);
     expect(reloaded.getPage(0).node.get(PDFName.of('Annots'))).toBeUndefined();
 
+    // Ham PDF bayt akışında yetim /Annot veya yorum içeriği kalmamalı
+    const rawPdfText = new TextDecoder('latin1').decode(result.pdfBytes);
+    expect(rawPdfText).not.toContain('/Annot');
+    expect(rawPdfText).not.toContain('Inceleyen Kullanici');
+    expect(rawPdfText).not.toContain('Bu paragrafi sil');
+
     // Adli üst veri doğrulaması: R0, sıfır /Info, sıfır XMP, tek %%EOF
     const afterReport = inspectBinaryMetadata(result.pdfBytes);
     expect(afterReport.format).toBe('pdf');

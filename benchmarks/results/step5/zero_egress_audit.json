@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-15T12:04:16.719Z",
+  "gitCommit": "6815b01",
+  "harFile": "benchmarks/results/step5/wasmdoc_zero_egress.har",
+  "fullPipelineHarFile": "benchmarks/results/step5/wasmdoc_full_pipeline_zero_egress.har",
+  "totalExternalOriginRequestsAcrossAllSessions": 0,
+  "totalExternalBytesUploaded": 0,
+  "zeroEgressVerified": true,
+  "crossOriginIsolatedVerified": true,
+  "sharedArrayBufferVerified": true,
+  "offlineProof": {
+    "cdpOfflineModeEnabled": true,
+    "offlineExecutionPassed": true,
+    "navigatorOnLine": false,
+    "totalMs": 1470.3,
+    "findings": 8,
+    "redactedBoxCount": 8,
+    "outputBytes": 3707082,
+    "networkRequestsDuringOfflineCount": 0,
+    "externalRequestsAcrossEntireWarmSession": 0
+  }
+}

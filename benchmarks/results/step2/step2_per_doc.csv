@@ -1,0 +1,17 @@
+id,tier,isScanned,pageCount,sourceSummary,totalWords,averageConfidence,gtPiiCount,uniquePredCount,strictTp,strictFp,strictFn,strictF1Pct,entityTp,entityFp,entityFn,entityPrecisionPct,entityRecallPct,entityF1Pct,ocrMs,piiMs,totalMs
+T1_01_personel_ozluk_2s,T1_dijital_etiketli,false,2,pdf_text,97,100,11,11,11,0,0,100,11,0,0,100,100,100,88.4,5.61,94
+T1_02_hasta_epikriz_2s,T1_dijital_etiketli,false,2,pdf_text,96,100,10,10,10,0,0,100,10,0,0,100,100,100,51.8,2.07,53.9
+T1_03_kira_sozlesmesi_3s,T1_dijital_etiketli,false,3,pdf_text,114,100,15,15,15,0,0,100,15,0,0,100,100,100,50.7,0.32,51.1
+T1_04_banka_basvuru_2s,T1_dijital_etiketli,false,2,pdf_text,79,100,10,10,10,0,0,100,10,0,0,100,100,100,48.9,0.25,49.1
+T2_01_dava_dilekcesi_2s,T2_dijital_etiketsiz,false,2,pdf_text,111,100,8,8,8,0,0,100,8,0,0,100,100,100,50.1,0.25,50.3
+T2_02_eposta_yazismasi_2s,T2_dijital_etiketsiz,false,2,pdf_text,104,100,10,8,8,0,2,88.89,8,0,2,100,80,88.89,48.6,0.22,48.8
+T2_03_noter_vekaletname_3s,T2_dijital_etiketsiz,false,3,pdf_text,131,100,9,8,8,0,1,94.12,8,0,1,100,88.89,94.12,54.9,0.23,55.1
+T2_04_ozgecmis_referans_2s,T2_dijital_etiketsiz,false,2,pdf_text,96,100,9,8,8,0,1,94.12,8,0,1,100,88.89,94.12,51,0.28,51.3
+T3_01_tarali_sozlesme_2s,T3_tarali_pdf_ocr,true,2,wasm_ocr,68,94.5,10,9,9,0,1,94.74,9,0,1,100,90,94.74,1005.5,0.17,1005.7
+T3_02_tarali_dilekce_2s,T3_tarali_pdf_ocr,true,2,wasm_ocr,61,95,5,4,4,0,1,88.89,4,0,1,100,80,88.89,826.5,0.13,826.7
+T3_03_tarali_fatura_banka_2s,T3_tarali_pdf_ocr,true,2,wasm_ocr,84,84.2,8,6,6,0,2,85.71,6,0,2,100,75,85.71,1067.7,0.19,1067.8
+T3_04_tarali_hasta_formu_2s,T3_tarali_pdf_ocr,true,2,wasm_ocr,59,88.4,7,6,5,1,2,76.92,6,0,1,100,85.71,92.31,851.5,0.21,851.7
+T4_01_teknik_katalog_2s,T4_zor_negatif_sifir_pii,false,2,pdf_text,91,100,0,0,0,0,0,100,0,0,0,100,100,100,51.6,0.13,51.8
+T4_02_kvkk_politika_metni_2s,T4_zor_negatif_sifir_pii,false,2,pdf_text,102,100,0,0,0,0,0,100,0,0,0,100,100,100,48.7,0.13,48.8
+T4_03_finansal_tablo_2s,T4_zor_negatif_sifir_pii,false,2,pdf_text,76,100,0,0,0,0,0,100,0,0,0,100,100,100,50.4,0.14,50.6
+T4_04_tarali_sifir_pii_2s,T4_zor_negatif_sifir_pii,true,2,wasm_ocr,66,91.3,0,0,0,0,0,100,0,0,0,100,100,100,851.8,0.11,851.9

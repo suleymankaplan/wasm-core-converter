@@ -25,3 +25,7 @@ dist-ssr
 
 # Local agent instructions
 AGENTS.md
+
+benchmarks/external/
+benchmarks/benchmarks/
+benchmarks/step1_review/

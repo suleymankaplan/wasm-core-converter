@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WasmDoc v2 — Çoklu Cihaz ve Tarayıcı Benchmark Koşucusu</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --accent-dark: #1d4ed8;
+        --ok-bg: #ecfdf5;
+        --ok-fg: #065f46;
+        --warn-bg: #fffbeb;
+        --warn-fg: #92400e;
+        --err-bg: #fef2f2;
+        --err-fg: #991b1b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        color: #1e3a8a;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      select,
+      input {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.92rem;
+        background: #fff;
+        color: var(--text);
+      }
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      button {
+        padding: 11px 16px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-dark);
+      }
+      button.secondary {
+        background: #e2e8f0;
+        color: var(--text);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .pill {
+        font-size: 0.78rem;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #f1f5f9;
+        font-weight: 600;
+      }
+      .pill.ok {
+        background: var(--ok-bg);
+        color: var(--ok-fg);
+        border-color: #a7f3d0;
+      }
+      .pill.warn {
+        background: var(--warn-bg);
+        color: var(--warn-fg);
+        border-color: #fde68a;
+      }
+      .pill.err {
+        background: var(--err-bg);
+        color: var(--err-fg);
+        border-color: #fecaca;
+      }
+      .log {
+        background: #0f172a;
+        color: #e2e8f0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        padding: 12px;
+        border-radius: 8px;
+        max-height: 240px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 10px 0 8px;
+      }
+      .progress-fill {
+        width: 0%;
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.25s ease;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 6px 8px;
+        text-align: left;
+      }
+      th {
+        background: #f1f5f9;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .status-banner {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        margin-top: 10px;
+        display: none;
+      }
+      .status-banner.ok {
+        display: block;
+        background: var(--ok-bg);
+        color: var(--ok-fg);
+        border: 1px solid #a7f3d0;
+      }
+      .status-banner.err {
+        display: block;
+        background: var(--err-bg);
+        color: var(--err-fg);
+        border: 1px solid #fecaca;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>WasmDoc v2 — Çoklu Cihaz &amp; Tarayıcı Benchmark</h1>
+        <p class="sub">
+          Aynı 3 gerçek iş yükü (12 MP iPhone 13 fotoğrafı, DocLayNet dijital PDF, Resmî Gazete hibrit PDF) önce belleğe alınır;
+          ölçüm yalnızca yerel tarayıcı içi WebAssembly işlemesi sırasında çalışır.
+        </p>
+        <div class="pills" id="envPills"></div>
+      </div>
+
+      <div class="card">
+        <h2>1. Cihaz ve Koşu Ayarı</h2>
+        <div class="grid">
+          <div>
+            <label for="devicePreset">Hazır Cihaz Profili</label>
+            <select id="devicePreset">
+              <option value="mac-m2-chrome">MacBook Air M2 — macOS Chrome</option>
+              <option value="mac-m2-safari">MacBook Air M2 — macOS Safari</option>
+              <option value="iphone13-safari">iPhone 13 (A15) — iOS Safari</option>
+              <option value="poco-f5-pro-chrome">POCO F5 Pro (SD 8+ Gen 1) — Android Chrome</option>
+              <option value="win-r5-7500f-chrome">Windows Desktop (R5 7500F, 16 GB) — Chrome</option>
+              <option value="win-r5-7500f-firefox">Windows Desktop (R5 7500F, 16 GB) — Firefox</option>
+              <option value="win-r9-9955hx3d-chrome">Windows Laptop (R9 9955HX3D, 32 GB) — Chrome</option>
+              <option value="win-r9-9955hx3d-edge">Windows Laptop (R9 9955HX3D, 32 GB) — Edge</option>
+              <option value="win-r9-9955hx3d-firefox">Windows Laptop (R9 9955HX3D, 32 GB) — Firefox</option>
+              <option value="custom">Özel Etiket...</option>
+            </select>
+          </div>
+          <div>
+            <label for="deviceTag">Kayıt Etiketi (dosya adı)</label>
+            <input id="deviceTag" type="text" value="mac-m2-chrome" />
+          </div>
+          <div>
+            <label for="hardwareDesc">Donanım Açıklaması</label>
+            <input id="hardwareDesc" type="text" value="Apple M2, 8 GB RAM, macOS" />
+          </div>
+          <div>
+            <label for="nRuns">Sıcak Tekrar Sayısı (N)</label>
+            <select id="nRuns">
+              <option value="3" selected>N = 3 (Önerilen — hızlı ve dengeli)</option>
+              <option value="5">N = 5 (Masaüstü tam istatistik)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="startBtn">Testi Başlat</button>
+          <button class="secondary" id="downloadBtn" disabled>JSON İndir (Yedek)</button>
+          <button class="secondary" id="resendBtn" disabled>Sunucuya Tekrar Gönder</button>
+        </div>
+
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="status-banner" id="statusBanner"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Canlı Çalışma Günlüğü</h2>
+        <div class="log" id="logBox">Hazır. Cihaz profilini kontrol edip "Testi Başlat" düğmesine basın.</div>
+      </div>
+
+      <div class="card" id="resultCard" style="display: none">
+        <h2>3. Ölçüm Özeti</h2>
+        <div style="overflow-x: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Aşama / Gerçek İş Yükü</th>
+                <th class="num">Medyan (ms)</th>
+                <th class="num">Ortalama (ms)</th>
+                <th class="num">SS (ms)</th>
+                <th class="num">Doğrulama</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Toplanmış Cihazlar (Sunucu Kayıtları)</h2>
+        <div class="pills" id="collectedPills">
+          <span class="pill">Yükleniyor...</span>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./bench_client.js"></script>
+  </body>
+</html>

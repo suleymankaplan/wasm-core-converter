@@ -1,0 +1,273 @@
+{
+  "schemaVersion": "1.0",
+  "recordedAt": "2026-12-16T16:37:34.868Z",
+  "deviceTag": "mac-m2-chrome",
+  "hardwareDesc": "Apple M2, 8 GB RAM, macOS (ARM64)",
+  "nRuns": 3,
+  "fixturePreloadMs": 9212.6,
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "language": "en-US",
+    "hardwareConcurrency": 8,
+    "deviceMemoryGb": 8,
+    "screen": "1470x956@2x",
+    "origin": "https://lcejs-2a02-ff0-c06-f8f9-69e4-3235-c79-49ca.run.pinggy-free.link",
+    "isSecureContext": true,
+    "crossOriginIsolated": true,
+    "sharedArrayBuffer": true,
+    "wasmSupported": true,
+    "wasmSimdSupported": true,
+    "wasmRelaxedSimdSupported": true,
+    "serviceWorkerSupported": true,
+    "tesseractCoreDetected": "unknown"
+  },
+  "memory": {
+    "baseline": {
+      "jsHeapUsedMb": 7.17,
+      "jsHeapTotalMb": 8.5,
+      "jsHeapLimitMb": 4192
+    },
+    "peakBeforeRelease": {
+      "jsHeapUsedMb": 79.7,
+      "jsHeapTotalMb": 82.15,
+      "jsHeapLimitMb": 4192
+    },
+    "postRelease": {
+      "jsHeapUsedMb": 79.7,
+      "jsHeapTotalMb": 82.15,
+      "jsHeapLimitMb": 4192
+    }
+  },
+  "summary": {
+    "coldOpenCvAndFirstDetectMs": 12463.1,
+    "coldTesseractTurInitMs": 3233.1,
+    "tesseractCoreDetected": "unknown",
+    "w1_iphone13_12mp_full": {
+      "totalMs": {
+        "n": 3,
+        "mean": 1502.4,
+        "median": 1501.9,
+        "std": 7.2,
+        "min": 1495.5,
+        "max": 1509.9
+      },
+      "detectMs": {
+        "n": 3,
+        "mean": 360,
+        "median": 360.3,
+        "std": 1.4,
+        "min": 358.4,
+        "max": 361.2
+      },
+      "warpMs": {
+        "n": 3,
+        "mean": 401,
+        "median": 400,
+        "std": 2,
+        "min": 399.6,
+        "max": 403.3
+      },
+      "ocrMs": {
+        "n": 3,
+        "mean": 658.7,
+        "median": 659,
+        "std": 2.8,
+        "min": 655.8,
+        "max": 661.3
+      },
+      "piiMs": {
+        "n": 3,
+        "mean": 5.3,
+        "median": 4.5,
+        "std": 1.4,
+        "min": 4.5,
+        "max": 6.8
+      },
+      "redactMs": {
+        "n": 3,
+        "mean": 77.6,
+        "median": 77.7,
+        "std": 0.7,
+        "min": 76.9,
+        "max": 78.2
+      },
+      "findings": 9,
+      "outputBytes": 3687583
+    },
+    "w2_doclaynet_digital_pdf": {
+      "totalMs": {
+        "n": 3,
+        "mean": 130.2,
+        "median": 127.1,
+        "std": 5.6,
+        "min": 126.8,
+        "max": 136.6
+      },
+      "extractMs": {
+        "n": 3,
+        "mean": 46.8,
+        "median": 46.2,
+        "std": 1,
+        "min": 46.2,
+        "max": 48
+      },
+      "redactMs": {
+        "n": 3,
+        "mean": 83.2,
+        "median": 80.4,
+        "std": 6.1,
+        "min": 78.9,
+        "max": 90.2
+      },
+      "sourceSummary": "pdf_text",
+      "findings": 0,
+      "outputBytes": 355466
+    },
+    "w3_resmigazete_hybrid_pdf": {
+      "totalMs": {
+        "n": 3,
+        "mean": 3698.5,
+        "median": 3693.3,
+        "std": 9.2,
+        "min": 3693.1,
+        "max": 3709.1
+      },
+      "extractMs": {
+        "n": 3,
+        "mean": 3458.5,
+        "median": 3453.8,
+        "std": 9.3,
+        "min": 3452.4,
+        "max": 3469.2
+      },
+      "redactMs": {
+        "n": 3,
+        "mean": 239.9,
+        "median": 239.8,
+        "std": 0.8,
+        "min": 239.2,
+        "max": 240.8
+      },
+      "sourceSummary": "hybrid",
+      "findings": 0,
+      "outputBytes": 437866
+    }
+  },
+  "rawRuns": {
+    "w1_iphone13_12mp_full": [
+      {
+        "run": 1,
+        "totalMs": 1509.9,
+        "detectMs": 360.3,
+        "warpMs": 403.3,
+        "ocrMs": 661.3,
+        "piiMs": 6.83,
+        "redactMs": 78.2,
+        "findings": 9,
+        "outputBytes": 3687583,
+        "memory": {
+          "jsHeapUsedMb": 59.35,
+          "jsHeapTotalMb": 61.3,
+          "jsHeapLimitMb": 4192
+        }
+      },
+      {
+        "run": 2,
+        "totalMs": 1495.5,
+        "detectMs": 358.4,
+        "warpMs": 400,
+        "ocrMs": 655.8,
+        "piiMs": 4.51,
+        "redactMs": 76.9,
+        "findings": 9,
+        "outputBytes": 3687583,
+        "memory": {
+          "jsHeapUsedMb": 76.06,
+          "jsHeapTotalMb": 78.53,
+          "jsHeapLimitMb": 4192
+        }
+      },
+      {
+        "run": 3,
+        "totalMs": 1501.9,
+        "detectMs": 361.2,
+        "warpMs": 399.6,
+        "ocrMs": 659,
+        "piiMs": 4.46,
+        "redactMs": 77.7,
+        "findings": 9,
+        "outputBytes": 3687583,
+        "memory": {
+          "jsHeapUsedMb": 76.24,
+          "jsHeapTotalMb": 78.78,
+          "jsHeapLimitMb": 4192
+        }
+      }
+    ],
+    "w2_doclaynet_digital_pdf": [
+      {
+        "run": 1,
+        "totalMs": 127.1,
+        "extractMs": 48,
+        "piiMs": 0.22,
+        "redactMs": 78.9,
+        "sourceSummary": "pdf_text",
+        "findings": 0,
+        "outputBytes": 355466
+      },
+      {
+        "run": 2,
+        "totalMs": 126.8,
+        "extractMs": 46.2,
+        "piiMs": 0.21,
+        "redactMs": 80.4,
+        "sourceSummary": "pdf_text",
+        "findings": 0,
+        "outputBytes": 355466
+      },
+      {
+        "run": 3,
+        "totalMs": 136.6,
+        "extractMs": 46.2,
+        "piiMs": 0.2,
+        "redactMs": 90.2,
+        "sourceSummary": "pdf_text",
+        "findings": 0,
+        "outputBytes": 355466
+      }
+    ],
+    "w3_resmigazete_hybrid_pdf": [
+      {
+        "run": 1,
+        "totalMs": 3693.1,
+        "extractMs": 3453.8,
+        "piiMs": 0.14,
+        "redactMs": 239.2,
+        "sourceSummary": "hybrid",
+        "findings": 0,
+        "outputBytes": 437866
+      },
+      {
+        "run": 2,
+        "totalMs": 3709.1,
+        "extractMs": 3469.2,
+        "piiMs": 0.13,
+        "redactMs": 239.8,
+        "sourceSummary": "hybrid",
+        "findings": 0,
+        "outputBytes": 437866
+      },
+      {
+        "run": 3,
+        "totalMs": 3693.3,
+        "extractMs": 3452.4,
+        "piiMs": 0.12,
+        "redactMs": 240.8,
+        "sourceSummary": "hybrid",
+        "findings": 0,
+        "outputBytes": 437866
+      }
+    ]
+  }
+}

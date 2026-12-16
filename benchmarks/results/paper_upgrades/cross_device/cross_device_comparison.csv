@@ -1,0 +1,9 @@
+tag,device,os,arch,form_factor,browser,engine,cores,coi,sab,wasm_simd,wasm_relaxed_simd,w1_median_ms,w1_mean_ms,w1_std_ms,w1_ocr_median_ms,w1_pii_findings,w2_median_ms,w3_median_ms,js_heap_peak_mb
+win-r5-7500f-firefox,"Windows Desktop (R5 7500F, 16 GB)",Windows 11,x86_64,Masaüstü,Firefox,"Gecko / SpiderMonkey",6,true,true,true,true,1381.7,1380.7,5.1,597.5,9,135.3,3950.7,
+win-r5-7500f-chrome,"Windows Desktop (R5 7500F, 16 GB)",Windows 11,x86_64,Masaüstü,Chrome,"Blink / V8",6,true,true,true,true,1410.8,1411.3,13.8,601.7,9,136.1,3346.8,80.77
+mac-m2-chrome,"MacBook Air M2 (8 GB)",macOS,ARM64,Dizüstü,Chrome,"Blink / V8",8,true,true,true,true,1501.9,1502.4,7.2,659,9,127.1,3693.3,79.7
+mac-m2-safari,"MacBook Air M2 (8 GB)",macOS,ARM64,Dizüstü,Safari,"WebKit / JSC",8,true,true,true,false,1635.2,1624.8,19.9,683,9,157.8,4171.8,
+iphone13-safari,"iPhone 13 (Apple A15 Bionic)",iOS,ARM64,Mobil,iOS Safari,"WebKit / JSC",4,true,true,true,false,1807.7,1803.3,26.7,740.8,9,186.3,4655.3,
+win-r9-9955hx3d-chrome,"Windows Laptop (R9 9955HX3D, 32 GB)",Windows 11,x86_64,Dizüstü,Chrome,"Blink / V8",32,true,true,true,true,2446.4,2446.6,9.8,1078.8,9,218.9,6018.6,44.55
+win-r9-9955hx3d-edge,"Windows Laptop (R9 9955HX3D, 32 GB)",Windows 11,x86_64,Dizüstü,Edge,"Blink / V8",32,true,true,true,true,2475.7,2474.3,4.9,1089.1,9,281.4,6079.8,44.36
+poco-f5-pro-chrome,"POCO F5 Pro (Snapdragon 8+ Gen 1)",Android,ARM64,Mobil,Android Chrome,"Blink / V8",8,true,true,true,true,3587.8,3582.8,27.1,1446.3,9,354.8,8562.1,43.9

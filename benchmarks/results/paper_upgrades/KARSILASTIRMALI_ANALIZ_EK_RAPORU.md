@@ -1,7 +1,7 @@
 # WasmDoc v2 — Karşılaştırmalı Analiz Ek Raporu
 
 **Test Donanımı ve Ortamı:** `darwin arm64 (Apple M2, 8 GB RAM)` · Node `v25.9.0` · Poppler `pdftotext version 26.12.0` · Tesseract `tesseract 5.5.5` · Headless Chrome CDP (COOP/COEP izole, `crossOriginIsolated: true`)
-**Kapsam:** Bu rapor, WasmDoc v2 gerçek veri kıyaslamalarını tamamlayan 6 doğrulanmış teknik incelemeyi bir araya getirir. Tüm sayısal değerler doğrudan ilgili JSON çıktı dosyalarından üretilmiştir; harici ağ veri çıkışı tüm WasmDoc oturumlarında **0 bayt**tır.
+**Kapsam:** Bu rapor, WasmDoc v2 gerçek veri kıyaslamalarını tamamlayan 7 doğrulanmış teknik incelemeyi bir araya getirir. Tüm sayısal değerler doğrudan ilgili JSON çıktı dosyalarından üretilmiştir; harici ağ veri çıkışı tüm WasmDoc oturumlarında **0 bayt**tır.
 
 ---
 
@@ -241,3 +241,28 @@ WasmDoc v2, FUNSD 50 setinde **48/50** düz taramayı doğrudan tanıyarak (Ort.
 1. **%100.00 Tuzak Reddi:** 1.000 geçersiz sağlama toplamlı / tuzak öğenin hiçbiri yanlış pozitif üretmemiş (**0/1.000**); 19.107 PII-dışı token üzerinden aşırı redaksiyon oranı **%0.0157** (yalnızca 3 parçalı OCR FP) düzeyinde kalmıştır.
 2. **Perspektif + Aydınlatma Etkisi (S3 vs S2):** S3'te OpenCV v2 40/40 belgede **0.9924** ortalama IoU (%100 Pass@90) elde edip `scan_color` normalizasyonuyla **%97.23 F1**'e ulaşırken, aydınlatma normalizasyonu uygulanmadan OCR'a giren gölgeli S2'de CER **%24.23** ve F1 **%85.78** olmuştur.
 3. **E-posta `@` Glif Darboğazının Doğrulanması:** `EMAIL` dışındaki 8 kategoride (920 PII) **%96.57 Varlık F1** (P=%99.88, R=%93.48) yakalanırken, tek başına `EMAIL` tüm kaçırılan varlıkların **%53.1**'ini (`68/128` FN) oluşturmuş ve 22 gerçek iPhone 13 fotoğrafındaki kök neden analiziyle birebir örtüşmüştür.
+
+---
+
+## Bölüm 7: Tablo 1 Literatür Referans Konumlandırması (MIDV-500)
+
+**Kaynak veri:** `benchmarks/results/paper_upgrades/literature_baselines/table1_literature_baselines.json`
+**Birincil kaynak doğrulaması:** Tropin vd. (ICPR 2021, `arXiv:2008.02615`, Tablo II) ve Tropin vd. (*Computer Optics* 2021, `arXiv:2106.09987`, Tablo 2 & Bölüm 1) PDF metinlerinden doğrudan doğrulanmıştır.
+
+> **Metodolojik Protokol Ayrımı:** Literatürdeki MIDV-500 skorları tam veri seti bölmeleri (`Tam=15.000`, `≥3 köşe=11.965`, `4 köşe=9.791`, `alan≥%90=13.586`) üzerinde doğrultulmuş şablon $\text{IoU}_{gt}$ (Denk. 5) veya önplan+arkaplan $\text{MeanIoU}$ (Denk. 6/7) ile raporlanır. Bu çalışmadaki Yalın OpenCV ve WasmDoc v2 sonuçları ise 60 karelik MIDV-500 doğrulama alt kümesi (`44` tam kadraj, `16` kısmi kırpma) üzerinde doğrudan görüntü-uzayı piksel maskesi IoU ile ölçülmüştür. Dolayısıyla aşağıdaki tablo birebir aynı alt küme yarışı değil, aynı veri setinde yöntem sınıflarına (eğitimsiz klasik, sıfır-atış CNN, alan-içi eğitimli hafif mobil CNN ve şablon üst sınırı) göre konumlandırma referansıdır.
+
+| Yöntem / Çalışma | Sınıf | Eğitim / Ağırlık | Önsel Bilgi | Çalışma Platformu | MIDV-500 Protokolü | Tam Set Skoru | Kadraj İçi Skor | Ek Metrik / Not |
+|---|---|---|---|---|---|---|---|---|
+| Standart Yalın OpenCV (bu çalışma) | Eğitimsiz klasik (Canny + DP) | 0 ağırlık | Yok (genel) | OpenCV.wasm (tarayıcı) | 60 kare (44 tam) · Maske IoU | 0.3846 (P@80 %21.7) | 0.4444 (P@80 %29.5) | Medyan 0.2586 / 0.2637 |
+| OctHU-PageScan (das Neves vd., 2020) | Hafif U-Net CNN (sıfır-atış) | Özel sentetik (MIDV dışı) | Yok | CNN çıkarım | Tam 15k / 4 köşe 9.791 · IoU_gt | 0.319 | 0.403 (≥3 köşe: 0.374) | Alan-dışı sıfır-atış düşüşü |
+| CS-NUST-2 (Javed & Shafait, 2017) | Özyinelemeli CNN (sıfır-atış) | SmartDoc (MIDV dışı) | Yok | CNN (320 ms, Intel i5) | Tam 15k / 4 köşe 9.791 · IoU_gt | 0.626 | 0.739 (≥3 köşe: 0.705) | Alan-dışı sıfır-atış |
+| **WasmDoc v2 (bu çalışma)** | **Eğitimsiz klasik (çoklu kanıt)** | **0 ağırlık** | **Yok (A4/fiş/kimlik)** | **OpenCV.wasm (tarayıcı, 0 B)** | **60 kare (44 tam) · Maske IoU** | **0.7567 (P@80 %61.7)** | **0.8146 (P@80 %72.7)** | **Medyan 0.8561 / 0.9157 (P@90 %56.8)** |
+| Tropin vd. (ICPR 2021, arXiv:2008.02615) | Eğitimsiz klasik (Hough + kontrast) | 0 ağırlık | Bilinen en-boy oranı | Yerel C++ (88 ms, iPhone 6) | Tam 15k / 4 köşe 9.791 · IoU_gt | 0.8700 | 0.9720 (≥3 köşe: 0.9610) | MeanIoU (≥3): 0.974* |
+| Tropin vd. (Comp. Opt. 2021, arXiv:2106.09987) | Eğitimsiz klasik (Hough + projektif) | 0 ağırlık | Bilinen en-boy oranı ($r$) | Yerel C++ (102 ms, iPhone 6) | Tam 15k / 4 köşe 9.791 · IoU_gt | 0.9056 | 0.9830 (≥3 köşe: 0.9788) | MeanIoU 0.9862 · IoU≥0.90: %93.99 |
+| HoughEncoder (Sheshkus vd., ICIP 2020) | Hafif mobil CNN + FHT (eğitimli) | U-Net'ten ~100× az param. | MIDV-500 eğitimi | Hafif mobil CNN | ≥3 köşe (11.965) · MeanIoU | — | MeanIoU 0.9600 (≥3 köşe) | Alan-içi eğitimli hafif CNN |
+| Chiron vd. (ICPR 2021, üst sınır) | İçerik/şablon eşlemeli | Belge iç yapı şablonları | Kimlik iç şablon bilgisi | Sunucu / yerel eşleme | Alan ≥%90 (13.586) · IoU≥0.90 | — | IoU≥0.90: %97.00 | İçerik-bağımlı üst sınır |
+
+**Konumlandırma Bulguları:**
+1. **Alan-Dışı Sıfır-Atış CNN'lere Karşı Dayanıklılık:** Farklı veri setlerinde eğitilmiş hafif derin öğrenme modelleri MIDV-500'de alan kaymasıyla ciddi düşüş yaşarken (`OctHU-PageScan` 0.319–0.403, `CS-NUST-2` 0.626–0.739), sıfır ağırlıklı ve sıfır eğitimli WasmDoc v2 60 karelik doğrulama alt kümesinde `0.7567` (44 tam kadrajda `0.8146`, medyan `0.9157`) elde etmektedir.
+2. **Tropin vd. (2021) ile Mimari Fark:** Tropin vd. (2021) yerel C++ Hough yaklaşımları (`0.8700–0.9056` tam / `0.9720–0.9830` 4 köşe) kimlik kartının **önceden bilinen en-boy oranını** ($r$) ve 3 görünür kenardan 4. kenar projektif tamamlamasını kullanır. WasmDoc ise A4 sözleşme, termal fiş, düz tarama ve kimlik kartı gibi belirsiz en-boy oranlı genel belgeleri tek bir en-boy-oranından bağımsız tarayıcı OpenCV.wasm hattında işler.
+3. **Alan-İçi Eğitimli Hafif CNN ve İçerik Üst Sınırı:** `HoughEncoder` (MIDV-500 eğitimli, U-Net'ten ~100× az parametreli; MeanIoU `0.9600`) ve `Chiron vd.` (kimlik iç şablon eşlemesi; IoU≥0.90 `%97.00`), WasmDoc'un sıfır-ağırlık/sıfır-eğitim tasarımının takas ettiği doğruluk tavanını net biçimde tanımlamaktadır.

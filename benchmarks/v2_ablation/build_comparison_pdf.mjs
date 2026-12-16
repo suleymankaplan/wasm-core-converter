@@ -13,7 +13,7 @@ const step3v2 = readJson('benchmarks/results/v2_ablation/step3_real_v2/step3_rea
 const step5 = readJson('benchmarks/results/step5_real/step5_real_statistical_rigor.json');
 const step5z = readJson('benchmarks/results/step5_real/step5_real_zero_egress_audit.json');
 
-// Ek karşılaştırmalı analiz JSON dosyaları (5 çalışma paketi / 7 JSON)
+// Ek karşılaştırmalı analiz JSON dosyaları (6 çalışma paketi / 8 JSON)
 const abl = readJson('benchmarks/results/paper_upgrades/ablation/ablation_results.json');
 const nh = readJson('benchmarks/results/paper_upgrades/native_hybrid/native_hybrid_results.json');
 const pr = readJson('benchmarks/results/paper_upgrades/presidio_error/presidio_tr_comparison.json');
@@ -21,6 +21,7 @@ const err = readJson('benchmarks/results/paper_upgrades/presidio_error/error_ana
 const cm = readJson('benchmarks/results/paper_upgrades/presidio_error/competitor_matrix.json');
 const rs = readJson('benchmarks/results/paper_upgrades/ram_stress/ram_stress_results.json');
 const sk = readJson('benchmarks/results/paper_upgrades/synth_kvkk/synth_kvkk_results.json');
+const lit = readJson('benchmarks/results/paper_upgrades/literature_baselines/table1_literature_baselines.json');
 
 const esc = (s) =>
   String(s ?? '')
@@ -54,6 +55,25 @@ const mvFifMeanDiff = sign(v2.geometryV2.midv500_60.fullInFrame.mean - vanilla.v
 const mvFifP80Diff = sign(v2.geometryV2.midv500_60.fullInFrame.pass80Pct - vanilla.vanillaSummary.midv500_60.fullInFrame.pass80Pct, 1);
 const fnIoUDiff = sign(v2.geometryV2.funsd50.meanIoU - vanilla.vanillaSummary.funsd50.meanIoU, 4);
 const fnOverDiff = v2.geometryV2.funsd50.overCroppedUnder85 - vanilla.vanillaSummary.funsd50.overCroppedUnder85;
+
+// Tablo 1B dinamik literatür referans satırları (MIDV-500)
+const litMidvRowsHtml = lit.midv500Comparison
+  .map((row) => {
+    const isWasm = Boolean(row.highlight);
+    const trCls = isWasm ? ' class="total-row"' : '';
+    const scoreCls = isWasm ? ' class="num best"' : ' class="num"';
+    return `
+      <tr${trCls}>
+        <td>${isWasm ? `<strong>${esc(row.method)}</strong>` : esc(row.method)}</td>
+        <td>${esc(row.methodClass)}</td>
+        <td>${esc(row.aspectOrContentPrior)}</td>
+        <td>${esc(row.midvProtocol)}</td>
+        <td${scoreCls}>${esc(row.fullSetScore)}</td>
+        <td${scoreCls}>${esc(row.inFrameScore)}</td>
+        <td>${esc(row.extraMetric)}</td>
+      </tr>`;
+  })
+  .join('');
 
 // Tablo 2 dinamik veriler
 const ocrNoFilter = byId(abl.ocrFilterAblation, 'no_filter');
@@ -588,14 +608,14 @@ const html = `<!doctype html>
   <div><h1>WasmDoc v2 — Gerçek Veri Karşılaştırmalı Test Sonuçları</h1></div>
   <div class="meta">
     Apple M2 · 8 GB RAM · macOS (ARM64) · Sayfa 1 / 5<br/>
-    Gerçek / Açık Veri Setleri · 0 B Harici Veri Çıkışı
+    Gerçek / Açık Veri Setleri · Literatür Konumlandırması · 0 B Harici Veri Çıkışı
   </div>
 </div>
 
-<!-- TABLO 1 -->
+<!-- TABLO 1A -->
 <div class="section">
-  <div class="section-title">Tablo 1 — Belge Köşesi / Geometri Karşılaştırması (Aynı Eğitimsiz Klasik Sınıf: WasmDoc v2 vs Yalın OpenCV)</div>
-  <table>
+  <div class="section-title">Tablo 1A — Belge Köşesi / Geometri Karşılaştırması (Aynı Örneklemde Doğrudan Ölçüm: Yalın OpenCV vs WasmDoc v2)</div>
+  <table class="compact">
     <thead>
       <tr>
         <th>Veri Seti (Örneklem)</th>
@@ -643,13 +663,35 @@ const html = `<!doctype html>
       </tr>
     </tbody>
   </table>
-  <p class="footnote">*Standart Yalın OpenCV: GaussianBlur(5×5) → Canny(75,200) → findContours → en büyük 5 konturda approxPolyDP(0.02×çevre); bulunamazsa tam çerçeve. Aynı sınıfta literatür referansı: Tropin vd. (2021, Computer Optics, arXiv:2106.09987).</p>
+  <p class="footnote">*Standart Yalın OpenCV: GaussianBlur(5×5) → Canny(75,200) → findContours → en büyük 5 konturda approxPolyDP(0.02×çevre); bulunamazsa tam çerçeve.</p>
+</div>
+
+<!-- TABLO 1B -->
+<div class="section">
+  <div class="section-title">Tablo 1B — MIDV-500 Literatür Referans Konumlandırması (Eğitimsiz Klasik, Sıfır-Atış CNN, Hafif Mobil CNN ve Şablon Üst Sınırı)</div>
+  <table class="compact">
+    <thead>
+      <tr>
+        <th style="width:21%">Yöntem / Çalışma</th>
+        <th style="width:16%">Sınıf</th>
+        <th style="width:13%">Önsel / Eğitim</th>
+        <th style="width:15%">MIDV-500 Protokolü*</th>
+        <th class="num" style="width:11%">Tam Set</th>
+        <th class="num" style="width:12%">Kadraj İçi</th>
+        <th style="width:12%">Ek Metrik / Not</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${litMidvRowsHtml}
+    </tbody>
+  </table>
+  <p class="footnote">*Protokol farkı: Literatür değerleri (<code>arXiv:2008.02615</code> Tablo II &amp; <code>arXiv:2106.09987</code> Tablo 2) tam MIDV-500 bölmelerinde (15.000 / 11.965 / 9.791) doğrultulmuş şablon <code>IoU_gt</code> veya önplan+arkaplan <code>MeanIoU</code> ile; bu çalışmadaki Yalın OpenCV ve WasmDoc v2 ise 60 karelik doğrulama alt kümesinde (44 tam kadraj) doğrudan görüntü-uzayı maske IoU ile ölçülmüştür. WasmDoc v2 alan-dışı ön-eğitimli CNN'leri (<code>OctHU-PageScan</code>, <code>CS-NUST-2</code>) sıfır ağırlıkla geçerken; Tropin vd. (2021) yerel C++ Hough yaklaşımları önceden bilinen kimlik en-boy oranını (<code>r</code>), <code>HoughEncoder</code> (U-Net'ten ~100× az parametre) ise MIDV-500 içi eğitimi kullanır.</p>
 </div>
 
 <!-- TABLO 2 -->
 <div class="section">
   <div class="section-title">Tablo 2 — OCR, Hibrit PDF Metin Çıkarımı ve Kişisel Veri (PII) Karşılaştırması</div>
-  <table>
+  <table class="compact">
     <thead>
       <tr>
         <th style="width:22%">Görev / Veri Seti</th>
@@ -705,10 +747,21 @@ const html = `<!doctype html>
   </table>
 </div>
 
+<!-- ==================== SAYFA 2 ==================== -->
+<div class="page-break"></div>
+
+<div class="header">
+  <div><h1>WasmDoc v2 — Adli Denetim, Ayrıştırılmış Mimari Performans ve Güven Aralığı</h1></div>
+  <div class="meta">
+    ExifTool/qpdf/Tesseract · Native Hibrit (pdftotext) · Sayfa 2 / 5<br/>
+    43/43 Adli Denetim · N=5 Medyanlar &amp; Student-t %95 GA
+  </div>
+</div>
+
 <!-- TABLO 3 -->
 <div class="section">
   <div class="section-title">Tablo 3 — Bağımsız 3. Parti Adli Denetim (ExifTool 13.68 · qpdf 12.4.3 · Harici Tesseract 5.5.5)</div>
-  <table>
+  <table class="compact">
     <thead>
       <tr>
         <th>Gerçek Veri Grubu</th>
@@ -770,17 +823,6 @@ const html = `<!doctype html>
   </table>
 </div>
 
-<!-- ==================== SAYFA 2 ==================== -->
-<div class="page-break"></div>
-
-<div class="header">
-  <div><h1>WasmDoc v2 — Ayrıştırılmış Mimari Performans ve Sıfır Veri Çıkışı</h1></div>
-  <div class="meta">
-    Adil Native Hibrit (pdftotext + Tesseract) · CDP Ağ · Sayfa 2 / 5<br/>
-    N=5 Medyanlar &amp; Student-t %95 GA · HAR &amp; Çevrimdışı PWA Kanıtı
-  </div>
-</div>
-
 <!-- TABLO 4 -->
 <div class="section">
   <div class="section-title">Tablo 4 — Adil Mimari Ayrıştırma: Native Saf Raster+OCR vs Native Hibrit (pdftotext+Tesseract) vs WasmDoc Hibrit (N=5 Medyan, ms)</div>
@@ -834,7 +876,7 @@ const html = `<!doctype html>
 <!-- TABLO 5 -->
 <div class="section">
   <div class="section-title">Tablo 5 — Tekrarlı Ölçümler (N=5, Student-t %95 Güven Aralığı, df=4, t=2.7764)</div>
-  <table>
+  <table class="compact">
     <thead>
       <tr>
         <th>Koşul</th>
@@ -906,10 +948,21 @@ const html = `<!doctype html>
   </table>
 </div>
 
+<!-- ==================== SAYFA 3 ==================== -->
+<div class="page-break"></div>
+
+<div class="header">
+  <div><h1>WasmDoc v2 — Sıfır Veri Çıkışı (Zero-Egress) ve Modül Bazlı Ablasyon</h1></div>
+  <div class="meta">
+    HAR &amp; Çevrimdışı PWA · 158 Köşe + 102 OCR Görsel · Sayfa 3 / 5<br/>
+    Kaynak Kod Paritesi: 0 Tutarsızlık · 12/12 Referans Doğrulama
+  </div>
+</div>
+
 <!-- TABLO 6 -->
 <div class="section">
   <div class="section-title">Tablo 6 — Sıfır Veri Çıkışı (Zero-Egress .har) ve Hava Boşluklu Çevrimdışı PWA Doğrulaması</div>
-  <table>
+  <table class="compact">
     <thead>
       <tr>
         <th>Güvenlik / Mimari Doğrulama Kriteri</th>
@@ -940,17 +993,6 @@ const html = `<!doctype html>
       </tr>
     </tbody>
   </table>
-</div>
-
-<!-- ==================== SAYFA 3 ==================== -->
-<div class="page-break"></div>
-
-<div class="header">
-  <div><h1>WasmDoc v2 — Modül Bazlı Ablasyon ve Adil Presidio Kıyaslaması</h1></div>
-  <div class="meta">
-    158 Köşe + 102 OCR Gerçek Görsel · Presidio ${esc(pr.environment.presidioAnalyzerVersion)} + TR Regex · Sayfa 3 / 5<br/>
-    Kaynak Kod Paritesi: 0 Tutarsızlık · 12/12 Referans Doğrulama
-  </div>
 </div>
 
 <!-- TABLO 7A -->
@@ -1001,6 +1043,17 @@ const html = `<!doctype html>
   <p class="footnote">Tam v2 filtresi WER'i FUNSD'da −16.84 puan, SROIE'de −7.79 puan, iPhone 13'te −12.21 puan düşürürken 7 varyantın tamamında iPhone 13 PII F1=%95.73 (%100 P / %91.80 R, 0 FP) korunur. Kural 1 FUNSD'da (+2.75 WER), Kural 5 iPhone 13 (+0.79) ve SROIE'de (+0.52) en yüksek tekil WER katkısını verir; Kural 4 üç sette WER–CER ödünleşimi gösterir.</p>
 </div>
 
+<!-- ==================== SAYFA 4 ==================== -->
+<div class="page-break"></div>
+
+<div class="header">
+  <div><h1>WasmDoc v2 — Adil Presidio Kıyaslaması ve Kök Neden Hata Analizi</h1></div>
+  <div class="meta">
+    Presidio ${esc(pr.environment.presidioAnalyzerVersion)} + TR Regex · 10/10 PII + 2/2 FUNSD · Sayfa 4 / 5<br/>
+    22 Gerçek iPhone 13 Fotoğrafı (122 PII) · Aynı OCR Girdisi
+  </div>
+</div>
+
 <!-- TABLO 8 -->
 <div class="section">
   <div class="section-title">Tablo 8 — Adil Microsoft Presidio + Türkçe Regex Kıyaslaması (22 Gerçek iPhone 13 Fotoğrafı, 122 PII, Aynı OCR Girdisi)</div>
@@ -1025,17 +1078,6 @@ const html = `<!doctype html>
     </tbody>
   </table>
   <p class="footnote">*ZN / NK FP: Zor-negatif (geçersiz kod/referans) FP / 4 sıfır-PII negatif kontrol belgesi FP. Adil taban kanıtı: <code>Presidio + TR Regex + Checksum</code> temiz dijital HTML metninde <strong>%${f2(pr.cleanGroundTruthUpperBound.presidioTrRegexChecksumOnly.recallPct)} R / %${f2(pr.cleanGroundTruthUpperBound.presidioTrRegexChecksumOnly.f1Pct)} F1</strong> verirken gerçek OCR bozulmalarında (<code>@→©/&amp;/G</code>, <code>+90→4-90/490</code>, <code>TR04→TRO4</code>) Recall −28.69 puan düşer. WasmDoc v2 (${pr.architecturalComparison.wasmdocV2.piiEngineFootprintKB} KB JS vs ${pr.architecturalComparison.presidio.modelFootprintMB} MB spaCy) <strong>${f1(pr.architecturalComparison.wasmdocV2.latencySpeedupVsPresidioDefault)}×</strong> (Varsayılan) / <strong>${f1(pr.architecturalComparison.wasmdocV2.latencySpeedupVsPresidioTrChecksum)}×</strong> (TR+Checksum) daha hızlıdır.</p>
-</div>
-
-<!-- ==================== SAYFA 4 ==================== -->
-<div class="page-break"></div>
-
-<div class="header">
-  <div><h1>WasmDoc v2 — Kök Neden Hata Analizi ve Rakip Özellik / Gizlilik Matrisi</h1></div>
-  <div class="meta">
-    10/10 Kaçırılan PII + 2/2 FUNSD Aşırı Kırpma · 8 Rakip Araç · Sayfa 4 / 5<br/>
-    Resmi Kaynaklarla Doğrulanmış Matris (${cm.verifiedDate})
-  </div>
 </div>
 
 <!-- TABLO 9A -->
@@ -1078,6 +1120,17 @@ const html = `<!doctype html>
   </table>
 </div>
 
+<!-- ==================== SAYFA 5 ==================== -->
+<div class="page-break"></div>
+
+<div class="header">
+  <div><h1>WasmDoc v2 — Rakip Matrisi, Chrome CDP RAM Profili ve Sentetik KVKK</h1></div>
+  <div class="meta">
+    8 Rakip Araç (${cm.verifiedDate}) · 30/50s PDF + 10 Foto · Sayfa 5 / 5<br/>
+    Sentetik Doğrulama Gerçek iPhone 13 Sonuçlarından Ayrı Raporlanır
+  </div>
+</div>
+
 <!-- TABLO 10 -->
 <div class="section">
   <div class="section-title">Tablo 10 — Web / PDF / OCR Rakip Araçları Özellik ve Gizlilik Matrisi (8 Araç × 7 Boyut)</div>
@@ -1099,17 +1152,6 @@ const html = `<!doctype html>
     </tbody>
   </table>
   <p class="footnote">Bulut SaaS araçları dosya yükleme gerektirirken öz-barındırılan sunucular (Stirling-PDF) yerel HTTP/sunucu kurulumu ister; mevcut Wasm/JS tarayıcı araçları (BentoPDF, SimplePDF) ise mobil perspektif düzeltme + Türkçe OCR gürültü filtresi + otomatik KVKK checksum/bağlamsal PII tespiti + adli <code>%%EOF</code>/EXIF temizliğini tek çevrimdışı PWA'da birleştirmez.</p>
-</div>
-
-<!-- ==================== SAYFA 5 ==================== -->
-<div class="page-break"></div>
-
-<div class="header">
-  <div><h1>WasmDoc v2 — Chrome CDP RAM Profili ve Sentetik KVKK Ek Doğrulaması</h1></div>
-  <div class="meta">
-    Üretim dist/ (COI=true) · 30/50s PDF + 10 Foto · Sayfa 5 / 5<br/>
-    Sentetik Doğrulama Gerçek iPhone 13 Sonuçlarından Ayrı Raporlanır
-  </div>
 </div>
 
 <!-- TABLO 11 -->

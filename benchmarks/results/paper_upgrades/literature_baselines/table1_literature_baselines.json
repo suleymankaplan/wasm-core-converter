@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "title": "MIDV-500 Belge Lokalizasyonu Literatür Referans Konumlandırması",
+    "verifiedDate": "2026-12-16",
+    "verificationMethod": "Birincil arXiv PDF metinleri (arXiv:2008.02615 Tablo II; arXiv:2106.09987 Tablo 2) doğrudan pdftotext ile doğrulanmıştır.",
+    "protocolNotice": "Literatürdeki MIDV-500 skorları tam veri seti bölmeleri (Tam=15.000, >=3 köşe=11.965, 4 köşe=9.791, alan>=%90=13.586) üzerinde doğrultulmuş şablon IoU_gt (Denk. 5) veya önplan+arkaplan MeanIoU (Denk. 6/7) ile raporlanır. Bu çalışmadaki Yalın OpenCV ve WasmDoc v2 ölçümleri 60 karelik MIDV-500 doğrulama alt kümesi (44 tam kadraj, 16 kısmi kırpma) üzerinde doğrudan görüntü-uzayı piksel maskesi IoU ile yapılmıştır; dolayısıyla literatür satırları birebir aynı alt küme yarışı değil, aynı veri setinde sınıf/yöntem konumlandırma referansıdır."
+  },
+  "primarySources": [
+    {
+      "id": "tropin2020_icpr",
+      "citation": "Tropin DV, Ilyuhin SA, Nikolaev DP, Arlazarov VV. Approach for document detection by contours and contrasts. ICPR 2020 (2021), pp. 9689-9695.",
+      "doi": "10.1109/ICPR48806.2021.9413271",
+      "arxiv": "arXiv:2008.02615",
+      "tableRef": "Table II"
+    },
+    {
+      "id": "tropin2021_co",
+      "citation": "Tropin DV, Ershov AM, Nikolaev DP, Arlazarov VV. Advanced Hough-based method for on-device document localization. Computer Optics, 2021; 45(5): 702-712.",
+      "doi": "10.18287/2412-6179-CO-895",
+      "arxiv": "arXiv:2106.09987",
+      "tableRef": "Table 2"
+    },
+    {
+      "id": "sheshkus2020_icip",
+      "citation": "Sheshkus A, Nikolaev D, Arlazarov VL. HoughEncoder: Neural Network Architecture for Document Image Semantic Segmentation. IEEE ICIP 2020, pp. 1946-1950.",
+      "doi": "10.1109/ICIP40778.2020.9191182",
+      "reportedIn": "arXiv:2106.09987 (Section 1 & Table 2) and arXiv:2008.02615 (Table II)"
+    },
+    {
+      "id": "javed2017_icdar",
+      "citation": "Javed K, Shafait F. Real-Time Document Localization in Natural Images by Recursive Application of a CNN (CS-NUST-2). ICDAR 2017, pp. 105-110.",
+      "doi": "10.1109/ICDAR.2017.26",
+      "reportedIn": "arXiv:2008.02615 (Table II, SmartDoc pretrained zero-shot on MIDV-500)"
+    },
+    {
+      "id": "dasneves2020_iet",
+      "citation": "das Neves R, Lima E, Bezerra B, Zanchettin C, Toselli A. HU-PageScan / OctHU-PageScan: a fully convolutional neural network for document page crop. IET Image Processing, 2020.",
+      "doi": "10.1049/iet-ipr.2020.0532",
+      "reportedIn": "arXiv:2008.02615 (Section IV-E & Table II, pretrained zero-shot on MIDV-500)"
+    },
+    {
+      "id": "chiron2021_icpr",
+      "citation": "Chiron G, Ghanmi N, Awal AM. ID documents matching and localization with multi-hypothesis constraints. ICPR 2020 (2021), pp. 3644-3651.",
+      "doi": "10.1109/ICPR48806.2021.9412437",
+      "reportedIn": "arXiv:2106.09987 (Table 2, content/template-aware upper bound)"
+    }
+  ],
+  "midv500Comparison": [
+    {
+      "id": "vanilla_opencv_local",
+      "method": "Standart Yalın OpenCV (bu çalışma)",
+      "methodClass": "Eğitimsiz klasik (Canny + DP)",
+      "trainingOrWeights": "0 ağırlık (eğitimsiz)",
+      "aspectOrContentPrior": "Yok (genel amaçlı)",
+      "runtimePlatform": "OpenCV.wasm (tarayıcı)",
+      "midvProtocol": "60 kare (44 tam) · Maske IoU",
+      "fullSetScore": "0.3846 (P@80 %21.7)",
+      "inFrameScore": "0.4444 (P@80 %29.5)",
+      "extraMetric": "Medyan 0.2586 / 0.2637",
+      "sourceId": "local"
+    },
+    {
+      "id": "octhu_pagescan",
+      "method": "OctHU-PageScan (das Neves vd., 2020)",
+      "methodClass": "Hafif U-Net CNN (sıfır-atış)",
+      "trainingOrWeights": "Özel sentetik eğitimli (MIDV dışı)",
+      "aspectOrContentPrior": "Yok",
+      "runtimePlatform": "CNN çıkarım",
+      "midvProtocol": "Tam 15k / 4 köşe 9.791 · IoU_gt",
+      "fullSetScore": "0.319",
+      "inFrameScore": "0.403 (≥3 köşe: 0.374)",
+      "extraMetric": "Alan-dışı sıfır-atış düşüşü",
+      "sourceId": "tropin2020_icpr"
+    },
+    {
+      "id": "cs_nust_2",
+      "method": "CS-NUST-2 (Javed & Shafait, 2017)",
+      "methodClass": "Özyinelemeli CNN (sıfır-atış)",
+      "trainingOrWeights": "SmartDoc eğitimli (MIDV dışı)",
+      "aspectOrContentPrior": "Yok",
+      "runtimePlatform": "CNN (320 ms, Intel i5)",
+      "midvProtocol": "Tam 15k / 4 köşe 9.791 · IoU_gt",
+      "fullSetScore": "0.626",
+      "inFrameScore": "0.739 (≥3 köşe: 0.705)",
+      "extraMetric": "Alan-dışı sıfır-atış",
+      "sourceId": "tropin2020_icpr"
+    },
+    {
+      "id": "wasmdoc_v2_local",
+      "method": "WasmDoc v2 (bu çalışma)",
+      "methodClass": "Eğitimsiz klasik (çoklu kanıt)",
+      "trainingOrWeights": "0 ağırlık (eğitimsiz)",
+      "aspectOrContentPrior": "Yok (A4/fiş/kimlik genel)",
+      "runtimePlatform": "OpenCV.wasm (tarayıcı, 0 B)",
+      "midvProtocol": "60 kare (44 tam) · Maske IoU",
+      "fullSetScore": "0.7567 (P@80 %61.7)",
+      "inFrameScore": "0.8146 (P@80 %72.7)",
+      "extraMetric": "Medyan 0.8561 / 0.9157 (P@90 %56.8)",
+      "sourceId": "local",
+      "highlight": true
+    },
+    {
+      "id": "tropin2020_combined",
+      "method": "Tropin vd. (ICPR 2021, arXiv:2008.02615)",
+      "methodClass": "Eğitimsiz klasik (Hough + kontrast)",
+      "trainingOrWeights": "0 ağırlık (eğitimsiz)",
+      "aspectOrContentPrior": "Bilinen belge en-boy oranı",
+      "runtimePlatform": "Yerel C++ (88 ms, iPhone 6)",
+      "midvProtocol": "Tam 15k / 4 köşe 9.791 · IoU_gt",
+      "fullSetScore": "0.8700",
+      "inFrameScore": "0.9720 (≥3 köşe: 0.9610)",
+      "extraMetric": "MeanIoU (≥3): 0.974*",
+      "sourceId": "tropin2020_icpr"
+    },
+    {
+      "id": "tropin2021_advanced_hough",
+      "method": "Tropin vd. (Comp. Opt. 2021, arXiv:2106.09987)",
+      "methodClass": "Eğitimsiz klasik (Hough + projektif)",
+      "trainingOrWeights": "0 ağırlık (eğitimsiz)",
+      "aspectOrContentPrior": "Bilinen en-boy oranı (r)",
+      "runtimePlatform": "Yerel C++ (102 ms, iPhone 6)",
+      "midvProtocol": "Tam 15k / 4 köşe 9.791 · IoU_gt",
+      "fullSetScore": "0.9056",
+      "inFrameScore": "0.9830 (≥3 köşe: 0.9788)",
+      "extraMetric": "MeanIoU 0.9862 · IoU≥0.90: %93.99",
+      "sourceId": "tropin2021_co"
+    },
+    {
+      "id": "houghencoder2020",
+      "method": "HoughEncoder (Sheshkus vd., ICIP 2020)",
+      "methodClass": "Hafif mobil CNN + FHT (eğitimli)",
+      "trainingOrWeights": "U-Net'ten ~100× az param. (MIDV eğitimli)",
+      "aspectOrContentPrior": "MIDV-500 eğitimi",
+      "runtimePlatform": "Hafif mobil CNN",
+      "midvProtocol": "≥3 köşe (11.965) · MeanIoU",
+      "fullSetScore": "—",
+      "inFrameScore": "MeanIoU 0.9600 (≥3 köşe)",
+      "extraMetric": "Alan-içi eğitimli hafif CNN",
+      "sourceId": "sheshkus2020_icip"
+    },
+    {
+      "id": "chiron2021_content",
+      "method": "Chiron vd. (ICPR 2021, şablon üst sınırı)",
+      "methodClass": "İçerik/şablon eşlemeli (üst sınır)",
+      "trainingOrWeights": "Belge iç yapı şablonları",
+      "aspectOrContentPrior": "Kimlik iç şablon bilgisi",
+      "runtimePlatform": "Sunucu / yerel eşleme",
+      "midvProtocol": "Alan ≥%90 (13.586) · IoU≥0.90",
+      "fullSetScore": "—",
+      "inFrameScore": "IoU≥0.90: %97.00",
+      "extraMetric": "İçerik-bağımlı üst sınır",
+      "sourceId": "chiron2021_icpr"
+    }
+  ]
+}

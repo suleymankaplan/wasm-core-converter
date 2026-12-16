@@ -1,0 +1,13 @@
+category,workloadId,label,inputMb,totalMs,peakJsHeapUsedMb,peakJsHeapTotalMb,telemetryPeakHeapMb,peakNodes,peakTabRendererRssMb,peakTotalChromeRssMb,postJsHeapUsedMb,postTabRendererRssMb,postReleaseTabRendererRssMb,uaSpecificTotalMb,crashed
+baseline_lifecycle,baseline_idle,Boşta Stüdyo Sayfası,0,0,2.56,5,,310,152.64,1011.2,2.56,152.64,315.91,3.12,false
+baseline_lifecycle,document_suite_cached,document_suite Önbellek Sonrası,0,0,4.26,8.5,,386,193.06,1015.11,4.26,193.06,315.91,3.58,false
+baseline_lifecycle,document_suite_engines_loaded,document_suite Wasm Motorları Yüklü,0,0,8.75,16.75,,2987,481.41,1283.94,8.75,481.41,315.91,49.82,false
+baseline_lifecycle,post_worker_release_natural,Worker Temizliği Sonrası (Doğal),0,0,5.61,8.25,,375,315.91,918.39,5.61,315.91,315.91,,false
+baseline_lifecycle,post_worker_release_gc,Worker Temizliği Sonrası (GC),0,0,4.63,5.25,,192,312.64,915.13,4.63,312.64,315.91,6.36,false
+standard_workload,std_highres_photo_iphone13,Yüksek Çözünürlüklü Telefon Fotoğrafı (12 MP iPhone 13),4.24,2740,5.94,10.75,38.18,1744,595.09,1523.44,5.94,595.05,377.61,,false
+standard_workload,std_digital_multipage_pdf,"Dijital Çok Sayfalı PDF (3 Sayfa, KVKK PII)",0.09,778.5,7.49,16,8.03,1385,240.86,1112.56,7.49,240.86,245.63,,false
+standard_workload,std_scanned_pdf,"Taranmış PDF (2 Sayfa, %100 Wasm OCR + Redaksiyon)",0.59,2077.4,6.29,10.25,16.02,1199,397.23,1236.19,5.8,353.02,229.33,,false
+standard_workload,std_resmigazete_hybrid_pdf,"Gerçek T.C. Resmî Gazete Hibrit PDF (2 Sayfa, 1.09 MB)",1.04,5204.1,6.53,10,9.72,968,378.77,1274.52,6.53,338.81,295.92,,false
+pdf_stress,stress_pdf_30p,30 Sayfalık Hibrit PDF (24 Dijital + 6 Taranmış),3.57,5391,19.13,37.75,24.14,3395,609.97,1505.66,12.81,548.2,322.77,,false
+pdf_stress,stress_pdf_50p,50 Sayfalık Hibrit PDF (40 Dijital + 10 Taranmış),5.65,8070.4,22.98,45.25,50.62,4930,534.73,1399.42,18.33,534.73,443.34,,false
+photo_stress,stress_10_consecutive_photos,Art Arda 10 Gerçek 12 MP Fotoğraf (Tek Sekme),40.75,22399.4,10.97,21.5,70.73,2209,750.66,1543.48,6.7,666.81,457.52,5.68,false

@@ -1,0 +1,7 @@
+system,executionModel,zeroUpload,tp,fp,fn,precisionPct,recallPct,f1Pct,overRedactionPct,hardNegFp,negCtrlFp,meanLatencyMs,medianLatencyMs,tcknRecallPct,vknRecallPct,ibanRecallPct,phoneRecallPct,emailRecallPct,personRecallPct,addressRecallPct,ccRecallPct,dobRecallPct
+"Presidio Default (Out-of-the-Box, All Built-in)",Python Server + spaCy en_core_web_lg (~401 MB),False,34,465,88,6.81,27.87,10.95,93.19,23,127,18.67,20.44,0.0,0.0,25.0,0.0,0.0,72.73,0.0,100.0,100.0
+Presidio Default (KVKK-Mapped Entities Only),Python Server + spaCy en_core_web_lg (~401 MB),False,34,309,88,9.91,27.87,14.62,90.09,19,77,16.17,17.91,0.0,0.0,25.0,0.0,0.0,72.73,0.0,100.0,100.0
+Presidio + TR Regex + spaCy NER (No Checksum),Python Server + spaCy + TR PatternRecognizers,False,81,195,41,29.35,66.39,40.7,70.65,7,65,13.02,14.52,100.0,100.0,50.0,54.55,0.0,86.36,62.5,100.0,100.0
+"Presidio + TR Regex Only (No spaCy PERSON, No Checksum)",Python Server + TR PatternRecognizers,False,77,12,45,86.52,63.11,72.99,13.48,5,5,11.81,13.51,100.0,100.0,50.0,54.55,0.0,59.09,75.0,100.0,100.0
+Presidio + TR Regex + Checksum (No OCR Tolerance),Python Server + TR Checksum Recognizers,False,77,0,45,100.0,63.11,77.39,0.0,0,0,12.23,13.8,100.0,100.0,50.0,54.55,0.0,59.09,75.0,100.0,100.0
+"WasmDoc v2 (Browser Wasm, Full Checksum + OCR Tolerance)",100% Client-Side Browser Wasm/JS (0 MB Server),True,112,0,10,100.0,91.8,95.73,0.0,0,0,0.1004,0.0893,100.0,100.0,75.0,100.0,72.22,86.36,100.0,100.0,100.0

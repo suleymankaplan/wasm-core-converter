@@ -1,0 +1,3553 @@
+{
+  "generatedAt": "2026-12-16T13:22:30Z",
+  "dataset": {
+    "name": "Real iPhone 13 22-Photo Printed Synthetic KVKK Benchmark",
+    "totalPhotos": 22,
+    "positivePhotos": 18,
+    "negativeControlPhotos": 4,
+    "totalGtPiiEntities": 122,
+    "gtCategoryCounts": {
+      "PERSON": 22,
+      "TCKN": 16,
+      "VKN": 4,
+      "BIRTH_DATE": 12,
+      "PHONE": 22,
+      "EMAIL": 18,
+      "ADDRESS": 16,
+      "IBAN": 8,
+      "CREDIT_CARD": 4
+    },
+    "identicalOcrInput": true,
+    "note": "All systems evaluated on identical WasmDoc v2 Tesseract.wasm (tur) OCR outputs using identical entity-level matching and deduplication."
+  },
+  "environment": {
+    "presidioAnalyzerVersion": "2.2.366",
+    "spacyVersion": "3.8.21",
+    "spacyModel": "en_core_web_lg==3.8.0 (~400.7 MB wheel)",
+    "presidioAnalyzerInitMs": 764.6
+  },
+  "architecturalComparison": {
+    "presidio": {
+      "runtime": "Python 3.12 + presidio-analyzer + spaCy NLP server",
+      "modelFootprintMB": 400.7,
+      "coldInitMs": 764.6,
+      "meanPerDocLatencyMs": 18.67,
+      "dataEgress": "Requires server upload (or dedicated local Python backend service); raw text/documents leave browser",
+      "kvkkComplianceRisk": "Data transit / third-party or backend server retention scope under KVKK Art. 12",
+      "turkishSupportOutOfBox": "No built-in TCKN/VKN/Turkish context recognizers; English NER triggers false positives on Turkish headers/cities",
+      "ocrCorruptionTolerance": "None out of the box (fails on TR04->TRO4, +90->490/4-90, @->©/&)"
+    },
+    "wasmdocV2": {
+      "runtime": "100% Client-Side Browser JS/WebAssembly (no backend server)",
+      "piiEngineFootprintKB": 31,
+      "meanPerDocLatencyMs": 0.1004,
+      "latencySpeedupVsPresidioDefault": 186.0,
+      "latencySpeedupVsPresidioTrChecksum": 121.8,
+      "dataEgress": "0 bytes network egress (verified offline PWA & HAR 0-upload)",
+      "kvkkComplianceRisk": "Zero-upload architecture eliminates server transit/storage attack surface by design",
+      "turkishSupportOutOfBox": "Native Turkish KVKK checksums (TCKN mod-10/11, VKN mod-10, TR IBAN Mod-97, Luhn+TROY) + contextual rules + org guard",
+      "ocrCorruptionTolerance": "Handles OCR digit confusion (O/I->0/1), +90->4-90/490/t90, and labeled @->©/&/(D/G recovery"
+    }
+  },
+  "comparisonTable": [
+    {
+      "system": "Presidio Default (Out-of-the-Box, All Built-in)",
+      "executionModel": "Python Server + spaCy en_core_web_lg (~401 MB)",
+      "zeroUpload": false,
+      "tp": 34,
+      "fp": 465,
+      "fn": 88,
+      "precisionPct": 6.81,
+      "recallPct": 27.87,
+      "f1Pct": 10.95,
+      "overRedactionPct": 93.19,
+      "hardNegFp": 23,
+      "negCtrlFp": 127,
+      "meanLatencyMs": 18.67,
+      "medianLatencyMs": 20.44,
+      "tcknRecallPct": 0.0,
+      "vknRecallPct": 0.0,
+      "ibanRecallPct": 25.0,
+      "phoneRecallPct": 0.0,
+      "emailRecallPct": 0.0,
+      "personRecallPct": 72.73,
+      "addressRecallPct": 0.0,
+      "ccRecallPct": 100.0,
+      "dobRecallPct": 100.0
+    },
+    {
+      "system": "Presidio Default (KVKK-Mapped Entities Only)",
+      "executionModel": "Python Server + spaCy en_core_web_lg (~401 MB)",
+      "zeroUpload": false,
+      "tp": 34,
+      "fp": 309,
+      "fn": 88,
+      "precisionPct": 9.91,
+      "recallPct": 27.87,
+      "f1Pct": 14.62,
+      "overRedactionPct": 90.09,
+      "hardNegFp": 19,
+      "negCtrlFp": 77,
+      "meanLatencyMs": 16.17,
+      "medianLatencyMs": 17.91,
+      "tcknRecallPct": 0.0,
+      "vknRecallPct": 0.0,
+      "ibanRecallPct": 25.0,
+      "phoneRecallPct": 0.0,
+      "emailRecallPct": 0.0,
+      "personRecallPct": 72.73,
+      "addressRecallPct": 0.0,
+      "ccRecallPct": 100.0,
+      "dobRecallPct": 100.0
+    },
+    {
+      "system": "Presidio + TR Regex + spaCy NER (No Checksum)",
+      "executionModel": "Python Server + spaCy + TR PatternRecognizers",
+      "zeroUpload": false,
+      "tp": 81,
+      "fp": 195,
+      "fn": 41,
+      "precisionPct": 29.35,
+      "recallPct": 66.39,
+      "f1Pct": 40.7,
+      "overRedactionPct": 70.65,
+      "hardNegFp": 7,
+      "negCtrlFp": 65,
+      "meanLatencyMs": 13.02,
+      "medianLatencyMs": 14.52,
+      "tcknRecallPct": 100.0,
+      "vknRecallPct": 100.0,
+      "ibanRecallPct": 50.0,
+      "phoneRecallPct": 54.55,
+      "emailRecallPct": 0.0,
+      "personRecallPct": 86.36,
+      "addressRecallPct": 62.5,
+      "ccRecallPct": 100.0,
+      "dobRecallPct": 100.0
+    },
+    {
+      "system": "Presidio + TR Regex Only (No spaCy PERSON, No Checksum)",
+      "executionModel": "Python Server + TR PatternRecognizers",
+      "zeroUpload": false,
+      "tp": 77,
+      "fp": 12,
+      "fn": 45,
+      "precisionPct": 86.52,
+      "recallPct": 63.11,
+      "f1Pct": 72.99,
+      "overRedactionPct": 13.48,
+      "hardNegFp": 5,
+      "negCtrlFp": 5,
+      "meanLatencyMs": 11.81,
+      "medianLatencyMs": 13.51,
+      "tcknRecallPct": 100.0,
+      "vknRecallPct": 100.0,
+      "ibanRecallPct": 50.0,
+      "phoneRecallPct": 54.55,
+      "emailRecallPct": 0.0,
+      "personRecallPct": 59.09,
+      "addressRecallPct": 75.0,
+      "ccRecallPct": 100.0,
+      "dobRecallPct": 100.0
+    },
+    {
+      "system": "Presidio + TR Regex + Checksum (No OCR Tolerance)",
+      "executionModel": "Python Server + TR Checksum Recognizers",
+      "zeroUpload": false,
+      "tp": 77,
+      "fp": 0,
+      "fn": 45,
+      "precisionPct": 100.0,
+      "recallPct": 63.11,
+      "f1Pct": 77.39,
+      "overRedactionPct": 0.0,
+      "hardNegFp": 0,
+      "negCtrlFp": 0,
+      "meanLatencyMs": 12.23,
+      "medianLatencyMs": 13.8,
+      "tcknRecallPct": 100.0,
+      "vknRecallPct": 100.0,
+      "ibanRecallPct": 50.0,
+      "phoneRecallPct": 54.55,
+      "emailRecallPct": 0.0,
+      "personRecallPct": 59.09,
+      "addressRecallPct": 75.0,
+      "ccRecallPct": 100.0,
+      "dobRecallPct": 100.0
+    },
+    {
+      "system": "WasmDoc v2 (Browser Wasm, Full Checksum + OCR Tolerance)",
+      "executionModel": "100% Client-Side Browser Wasm/JS (0 MB Server)",
+      "zeroUpload": true,
+      "tp": 112,
+      "fp": 0,
+      "fn": 10,
+      "precisionPct": 100.0,
+      "recallPct": 91.8,
+      "f1Pct": 95.73,
+      "overRedactionPct": 0.0,
+      "hardNegFp": 0,
+      "negCtrlFp": 0,
+      "meanLatencyMs": 0.1004,
+      "medianLatencyMs": 0.0893,
+      "tcknRecallPct": 100.0,
+      "vknRecallPct": 100.0,
+      "ibanRecallPct": 75.0,
+      "phoneRecallPct": 100.0,
+      "emailRecallPct": 72.22,
+      "personRecallPct": 86.36,
+      "addressRecallPct": 100.0,
+      "ccRecallPct": 100.0,
+      "dobRecallPct": 100.0
+    }
+  ],
+  "configurations": {
+    "presidioDefaultAll": {
+      "overall": {
+        "tp": 34,
+        "fp": 465,
+        "fn": 88,
+        "precisionPct": 6.81,
+        "recallPct": 27.87,
+        "f1Pct": 10.95,
+        "overRedactionPct": 93.19
+      },
+      "hardNegativeFalsePositives": 23,
+      "negativeControlDocsFalsePositives": 127,
+      "latencyMs": {
+        "mean": 18.67,
+        "median": 20.44,
+        "min": 8.33,
+        "max": 26.52,
+        "total": 410.81
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 16,
+          "fp": 197,
+          "fn": 6,
+          "precisionPct": 7.51,
+          "recallPct": 72.73,
+          "f1Pct": 13.62,
+          "overRedactionPct": 92.49
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 0,
+          "fp": 0,
+          "fn": 16,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 65,
+          "fn": 0,
+          "precisionPct": 15.58,
+          "recallPct": 100.0,
+          "f1Pct": 26.97,
+          "overRedactionPct": 84.42
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 0,
+          "fp": 0,
+          "fn": 22,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 0,
+          "fp": 45,
+          "fn": 16,
+          "precisionPct": 0.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 100.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 2,
+          "fp": 0,
+          "fn": 6,
+          "precisionPct": 100.0,
+          "recallPct": 25.0,
+          "f1Pct": 40.0,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        }
+      },
+      "otherUnmappedFpTypes": {
+        "OTHER:ORGANIZATION": 125,
+        "OTHER:UK_NHS": 2,
+        "OTHER:URL": 19,
+        "OTHER:NRP": 12
+      },
+      "perDoc": [
+        {
+          "file": "P01_golge.jpg",
+          "gtPii": 9,
+          "predCount": 28,
+          "tp": 4,
+          "fp": 24,
+          "fn": 5,
+          "latencyMs": 22.13,
+          "missed": [
+            "TCKN:24681357994",
+            "VKN:2345678909",
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr",
+            "ADDRESS:Barbaros Mahallesi Begonya Sokak No: 14 Daire: 6 Ataşehir, İstanbul"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "OTHER:ORGANIZATION(ORGANIZATION):VKN",
+            "OTHER:UK_NHS(UK_NHS):2345678909"
+          ]
+        },
+        {
+          "file": "P01_normal.jpg",
+          "gtPii": 9,
+          "predCount": 29,
+          "tp": 4,
+          "fp": 25,
+          "fn": 5,
+          "latencyMs": 22.8,
+          "missed": [
+            "TCKN:24681357994",
+            "VKN:2345678909",
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr",
+            "ADDRESS:Barbaros Mahallesi Begonya Sokak No: 14 Daire: 6 Ataşehir, İstanbul"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):1 10 S",
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "OTHER:ORGANIZATION(ORGANIZATION):VKN"
+          ]
+        },
+        {
+          "file": "P02_egik.jpg",
+          "gtPii": 5,
+          "predCount": 26,
+          "tp": 1,
+          "fp": 25,
+          "fn": 4,
+          "latencyMs": 22.42,
+          "missed": [
+            "TCKN:35174286264",
+            "PHONE:0544 619 38 20",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "ADDRESS(LOCATION):T.C.",
+            "ADDRESS(LOCATION):ANKARA",
+            "BIRTH_DATE(DATE_TIME):05.11.2026",
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis"
+          ]
+        },
+        {
+          "file": "P02_kirisik.jpg",
+          "gtPii": 5,
+          "predCount": 26,
+          "tp": 1,
+          "fp": 25,
+          "fn": 4,
+          "latencyMs": 22.47,
+          "missed": [
+            "TCKN:35174286264",
+            "PHONE:0544 619 38 20",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "ADDRESS(LOCATION):T.C.",
+            "ADDRESS(LOCATION):ANKARA",
+            "BIRTH_DATE(DATE_TIME):05.11.2026",
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis"
+          ]
+        },
+        {
+          "file": "P03_daginik.jpg",
+          "gtPii": 8,
+          "predCount": 21,
+          "tp": 2,
+          "fp": 19,
+          "fn": 6,
+          "latencyMs": 26.52,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "TCKN:41829365772",
+            "PHONE:0505 741 29 63",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "BIRTH_DATE(DATE_TIME):01.12.2026 31.12.2026"
+          ]
+        },
+        {
+          "file": "P03_normal.jpg",
+          "gtPii": 8,
+          "predCount": 15,
+          "tp": 2,
+          "fp": 13,
+          "fn": 6,
+          "latencyMs": 18.4,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "TCKN:41829365772",
+            "PHONE:0505 741 29 63",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "BIRTH_DATE(DATE_TIME):01.12.2026 31.12.2026"
+          ]
+        },
+        {
+          "file": "P04_egik.jpg",
+          "gtPii": 7,
+          "predCount": 28,
+          "tp": 3,
+          "fp": 25,
+          "fn": 4,
+          "latencyMs": 21.91,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "ADDRESS:Nilüferköy Mahallesi Çınar Sokak No: 7 Nilüfer, Bursa",
+            "PHONE:0533 214 67 89"
+          ],
+          "falsePositivesSample": [
+            "OTHER:ORGANIZATION(ORGANIZATION):Karma Etiketli & Etiketsiz",
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "OTHER:URL(URL):9ornekmail.com",
+            "PERSON(PERSON):Nilüferköy Mahallesi Çınar",
+            "OTHER:NRP(NRP):Sokak",
+            "PERSON(PERSON):Nilüfer"
+          ]
+        },
+        {
+          "file": "P04_golge.jpg",
+          "gtPii": 7,
+          "predCount": 30,
+          "tp": 3,
+          "fp": 27,
+          "fn": 4,
+          "latencyMs": 20.29,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "ADDRESS:Nilüferköy Mahallesi Çınar Sokak No: 7 Nilüfer, Bursa",
+            "PHONE:0533 214 67 89"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):4 10",
+            "OTHER:ORGANIZATION(ORGANIZATION):Karma Etiketli & Etiketsiz",
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "OTHER:URL(URL):ornekmail.com",
+            "PERSON(PERSON):Nilüferköy Mahallesi Çınar",
+            "OTHER:NRP(NRP):Sokak"
+          ]
+        },
+        {
+          "file": "P05_kirisik.jpg",
+          "gtPii": 10,
+          "predCount": 21,
+          "tp": 1,
+          "fp": 20,
+          "fn": 9,
+          "latencyMs": 18.32,
+          "missed": [
+            "TCKN:52738194650",
+            "PHONE:0531 604 82 11",
+            "ADDRESS:Caferağa Mahallesi Moda Caddesi No: 29/4 Kadıköy, İstanbul",
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "TCKN:63914827538",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com",
+            "ADDRESS:Bahçelievler Mahallesi 7. Cadde No: 61/2 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İkİ Farklı",
+            "PERSON(PERSON):Kiraya Veren",
+            "OTHER:ORGANIZATION(ORGANIZATION):Caferağa Mahallesi",
+            "OTHER:ORGANIZATION(ORGANIZATION):Moda Caddesi",
+            "ADDRESS(LOCATION):Kadıköy"
+          ]
+        },
+        {
+          "file": "P05_normal.jpg",
+          "gtPii": 10,
+          "predCount": 20,
+          "tp": 1,
+          "fp": 19,
+          "fn": 9,
+          "latencyMs": 17.39,
+          "missed": [
+            "TCKN:52738194650",
+            "PHONE:0531 604 82 11",
+            "ADDRESS:Caferağa Mahallesi Moda Caddesi No: 29/4 Kadıköy, İstanbul",
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "TCKN:63914827538",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com",
+            "ADDRESS:Bahçelievler Mahallesi 7. Cadde No: 61/2 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):5 10",
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İki Farklı Kişi",
+            "OTHER:ORGANIZATION(ORGANIZATION):KONUT KİRA SÖZLEŞMESİ ÖZET FORMU",
+            "PERSON(PERSON):Kiraya Veren",
+            "OTHER:ORGANIZATION(ORGANIZATION):Caferağa Mahallesi"
+          ]
+        },
+        {
+          "file": "P06_daginik.jpg",
+          "gtPii": 6,
+          "predCount": 20,
+          "tp": 1,
+          "fp": 19,
+          "fn": 5,
+          "latencyMs": 16.84,
+          "missed": [
+            "PERSON:Ayşe Korkmaz",
+            "TCKN:74185296350",
+            "PHONE:0546 823 49 10",
+            "EMAIL:ayse.korkmaz@saglik-test.org",
+            "ADDRESS:Fener Mahallesi Lara Caddesi No: 85/9 Muratpaşa, Antalya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):6 10",
+            "ADDRESS(LOCATION):Hasta Ön",
+            "BIRTH_DATE(DATE_TIME):61928374650",
+            "BIRTH_DATE(DATE_TIME):10.12.2026",
+            "OTHER:ORGANIZATION(ORGANIZATION):Kurum Protokol Kodu 9081726351",
+            "PERSON(PERSON):Dahiliye Polikliniği"
+          ]
+        },
+        {
+          "file": "P06_egik.jpg",
+          "gtPii": 6,
+          "predCount": 16,
+          "tp": 1,
+          "fp": 15,
+          "fn": 5,
+          "latencyMs": 14.34,
+          "missed": [
+            "PERSON:Ayşe Korkmaz",
+            "TCKN:74185296350",
+            "PHONE:0546 823 49 10",
+            "EMAIL:ayse.korkmaz@saglik-test.org",
+            "ADDRESS:Fener Mahallesi Lara Caddesi No: 85/9 Muratpaşa, Antalya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):6 10",
+            "ADDRESS(LOCATION):Hasta Ön",
+            "OTHER:NRP(NRP):D.",
+            "PERSON(PERSON):Cep",
+            "OTHER:URL(URL):saglik-test.org",
+            "PERSON(PERSON):Fener Mahallesi"
+          ]
+        },
+        {
+          "file": "P07_golge.jpg",
+          "gtPii": 6,
+          "predCount": 29,
+          "tp": 1,
+          "fp": 28,
+          "fn": 5,
+          "latencyMs": 22.57,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "VKN:4819203744",
+            "PHONE:+90 536 715 90 42",
+            "IBAN:TR13 0004 6007 2918 3645 2019 38",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):7 10 S",
+            "OTHER:URL(URL):murat.yildirimGticaret-ornek.com.tr",
+            "PERSON(PERSON):Destek Birimi",
+            "OTHER:ORGANIZATION(ORGANIZATION):Kuzey",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih"
+          ]
+        },
+        {
+          "file": "P07_normal.jpg",
+          "gtPii": 6,
+          "predCount": 29,
+          "tp": 1,
+          "fp": 28,
+          "fn": 5,
+          "latencyMs": 20.77,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "VKN:4819203744",
+            "PHONE:+90 536 715 90 42",
+            "IBAN:TR13 0004 6007 2918 3645 2019 38",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):7 10 S",
+            "OTHER:URL(URL):ticaret-ornek.com.tr",
+            "PERSON(PERSON):Destek Birimi",
+            "OTHER:ORGANIZATION(ORGANIZATION):Kuzey",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih"
+          ]
+        },
+        {
+          "file": "P08_egik.jpg",
+          "gtPii": 0,
+          "predCount": 29,
+          "tp": 0,
+          "fp": 29,
+          "fn": 0,
+          "latencyMs": 20.59,
+          "missed": [],
+          "falsePositivesSample": [
+            "OTHER:ORGANIZATION(ORGANIZATION):Sifir-Pli Negatif Kontrol",
+            "PERSON(PERSON):Teknik Metin",
+            "OTHER:ORGANIZATION(ORGANIZATION):WEBASSEMBLY",
+            "OTHER:ORGANIZATION(ORGANIZATION):TARAFLI BELGE İŞLEME",
+            "PERSON(PERSON):Ders Notu",
+            "OTHER:ORGANIZATION(ORGANIZATION):Mühendisliği Bölümü"
+          ]
+        },
+        {
+          "file": "P08_kirisik.jpg",
+          "gtPii": 0,
+          "predCount": 28,
+          "tp": 0,
+          "fp": 28,
+          "fn": 0,
+          "latencyMs": 20.21,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sıfir-Pli Negatif",
+            "PERSON(PERSON):Teknik Metin",
+            "OTHER:ORGANIZATION(ORGANIZATION):WEBASSEMBLY",
+            "OTHER:ORGANIZATION(ORGANIZATION):LI BELGE İşLEME",
+            "OTHER:ORGANIZATION(ORGANIZATION):MİMARİLERİ",
+            "PERSON(PERSON):Ders Notu"
+          ]
+        },
+        {
+          "file": "P09_daginik.jpg",
+          "gtPii": 0,
+          "predCount": 34,
+          "tp": 0,
+          "fp": 34,
+          "fn": 0,
+          "latencyMs": 24.76,
+          "missed": [],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):9 10",
+            "PERSON(PERSON):Sifir-Pli Negatif Kontrol",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "OTHER:ORGANIZATION(ORGANIZATION):YILDIZ ENDÜSTRİYEL EKİPMAN A.Ş.",
+            "BIRTH_DATE(DATE_TIME):2026",
+            "PERSON(PERSON):Yılı Kurumsal"
+          ]
+        },
+        {
+          "file": "P09_normal.jpg",
+          "gtPii": 0,
+          "predCount": 36,
+          "tp": 0,
+          "fp": 36,
+          "fn": 0,
+          "latencyMs": 23.4,
+          "missed": [],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):10 8",
+            "PERSON(PERSON):Sifir-Pli",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "OTHER:ORGANIZATION(ORGANIZATION):YILDIZ ENDÜSTRİYEL EKİPMAN A.Ş.",
+            "BIRTH_DATE(DATE_TIME):2026",
+            "PERSON(PERSON):Yılı Kurumsal"
+          ]
+        },
+        {
+          "file": "P10A_elde.jpg",
+          "gtPii": 5,
+          "predCount": 9,
+          "tp": 2,
+          "fp": 7,
+          "fn": 3,
+          "latencyMs": 8.33,
+          "missed": [
+            "TCKN:10000000146",
+            "PHONE:0555 812 34 67",
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "BIRTH_DATE(DATE_TIME):34 67",
+            "OTHER:URL(URL):ornek.edu.tr",
+            "BIRTH_DATE(DATE_TIME):2026-0418",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10A_normal.jpg",
+          "gtPii": 5,
+          "predCount": 9,
+          "tp": 2,
+          "fp": 7,
+          "fn": 3,
+          "latencyMs": 9.07,
+          "missed": [
+            "TCKN:10000000146",
+            "PHONE:0555 812 34 67",
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "BIRTH_DATE(DATE_TIME):34 67",
+            "OTHER:URL(URL):ornek.edu.tr",
+            "BIRTH_DATE(DATE_TIME):2026-0418",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10B_egik.jpg",
+          "gtPii": 5,
+          "predCount": 8,
+          "tp": 2,
+          "fp": 6,
+          "fn": 3,
+          "latencyMs": 8.35,
+          "missed": [
+            "TCKN:28471936550",
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "OTHER:ORGANIZATION(ORGANIZATION):VE ERİŞİM KARTI",
+            "OTHER:URL(URL):burak.demirtasBornek-kurum.org",
+            "BIRTH_DATE(DATE_TIME):2026-0924",
+            "PERSON(PERSON):Geçerlilik",
+            "BIRTH_DATE(DATE_TIME):31.12.2028"
+          ]
+        },
+        {
+          "file": "P10B_elde.jpg",
+          "gtPii": 5,
+          "predCount": 8,
+          "tp": 2,
+          "fp": 6,
+          "fn": 3,
+          "latencyMs": 8.91,
+          "missed": [
+            "TCKN:28471936550",
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "OTHER:ORGANIZATION(ORGANIZATION):VE ERİŞİM KARTI",
+            "OTHER:URL(URL):burak.demirtasBornek-kurum.org",
+            "BIRTH_DATE(DATE_TIME):2026-0924",
+            "PERSON(PERSON):Geçerlilik",
+            "BIRTH_DATE(DATE_TIME):31.12.2028"
+          ]
+        }
+      ]
+    },
+    "presidioDefaultMapped": {
+      "overall": {
+        "tp": 34,
+        "fp": 309,
+        "fn": 88,
+        "precisionPct": 9.91,
+        "recallPct": 27.87,
+        "f1Pct": 14.62,
+        "overRedactionPct": 90.09
+      },
+      "hardNegativeFalsePositives": 19,
+      "negativeControlDocsFalsePositives": 77,
+      "latencyMs": {
+        "mean": 16.17,
+        "median": 17.91,
+        "min": 7.28,
+        "max": 23.67,
+        "total": 355.64
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 16,
+          "fp": 197,
+          "fn": 6,
+          "precisionPct": 7.51,
+          "recallPct": 72.73,
+          "f1Pct": 13.62,
+          "overRedactionPct": 92.49
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 0,
+          "fp": 0,
+          "fn": 16,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 67,
+          "fn": 0,
+          "precisionPct": 15.19,
+          "recallPct": 100.0,
+          "f1Pct": 26.37,
+          "overRedactionPct": 84.81
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 0,
+          "fp": 0,
+          "fn": 22,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 0,
+          "fp": 45,
+          "fn": 16,
+          "precisionPct": 0.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 100.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 2,
+          "fp": 0,
+          "fn": 6,
+          "precisionPct": 100.0,
+          "recallPct": 25.0,
+          "f1Pct": 40.0,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        }
+      },
+      "otherUnmappedFpTypes": {},
+      "perDoc": [
+        {
+          "file": "P01_golge.jpg",
+          "gtPii": 9,
+          "predCount": 17,
+          "tp": 4,
+          "fp": 13,
+          "fn": 5,
+          "latencyMs": 21.33,
+          "missed": [
+            "TCKN:24681357994",
+            "VKN:2345678909",
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr",
+            "ADDRESS:Barbaros Mahallesi Begonya Sokak No: 14 Daire: 6 Ataşehir, İstanbul"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "BIRTH_DATE(DATE_TIME):2345678909",
+            "PERSON(PERSON):Doğum Tarihi"
+          ]
+        },
+        {
+          "file": "P01_normal.jpg",
+          "gtPii": 9,
+          "predCount": 19,
+          "tp": 4,
+          "fp": 15,
+          "fn": 5,
+          "latencyMs": 20.38,
+          "missed": [
+            "TCKN:24681357994",
+            "VKN:2345678909",
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr",
+            "ADDRESS:Barbaros Mahallesi Begonya Sokak No: 14 Daire: 6 Ataşehir, İstanbul"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):1 10 S",
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "BIRTH_DATE(DATE_TIME):2345678909"
+          ]
+        },
+        {
+          "file": "P02_egik.jpg",
+          "gtPii": 5,
+          "predCount": 21,
+          "tp": 1,
+          "fp": 20,
+          "fn": 4,
+          "latencyMs": 18.75,
+          "missed": [
+            "TCKN:35174286264",
+            "PHONE:0544 619 38 20",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "ADDRESS(LOCATION):T.C.",
+            "ADDRESS(LOCATION):ANKARA",
+            "BIRTH_DATE(DATE_TIME):05.11.2026",
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis"
+          ]
+        },
+        {
+          "file": "P02_kirisik.jpg",
+          "gtPii": 5,
+          "predCount": 20,
+          "tp": 1,
+          "fp": 19,
+          "fn": 4,
+          "latencyMs": 18.41,
+          "missed": [
+            "TCKN:35174286264",
+            "PHONE:0544 619 38 20",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "ADDRESS(LOCATION):T.C.",
+            "ADDRESS(LOCATION):ANKARA",
+            "BIRTH_DATE(DATE_TIME):05.11.2026",
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis"
+          ]
+        },
+        {
+          "file": "P03_daginik.jpg",
+          "gtPii": 8,
+          "predCount": 18,
+          "tp": 2,
+          "fp": 16,
+          "fn": 6,
+          "latencyMs": 23.67,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "TCKN:41829365772",
+            "PHONE:0505 741 29 63",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "BIRTH_DATE(DATE_TIME):01.12.2026 31.12.2026"
+          ]
+        },
+        {
+          "file": "P03_normal.jpg",
+          "gtPii": 8,
+          "predCount": 12,
+          "tp": 2,
+          "fp": 10,
+          "fn": 6,
+          "latencyMs": 16.01,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "TCKN:41829365772",
+            "PHONE:0505 741 29 63",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "ADDRESS(LOCATION):Sentetik",
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "BIRTH_DATE(DATE_TIME):01.12.2026 31.12.2026"
+          ]
+        },
+        {
+          "file": "P04_egik.jpg",
+          "gtPii": 7,
+          "predCount": 15,
+          "tp": 3,
+          "fp": 12,
+          "fn": 4,
+          "latencyMs": 18.22,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "ADDRESS:Nilüferköy Mahallesi Çınar Sokak No: 7 Nilüfer, Bursa",
+            "PHONE:0533 214 67 89"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "PERSON(PERSON):Nilüferköy Mahallesi Çınar",
+            "PERSON(PERSON):Nilüfer",
+            "ADDRESS(LOCATION):Bursa",
+            "PERSON(PERSON):Üniversitesi Bilgisayar",
+            "BIRTH_DATE(DATE_TIME):(2015 2019"
+          ]
+        },
+        {
+          "file": "P04_golge.jpg",
+          "gtPii": 7,
+          "predCount": 16,
+          "tp": 3,
+          "fp": 13,
+          "fn": 4,
+          "latencyMs": 18.99,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "ADDRESS:Nilüferköy Mahallesi Çınar Sokak No: 7 Nilüfer, Bursa",
+            "PHONE:0533 214 67 89"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):4 10",
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "PERSON(PERSON):Nilüferköy Mahallesi Çınar",
+            "PERSON(PERSON):Nilüfer",
+            "ADDRESS(LOCATION):Bursa",
+            "PERSON(PERSON):Üniversitesi Bilgisayar"
+          ]
+        },
+        {
+          "file": "P05_kirisik.jpg",
+          "gtPii": 10,
+          "predCount": 15,
+          "tp": 1,
+          "fp": 14,
+          "fn": 9,
+          "latencyMs": 16.21,
+          "missed": [
+            "TCKN:52738194650",
+            "PHONE:0531 604 82 11",
+            "ADDRESS:Caferağa Mahallesi Moda Caddesi No: 29/4 Kadıköy, İstanbul",
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "TCKN:63914827538",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com",
+            "ADDRESS:Bahçelievler Mahallesi 7. Cadde No: 61/2 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İkİ Farklı",
+            "PERSON(PERSON):Kiraya Veren",
+            "ADDRESS(LOCATION):Kadıköy",
+            "ADDRESS(LOCATION):İstanbul",
+            "ADDRESS(LOCATION):Kiracı"
+          ]
+        },
+        {
+          "file": "P05_normal.jpg",
+          "gtPii": 10,
+          "predCount": 15,
+          "tp": 1,
+          "fp": 14,
+          "fn": 9,
+          "latencyMs": 17.93,
+          "missed": [
+            "TCKN:52738194650",
+            "PHONE:0531 604 82 11",
+            "ADDRESS:Caferağa Mahallesi Moda Caddesi No: 29/4 Kadıköy, İstanbul",
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "TCKN:63914827538",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com",
+            "ADDRESS:Bahçelievler Mahallesi 7. Cadde No: 61/2 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):5 10",
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İki Farklı Kişi",
+            "PERSON(PERSON):Kiraya Veren",
+            "ADDRESS(LOCATION):Kadıköy",
+            "ADDRESS(LOCATION):İstanbul"
+          ]
+        },
+        {
+          "file": "P06_daginik.jpg",
+          "gtPii": 6,
+          "predCount": 17,
+          "tp": 1,
+          "fp": 16,
+          "fn": 5,
+          "latencyMs": 14.33,
+          "missed": [
+            "PERSON:Ayşe Korkmaz",
+            "TCKN:74185296350",
+            "PHONE:0546 823 49 10",
+            "EMAIL:ayse.korkmaz@saglik-test.org",
+            "ADDRESS:Fener Mahallesi Lara Caddesi No: 85/9 Muratpaşa, Antalya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):6 10",
+            "ADDRESS(LOCATION):Hasta Ön",
+            "BIRTH_DATE(DATE_TIME):61928374650",
+            "BIRTH_DATE(DATE_TIME):10.12.2026",
+            "PERSON(PERSON):Dahiliye Polikliniği",
+            "PERSON(PERSON):Cep"
+          ]
+        },
+        {
+          "file": "P06_egik.jpg",
+          "gtPii": 6,
+          "predCount": 14,
+          "tp": 1,
+          "fp": 13,
+          "fn": 5,
+          "latencyMs": 11.27,
+          "missed": [
+            "PERSON:Ayşe Korkmaz",
+            "TCKN:74185296350",
+            "PHONE:0546 823 49 10",
+            "EMAIL:ayse.korkmaz@saglik-test.org",
+            "ADDRESS:Fener Mahallesi Lara Caddesi No: 85/9 Muratpaşa, Antalya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):6 10",
+            "ADDRESS(LOCATION):Hasta Ön",
+            "PERSON(PERSON):Cep",
+            "PERSON(PERSON):Fener Mahallesi",
+            "PERSON(PERSON):Lara Caddesi",
+            "ADDRESS(LOCATION):Antalya"
+          ]
+        },
+        {
+          "file": "P07_golge.jpg",
+          "gtPii": 6,
+          "predCount": 20,
+          "tp": 1,
+          "fp": 19,
+          "fn": 5,
+          "latencyMs": 18.36,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "VKN:4819203744",
+            "PHONE:+90 536 715 90 42",
+            "IBAN:TR13 0004 6007 2918 3645 2019 38",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):7 10 S",
+            "PERSON(PERSON):Destek Birimi",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih",
+            "BIRTH_DATE(DATE_TIME):08.12.2026",
+            "PERSON(PERSON):Kargo Takip"
+          ]
+        },
+        {
+          "file": "P07_normal.jpg",
+          "gtPii": 6,
+          "predCount": 19,
+          "tp": 1,
+          "fp": 18,
+          "fn": 5,
+          "latencyMs": 17.89,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "VKN:4819203744",
+            "PHONE:+90 536 715 90 42",
+            "IBAN:TR13 0004 6007 2918 3645 2019 38",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):7 10 S",
+            "PERSON(PERSON):Destek Birimi",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih",
+            "BIRTH_DATE(DATE_TIME):08.12.2026",
+            "PERSON(PERSON):Kargo Takip"
+          ]
+        },
+        {
+          "file": "P08_egik.jpg",
+          "gtPii": 0,
+          "predCount": 14,
+          "tp": 0,
+          "fp": 14,
+          "fn": 0,
+          "latencyMs": 16.87,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Teknik Metin",
+            "PERSON(PERSON):Ders Notu",
+            "BIRTH_DATE(DATE_TIME):2026\n1",
+            "PERSON(PERSON):Bellek İzolasyonu",
+            "PERSON(PERSON):Güvenlik Modeli",
+            "PERSON(PERSON):formatı olarak\nçalışır"
+          ]
+        },
+        {
+          "file": "P08_kirisik.jpg",
+          "gtPii": 0,
+          "predCount": 13,
+          "tp": 0,
+          "fp": 13,
+          "fn": 0,
+          "latencyMs": 16.95,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sıfir-Pli Negatif",
+            "PERSON(PERSON):Teknik Metin",
+            "PERSON(PERSON):Ders Notu",
+            "BIRTH_DATE(DATE_TIME):2026\n1",
+            "PERSON(PERSON):Bellek İzolasyonu",
+            "PERSON(PERSON):Güvenlik Modeli"
+          ]
+        },
+        {
+          "file": "P09_daginik.jpg",
+          "gtPii": 0,
+          "predCount": 24,
+          "tp": 0,
+          "fp": 24,
+          "fn": 0,
+          "latencyMs": 18.55,
+          "missed": [],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):9 10",
+            "PERSON(PERSON):Sifir-Pli Negatif Kontrol",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "BIRTH_DATE(DATE_TIME):2026",
+            "PERSON(PERSON):Yılı Kurumsal",
+            "PERSON(PERSON):Ürün Kataloğu"
+          ]
+        },
+        {
+          "file": "P09_normal.jpg",
+          "gtPii": 0,
+          "predCount": 26,
+          "tp": 0,
+          "fp": 26,
+          "fn": 0,
+          "latencyMs": 20.94,
+          "missed": [],
+          "falsePositivesSample": [
+            "BIRTH_DATE(DATE_TIME):10 8",
+            "PERSON(PERSON):Sifir-Pli",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "BIRTH_DATE(DATE_TIME):2026",
+            "PERSON(PERSON):Yılı Kurumsal",
+            "PERSON(PERSON):Ürün Kataloğu"
+          ]
+        },
+        {
+          "file": "P10A_elde.jpg",
+          "gtPii": 5,
+          "predCount": 8,
+          "tp": 2,
+          "fp": 6,
+          "fn": 3,
+          "latencyMs": 7.3,
+          "missed": [
+            "TCKN:10000000146",
+            "PHONE:0555 812 34 67",
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "BIRTH_DATE(DATE_TIME):34 67",
+            "BIRTH_DATE(DATE_TIME):2026-0418",
+            "PERSON(PERSON):Geçerlilik",
+            "BIRTH_DATE(DATE_TIME):31.12.2028"
+          ]
+        },
+        {
+          "file": "P10A_normal.jpg",
+          "gtPii": 5,
+          "predCount": 8,
+          "tp": 2,
+          "fp": 6,
+          "fn": 3,
+          "latencyMs": 7.63,
+          "missed": [
+            "TCKN:10000000146",
+            "PHONE:0555 812 34 67",
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "BIRTH_DATE(DATE_TIME):34 67",
+            "BIRTH_DATE(DATE_TIME):2026-0418",
+            "PERSON(PERSON):Geçerlilik",
+            "BIRTH_DATE(DATE_TIME):31.12.2028"
+          ]
+        },
+        {
+          "file": "P10B_egik.jpg",
+          "gtPii": 5,
+          "predCount": 6,
+          "tp": 2,
+          "fp": 4,
+          "fn": 3,
+          "latencyMs": 7.28,
+          "missed": [
+            "TCKN:28471936550",
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "BIRTH_DATE(DATE_TIME):2026-0924",
+            "PERSON(PERSON):Geçerlilik",
+            "BIRTH_DATE(DATE_TIME):31.12.2028"
+          ]
+        },
+        {
+          "file": "P10B_elde.jpg",
+          "gtPii": 5,
+          "predCount": 6,
+          "tp": 2,
+          "fp": 4,
+          "fn": 3,
+          "latencyMs": 8.37,
+          "missed": [
+            "TCKN:28471936550",
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "BIRTH_DATE(DATE_TIME):2026-0924",
+            "PERSON(PERSON):Geçerlilik",
+            "BIRTH_DATE(DATE_TIME):31.12.2028"
+          ]
+        }
+      ]
+    },
+    "presidioTrRegexWithSpacy": {
+      "overall": {
+        "tp": 81,
+        "fp": 195,
+        "fn": 41,
+        "precisionPct": 29.35,
+        "recallPct": 66.39,
+        "f1Pct": 40.7,
+        "overRedactionPct": 70.65
+      },
+      "hardNegativeFalsePositives": 7,
+      "negativeControlDocsFalsePositives": 65,
+      "latencyMs": {
+        "mean": 13.02,
+        "median": 14.52,
+        "min": 5.72,
+        "max": 17.76,
+        "total": 286.53
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 19,
+          "fp": 183,
+          "fn": 3,
+          "precisionPct": 9.41,
+          "recallPct": 86.36,
+          "f1Pct": 16.96,
+          "overRedactionPct": 90.59
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 16,
+          "fp": 8,
+          "fn": 0,
+          "precisionPct": 66.67,
+          "recallPct": 100.0,
+          "f1Pct": 80.0,
+          "overRedactionPct": 33.33
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 12,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100.0,
+          "recallPct": 54.55,
+          "f1Pct": 70.59,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 10,
+          "fp": 0,
+          "fn": 6,
+          "precisionPct": 100.0,
+          "recallPct": 62.5,
+          "f1Pct": 76.92,
+          "overRedactionPct": 0.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 4,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 50.0,
+          "f1Pct": 66.67,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "precisionPct": 50.0,
+          "recallPct": 100.0,
+          "f1Pct": 66.67,
+          "overRedactionPct": 50.0
+        }
+      },
+      "otherUnmappedFpTypes": {},
+      "perDoc": [
+        {
+          "file": "P01_golge.jpg",
+          "gtPii": 9,
+          "predCount": 13,
+          "tp": 7,
+          "fp": 6,
+          "fn": 2,
+          "latencyMs": 15.84,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "PERSON(PERSON):Doğum Tarihi",
+            "PERSON(PERSON):Kart Numarası",
+            "PERSON(PERSON):Hizmet Bedeli"
+          ]
+        },
+        {
+          "file": "P01_normal.jpg",
+          "gtPii": 9,
+          "predCount": 14,
+          "tp": 7,
+          "fp": 7,
+          "fn": 2,
+          "latencyMs": 15.69,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "PERSON(PERSON):Doğum Tarihi",
+            "PERSON(PERSON):Adres",
+            "PERSON(PERSON):Kart Numarası"
+          ]
+        },
+        {
+          "file": "P02_egik.jpg",
+          "gtPii": 5,
+          "predCount": 13,
+          "tp": 3,
+          "fp": 10,
+          "fn": 2,
+          "latencyMs": 16.2,
+          "missed": [
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis",
+            "PERSON(PERSON):kapsamında yenisi",
+            "PERSON(PERSON):numarasından veya kerem.yalcin&deneme.org",
+            "PERSON(PERSON):adresinden gün",
+            "PERSON(PERSON):Karar"
+          ]
+        },
+        {
+          "file": "P02_kirisik.jpg",
+          "gtPii": 5,
+          "predCount": 12,
+          "tp": 3,
+          "fp": 9,
+          "fn": 2,
+          "latencyMs": 14.6,
+          "missed": [
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis",
+            "PERSON(PERSON):kapsamında yenisi",
+            "PERSON(PERSON):numarasından veya",
+            "PERSON(PERSON):Karar",
+            "PERSON(PERSON):Atatürk Bulvarı"
+          ]
+        },
+        {
+          "file": "P03_daginik.jpg",
+          "gtPii": 8,
+          "predCount": 14,
+          "tp": 4,
+          "fp": 10,
+          "fn": 4,
+          "latencyMs": 14.09,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "TCKN(TR_TCKN):80491234560",
+            "CREDIT_CARD(TR_CREDIT_CARD):0001 0012 3456 7890"
+          ]
+        },
+        {
+          "file": "P03_normal.jpg",
+          "gtPii": 8,
+          "predCount": 12,
+          "tp": 4,
+          "fp": 8,
+          "fn": 4,
+          "latencyMs": 9.98,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "TCKN(TR_TCKN):80491234560",
+            "CREDIT_CARD(TR_CREDIT_CARD):0001 0012 3456 7890"
+          ]
+        },
+        {
+          "file": "P04_egik.jpg",
+          "gtPii": 7,
+          "predCount": 12,
+          "tp": 5,
+          "fp": 7,
+          "fn": 2,
+          "latencyMs": 15.25,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "PERSON(PERSON):Üniversitesi Bilgisayar",
+            "PERSON(PERSON):başarım algoritmaları",
+            "PERSON(PERSON):Kıdemli Ön Yüz Geliştirici",
+            "PERSON(PERSON):Teknik Beceriler",
+            "PERSON(PERSON):Docker"
+          ]
+        },
+        {
+          "file": "P04_golge.jpg",
+          "gtPii": 7,
+          "predCount": 12,
+          "tp": 5,
+          "fp": 7,
+          "fn": 2,
+          "latencyMs": 14.65,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "PERSON(PERSON):Üniversitesi Bilgisayar",
+            "PERSON(PERSON):başarım algoritmaları",
+            "PERSON(PERSON):Kıdemli Ön Yüz Geliştirici",
+            "PERSON(PERSON):Teknik Beceriler",
+            "PERSON(PERSON):Docker"
+          ]
+        },
+        {
+          "file": "P05_kirisik.jpg",
+          "gtPii": 10,
+          "predCount": 15,
+          "tp": 6,
+          "fp": 9,
+          "fn": 4,
+          "latencyMs": 13.82,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İkİ Farklı",
+            "PERSON(PERSON):Kiraya Veren",
+            "CREDIT_CARD(TR_CREDIT_CARD):0006 2000 4819 2736",
+            "PERSON(PERSON):Adres",
+            "PERSON(PERSON):Sözleşme Şartları"
+          ]
+        },
+        {
+          "file": "P05_normal.jpg",
+          "gtPii": 10,
+          "predCount": 16,
+          "tp": 7,
+          "fp": 9,
+          "fn": 3,
+          "latencyMs": 14.4,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İki Farklı Kişi",
+            "PERSON(PERSON):Kiraya Veren",
+            "CREDIT_CARD(TR_CREDIT_CARD):0006 2000 4819 2736",
+            "PERSON(PERSON):Adres",
+            "PERSON(PERSON):Sözleşme Şartları"
+          ]
+        },
+        {
+          "file": "P06_daginik.jpg",
+          "gtPii": 6,
+          "predCount": 13,
+          "tp": 5,
+          "fp": 8,
+          "fn": 1,
+          "latencyMs": 12.38,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": [
+            "TCKN(TR_TCKN):61928374650",
+            "PERSON(PERSON):Dahiliye Polikliniği",
+            "PERSON(PERSON):Cep",
+            "PERSON(PERSON):Aydınlatma Onayı",
+            "PERSON(PERSON):Kişisel Verilerin",
+            "PERSON(PERSON):Korunması Kanunu"
+          ]
+        },
+        {
+          "file": "P06_egik.jpg",
+          "gtPii": 6,
+          "predCount": 11,
+          "tp": 5,
+          "fp": 6,
+          "fn": 1,
+          "latencyMs": 9.29,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Cep",
+            "PERSON(PERSON):Aydınlatma Onayı",
+            "PERSON(PERSON):Kişisel Verilerin",
+            "PERSON(PERSON):Korunması Kanunu",
+            "PERSON(PERSON):bilgilerimin yalnızca\nsağlık",
+            "PERSON(PERSON):hakkında bilgilendirildim"
+          ]
+        },
+        {
+          "file": "P07_golge.jpg",
+          "gtPii": 6,
+          "predCount": 15,
+          "tp": 3,
+          "fp": 12,
+          "fn": 3,
+          "latencyMs": 15.31,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Destek Birimi",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih",
+            "PERSON(PERSON):Kargo Takip",
+            "PERSON(PERSON):Merhaba",
+            "PERSON(PERSON):aracılığıyla gönderilen"
+          ]
+        },
+        {
+          "file": "P07_normal.jpg",
+          "gtPii": 6,
+          "predCount": 15,
+          "tp": 3,
+          "fp": 12,
+          "fn": 3,
+          "latencyMs": 14.43,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Destek Birimi",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih",
+            "PERSON(PERSON):Kargo Takip",
+            "PERSON(PERSON):Merhaba",
+            "PERSON(PERSON):aracılığıyla gönderilen"
+          ]
+        },
+        {
+          "file": "P08_egik.jpg",
+          "gtPii": 0,
+          "predCount": 13,
+          "tp": 0,
+          "fp": 13,
+          "fn": 0,
+          "latencyMs": 16.42,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Teknik Metin",
+            "PERSON(PERSON):Ders Notu",
+            "PERSON(PERSON):Bellek İzolasyonu",
+            "PERSON(PERSON):Güvenlik Modeli",
+            "PERSON(PERSON):formatı olarak\nçalışır",
+            "PERSON(PERSON):Doğrusal bellek"
+          ]
+        },
+        {
+          "file": "P08_kirisik.jpg",
+          "gtPii": 0,
+          "predCount": 12,
+          "tp": 0,
+          "fp": 12,
+          "fn": 0,
+          "latencyMs": 15.72,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sıfir-Pli Negatif",
+            "PERSON(PERSON):Teknik Metin",
+            "PERSON(PERSON):Ders Notu",
+            "PERSON(PERSON):Bellek İzolasyonu",
+            "PERSON(PERSON):Güvenlik Modeli",
+            "PERSON(PERSON):formatı olarak\nmo 35000"
+          ]
+        },
+        {
+          "file": "P09_daginik.jpg",
+          "gtPii": 0,
+          "predCount": 19,
+          "tp": 0,
+          "fp": 19,
+          "fn": 0,
+          "latencyMs": 15.98,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sifir-Pli Negatif Kontrol",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "PERSON(PERSON):Yılı Kurumsal",
+            "PERSON(PERSON):Ürün Kataloğu",
+            "PERSON(PERSON):Teklif Listesi Destek",
+            "PERSON(PERSON):alan stok"
+          ]
+        },
+        {
+          "file": "P09_normal.jpg",
+          "gtPii": 0,
+          "predCount": 21,
+          "tp": 0,
+          "fp": 21,
+          "fn": 0,
+          "latencyMs": 17.76,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sifir-Pli",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "PERSON(PERSON):Yılı Kurumsal",
+            "PERSON(PERSON):Ürün Kataloğu",
+            "PERSON(PERSON):Teklif Listesi Destek",
+            "PERSON(PERSON):alan stok"
+          ]
+        },
+        {
+          "file": "P10A_elde.jpg",
+          "gtPii": 5,
+          "predCount": 7,
+          "tp": 4,
+          "fp": 3,
+          "fn": 1,
+          "latencyMs": 6.37,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10A_normal.jpg",
+          "gtPii": 5,
+          "predCount": 7,
+          "tp": 4,
+          "fp": 3,
+          "fn": 1,
+          "latencyMs": 6.81,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10B_egik.jpg",
+          "gtPii": 5,
+          "predCount": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 2,
+          "latencyMs": 5.82,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10B_elde.jpg",
+          "gtPii": 5,
+          "predCount": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 2,
+          "latencyMs": 5.72,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        }
+      ]
+    },
+    "presidioTrRegexOnly": {
+      "overall": {
+        "tp": 77,
+        "fp": 12,
+        "fn": 45,
+        "precisionPct": 86.52,
+        "recallPct": 63.11,
+        "f1Pct": 72.99,
+        "overRedactionPct": 13.48
+      },
+      "hardNegativeFalsePositives": 5,
+      "negativeControlDocsFalsePositives": 5,
+      "latencyMs": {
+        "mean": 11.81,
+        "median": 13.51,
+        "min": 5.2,
+        "max": 15.72,
+        "total": 259.83
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 13,
+          "fp": 0,
+          "fn": 9,
+          "precisionPct": 100.0,
+          "recallPct": 59.09,
+          "f1Pct": 74.29,
+          "overRedactionPct": 0.0
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 16,
+          "fp": 8,
+          "fn": 0,
+          "precisionPct": 66.67,
+          "recallPct": 100.0,
+          "f1Pct": 80.0,
+          "overRedactionPct": 33.33
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 12,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100.0,
+          "recallPct": 54.55,
+          "f1Pct": 70.59,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 12,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 75.0,
+          "f1Pct": 85.71,
+          "overRedactionPct": 0.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 4,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 50.0,
+          "f1Pct": 66.67,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "precisionPct": 50.0,
+          "recallPct": 100.0,
+          "f1Pct": 66.67,
+          "overRedactionPct": 50.0
+        }
+      },
+      "otherUnmappedFpTypes": {},
+      "perDoc": [
+        {
+          "file": "P01_golge.jpg",
+          "gtPii": 9,
+          "predCount": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 14.4,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P01_normal.jpg",
+          "gtPii": 9,
+          "predCount": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 13.73,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P02_egik.jpg",
+          "gtPii": 5,
+          "predCount": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 13.76,
+          "missed": [
+            "PERSON:Kerem Yalçın",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P02_kirisik.jpg",
+          "gtPii": 5,
+          "predCount": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 14.04,
+          "missed": [
+            "PERSON:Kerem Yalçın",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P03_daginik.jpg",
+          "gtPii": 8,
+          "predCount": 7,
+          "tp": 5,
+          "fp": 2,
+          "fn": 3,
+          "latencyMs": 12.51,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "TCKN(TR_TCKN):80491234560",
+            "CREDIT_CARD(TR_CREDIT_CARD):0001 0012 3456 7890"
+          ]
+        },
+        {
+          "file": "P03_normal.jpg",
+          "gtPii": 8,
+          "predCount": 7,
+          "tp": 5,
+          "fp": 2,
+          "fn": 3,
+          "latencyMs": 10.11,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "TCKN(TR_TCKN):80491234560",
+            "CREDIT_CARD(TR_CREDIT_CARD):0001 0012 3456 7890"
+          ]
+        },
+        {
+          "file": "P04_egik.jpg",
+          "gtPii": 7,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 4,
+          "latencyMs": 13.35,
+          "missed": [
+            "PERSON:Emre Özdemir",
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "PERSON:Hakan Çelik"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P04_golge.jpg",
+          "gtPii": 7,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 4,
+          "latencyMs": 14.42,
+          "missed": [
+            "PERSON:Emre Özdemir",
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "PERSON:Hakan Çelik"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P05_kirisik.jpg",
+          "gtPii": 10,
+          "predCount": 7,
+          "tp": 6,
+          "fp": 1,
+          "fn": 4,
+          "latencyMs": 11.88,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": [
+            "CREDIT_CARD(TR_CREDIT_CARD):0006 2000 4819 2736"
+          ]
+        },
+        {
+          "file": "P05_normal.jpg",
+          "gtPii": 10,
+          "predCount": 8,
+          "tp": 7,
+          "fp": 1,
+          "fn": 3,
+          "latencyMs": 12.4,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": [
+            "CREDIT_CARD(TR_CREDIT_CARD):0006 2000 4819 2736"
+          ]
+        },
+        {
+          "file": "P06_daginik.jpg",
+          "gtPii": 6,
+          "predCount": 6,
+          "tp": 5,
+          "fp": 1,
+          "fn": 1,
+          "latencyMs": 11.22,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": [
+            "TCKN(TR_TCKN):61928374650"
+          ]
+        },
+        {
+          "file": "P06_egik.jpg",
+          "gtPii": 6,
+          "predCount": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 8.76,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P07_golge.jpg",
+          "gtPii": 6,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 13.83,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P07_normal.jpg",
+          "gtPii": 6,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 14.01,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P08_egik.jpg",
+          "gtPii": 0,
+          "predCount": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "latencyMs": 15.72,
+          "missed": [],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P08_kirisik.jpg",
+          "gtPii": 0,
+          "predCount": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "latencyMs": 15.2,
+          "missed": [],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P09_daginik.jpg",
+          "gtPii": 0,
+          "predCount": 2,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "latencyMs": 13.67,
+          "missed": [],
+          "falsePositivesSample": [
+            "TCKN(TR_TCKN):55512345678",
+            "TCKN(TR_TCKN):61928374650"
+          ]
+        },
+        {
+          "file": "P09_normal.jpg",
+          "gtPii": 0,
+          "predCount": 3,
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "latencyMs": 14.47,
+          "missed": [],
+          "falsePositivesSample": [
+            "TCKN(TR_TCKN):55512345678",
+            "TCKN(TR_TCKN):80491234560",
+            "TCKN(TR_TCKN):61928374650"
+          ]
+        },
+        {
+          "file": "P10A_elde.jpg",
+          "gtPii": 5,
+          "predCount": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 5.42,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10A_normal.jpg",
+          "gtPii": 5,
+          "predCount": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 5.2,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10B_egik.jpg",
+          "gtPii": 5,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 6.05,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10B_elde.jpg",
+          "gtPii": 5,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 5.69,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": []
+        }
+      ]
+    },
+    "presidioTrRegexChecksumWithSpacy": {
+      "overall": {
+        "tp": 81,
+        "fp": 183,
+        "fn": 41,
+        "precisionPct": 30.68,
+        "recallPct": 66.39,
+        "f1Pct": 41.97,
+        "overRedactionPct": 69.32
+      },
+      "hardNegativeFalsePositives": 2,
+      "negativeControlDocsFalsePositives": 60,
+      "latencyMs": {
+        "mean": 13.07,
+        "median": 14.8,
+        "min": 5.62,
+        "max": 18.68,
+        "total": 287.57
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 19,
+          "fp": 183,
+          "fn": 3,
+          "precisionPct": 9.41,
+          "recallPct": 86.36,
+          "f1Pct": 16.96,
+          "overRedactionPct": 90.59
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 12,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100.0,
+          "recallPct": 54.55,
+          "f1Pct": 70.59,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 10,
+          "fp": 0,
+          "fn": 6,
+          "precisionPct": 100.0,
+          "recallPct": 62.5,
+          "f1Pct": 76.92,
+          "overRedactionPct": 0.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 4,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 50.0,
+          "f1Pct": 66.67,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        }
+      },
+      "otherUnmappedFpTypes": {},
+      "perDoc": [
+        {
+          "file": "P01_golge.jpg",
+          "gtPii": 9,
+          "predCount": 13,
+          "tp": 7,
+          "fp": 6,
+          "fn": 2,
+          "latencyMs": 15.39,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "PERSON(PERSON):Doğum Tarihi",
+            "PERSON(PERSON):Kart Numarası",
+            "PERSON(PERSON):Hizmet Bedeli"
+          ]
+        },
+        {
+          "file": "P01_normal.jpg",
+          "gtPii": 9,
+          "predCount": 14,
+          "tp": 7,
+          "fp": 7,
+          "fn": 2,
+          "latencyMs": 15.34,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Hizmet Sözleşmesi",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Kimlik Bilgileri",
+            "PERSON(PERSON):Doğum Tarihi",
+            "PERSON(PERSON):Adres",
+            "PERSON(PERSON):Kart Numarası"
+          ]
+        },
+        {
+          "file": "P02_egik.jpg",
+          "gtPii": 5,
+          "predCount": 13,
+          "tp": 3,
+          "fp": 10,
+          "fn": 2,
+          "latencyMs": 15.48,
+          "missed": [
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis",
+            "PERSON(PERSON):kapsamında yenisi",
+            "PERSON(PERSON):numarasından veya kerem.yalcin&deneme.org",
+            "PERSON(PERSON):adresinden gün",
+            "PERSON(PERSON):Karar"
+          ]
+        },
+        {
+          "file": "P02_kirisik.jpg",
+          "gtPii": 5,
+          "predCount": 12,
+          "tp": 3,
+          "fp": 9,
+          "fn": 2,
+          "latencyMs": 14.68,
+          "missed": [
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Atatürk Üniversitesi",
+            "PERSON(PERSON):Yetkili servis",
+            "PERSON(PERSON):kapsamında yenisi",
+            "PERSON(PERSON):numarasından veya",
+            "PERSON(PERSON):Karar",
+            "PERSON(PERSON):Atatürk Bulvarı"
+          ]
+        },
+        {
+          "file": "P03_daginik.jpg",
+          "gtPii": 8,
+          "predCount": 12,
+          "tp": 4,
+          "fp": 8,
+          "fn": 4,
+          "latencyMs": 13.4,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "PERSON(PERSON):Mithatpaşa Caddesi",
+            "PERSON(PERSON):Kat"
+          ]
+        },
+        {
+          "file": "P03_normal.jpg",
+          "gtPii": 8,
+          "predCount": 10,
+          "tp": 4,
+          "fp": 6,
+          "fn": 4,
+          "latencyMs": 10.62,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "ADDRESS:Mithatpaşa Caddesi No: 118 Kat: 3 Konak, İzmir",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Müşteri Bilgilendirme",
+            "PERSON(PERSON):Hesap Sahibi Hesap ve Dönem Özeti",
+            "PERSON(PERSON):Müşteri",
+            "PERSON(PERSON):Ekstre Referans",
+            "PERSON(PERSON):Mithatpaşa Caddesi",
+            "PERSON(PERSON):Kat"
+          ]
+        },
+        {
+          "file": "P04_egik.jpg",
+          "gtPii": 7,
+          "predCount": 12,
+          "tp": 5,
+          "fp": 7,
+          "fn": 2,
+          "latencyMs": 15.14,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "PERSON(PERSON):Üniversitesi Bilgisayar",
+            "PERSON(PERSON):başarım algoritmaları",
+            "PERSON(PERSON):Kıdemli Ön Yüz Geliştirici",
+            "PERSON(PERSON):Teknik Beceriler",
+            "PERSON(PERSON):Docker"
+          ]
+        },
+        {
+          "file": "P04_golge.jpg",
+          "gtPii": 7,
+          "predCount": 12,
+          "tp": 5,
+          "fp": 7,
+          "fn": 2,
+          "latencyMs": 15.01,
+          "missed": [
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Yazılım Geliştirme Mühendisi",
+            "PERSON(PERSON):Üniversitesi Bilgisayar",
+            "PERSON(PERSON):başarım algoritmaları",
+            "PERSON(PERSON):Kıdemli Ön Yüz Geliştirici",
+            "PERSON(PERSON):Teknik Beceriler",
+            "PERSON(PERSON):Docker"
+          ]
+        },
+        {
+          "file": "P05_kirisik.jpg",
+          "gtPii": 10,
+          "predCount": 14,
+          "tp": 6,
+          "fp": 8,
+          "fn": 4,
+          "latencyMs": 14.2,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İkİ Farklı",
+            "PERSON(PERSON):Kiraya Veren",
+            "PERSON(PERSON):Adres",
+            "PERSON(PERSON):Sözleşme Şartları",
+            "PERSON(PERSON):Kira"
+          ]
+        },
+        {
+          "file": "P05_normal.jpg",
+          "gtPii": 10,
+          "predCount": 15,
+          "tp": 7,
+          "fp": 8,
+          "fn": 3,
+          "latencyMs": 13.06,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kira Sözleşmesi Özeti",
+            "PERSON(PERSON):İki Farklı Kişi",
+            "PERSON(PERSON):Kiraya Veren",
+            "PERSON(PERSON):Adres",
+            "PERSON(PERSON):Sözleşme Şartları",
+            "PERSON(PERSON):Kira"
+          ]
+        },
+        {
+          "file": "P06_daginik.jpg",
+          "gtPii": 6,
+          "predCount": 12,
+          "tp": 5,
+          "fp": 7,
+          "fn": 1,
+          "latencyMs": 10.64,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Dahiliye Polikliniği",
+            "PERSON(PERSON):Cep",
+            "PERSON(PERSON):Aydınlatma Onayı",
+            "PERSON(PERSON):Kişisel Verilerin",
+            "PERSON(PERSON):Korunması Kanunu",
+            "PERSON(PERSON):bilgilerimin yalnızca\nsağlık"
+          ]
+        },
+        {
+          "file": "P06_egik.jpg",
+          "gtPii": 6,
+          "predCount": 11,
+          "tp": 5,
+          "fp": 6,
+          "fn": 1,
+          "latencyMs": 10.12,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Cep",
+            "PERSON(PERSON):Aydınlatma Onayı",
+            "PERSON(PERSON):Kişisel Verilerin",
+            "PERSON(PERSON):Korunması Kanunu",
+            "PERSON(PERSON):bilgilerimin yalnızca\nsağlık",
+            "PERSON(PERSON):hakkında bilgilendirildim"
+          ]
+        },
+        {
+          "file": "P07_golge.jpg",
+          "gtPii": 6,
+          "predCount": 15,
+          "tp": 3,
+          "fp": 12,
+          "fn": 3,
+          "latencyMs": 14.91,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Destek Birimi",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih",
+            "PERSON(PERSON):Kargo Takip",
+            "PERSON(PERSON):Merhaba",
+            "PERSON(PERSON):aracılığıyla gönderilen"
+          ]
+        },
+        {
+          "file": "P07_normal.jpg",
+          "gtPii": 6,
+          "predCount": 15,
+          "tp": 3,
+          "fp": 12,
+          "fn": 3,
+          "latencyMs": 15.57,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Destek Birimi",
+            "PERSON(PERSON):Taşımacılık A.Ş.",
+            "PERSON(PERSON):Tarih",
+            "PERSON(PERSON):Kargo Takip",
+            "PERSON(PERSON):Merhaba",
+            "PERSON(PERSON):aracılığıyla gönderilen"
+          ]
+        },
+        {
+          "file": "P08_egik.jpg",
+          "gtPii": 0,
+          "predCount": 13,
+          "tp": 0,
+          "fp": 13,
+          "fn": 0,
+          "latencyMs": 18.68,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Teknik Metin",
+            "PERSON(PERSON):Ders Notu",
+            "PERSON(PERSON):Bellek İzolasyonu",
+            "PERSON(PERSON):Güvenlik Modeli",
+            "PERSON(PERSON):formatı olarak\nçalışır",
+            "PERSON(PERSON):Doğrusal bellek"
+          ]
+        },
+        {
+          "file": "P08_kirisik.jpg",
+          "gtPii": 0,
+          "predCount": 12,
+          "tp": 0,
+          "fp": 12,
+          "fn": 0,
+          "latencyMs": 15.94,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sıfir-Pli Negatif",
+            "PERSON(PERSON):Teknik Metin",
+            "PERSON(PERSON):Ders Notu",
+            "PERSON(PERSON):Bellek İzolasyonu",
+            "PERSON(PERSON):Güvenlik Modeli",
+            "PERSON(PERSON):formatı olarak\nmo 35000"
+          ]
+        },
+        {
+          "file": "P09_daginik.jpg",
+          "gtPii": 0,
+          "predCount": 17,
+          "tp": 0,
+          "fp": 17,
+          "fn": 0,
+          "latencyMs": 17.33,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sifir-Pli Negatif Kontrol",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "PERSON(PERSON):Yılı Kurumsal",
+            "PERSON(PERSON):Ürün Kataloğu",
+            "PERSON(PERSON):Teklif Listesi Destek",
+            "PERSON(PERSON):alan stok"
+          ]
+        },
+        {
+          "file": "P09_normal.jpg",
+          "gtPii": 0,
+          "predCount": 18,
+          "tp": 0,
+          "fp": 18,
+          "fn": 0,
+          "latencyMs": 17.6,
+          "missed": [],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Sifir-Pli",
+            "PERSON(PERSON):Zor Tuzak Sayılar",
+            "PERSON(PERSON):Yılı Kurumsal",
+            "PERSON(PERSON):Ürün Kataloğu",
+            "PERSON(PERSON):Teklif Listesi Destek",
+            "PERSON(PERSON):alan stok"
+          ]
+        },
+        {
+          "file": "P10A_elde.jpg",
+          "gtPii": 5,
+          "predCount": 7,
+          "tp": 4,
+          "fp": 3,
+          "fn": 1,
+          "latencyMs": 6.57,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10A_normal.jpg",
+          "gtPii": 5,
+          "predCount": 7,
+          "tp": 4,
+          "fp": 3,
+          "fn": 1,
+          "latencyMs": 6.26,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart",
+            "PERSON(PERSON):Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10B_egik.jpg",
+          "gtPii": 5,
+          "predCount": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 2,
+          "latencyMs": 6.01,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        },
+        {
+          "file": "P10B_elde.jpg",
+          "gtPii": 5,
+          "predCount": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 2,
+          "latencyMs": 5.62,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": [
+            "PERSON(PERSON):Kart B Kesikli",
+            "PERSON(PERSON):Geçerlilik"
+          ]
+        }
+      ]
+    },
+    "presidioTrRegexChecksumOnly": {
+      "overall": {
+        "tp": 77,
+        "fp": 0,
+        "fn": 45,
+        "precisionPct": 100.0,
+        "recallPct": 63.11,
+        "f1Pct": 77.39,
+        "overRedactionPct": 0.0
+      },
+      "hardNegativeFalsePositives": 0,
+      "negativeControlDocsFalsePositives": 0,
+      "latencyMs": {
+        "mean": 12.23,
+        "median": 13.8,
+        "min": 5.29,
+        "max": 17.0,
+        "total": 269.02
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 13,
+          "fp": 0,
+          "fn": 9,
+          "precisionPct": 100.0,
+          "recallPct": 59.09,
+          "f1Pct": 74.29,
+          "overRedactionPct": 0.0
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 12,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100.0,
+          "recallPct": 54.55,
+          "f1Pct": 70.59,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "precisionPct": 100.0,
+          "recallPct": 0.0,
+          "f1Pct": 0.0,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 12,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 75.0,
+          "f1Pct": 85.71,
+          "overRedactionPct": 0.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 4,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100.0,
+          "recallPct": 50.0,
+          "f1Pct": 66.67,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        }
+      },
+      "otherUnmappedFpTypes": {},
+      "perDoc": [
+        {
+          "file": "P01_golge.jpg",
+          "gtPii": 9,
+          "predCount": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 15.06,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P01_normal.jpg",
+          "gtPii": 9,
+          "predCount": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 14.52,
+          "missed": [
+            "PHONE:+90 532 418 72 95",
+            "EMAIL:deniz.karahan@ornek-posta.com.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P02_egik.jpg",
+          "gtPii": 5,
+          "predCount": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 14.45,
+          "missed": [
+            "PERSON:Kerem Yalçın",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P02_kirisik.jpg",
+          "gtPii": 5,
+          "predCount": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 13.88,
+          "missed": [
+            "PERSON:Kerem Yalçın",
+            "EMAIL:kerem.yalcin@deneme.org",
+            "ADDRESS:Atatürk Bulvarı No: 42/8 Çankaya, Ankara"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P03_daginik.jpg",
+          "gtPii": 8,
+          "predCount": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 12.45,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P03_normal.jpg",
+          "gtPii": 8,
+          "predCount": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 10.62,
+          "missed": [
+            "PERSON:Zeynep Kılıç",
+            "EMAIL:zeynep.kilic@testposta.net",
+            "IBAN:TR62 0001 0012 3456 7890 1234 56"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P04_egik.jpg",
+          "gtPii": 7,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 4,
+          "latencyMs": 13.77,
+          "missed": [
+            "PERSON:Emre Özdemir",
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "PERSON:Hakan Çelik"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P04_golge.jpg",
+          "gtPii": 7,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 4,
+          "latencyMs": 14.32,
+          "missed": [
+            "PERSON:Emre Özdemir",
+            "PHONE:+90 538 902 14 55",
+            "EMAIL:emre.ozdemir@ornekmail.com",
+            "PERSON:Hakan Çelik"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P05_kirisik.jpg",
+          "gtPii": 10,
+          "predCount": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 4,
+          "latencyMs": 14.08,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PERSON:Elif Arslan",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P05_normal.jpg",
+          "gtPii": 10,
+          "predCount": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 12.68,
+          "missed": [
+            "IBAN:TR04 0006 2000 4819 2736 4510 29",
+            "PHONE:+90 542 389 15 40",
+            "EMAIL:elif.arslan@kurumsal-ornek.com"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P06_daginik.jpg",
+          "gtPii": 6,
+          "predCount": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 11.02,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P06_egik.jpg",
+          "gtPii": 6,
+          "predCount": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 9.95,
+          "missed": [
+            "EMAIL:ayse.korkmaz@saglik-test.org"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P07_golge.jpg",
+          "gtPii": 6,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 13.83,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P07_normal.jpg",
+          "gtPii": 6,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 3,
+          "latencyMs": 14.67,
+          "missed": [
+            "EMAIL:murat.yildirim@ticaret-ornek.com.tr",
+            "PHONE:+90 536 715 90 42",
+            "ADDRESS:Organize Sanayi Bölgesi 4. Cadde No: 19 Selçuklu, Konya"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P08_egik.jpg",
+          "gtPii": 0,
+          "predCount": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "latencyMs": 16.73,
+          "missed": [],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P08_kirisik.jpg",
+          "gtPii": 0,
+          "predCount": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "latencyMs": 17.0,
+          "missed": [],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P09_daginik.jpg",
+          "gtPii": 0,
+          "predCount": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "latencyMs": 13.38,
+          "missed": [],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P09_normal.jpg",
+          "gtPii": 0,
+          "predCount": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "latencyMs": 14.15,
+          "missed": [],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10A_elde.jpg",
+          "gtPii": 5,
+          "predCount": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 5.29,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10A_normal.jpg",
+          "gtPii": 5,
+          "predCount": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "latencyMs": 6.0,
+          "missed": [
+            "EMAIL:selin.aydin@ornek.edu.tr"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10B_egik.jpg",
+          "gtPii": 5,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 5.35,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": []
+        },
+        {
+          "file": "P10B_elde.jpg",
+          "gtPii": 5,
+          "predCount": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "latencyMs": 5.81,
+          "missed": [
+            "PHONE:+90 539 472 81 04",
+            "EMAIL:burak.demirtas@ornek-kurum.org"
+          ],
+          "falsePositivesSample": []
+        }
+      ]
+    },
+    "wasmdocV2": {
+      "overall": {
+        "tp": 112,
+        "fp": 0,
+        "fn": 10,
+        "precisionPct": 100.0,
+        "recallPct": 91.8,
+        "f1Pct": 95.73,
+        "overRedactionPct": 0.0
+      },
+      "hardNegativeFalsePositives": 0,
+      "negativeControlDocsFalsePositives": 0,
+      "latencyMs": {
+        "mean": 0.1004,
+        "median": 0.0893,
+        "min": 0.0297,
+        "max": 0.5646,
+        "total": 2.209
+      },
+      "perCategory": {
+        "PERSON": {
+          "gt": 22,
+          "tp": 19,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100.0,
+          "recallPct": 86.36,
+          "f1Pct": 92.68,
+          "overRedactionPct": 0.0
+        },
+        "TCKN": {
+          "gt": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "VKN": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "BIRTH_DATE": {
+          "gt": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "PHONE": {
+          "gt": 22,
+          "tp": 22,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "EMAIL": {
+          "gt": 18,
+          "tp": 13,
+          "fp": 0,
+          "fn": 5,
+          "precisionPct": 100.0,
+          "recallPct": 72.22,
+          "f1Pct": 83.87,
+          "overRedactionPct": 0.0
+        },
+        "ADDRESS": {
+          "gt": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 6,
+          "fp": 0,
+          "fn": 2,
+          "precisionPct": 100.0,
+          "recallPct": 75.0,
+          "f1Pct": 85.71,
+          "overRedactionPct": 0.0
+        },
+        "CREDIT_CARD": {
+          "gt": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "overRedactionPct": 0.0
+        }
+      }
+    }
+  },
+  "cleanGroundTruthUpperBound": {
+    "presidioTrRegexOnly": {
+      "tp": 112,
+      "fp": 14,
+      "fn": 10,
+      "precisionPct": 88.89,
+      "recallPct": 91.8,
+      "f1Pct": 90.32,
+      "overRedactionPct": 11.11
+    },
+    "presidioTrRegexChecksumOnly": {
+      "tp": 112,
+      "fp": 0,
+      "fn": 10,
+      "precisionPct": 100.0,
+      "recallPct": 91.8,
+      "f1Pct": 95.73,
+      "overRedactionPct": 0.0
+    },
+    "wasmdocV2": {
+      "tp": 122,
+      "fp": 0,
+      "fn": 0,
+      "precisionPct": 100.0,
+      "recallPct": 100.0,
+      "f1Pct": 100.0,
+      "overRedactionPct": 0.0
+    }
+  }
+}

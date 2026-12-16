@@ -1,7 +1,7 @@
 # WasmDoc v2 — Karşılaştırmalı Analiz Ek Raporu
 
 **Test Donanımı ve Ortamı:** `darwin arm64 (Apple M2, 8 GB RAM)` · Node `v25.9.0` · Poppler `pdftotext version 26.12.0` · Tesseract `tesseract 5.5.5` · Headless Chrome CDP (COOP/COEP izole, `crossOriginIsolated: true`)
-**Kapsam:** Bu rapor, WasmDoc v2 gerçek veri kıyaslamalarını tamamlayan 7 doğrulanmış teknik incelemeyi bir araya getirir. Tüm sayısal değerler doğrudan ilgili JSON çıktı dosyalarından üretilmiştir; harici ağ veri çıkışı tüm WasmDoc oturumlarında **0 bayt**tır.
+**Kapsam:** Bu rapor, WasmDoc v2 gerçek veri kıyaslamalarını tamamlayan 8 doğrulanmış teknik incelemeyi bir araya getirir. Tüm sayısal değerler doğrudan ilgili JSON çıktı dosyalarından üretilmiştir; harici ağ veri çıkışı tüm WasmDoc oturumlarında **0 bayt**tır.
 
 ---
 
@@ -266,3 +266,27 @@ WasmDoc v2, FUNSD 50 setinde **48/50** düz taramayı doğrudan tanıyarak (Ort.
 1. **Alan-Dışı Sıfır-Atış CNN'lere Karşı Dayanıklılık:** Farklı veri setlerinde eğitilmiş hafif derin öğrenme modelleri MIDV-500'de alan kaymasıyla ciddi düşüş yaşarken (`OctHU-PageScan` 0.319–0.403, `CS-NUST-2` 0.626–0.739), sıfır ağırlıklı ve sıfır eğitimli WasmDoc v2 60 karelik doğrulama alt kümesinde `0.7567` (44 tam kadrajda `0.8146`, medyan `0.9157`) elde etmektedir.
 2. **Tropin vd. (2021) ile Mimari Fark:** Tropin vd. (2021) yerel C++ Hough yaklaşımları (`0.8700–0.9056` tam / `0.9720–0.9830` 4 köşe) kimlik kartının **önceden bilinen en-boy oranını** ($r$) ve 3 görünür kenardan 4. kenar projektif tamamlamasını kullanır. WasmDoc ise A4 sözleşme, termal fiş, düz tarama ve kimlik kartı gibi belirsiz en-boy oranlı genel belgeleri tek bir en-boy-oranından bağımsız tarayıcı OpenCV.wasm hattında işler.
 3. **Alan-İçi Eğitimli Hafif CNN ve İçerik Üst Sınırı:** `HoughEncoder` (MIDV-500 eğitimli, U-Net'ten ~100× az parametreli; MeanIoU `0.9600`) ve `Chiron vd.` (kimlik iç şablon eşlemesi; IoU≥0.90 `%97.00`), WasmDoc'un sıfır-ağırlık/sıfır-eğitim tasarımının takas ettiği doğruluk tavanını net biçimde tanımlamaktadır.
+
+---
+
+## Bölüm 8: Çoklu Cihaz, İşletim Sistemi ve Tarayıcı Motoru Karşılaştırması
+
+**Kaynak veriler:** `benchmarks/results/paper_upgrades/cross_device/cross_device_summary.json`, `cross_device_comparison.csv`, `raw/*.json`
+**Kapsam:** **5 gerçek cihaz × 8 tarayıcı ortamı** · **4 işletim sistemi** (Windows 11, macOS, iOS, Android) · **2 CPU mimarisi** (x86_64, ARM64) · **3 tarayıcı motoru** (Gecko/SpiderMonkey, Blink/V8, WebKit/JSC). Tüm test dosyaları ölçüm başlamadan önce tarayıcı belleğine alınmış, motor varlıkları ısınma turunda immutable HTTP önbelleğine yerleştirilmiş ve `N=3` sıcak medyan süreler ölçülmüştür.
+
+| Cihaz | İS / Mimari | Tarayıcı (Motor) | COI / SAB | SIMD / Rel-SIMD | W1: 12 MP Foto (ms) | W1 PII | W2: Dijital PDF (ms) | W3: Hibrit PDF (ms) |
+|---|---|---|---|---|---:|---:|---:|---:|
+| Windows Desktop (R5 7500F, 16 GB) | Windows 11 (x86_64) | Firefox (Gecko / SpiderMonkey) | Evet / Evet | Evet / Evet | **1381.7** | 9/9 | **135.3** | **3950.7** |
+| Windows Desktop (R5 7500F, 16 GB) | Windows 11 (x86_64) | Chrome (Blink / V8) | Evet / Evet | Evet / Evet | **1410.8** | 9/9 | **136.1** | **3346.8** |
+| MacBook Air M2 (8 GB) | macOS (ARM64) | Chrome (Blink / V8) | Evet / Evet | Evet / Evet | **1501.9** | 9/9 | **127.1** | **3693.3** |
+| MacBook Air M2 (8 GB) | macOS (ARM64) | Safari (WebKit / JSC) | Evet / Evet | Evet / Hayır | **1635.2** | 9/9 | **157.8** | **4171.8** |
+| iPhone 13 (Apple A15 Bionic) | iOS (ARM64) | iOS Safari (WebKit / JSC) | Evet / Evet | Evet / Hayır | **1807.7** | 9/9 | **186.3** | **4655.3** |
+| Windows Laptop (R9 9955HX3D, 32 GB) | Windows 11 (x86_64) | Chrome (Blink / V8) | Evet / Evet | Evet / Evet | **2446.4** | 9/9 | **218.9** | **6018.6** |
+| Windows Laptop (R9 9955HX3D, 32 GB) | Windows 11 (x86_64) | Edge (Blink / V8) | Evet / Evet | Evet / Evet | **2475.7** | 9/9 | **281.4** | **6079.8** |
+| POCO F5 Pro (Snapdragon 8+ Gen 1) | Android (ARM64) | Android Chrome (Blink / V8) | Evet / Evet | Evet / Evet | **3587.8** | 9/9 | **354.8** | **8562.1** |
+
+**Temel Çapraz Platform Bulguları:**
+1. **Tam Parite ve İzolasyon (8/8 Ortam):** 4 işletim sistemi, 2 CPU mimarisi ve 3 tarayıcı motorunun tamamında `crossOriginIsolated = true`, `SharedArrayBuffer = true`, `Wasm SIMD = true` ve gerçek 12 MP iPhone 13 fotoğrafında birebir **9/9 PII** doğrulaması sağlanmıştır.
+2. **Aynı Donanımda Tarayıcı Motorları:** Windows Desktop (R5 7500F) üzerinde Firefox/Gecko (`1381.7 ms`) ile Chrome/Blink (`1410.8 ms`) neredeyse özdeş (`0.98×`) hız vermiş; MacBook Air M2 üzerinde WebKit/Safari (`1635.2 ms`), Relaxed-SIMD desteği olmamasına karşın Chrome'a (`1501.9 ms`) yalnızca `1.09×` mesafede kalmıştır.
+3. **Mobil Uygulanabilirlik (iOS + Android):** iPhone 13 (iOS Safari) 12 MP tam boru hattını **1.81 sn**, dijital PDF'i **186 ms**, 2 sayfalık hibrit PDF'i **4.66 sn** sürede; POCO F5 Pro (Android Chrome) ise aynı iş yüklerini **3.59 sn**, **355 ms** ve **8.56 sn** içinde **9/9 PII** ile tamamlamıştır.
+4. **Firefox Parmak İzi Koruması (RFP) Notu:** Firefox sıkı `privacy.resistFingerprinting` kalkanı aktifken `canvas.toBlob()`/`getImageData()` çıktısını gizlilik amaçlı boş/gürültülü döndürdüğünden yerel istemci OCR bozulmakta; site bazlı Canvas izni verildiğinde tam 9/9 PII paritesi ve en hızlı W1 süresi elde edilmektedir.

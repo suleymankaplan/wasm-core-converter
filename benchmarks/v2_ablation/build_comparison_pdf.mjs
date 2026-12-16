@@ -13,7 +13,7 @@ const step3v2 = readJson('benchmarks/results/v2_ablation/step3_real_v2/step3_rea
 const step5 = readJson('benchmarks/results/step5_real/step5_real_statistical_rigor.json');
 const step5z = readJson('benchmarks/results/step5_real/step5_real_zero_egress_audit.json');
 
-// Ek karşılaştırmalı analiz JSON dosyaları (6 çalışma paketi / 8 JSON)
+// Ek karşılaştırmalı analiz JSON dosyaları (7 çalışma paketi / 9 JSON)
 const abl = readJson('benchmarks/results/paper_upgrades/ablation/ablation_results.json');
 const nh = readJson('benchmarks/results/paper_upgrades/native_hybrid/native_hybrid_results.json');
 const pr = readJson('benchmarks/results/paper_upgrades/presidio_error/presidio_tr_comparison.json');
@@ -22,6 +22,7 @@ const cm = readJson('benchmarks/results/paper_upgrades/presidio_error/competitor
 const rs = readJson('benchmarks/results/paper_upgrades/ram_stress/ram_stress_results.json');
 const sk = readJson('benchmarks/results/paper_upgrades/synth_kvkk/synth_kvkk_results.json');
 const lit = readJson('benchmarks/results/paper_upgrades/literature_baselines/table1_literature_baselines.json');
+const cd = readJson('benchmarks/results/paper_upgrades/cross_device/cross_device_summary.json');
 
 const esc = (s) =>
   String(s ?? '')
@@ -71,6 +72,27 @@ const litMidvRowsHtml = lit.midv500Comparison
         <td${scoreCls}>${esc(row.fullSetScore)}</td>
         <td${scoreCls}>${esc(row.inFrameScore)}</td>
         <td>${esc(row.extraMetric)}</td>
+      </tr>`;
+  })
+  .join('');
+
+// Tablo 13 dinamik çoklu cihaz / tarayıcı satırları
+const cdRowsHtml = cd.environments
+  .map((r) => {
+    const isBestW1 = r.tag === cd.highlights.fastestW1;
+    const isBestW2 = r.tag === cd.highlights.fastestW2;
+    const isBestW3 = r.tag === cd.highlights.fastestW3;
+    return `
+      <tr>
+        <td>${esc(r.device)}</td>
+        <td>${esc(r.os)} (${esc(r.arch)})</td>
+        <td>${esc(r.browser)} (${esc(r.engine)})</td>
+        <td class="center">${r.crossOriginIsolated ? 'Evet' : 'Hayır'} / ${r.sharedArrayBuffer ? 'Evet' : 'Hayır'}</td>
+        <td class="center">${r.wasmSimd ? 'Evet' : 'Hayır'} / ${r.wasmRelaxedSimd ? 'Evet' : 'Hayır'}</td>
+        <td class="num ${isBestW1 ? 'best' : ''}">${f1(r.w1TotalMedianMs)} ms</td>
+        <td class="center best">${r.w1PiiFindings}/9</td>
+        <td class="num ${isBestW2 ? 'best' : ''}">${f1(r.w2TotalMedianMs)} ms</td>
+        <td class="num ${isBestW3 ? 'best' : ''}">${f1(r.w3TotalMedianMs)} ms</td>
       </tr>`;
   })
   .join('');
@@ -607,7 +629,7 @@ const html = `<!doctype html>
 <div class="header">
   <div><h1>WasmDoc v2 — Gerçek Veri Karşılaştırmalı Test Sonuçları</h1></div>
   <div class="meta">
-    Apple M2 · 8 GB RAM · macOS (ARM64) · Sayfa 1 / 5<br/>
+    Apple M2 · 8 GB RAM · macOS (ARM64) · Sayfa 1 / 6<br/>
     Gerçek / Açık Veri Setleri · Literatür Konumlandırması · 0 B Harici Veri Çıkışı
   </div>
 </div>
@@ -753,7 +775,7 @@ const html = `<!doctype html>
 <div class="header">
   <div><h1>WasmDoc v2 — Adli Denetim, Ayrıştırılmış Mimari Performans ve Güven Aralığı</h1></div>
   <div class="meta">
-    ExifTool/qpdf/Tesseract · Native Hibrit (pdftotext) · Sayfa 2 / 5<br/>
+    ExifTool/qpdf/Tesseract · Native Hibrit (pdftotext) · Sayfa 2 / 6<br/>
     43/43 Adli Denetim · N=5 Medyanlar &amp; Student-t %95 GA
   </div>
 </div>
@@ -954,7 +976,7 @@ const html = `<!doctype html>
 <div class="header">
   <div><h1>WasmDoc v2 — Sıfır Veri Çıkışı (Zero-Egress) ve Modül Bazlı Ablasyon</h1></div>
   <div class="meta">
-    HAR &amp; Çevrimdışı PWA · 158 Köşe + 102 OCR Görsel · Sayfa 3 / 5<br/>
+    HAR &amp; Çevrimdışı PWA · 158 Köşe + 102 OCR Görsel · Sayfa 3 / 6<br/>
     Kaynak Kod Paritesi: 0 Tutarsızlık · 12/12 Referans Doğrulama
   </div>
 </div>
@@ -1049,7 +1071,7 @@ const html = `<!doctype html>
 <div class="header">
   <div><h1>WasmDoc v2 — Adil Presidio Kıyaslaması ve Kök Neden Hata Analizi</h1></div>
   <div class="meta">
-    Presidio ${esc(pr.environment.presidioAnalyzerVersion)} + TR Regex · 10/10 PII + 2/2 FUNSD · Sayfa 4 / 5<br/>
+    Presidio ${esc(pr.environment.presidioAnalyzerVersion)} + TR Regex · 10/10 PII + 2/2 FUNSD · Sayfa 4 / 6<br/>
     22 Gerçek iPhone 13 Fotoğrafı (122 PII) · Aynı OCR Girdisi
   </div>
 </div>
@@ -1124,10 +1146,10 @@ const html = `<!doctype html>
 <div class="page-break"></div>
 
 <div class="header">
-  <div><h1>WasmDoc v2 — Rakip Matrisi, Chrome CDP RAM Profili ve Sentetik KVKK</h1></div>
+  <div><h1>WasmDoc v2 — Rakip Özellik Matrisi ve Chrome CDP Tepe RAM / Stres Profili</h1></div>
   <div class="meta">
-    8 Rakip Araç (${cm.verifiedDate}) · 30/50s PDF + 10 Foto · Sayfa 5 / 5<br/>
-    Sentetik Doğrulama Gerçek iPhone 13 Sonuçlarından Ayrı Raporlanır
+    8 Rakip Araç (${cm.verifiedDate}) · Üretim dist/ (COI=true) · Sayfa 5 / 6<br/>
+    30/50 Sayfa Hibrit PDF &amp; 10 Ardışık 12 MP Fotoğraf Sızıntı Testi
   </div>
 </div>
 
@@ -1173,6 +1195,17 @@ const html = `<!doctype html>
     </tbody>
   </table>
   <p class="footnote">Ana iş parçacığı JSHeap tüm iş yüklerinde <strong>2.56–22.98 MB</strong> bandında kalır; Sekme OS Renderer RSS (Wasm doğrusal bellek + Worker + Canvas) 50 sayfalık hibrit PDF'te dahi <strong>${f2(rs.pdfStressTests[1].peak.tabRendererRssMb)} MB</strong> ile 32-bit Wasm (~2 GB) tavanının altındadır. 10 ardışık 12 MP fotoğrafta kararlı durum (2–10) sıfırlama sonrası OLS eğimi JSHeap <strong>${f4(lkSs.postResetJsHeap.slope)} MB/foto</strong> (R²=${f4(lkSs.postResetJsHeap.r2)}), Sekme RSS <strong>${f2(lkSs.postResetTabRss.slope)} MB/foto</strong> (R²=${f4(lkSs.postResetTabRss.r2)}), DOM Nodes ${lkAll.postResetNodes.firstY}→${lkAll.postResetNodes.lastY}; <em>"Wasm Worker Belleğini Temizle"</em> düğmesi RSS'i anlık <strong>−${f2(ps.workerReleaseDropMb)} MB</strong> düşürür (UA-Mem: ${f2(ps.postWorkerRelease.uaMemory.totalMb)} MB).</p>
+</div>
+
+<!-- ==================== SAYFA 6 ==================== -->
+<div class="page-break"></div>
+
+<div class="header">
+  <div><h1>WasmDoc v2 — Ek Sentetik KVKK Doğrulaması ve Çoklu Cihaz / Tarayıcı Matrisi</h1></div>
+  <div class="meta">
+    WasmDoc-Synth-KVKK-160 (seed=${sk.seed}) · 5 Cihaz × 8 Ortam · Sayfa 6 / 6<br/>
+    4 İşletim Sistemi · 2 Mimari (ARM64 + x86_64) · 3 Tarayıcı Motoru
+  </div>
 </div>
 
 <!-- TABLO 12 -->
@@ -1258,6 +1291,30 @@ const html = `<!doctype html>
       </table>
     </div>
   </div>
+</div>
+
+<!-- TABLO 13 -->
+<div class="section">
+  <div class="section-title">Tablo 13 — Çoklu Cihaz, İşletim Sistemi ve Tarayıcı Motoru Karşılaştırması (${cd.coverage.uniqueDevices} Cihaz × ${cd.coverage.totalEnvironments} Ortam, N=3 Sıcak Medyan)</div>
+  <table class="compact">
+    <thead>
+      <tr>
+        <th style="width:22%">Gerçek Cihaz</th>
+        <th style="width:12%">İS (Mimari)</th>
+        <th style="width:18%">Tarayıcı (Motor)</th>
+        <th class="center" style="width:9%">COI / SAB</th>
+        <th class="center" style="width:10%">SIMD / Rel.</th>
+        <th class="num" style="width:9%">W1: 12 MP</th>
+        <th class="center" style="width:5%">PII</th>
+        <th class="num" style="width:7%">W2: Dij.</th>
+        <th class="num" style="width:8%">W3: Hib.</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${cdRowsHtml}
+    </tbody>
+  </table>
+  <p class="footnote">Tüm 8 ortamda (4 İS: Windows 11, macOS, iOS, Android · 2 mimari: x86_64, ARM64 · 3 motor: Gecko, Blink, WebKit) <code>COI=true</code>, <code>SAB=true</code>, <code>Wasm SIMD=true</code> ve gerçek 12 MP iPhone 13 fotoğrafında birebir <strong>9/9 PII</strong> paritesi doğrulanmıştır. Aynı donanımda Firefox/Gecko vs Chrome/Blink <strong>${cd.highlights.winFirefoxVsChromeW1Ratio}×</strong>, WebKit/Safari (Relaxed-SIMD yok) vs Chrome/Blink <strong>${cd.highlights.macSafariVsChromeW1Ratio}×</strong>; iPhone 13 Safari M2 Chrome'a <strong>${cd.highlights.iphoneVsMacChromeW1Ratio}×</strong> mesafededir. Not: Firefox sıkı <code>privacy.resistFingerprinting</code> kalkanı aktifken Canvas çıktısını gizlediği için yerel tarayıcı OCR'ında site bazlı Canvas izni gereklidir.</p>
 </div>
 
 </body>

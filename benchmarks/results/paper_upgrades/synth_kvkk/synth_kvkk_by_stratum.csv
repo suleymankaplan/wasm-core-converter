@@ -1,0 +1,5 @@
+stratum,docs,gt_pii,clean_f1_pct,e2e_tp,e2e_fp,e2e_fn,e2e_precision_pct,e2e_recall_pct,e2e_f1_pct,e2e_over_redaction_pct,e2e_strict_f1_pct,decoy_fp,decoy_total,decoy_rejection_pct,cer_mean_pct,cer_median_pct,wer_mean_pct,wer_median_pct,bow_f1_mean_pct,opencv_warped_count,s3_quad_iou_mean
+S1,40,260,100,242,0,18,100,93.08,96.41,0,90.44,0,250,100,3.56,3.18,9.63,9.48,97.89,0,
+S2,40,260,100,196,1,64,99.49,75.38,85.78,0.0209,77.46,0,250,100,24.23,12.07,30.6,18.6,82.24,0,
+S3,40,260,100,246,0,14,100,94.62,97.23,0,88.93,0,250,100,3.65,2.99,9.51,9.24,98.14,40,0.9924
+S4,40,260,100,228,2,32,99.13,87.69,93.06,0.0418,86.94,0,250,100,3.75,3.29,11.83,11.23,97.47,0,

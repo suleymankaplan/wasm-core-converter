@@ -1,0 +1,1173 @@
+{
+  "generatedAt": "2026-12-16T13:26:20.705Z",
+  "gitCommit": "8801b5a",
+  "v1ReferenceCommit": "1905266",
+  "totalElapsedSec": 365.29,
+  "datasets": {
+    "cornerDetection": {
+      "totalImages": 158,
+      "docscanner": 48,
+      "midv500": 60,
+      "funsd": 50
+    },
+    "ocrNoiseFilter": {
+      "totalImages": 102,
+      "funsd": 50,
+      "sroie": 30,
+      "iphone13Real": 22,
+      "note": "iPhone 13 görselleri tüm OCR filtre varyantlarında sabit WasmDoc v2 perspektif düzeltmesi sonrası ham Tesseract.wasm çıktısı üzerinden değerlendirilmiştir."
+    }
+  },
+  "baselineVerification": {
+    "srcParityMismatchesCorner": 0,
+    "srcParityMismatchesOcr": 0,
+    "checks": [
+      {
+        "name": "full_v2 DocScanner48 Mean IoU vs v1_vs_v2_ablation.json",
+        "actual": 0.8699,
+        "expected": 0.8699,
+        "pass": true
+      },
+      {
+        "name": "full_v2 DocScanner48 Median IoU vs v1_vs_v2_ablation.json",
+        "actual": 0.9739,
+        "expected": 0.9739,
+        "pass": true
+      },
+      {
+        "name": "full_v2 MIDV500 Mean IoU vs v1_vs_v2_ablation.json",
+        "actual": 0.7567,
+        "expected": 0.7567,
+        "pass": true
+      },
+      {
+        "name": "full_v2 MIDV500 Pass@80 vs v1_vs_v2_ablation.json",
+        "actual": 61.7,
+        "expected": 61.7,
+        "pass": true
+      },
+      {
+        "name": "full_v2 FUNSD50 Flat-Scan / Over-Cropped vs v1_vs_v2_ablation.json",
+        "actual": "48/2",
+        "expected": "48/2",
+        "pass": true
+      },
+      {
+        "name": "v1_base DocScanner48 Mean IoU vs step1/geometry_results.json",
+        "actual": 0.8702,
+        "expected": 0.8702,
+        "pass": true
+      },
+      {
+        "name": "v1_base MIDV500 Mean IoU vs step1/geometry_results.json",
+        "actual": 0.7185,
+        "expected": 0.7185,
+        "pass": true
+      },
+      {
+        "name": "v1_base FUNSD50 Flat-Scan / Over-Cropped vs step1/geometry_results.json",
+        "actual": "42/7",
+        "expected": "42/7",
+        "pass": true
+      },
+      {
+        "name": "vanilla_opencv DocScanner48 & MIDV500 Mean IoU vs vanilla_opencv_baseline.json",
+        "actual": "0.5722/0.3846",
+        "expected": "0.5722/0.3846",
+        "pass": true
+      },
+      {
+        "name": "full_v2 FUNSD50 OCR Mean CER/WER vs v1_vs_v2_ablation.json",
+        "actual": "20.09/40.34",
+        "expected": "20.09/40.34",
+        "pass": true
+      },
+      {
+        "name": "full_v2 SROIE30 OCR Mean CER/WER vs v1_vs_v2_ablation.json",
+        "actual": "42.65/62.83",
+        "expected": "42.65/62.83",
+        "pass": true
+      },
+      {
+        "name": "full_v2 iPhone13 OCR Mean CER/WER & PII F1 vs v1_vs_v2_ablation.json",
+        "actual": "15.45/21.98/95.73",
+        "expected": "15.45/21.98/95.73",
+        "pass": true
+      }
+    ],
+    "allPassed": true
+  },
+  "cornerAblation": [
+    {
+      "id": "vanilla_opencv",
+      "group": "baseline",
+      "label": "Vanilla OpenCV (Taban)",
+      "description": "GaussianBlur(5x5) + Canny(75/200) + RETR_LIST + top-5 approxPolyDP(0.02*peri), yedek=tam çerçeve",
+      "flags": {
+        "mode": "vanilla_opencv",
+        "flatScanMode": "none",
+        "useChromaticity": false,
+        "useConvexHull": false,
+        "useAreaCenterPrior": false
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.5722,
+        "median": 0.6197,
+        "pass80Pct": 31.3,
+        "pass85Pct": 29.2,
+        "pass90Pct": 29.2,
+        "nceMeanPct": 15.54,
+        "nceMedianPct": 12.46,
+        "meanLatencyMs": 19.22,
+        "methods": {
+          "full_frame_fallback": 35,
+          "vanilla_canny_dp": 13
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.3846,
+          "median": 0.2586,
+          "pass80Pct": 21.7,
+          "pass85Pct": 21.7,
+          "pass90Pct": 21.7
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.4444,
+          "median": 0.2637,
+          "pass80Pct": 29.5,
+          "pass85Pct": 29.5,
+          "pass90Pct": 29.5
+        },
+        "meanLatencyMs": 20.33,
+        "methods": {
+          "full_frame_fallback": 46,
+          "vanilla_canny_dp": 14
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 0,
+        "overCroppedUnder85": 21,
+        "meanIoU": 0.691,
+        "medianIoU": 1,
+        "meanLatencyMs": 16.5,
+        "methods": {
+          "vanilla_canny_dp": 21,
+          "full_frame_fallback": 29
+        }
+      }
+    },
+    {
+      "id": "v1_base",
+      "group": "stepwise",
+      "label": "WasmDoc v1 Taban",
+      "description": "v2 eklemeleri öncesi orijinal WasmDoc v1 (commit 1905266): Canny + BorderContrast + HSV + Görsel Kanıt + v1 Flat-Scan",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v1",
+        "useChromaticity": false,
+        "useConvexHull": false,
+        "useAreaCenterPrior": false
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8702,
+        "median": 0.9664,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.45,
+        "meanLatencyMs": 164.91,
+        "methods": {
+          "border_contrast": 9,
+          "canny_dp": 12,
+          "hsv_fallback": 27
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7185,
+          "median": 0.8339,
+          "pass80Pct": 55,
+          "pass85Pct": 41.7,
+          "pass90Pct": 33.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.7679,
+          "median": 0.8765,
+          "pass80Pct": 68.2,
+          "pass85Pct": 56.8,
+          "pass90Pct": 45.5
+        },
+        "meanLatencyMs": 136.68,
+        "methods": {
+          "hsv_fallback": 37,
+          "canny_dp": 8,
+          "border_contrast": 15
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 42,
+        "overCroppedUnder85": 7,
+        "meanIoU": 0.9666,
+        "medianIoU": 1,
+        "meanLatencyMs": 37.41,
+        "methods": {
+          "flat_document": 42,
+          "fallback": 6,
+          "canny_dp": 2
+        }
+      }
+    },
+    {
+      "id": "v1_plus_flat_v2",
+      "group": "stepwise",
+      "label": "v1 + v2 Düz Tarama Koruması",
+      "description": "Adım +1: v1 tabanına yalnızca v2 düz tarama koruması (%1 kenar atlama + monokrom kolu) ekli",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v2",
+        "useChromaticity": false,
+        "useConvexHull": false,
+        "useAreaCenterPrior": false
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8702,
+        "median": 0.9664,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.45,
+        "meanLatencyMs": 162.9,
+        "methods": {
+          "border_contrast": 9,
+          "canny_dp": 12,
+          "hsv_fallback": 27
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7185,
+          "median": 0.8339,
+          "pass80Pct": 55,
+          "pass85Pct": 41.7,
+          "pass90Pct": 33.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.7679,
+          "median": 0.8765,
+          "pass80Pct": 68.2,
+          "pass85Pct": 56.8,
+          "pass90Pct": 45.5
+        },
+        "meanLatencyMs": 134.3,
+        "methods": {
+          "hsv_fallback": 37,
+          "canny_dp": 8,
+          "border_contrast": 15
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 48,
+        "overCroppedUnder85": 2,
+        "meanIoU": 0.9924,
+        "medianIoU": 1,
+        "meanLatencyMs": 18.07,
+        "methods": {
+          "flat_document": 48,
+          "fallback": 2
+        }
+      }
+    },
+    {
+      "id": "v1_plus_flat_v2_chroma",
+      "group": "stepwise",
+      "label": "v1 + v2 Düz Tarama + Kromatiklik",
+      "description": "Adım +2: v1 + v2 düz tarama koruması + gölge-değişmez kromatiklik kanalı",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v2",
+        "useChromaticity": true,
+        "useConvexHull": false,
+        "useAreaCenterPrior": false
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8687,
+        "median": 0.9667,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 72.9,
+        "nceMeanPct": 4.89,
+        "nceMedianPct": 0.45,
+        "meanLatencyMs": 198.15,
+        "methods": {
+          "border_contrast": 9,
+          "canny_dp": 11,
+          "chroma_contrast": 3,
+          "hsv_fallback": 25
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7535,
+          "median": 0.847,
+          "pass80Pct": 61.7,
+          "pass85Pct": 48.3,
+          "pass90Pct": 43.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.8097,
+          "median": 0.9157,
+          "pass80Pct": 75,
+          "pass85Pct": 63.6,
+          "pass90Pct": 56.8
+        },
+        "meanLatencyMs": 164.95,
+        "methods": {
+          "hsv_fallback": 29,
+          "canny_dp": 8,
+          "chroma_contrast": 13,
+          "border_contrast": 10
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 48,
+        "overCroppedUnder85": 2,
+        "meanIoU": 0.9924,
+        "medianIoU": 1,
+        "meanLatencyMs": 18.09,
+        "methods": {
+          "flat_document": 48,
+          "fallback": 2
+        }
+      }
+    },
+    {
+      "id": "v2_no_area_center_prior",
+      "group": "stepwise_and_loo",
+      "label": "v2 − Alan/Merkez Önseli (Adım +3)",
+      "description": "Adım +3 / Bırak-Bir-Çıkar: v1 + v2 düz tarama + kromatiklik + convexHull (v2 alan üssü 0.30 ve küçük kenar-dışı cezası kapalı)",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v2",
+        "useChromaticity": true,
+        "useConvexHull": true,
+        "useAreaCenterPrior": false
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8698,
+        "median": 0.9739,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.39,
+        "meanLatencyMs": 195.51,
+        "methods": {
+          "border_contrast": 9,
+          "canny_dp": 11,
+          "hsv_fallback": 26,
+          "chroma_contrast": 2
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7441,
+          "median": 0.8468,
+          "pass80Pct": 60,
+          "pass85Pct": 48.3,
+          "pass90Pct": 43.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.8013,
+          "median": 0.9157,
+          "pass80Pct": 72.7,
+          "pass85Pct": 63.6,
+          "pass90Pct": 56.8
+        },
+        "meanLatencyMs": 163.53,
+        "methods": {
+          "hsv_fallback": 26,
+          "canny_dp": 8,
+          "border_contrast": 13,
+          "chroma_contrast": 13
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 48,
+        "overCroppedUnder85": 2,
+        "meanIoU": 0.9924,
+        "medianIoU": 1,
+        "meanLatencyMs": 18.83,
+        "methods": {
+          "flat_document": 48,
+          "fallback": 2
+        }
+      }
+    },
+    {
+      "id": "v2_no_chromaticity",
+      "group": "leave_one_out",
+      "label": "v2 − Gölge-Değişmez Kromatiklik",
+      "description": "Bırak-Bir-Çıkar: Tam WasmDoc v2 boru hattından gölge-değişmez kromatiklik kanalı çıkarılmış",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v2",
+        "useChromaticity": false,
+        "useConvexHull": true,
+        "useAreaCenterPrior": true
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.87,
+        "median": 0.9739,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.39,
+        "meanLatencyMs": 165.28,
+        "methods": {
+          "border_contrast": 10,
+          "hsv_fallback": 27,
+          "canny_dp": 11
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.718,
+          "median": 0.827,
+          "pass80Pct": 53.3,
+          "pass85Pct": 40,
+          "pass90Pct": 31.7
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.7716,
+          "median": 0.8679,
+          "pass80Pct": 65.9,
+          "pass85Pct": 54.5,
+          "pass90Pct": 43.2
+        },
+        "meanLatencyMs": 134.85,
+        "methods": {
+          "hsv_fallback": 34,
+          "canny_dp": 7,
+          "border_contrast": 19
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 48,
+        "overCroppedUnder85": 2,
+        "meanIoU": 0.9924,
+        "medianIoU": 1,
+        "meanLatencyMs": 18.06,
+        "methods": {
+          "flat_document": 48,
+          "fallback": 2
+        }
+      }
+    },
+    {
+      "id": "v2_no_convex_hull",
+      "group": "leave_one_out",
+      "label": "v2 − ConvexHull Köşe Tamamlama",
+      "description": "Bırak-Bir-Çıkar: Tam WasmDoc v2 boru hattından convexHull köşe tamamlama çıkarılmış",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v2",
+        "useChromaticity": true,
+        "useConvexHull": false,
+        "useAreaCenterPrior": true
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8688,
+        "median": 0.9667,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 72.9,
+        "nceMeanPct": 4.89,
+        "nceMedianPct": 0.45,
+        "meanLatencyMs": 197.53,
+        "methods": {
+          "border_contrast": 10,
+          "chroma_contrast": 3,
+          "hsv_fallback": 25,
+          "canny_dp": 10
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7611,
+          "median": 0.8561,
+          "pass80Pct": 63.3,
+          "pass85Pct": 50,
+          "pass90Pct": 43.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.8163,
+          "median": 0.9157,
+          "pass80Pct": 75,
+          "pass85Pct": 63.6,
+          "pass90Pct": 56.8
+        },
+        "meanLatencyMs": 162.43,
+        "methods": {
+          "hsv_fallback": 28,
+          "canny_dp": 7,
+          "chroma_contrast": 14,
+          "border_contrast": 11
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 48,
+        "overCroppedUnder85": 2,
+        "meanIoU": 0.9924,
+        "medianIoU": 1,
+        "meanLatencyMs": 17.99,
+        "methods": {
+          "flat_document": 48,
+          "fallback": 2
+        }
+      }
+    },
+    {
+      "id": "v2_no_flat_scan_guard",
+      "group": "leave_one_out",
+      "label": "v2 − Düz Tarama Koruması (Kapalı)",
+      "description": "Bırak-Bir-Çıkar: Tam WasmDoc v2 boru hattından düz tarama koruması tamamen kapatılmış",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "none",
+        "useChromaticity": true,
+        "useConvexHull": true,
+        "useAreaCenterPrior": true
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8699,
+        "median": 0.9739,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.39,
+        "meanLatencyMs": 195.21,
+        "methods": {
+          "border_contrast": 10,
+          "hsv_fallback": 26,
+          "canny_dp": 10,
+          "chroma_contrast": 2
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7567,
+          "median": 0.8561,
+          "pass80Pct": 61.7,
+          "pass85Pct": 50,
+          "pass90Pct": 43.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.8146,
+          "median": 0.9157,
+          "pass80Pct": 72.7,
+          "pass85Pct": 63.6,
+          "pass90Pct": 56.8
+        },
+        "meanLatencyMs": 163.94,
+        "methods": {
+          "hsv_fallback": 25,
+          "canny_dp": 7,
+          "border_contrast": 14,
+          "chroma_contrast": 14
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 0,
+        "overCroppedUnder85": 49,
+        "meanIoU": 0.5727,
+        "medianIoU": 0.81,
+        "meanLatencyMs": 166.89,
+        "methods": {
+          "canny_dp": 23,
+          "border_contrast": 2,
+          "fallback": 25
+        }
+      }
+    },
+    {
+      "id": "v2_flat_scan_v1_only",
+      "group": "leave_one_out",
+      "label": "v2 (Yalnızca v1 Düz Tarama Koruması)",
+      "description": "Bırak-Bir-Çıkar: Tam WasmDoc v2 ancak düz tarama koruması v1 eşiklerine (monokrom kolsuz) geri alınmış",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v1",
+        "useChromaticity": true,
+        "useConvexHull": true,
+        "useAreaCenterPrior": true
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8699,
+        "median": 0.9739,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.39,
+        "meanLatencyMs": 195.71,
+        "methods": {
+          "border_contrast": 10,
+          "hsv_fallback": 26,
+          "canny_dp": 10,
+          "chroma_contrast": 2
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7567,
+          "median": 0.8561,
+          "pass80Pct": 61.7,
+          "pass85Pct": 50,
+          "pass90Pct": 43.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.8146,
+          "median": 0.9157,
+          "pass80Pct": 72.7,
+          "pass85Pct": 63.6,
+          "pass90Pct": 56.8
+        },
+        "meanLatencyMs": 168.94,
+        "methods": {
+          "hsv_fallback": 25,
+          "canny_dp": 7,
+          "border_contrast": 14,
+          "chroma_contrast": 14
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 42,
+        "overCroppedUnder85": 7,
+        "meanIoU": 0.9631,
+        "medianIoU": 1,
+        "meanLatencyMs": 37.03,
+        "methods": {
+          "flat_document": 42,
+          "canny_dp": 3,
+          "fallback": 5
+        }
+      }
+    },
+    {
+      "id": "full_v2",
+      "group": "full",
+      "label": "Tam WasmDoc v2",
+      "description": "Tüm bileşenler etkin (v2 düz tarama + kromatiklik + convexHull + alan/merkez önseli)",
+      "flags": {
+        "mode": "wasmdoc",
+        "flatScanMode": "v2",
+        "useChromaticity": true,
+        "useConvexHull": true,
+        "useAreaCenterPrior": true
+      },
+      "docscanner48": {
+        "count": 48,
+        "mean": 0.8699,
+        "median": 0.9739,
+        "pass80Pct": 87.5,
+        "pass85Pct": 81.3,
+        "pass90Pct": 75,
+        "nceMeanPct": 4.86,
+        "nceMedianPct": 0.39,
+        "meanLatencyMs": 198.48,
+        "methods": {
+          "border_contrast": 10,
+          "hsv_fallback": 26,
+          "canny_dp": 10,
+          "chroma_contrast": 2
+        }
+      },
+      "midv500_60": {
+        "overall": {
+          "count": 60,
+          "mean": 0.7567,
+          "median": 0.8561,
+          "pass80Pct": 61.7,
+          "pass85Pct": 50,
+          "pass90Pct": 43.3
+        },
+        "fullInFrame": {
+          "count": 44,
+          "mean": 0.8146,
+          "median": 0.9157,
+          "pass80Pct": 72.7,
+          "pass85Pct": 63.6,
+          "pass90Pct": 56.8
+        },
+        "meanLatencyMs": 168.22,
+        "methods": {
+          "hsv_fallback": 25,
+          "canny_dp": 7,
+          "border_contrast": 14,
+          "chroma_contrast": 14
+        }
+      },
+      "funsd50": {
+        "total": 50,
+        "flatDocumentDetected": 48,
+        "overCroppedUnder85": 2,
+        "meanIoU": 0.9924,
+        "medianIoU": 1,
+        "meanLatencyMs": 18.1,
+        "methods": {
+          "flat_document": 48,
+          "fallback": 2
+        }
+      }
+    }
+  ],
+  "ocrFilterAblation": [
+    {
+      "id": "no_filter",
+      "group": "baseline",
+      "label": "OCR Filtresi Yok (Ham Tesseract)",
+      "description": "Tüm v2 OCR son-filtre kuralları kapalı (v1 davranışı)",
+      "flags": {
+        "symbolFilter": false,
+        "lineBboxFilter": false,
+        "shortSpeckleFilter": false,
+        "lowConfHallucinationFilter": false,
+        "noiseLineFilter": false
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 24.46,
+        "cerMedianPct": 19.45,
+        "werMeanPct": 57.18,
+        "werMedianPct": 53.05,
+        "bowF1MeanPct": 76.8,
+        "bowF1MedianPct": 81.85,
+        "rawWordCount": 9500,
+        "droppedWordCount": 0,
+        "droppedWordPct": 0
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 42.33,
+        "cerMedianPct": 41.3,
+        "werMeanPct": 70.62,
+        "werMedianPct": 71.8,
+        "bowF1MeanPct": 76.93,
+        "bowF1MedianPct": 75.97,
+        "rawWordCount": 3779,
+        "droppedWordCount": 0,
+        "droppedWordPct": 0,
+        "entityRecallMeanPct": 67.5
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 20.42,
+        "cerMedianPct": 17.77,
+        "werMeanPct": 34.19,
+        "werMedianPct": 29.13,
+        "bowF1MeanPct": 88.27,
+        "bowF1MedianPct": 89.56,
+        "rawWordCount": 2509,
+        "droppedWordCount": 0,
+        "droppedWordPct": 0,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    },
+    {
+      "id": "v2_no_symbol_filter",
+      "group": "leave_one_out",
+      "label": "v2 − Saf Sembol/Çizgi Filtresi",
+      "description": "Kural 1 (saf noktalama/tablo çizgisi token filtresi) çıkarılmış",
+      "flags": {
+        "symbolFilter": false,
+        "lineBboxFilter": true,
+        "shortSpeckleFilter": true,
+        "lowConfHallucinationFilter": true,
+        "noiseLineFilter": true
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 20.59,
+        "cerMedianPct": 18.48,
+        "werMeanPct": 43.09,
+        "werMedianPct": 39.23,
+        "bowF1MeanPct": 81.1,
+        "bowF1MedianPct": 83.97,
+        "rawWordCount": 9500,
+        "droppedWordCount": 1734,
+        "droppedWordPct": 18.25
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 42.12,
+        "cerMedianPct": 43.53,
+        "werMeanPct": 62.45,
+        "werMedianPct": 66.39,
+        "bowF1MeanPct": 78.74,
+        "bowF1MedianPct": 78.51,
+        "rawWordCount": 3779,
+        "droppedWordCount": 595,
+        "droppedWordPct": 15.74,
+        "entityRecallMeanPct": 65
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 15.31,
+        "cerMedianPct": 15.82,
+        "werMeanPct": 22.17,
+        "werMedianPct": 18.76,
+        "bowF1MeanPct": 92.22,
+        "bowF1MedianPct": 91.93,
+        "rawWordCount": 2509,
+        "droppedWordCount": 282,
+        "droppedWordPct": 11.24,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    },
+    {
+      "id": "v2_no_line_bbox_filter",
+      "group": "leave_one_out",
+      "label": "v2 − İnce Çizgi BBox Filtresi",
+      "description": "Kural 2 (aşırı ince/uzun çizgi bbox oran filtresi) çıkarılmış",
+      "flags": {
+        "symbolFilter": true,
+        "lineBboxFilter": false,
+        "shortSpeckleFilter": true,
+        "lowConfHallucinationFilter": true,
+        "noiseLineFilter": true
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 20.39,
+        "cerMedianPct": 18.4,
+        "werMeanPct": 40.47,
+        "werMedianPct": 38.03,
+        "bowF1MeanPct": 80.98,
+        "bowF1MedianPct": 84,
+        "rawWordCount": 9500,
+        "droppedWordCount": 2312,
+        "droppedWordPct": 24.34
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 42.66,
+        "cerMedianPct": 44.57,
+        "werMeanPct": 62.91,
+        "werMedianPct": 66.26,
+        "bowF1MeanPct": 78.7,
+        "bowF1MedianPct": 78.51,
+        "rawWordCount": 3779,
+        "droppedWordCount": 813,
+        "droppedWordPct": 21.51,
+        "entityRecallMeanPct": 65
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 15.45,
+        "cerMedianPct": 16.51,
+        "werMeanPct": 21.98,
+        "werMedianPct": 20.14,
+        "bowF1MeanPct": 92.26,
+        "bowF1MedianPct": 91.93,
+        "rawWordCount": 2509,
+        "droppedWordCount": 385,
+        "droppedWordPct": 15.34,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    },
+    {
+      "id": "v2_no_short_speckle_filter",
+      "group": "leave_one_out",
+      "label": "v2 − Kısa Yazıcı Beneği Filtresi",
+      "description": "Kural 3 (1-2 karakterli düşük güvenli benek filtresi) çıkarılmış",
+      "flags": {
+        "symbolFilter": true,
+        "lineBboxFilter": true,
+        "shortSpeckleFilter": false,
+        "lowConfHallucinationFilter": true,
+        "noiseLineFilter": true
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 20.02,
+        "cerMedianPct": 16.91,
+        "werMeanPct": 40.54,
+        "werMedianPct": 38.3,
+        "bowF1MeanPct": 80.94,
+        "bowF1MedianPct": 83.97,
+        "rawWordCount": 9500,
+        "droppedWordCount": 2223,
+        "droppedWordPct": 23.4
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 42.5,
+        "cerMedianPct": 44.08,
+        "werMeanPct": 63.05,
+        "werMedianPct": 66.26,
+        "bowF1MeanPct": 78.68,
+        "bowF1MedianPct": 78.33,
+        "rawWordCount": 3779,
+        "droppedWordCount": 779,
+        "droppedWordPct": 20.61,
+        "entityRecallMeanPct": 65
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 15.41,
+        "cerMedianPct": 16.51,
+        "werMeanPct": 22.01,
+        "werMedianPct": 20.14,
+        "bowF1MeanPct": 92.29,
+        "bowF1MedianPct": 91.93,
+        "rawWordCount": 2509,
+        "droppedWordCount": 382,
+        "droppedWordPct": 15.23,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    },
+    {
+      "id": "v2_no_low_conf_filter",
+      "group": "leave_one_out",
+      "label": "v2 − Düşük Güven Halüsinasyon Filtresi",
+      "description": "Kural 4 (<=4 karakter conf<32 ve genel conf<18 halüsinasyon filtresi) çıkarılmış",
+      "flags": {
+        "symbolFilter": true,
+        "lineBboxFilter": true,
+        "shortSpeckleFilter": true,
+        "lowConfHallucinationFilter": false,
+        "noiseLineFilter": true
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 18.43,
+        "cerMedianPct": 15.5,
+        "werMeanPct": 40.55,
+        "werMedianPct": 38.01,
+        "bowF1MeanPct": 80.78,
+        "bowF1MedianPct": 83.79,
+        "rawWordCount": 9500,
+        "droppedWordCount": 2007,
+        "droppedWordPct": 21.13
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 40.86,
+        "cerMedianPct": 42.02,
+        "werMeanPct": 63.04,
+        "werMedianPct": 66.87,
+        "bowF1MeanPct": 78.9,
+        "bowF1MedianPct": 78.93,
+        "rawWordCount": 3779,
+        "droppedWordCount": 693,
+        "droppedWordPct": 18.34,
+        "entityRecallMeanPct": 66.7
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 15.26,
+        "cerMedianPct": 14.56,
+        "werMeanPct": 22.11,
+        "werMedianPct": 20.14,
+        "bowF1MeanPct": 92.18,
+        "bowF1MedianPct": 91.64,
+        "rawWordCount": 2509,
+        "droppedWordCount": 369,
+        "droppedWordPct": 14.71,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    },
+    {
+      "id": "v2_no_noise_line_filter",
+      "group": "leave_one_out",
+      "label": "v2 − Gürültü Satırı Filtresi",
+      "description": "Kural 5 (isLikelyOcrNoiseLine — sağlam kelimesiz düşük güvenli satır filtresi) çıkarılmış",
+      "flags": {
+        "symbolFilter": true,
+        "lineBboxFilter": true,
+        "shortSpeckleFilter": true,
+        "lowConfHallucinationFilter": true,
+        "noiseLineFilter": false
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 19.67,
+        "cerMedianPct": 17.67,
+        "werMeanPct": 40.62,
+        "werMedianPct": 38.95,
+        "bowF1MeanPct": 80.85,
+        "bowF1MedianPct": 83.44,
+        "rawWordCount": 9500,
+        "droppedWordCount": 2199,
+        "droppedWordPct": 23.15
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 42.03,
+        "cerMedianPct": 42.58,
+        "werMeanPct": 63.35,
+        "werMedianPct": 67.2,
+        "bowF1MeanPct": 78.68,
+        "bowF1MedianPct": 78.49,
+        "rawWordCount": 3779,
+        "droppedWordCount": 754,
+        "droppedWordPct": 19.95,
+        "entityRecallMeanPct": 65.8
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 15.82,
+        "cerMedianPct": 16.62,
+        "werMeanPct": 22.77,
+        "werMedianPct": 21.62,
+        "bowF1MeanPct": 91.86,
+        "bowF1MedianPct": 91.5,
+        "rawWordCount": 2509,
+        "droppedWordCount": 360,
+        "droppedWordPct": 14.35,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    },
+    {
+      "id": "full_v2",
+      "group": "full",
+      "label": "Tam WasmDoc v2 OCR Filtresi",
+      "description": "Tüm 5 OCR gürültü/halüsinasyon alt-filtresi etkin",
+      "flags": {
+        "symbolFilter": true,
+        "lineBboxFilter": true,
+        "shortSpeckleFilter": true,
+        "lowConfHallucinationFilter": true,
+        "noiseLineFilter": true
+      },
+      "funsd50": {
+        "count": 50,
+        "cerMeanPct": 20.09,
+        "cerMedianPct": 17.02,
+        "werMeanPct": 40.34,
+        "werMedianPct": 38.03,
+        "bowF1MeanPct": 81.1,
+        "bowF1MedianPct": 84,
+        "rawWordCount": 9500,
+        "droppedWordCount": 2318,
+        "droppedWordPct": 24.4
+      },
+      "sroie30": {
+        "count": 30,
+        "cerMeanPct": 42.65,
+        "cerMedianPct": 44.57,
+        "werMeanPct": 62.83,
+        "werMedianPct": 66.26,
+        "bowF1MeanPct": 78.72,
+        "bowF1MedianPct": 78.51,
+        "rawWordCount": 3779,
+        "droppedWordCount": 817,
+        "droppedWordPct": 21.62,
+        "entityRecallMeanPct": 65
+      },
+      "iphone13_22": {
+        "count": 22,
+        "cerMeanPct": 15.45,
+        "cerMedianPct": 16.51,
+        "werMeanPct": 21.98,
+        "werMedianPct": 20.14,
+        "bowF1MeanPct": 92.26,
+        "bowF1MedianPct": 91.93,
+        "rawWordCount": 2509,
+        "droppedWordCount": 385,
+        "droppedWordPct": 15.34,
+        "piiEntityLevel": {
+          "tp": 112,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 91.8,
+          "f1Pct": 95.73
+        }
+      }
+    }
+  ]
+}

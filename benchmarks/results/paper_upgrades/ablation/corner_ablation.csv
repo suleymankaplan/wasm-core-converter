@@ -1,0 +1,11 @@
+variant_id,group,label,flat_scan_mode,use_chromaticity,use_convex_hull,use_area_center_prior,docscanner_mean_iou,docscanner_median_iou,docscanner_pass80_pct,docscanner_pass85_pct,docscanner_nce_median_pct,midv500_mean_iou,midv500_median_iou,midv500_pass80_pct,midv500_pass85_pct,midv500_full_mean_iou,funsd_flat_detected,funsd_over_cropped_lt85,funsd_mean_iou,funsd_median_iou
+vanilla_opencv,baseline,Vanilla OpenCV (Taban),none,false,false,false,0.5722,0.6197,31.3,29.2,12.46,0.3846,0.2586,21.7,21.7,0.4444,0,21,0.691,1
+v1_base,stepwise,WasmDoc v1 Taban,v1,false,false,false,0.8702,0.9664,87.5,81.3,0.45,0.7185,0.8339,55,41.7,0.7679,42,7,0.9666,1
+v1_plus_flat_v2,stepwise,v1 + v2 Düz Tarama Koruması,v2,false,false,false,0.8702,0.9664,87.5,81.3,0.45,0.7185,0.8339,55,41.7,0.7679,48,2,0.9924,1
+v1_plus_flat_v2_chroma,stepwise,v1 + v2 Düz Tarama + Kromatiklik,v2,true,false,false,0.8687,0.9667,87.5,81.3,0.45,0.7535,0.847,61.7,48.3,0.8097,48,2,0.9924,1
+v2_no_area_center_prior,stepwise_and_loo,v2 − Alan/Merkez Önseli (Adım +3),v2,true,true,false,0.8698,0.9739,87.5,81.3,0.39,0.7441,0.8468,60,48.3,0.8013,48,2,0.9924,1
+v2_no_chromaticity,leave_one_out,v2 − Gölge-Değişmez Kromatiklik,v2,false,true,true,0.87,0.9739,87.5,81.3,0.39,0.718,0.827,53.3,40,0.7716,48,2,0.9924,1
+v2_no_convex_hull,leave_one_out,v2 − ConvexHull Köşe Tamamlama,v2,true,false,true,0.8688,0.9667,87.5,81.3,0.45,0.7611,0.8561,63.3,50,0.8163,48,2,0.9924,1
+v2_no_flat_scan_guard,leave_one_out,v2 − Düz Tarama Koruması (Kapalı),none,true,true,true,0.8699,0.9739,87.5,81.3,0.39,0.7567,0.8561,61.7,50,0.8146,0,49,0.5727,0.81
+v2_flat_scan_v1_only,leave_one_out,v2 (Yalnızca v1 Düz Tarama Koruması),v1,true,true,true,0.8699,0.9739,87.5,81.3,0.39,0.7567,0.8561,61.7,50,0.8146,42,7,0.9631,1
+full_v2,full,Tam WasmDoc v2,v2,true,true,true,0.8699,0.9739,87.5,81.3,0.39,0.7567,0.8561,61.7,50,0.8146,48,2,0.9924,1

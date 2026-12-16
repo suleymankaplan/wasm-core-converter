@@ -1,0 +1,5029 @@
+{
+  "generatedAt": "2026-12-16T13:32:01.987Z",
+  "gitCommit": "8801b5a",
+  "hardware": "darwin arm64 (Apple M2, 8 GB RAM)",
+  "toolVersions": {
+    "pdftotext": "pdftotext version 26.12.0",
+    "pdftoppm": "pdftoppm version 26.12.0",
+    "tesseract": "tesseract 5.5.5",
+    "node": "v25.9.0"
+  },
+  "protocol": {
+    "measuredRunsPerWorkload": 5,
+    "warmupRunsPerWorkload": 1,
+    "wasmdocReMeasuredFreshly": true,
+    "nativePdfRasterFormat": "pdftoppm -r 144 (lossless uncompressed PPM; avoids Poppler libpng compression bottleneck discovered in step4_real)",
+    "nativeHybridRoutingRule": "Exact parity with src/utils/pdfTextExtractor.js: hasUsableTextLayer = (nonSpaceChars >= 4 && hasReadableToken(/\\p{L}|\\d/{3,})) || wordCount >= 3",
+    "networkProfiles": {
+      "fiber_wifi": {
+        "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+        "offline": false,
+        "latency": 20,
+        "downloadThroughput": 6553600,
+        "uploadThroughput": 2621440
+      },
+      "fast_4g": {
+        "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+        "offline": false,
+        "latency": 60,
+        "downloadThroughput": 1310720,
+        "uploadThroughput": 655360
+      },
+      "slow_4g": {
+        "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+        "offline": false,
+        "latency": 150,
+        "downloadThroughput": 209715.2,
+        "uploadThroughput": 98304
+      }
+    }
+  },
+  "summary": {
+    "measuredRunsPerWorkload": 5,
+    "warmupRunsPerWorkload": 1,
+    "workloadCount": 8,
+    "allPdfRoutingExactMatch": false,
+    "groups": {
+      "all8Workloads": {
+        "count": 8,
+        "nativeRasterTotalMedianMs": {
+          "count": 8,
+          "mean": 635.9,
+          "std": 210.3,
+          "median": 628.5,
+          "p25": 532.5,
+          "p75": 664.3,
+          "iqr": 131.8,
+          "min": 381.4,
+          "max": 1123.1
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 8,
+          "mean": 465.7,
+          "std": 142.9,
+          "median": 468.9,
+          "p25": 403.1,
+          "p75": 574.9,
+          "iqr": 171.8,
+          "min": 172.2,
+          "max": 659.6
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 8,
+          "mean": 1708.4,
+          "std": 1376.7,
+          "median": 1447.6,
+          "p25": 864.6,
+          "p75": 1910.8,
+          "iqr": 1046.1,
+          "min": 132.6,
+          "max": 4960.1
+        },
+        "pureWasmOverheadGeomeanX": 2.69,
+        "pureWasmOverheadMeanX": 3.63,
+        "routingGainGeomeanX": 1.39,
+        "routingGainMeanX": 1.59,
+        "routingExtractGainGeomeanX": 1.86,
+        "apparentWasmVsRasterGeomeanX": 1.94
+      },
+      "all4Images": {
+        "count": 4,
+        "nativeRasterTotalMedianMs": {
+          "count": 4,
+          "mean": 551.4,
+          "std": 103.6,
+          "median": 582.3,
+          "p25": 520.9,
+          "p75": 612.9,
+          "iqr": 92,
+          "min": 381.4,
+          "max": 659.6
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 4,
+          "mean": 551.4,
+          "std": 103.6,
+          "median": 582.3,
+          "p25": 520.9,
+          "p75": 612.9,
+          "iqr": 92,
+          "min": 381.4,
+          "max": 659.6
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 4,
+          "mean": 1738.1,
+          "std": 342.4,
+          "median": 1670.3,
+          "p25": 1497.7,
+          "p75": 1910.8,
+          "iqr": 413.1,
+          "min": 1347.5,
+          "max": 2264.4
+        },
+        "pureWasmOverheadGeomeanX": 3.16,
+        "pureWasmOverheadMeanX": 3.17,
+        "routingGainGeomeanX": 1,
+        "routingGainMeanX": 1,
+        "routingExtractGainGeomeanX": 1,
+        "apparentWasmVsRasterGeomeanX": 3.16
+      },
+      "iphone13Images3": {
+        "count": 3,
+        "nativeRasterTotalMedianMs": {
+          "count": 3,
+          "mean": 608.1,
+          "std": 38.4,
+          "median": 597.3,
+          "p25": 582.3,
+          "p75": 628.5,
+          "iqr": 46.1,
+          "min": 567.4,
+          "max": 659.6
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 3,
+          "mean": 608.1,
+          "std": 38.4,
+          "median": 597.3,
+          "p25": 582.3,
+          "p75": 628.5,
+          "iqr": 46.1,
+          "min": 567.4,
+          "max": 659.6
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 3,
+          "mean": 1868.3,
+          "std": 297.4,
+          "median": 1792.9,
+          "p25": 1670.3,
+          "p75": 2028.7,
+          "iqr": 358.3,
+          "min": 1547.7,
+          "max": 2264.4
+        },
+        "pureWasmOverheadGeomeanX": 3.04,
+        "pureWasmOverheadMeanX": 3.05,
+        "routingGainGeomeanX": 1,
+        "routingGainMeanX": 1,
+        "routingExtractGainGeomeanX": 1,
+        "apparentWasmVsRasterGeomeanX": 3.04
+      },
+      "all4Pdfs": {
+        "count": 4,
+        "nativeRasterTotalMedianMs": {
+          "count": 4,
+          "mean": 720.4,
+          "std": 251.9,
+          "median": 665.4,
+          "p25": 604.3,
+          "p75": 781.5,
+          "iqr": 177.3,
+          "min": 427.8,
+          "max": 1123.1
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 4,
+          "mean": 380.1,
+          "std": 124,
+          "median": 425.2,
+          "p25": 350.8,
+          "p75": 454.5,
+          "iqr": 103.7,
+          "min": 172.2,
+          "max": 497.6
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 4,
+          "mean": 1678.6,
+          "std": 1916.2,
+          "median": 810.9,
+          "p25": 560.7,
+          "p75": 1928.8,
+          "iqr": 1368.1,
+          "min": 132.6,
+          "max": 4960.1
+        },
+        "pureWasmOverheadGeomeanX": 2.29,
+        "pureWasmOverheadMeanX": 4.08,
+        "routingGainGeomeanX": 1.93,
+        "routingGainMeanX": 2.18,
+        "routingExtractGainGeomeanX": 3.47,
+        "apparentWasmVsRasterGeomeanX": 1.19
+      },
+      "pdfsWithDigitalPages3": {
+        "count": 3,
+        "nativeRasterTotalMedianMs": {
+          "count": 3,
+          "mean": 818,
+          "std": 215.8,
+          "median": 667.7,
+          "p25": 665.4,
+          "p75": 895.4,
+          "iqr": 230,
+          "min": 663.1,
+          "max": 1123.1
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 3,
+          "mean": 360,
+          "std": 137.5,
+          "median": 410.3,
+          "p25": 291.3,
+          "p75": 454,
+          "iqr": 162.7,
+          "min": 172.2,
+          "max": 497.6
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 3,
+          "mean": 2003.7,
+          "std": 2115,
+          "median": 918.4,
+          "p25": 525.5,
+          "p75": 2939.3,
+          "iqr": 2413.8,
+          "min": 132.6,
+          "max": 4960.1
+        },
+        "pureWasmOverheadGeomeanX": 2.58,
+        "pureWasmOverheadMeanX": 4.9,
+        "routingGainGeomeanX": 2.42,
+        "routingGainMeanX": 2.58,
+        "routingExtractGainGeomeanX": 5.32,
+        "apparentWasmVsRasterGeomeanX": 1.07
+      },
+      "pureDigitalPdf1": {
+        "count": 1,
+        "nativeRasterTotalMedianMs": {
+          "count": 1,
+          "mean": 663.1,
+          "std": 0,
+          "median": 663.1,
+          "p25": 663.1,
+          "p75": 663.1,
+          "iqr": 0,
+          "min": 663.1,
+          "max": 663.1
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 1,
+          "mean": 172.2,
+          "std": 0,
+          "median": 172.2,
+          "p25": 172.2,
+          "p75": 172.2,
+          "iqr": 0,
+          "min": 172.2,
+          "max": 172.2
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 1,
+          "mean": 132.6,
+          "std": 0,
+          "median": 132.6,
+          "p25": 132.6,
+          "p75": 132.6,
+          "iqr": 0,
+          "min": 132.6,
+          "max": 132.6
+        },
+        "pureWasmOverheadGeomeanX": 0.77,
+        "pureWasmOverheadMeanX": 0.77,
+        "routingGainGeomeanX": 3.85,
+        "routingGainMeanX": 3.85,
+        "routingExtractGainGeomeanX": 28.11,
+        "apparentWasmVsRasterGeomeanX": 0.2
+      },
+      "pureScannedPdf1": {
+        "count": 1,
+        "nativeRasterTotalMedianMs": {
+          "count": 1,
+          "mean": 427.8,
+          "std": 0,
+          "median": 427.8,
+          "p25": 427.8,
+          "p75": 427.8,
+          "iqr": 0,
+          "min": 427.8,
+          "max": 427.8
+        },
+        "nativeHybridTotalMedianMs": {
+          "count": 1,
+          "mean": 440.1,
+          "std": 0,
+          "median": 440.1,
+          "p25": 440.1,
+          "p75": 440.1,
+          "iqr": 0,
+          "min": 440.1,
+          "max": 440.1
+        },
+        "wasmdocTotalMedianMs": {
+          "count": 1,
+          "mean": 703.4,
+          "std": 0,
+          "median": 703.4,
+          "p25": 703.4,
+          "p75": 703.4,
+          "iqr": 0,
+          "min": 703.4,
+          "max": 703.4
+        },
+        "pureWasmOverheadGeomeanX": 1.6,
+        "pureWasmOverheadMeanX": 1.6,
+        "routingGainGeomeanX": 0.97,
+        "routingGainMeanX": 0.97,
+        "routingExtractGainGeomeanX": 0.97,
+        "apparentWasmVsRasterGeomeanX": 1.64
+      }
+    },
+    "totalBytesUploadedByWasmdoc": 0,
+    "totalBytesUploadedByHttpPerRun": 14200049
+  },
+  "textQualityChecks": [
+    {
+      "workloadId": "doclaynet_01_financial_reports_off0",
+      "pageNumber": 1,
+      "route": "pdf_text",
+      "nativeHybridWordCount": 208,
+      "wasmdocWordCount": 208,
+      "nativeRasterOcrWordCount": 209,
+      "nativeHybridChars": 996,
+      "wasmdocChars": 996,
+      "nativeRasterOcrChars": 999,
+      "nativeHybridAlnumRatio": 0.9488,
+      "wasmdocAlnumRatio": 0.9488,
+      "toUnicodeCmapHealthy": true,
+      "pdftotextVsPdfjsBowF1Pct": 100,
+      "pdftotextVsTesseractBowF1Pct": 98.1,
+      "pdfjsVsTesseractBowF1Pct": 98.1,
+      "nativeHybridSample": "Leigh Taliaferro, M.D. General Surgeon Abilene, Texas Leigh Taliaferro, M.D., values consistency. The Abilene native sta",
+      "wasmdocSample": "Leigh Taliaferro, M.D. General Surgeon Abilene, Texas Leigh Taliaferro, M.D., values consistency. The Abilene native sta"
+    },
+    {
+      "workloadId": "doclaynet_02_financial_reports_off150",
+      "pageNumber": 1,
+      "route": "native_ocr",
+      "nativeHybridWordCount": 0,
+      "wasmdocWordCount": 3,
+      "nativeRasterOcrWordCount": 0,
+      "nativeHybridChars": 0,
+      "wasmdocChars": 5,
+      "nativeRasterOcrChars": 0,
+      "nativeHybridAlnumRatio": 0,
+      "wasmdocAlnumRatio": 1,
+      "toUnicodeCmapHealthy": null,
+      "pdftotextVsPdfjsBowF1Pct": 0,
+      "pdftotextVsTesseractBowF1Pct": 100,
+      "pdfjsVsTesseractBowF1Pct": 100,
+      "nativeHybridSample": "",
+      "wasmdocSample": "l ÇE ba"
+    },
+    {
+      "workloadId": "rg_05_20260108-7",
+      "pageNumber": 1,
+      "route": "pdf_text",
+      "nativeHybridWordCount": 24,
+      "wasmdocWordCount": 21,
+      "nativeRasterOcrWordCount": 68,
+      "nativeHybridChars": 132,
+      "wasmdocChars": 165,
+      "nativeRasterOcrChars": 483,
+      "nativeHybridAlnumRatio": 0,
+      "wasmdocAlnumRatio": 0,
+      "toUnicodeCmapHealthy": false,
+      "pdftotextVsPdfjsBowF1Pct": 100,
+      "pdftotextVsTesseractBowF1Pct": 0,
+      "pdfjsVsTesseractBowF1Pct": 0,
+      "nativeHybridSample": "\u0005\u0017 \u0014\u000e\u0017\u0013\u0003\u0013\u0004\u0017 \u0016 \u0011\u0016\b\u0007\u0016 \u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017 \u0004 \u0007\u0006 \u0003\u0005 \b \u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016 \u0014\u000f\u0010\u0017\u0006\u0017\u0015\u0015\u0012\u0015\u0012 \u0010 \u0014\u0013 &\u000f%\u0007\"%! \"$",
+      "wasmdocSample": "\u0005\u0017 \u0014\u000e\u0017\u0013\u0003\u0013\u0004\u0017 \u0016 \u0011\u0016\b\u0007\u0016 \u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0017\u0004 \u0007\u0006 \u0003\u0005 \b \u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016\u0016 \u0014\u000f\u0010\u0017\u0006\u0017\u0015\u0015\u0012\u0015\u0012 \u0010\u001f\u0014\u0013\u001f&\u000f%\u0007\"%!\u001c'\"%"
+    },
+    {
+      "workloadId": "rg_05_20260108-7",
+      "pageNumber": 2,
+      "route": "native_ocr",
+      "nativeHybridWordCount": 45,
+      "wasmdocWordCount": 33,
+      "nativeRasterOcrWordCount": 45,
+      "nativeHybridChars": 264,
+      "wasmdocChars": 219,
+      "nativeRasterOcrChars": 264,
+      "nativeHybridAlnumRatio": 0.9015,
+      "wasmdocAlnumRatio": 0.9361,
+      "toUnicodeCmapHealthy": null,
+      "pdftotextVsPdfjsBowF1Pct": 80,
+      "pdftotextVsTesseractBowF1Pct": 100,
+      "pdfjsVsTesseractBowF1Pct": 80,
+      "nativeHybridSample": "7/1/2026 TARİHLİ VE 10825 SAYILI CUMHURBAŞKANI KARARININ EKİ KROKİ VE LİSTE OF - ÇAYKARA (DOKAP) YOLU KM: 17*760.00 - 25",
+      "wasmdocSample": "7/1/2026 TARİHLİ VE 10825 SAYILI CUMHURBAŞKANI KARARININ EKİ KROKİ VE LİSTE OF ÇAYKARA (DOKAP) YOLU KM: 17*760.00 254763"
+    },
+    {
+      "workloadId": "rg_05_20260108-7",
+      "pageNumber": 3,
+      "route": "pdf_text",
+      "nativeHybridWordCount": 3,
+      "wasmdocWordCount": 24,
+      "nativeRasterOcrWordCount": 61,
+      "nativeHybridChars": 16,
+      "wasmdocChars": 193,
+      "nativeRasterOcrChars": 356,
+      "nativeHybridAlnumRatio": 0,
+      "wasmdocAlnumRatio": 0.9119,
+      "toUnicodeCmapHealthy": false,
+      "pdftotextVsPdfjsBowF1Pct": 0,
+      "pdftotextVsTesseractBowF1Pct": 0,
+      "pdfjsVsTesseractBowF1Pct": 56.92,
+      "nativeHybridSample": "(.,\u001b-+\u001b*\u0018) \u0014\u0018\u001a\u0016\u0019 \u0017",
+      "wasmdocSample": "OF ÇAYKARA YOLU KAMULAŞTIRMA KANUNUNUN 27. MADDESİ KAPSAMINDA KAMULAŞTIRILACAK PARSEL LİSTESİ İLÇE MAHALLE ADA PARSEL GÜ"
+    },
+    {
+      "workloadId": "rg_18_20260122-9",
+      "pageNumber": 1,
+      "route": "pdf_text",
+      "nativeHybridWordCount": 21,
+      "wasmdocWordCount": 21,
+      "nativeRasterOcrWordCount": 50,
+      "nativeHybridChars": 116,
+      "wasmdocChars": 116,
+      "nativeRasterOcrChars": 306,
+      "nativeHybridAlnumRatio": 0.9828,
+      "wasmdocAlnumRatio": 0.9828,
+      "toUnicodeCmapHealthy": true,
+      "pdftotextVsPdfjsBowF1Pct": 100,
+      "pdftotextVsTesseractBowF1Pct": 55.07,
+      "pdfjsVsTesseractBowF1Pct": 55.07,
+      "nativeHybridSample": "22 Ocak 2026 PERŞEMBE Resmî Gazete Sayı : 33145 CUMHURBAŞKANI KARARI Karar Sayısı: 10893 21 Ocak 2026 Recep Tayyip ERDOĞ",
+      "wasmdocSample": "22 Ocak 2026 PERŞEMBE Resmî Gazete Sayı : 33145 CUMHURBAŞKANI KARARI Karar Sayısı: 10893 21 Ocak 2026 Recep Tayyip ERDOĞ"
+    },
+    {
+      "workloadId": "rg_18_20260122-9",
+      "pageNumber": 2,
+      "route": "native_ocr",
+      "nativeHybridWordCount": 9,
+      "wasmdocWordCount": 49,
+      "nativeRasterOcrWordCount": 9,
+      "nativeHybridChars": 60,
+      "wasmdocChars": 227,
+      "nativeRasterOcrChars": 60,
+      "nativeHybridAlnumRatio": 0.9667,
+      "wasmdocAlnumRatio": 0.9427,
+      "toUnicodeCmapHealthy": null,
+      "pdftotextVsPdfjsBowF1Pct": 33.33,
+      "pdftotextVsTesseractBowF1Pct": 100,
+      "pdfjsVsTesseractBowF1Pct": 33.33,
+      "nativeHybridSample": "21/1/2026 TARİHLİ VE 10893 SAYILI CUMHURBAŞKANI KARARININ EKİ HARİTA",
+      "wasmdocSample": "21/1/2026 TARİHLİ VE 10893 SAYILI CUMHURBAŞKANI KARARININ EKİ HARİTA BOLU KÖROĞLU DAĞI KÜLTÜR VE TURİZM PAFTA NO: H-27/6"
+    }
+  ],
+  "workloads": [
+    {
+      "dataset": "real_iphone13",
+      "workloadId": "P01_normal",
+      "kind": "image",
+      "inputBytes": 4447489,
+      "routingParity": null,
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 571.4,
+          "std": 32.4,
+          "median": 567.4,
+          "p25": 542.7,
+          "p75": 575,
+          "iqr": 32.3,
+          "min": 541.3,
+          "max": 630.6
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 327.1,
+          "std": 13.9,
+          "median": 327.3,
+          "p25": 313.4,
+          "p75": 339.8,
+          "iqr": 26.3,
+          "min": 310,
+          "max": 345
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 36.8,
+          "std": 2.3,
+          "median": 35.2,
+          "p25": 35.1,
+          "p75": 39,
+          "iqr": 4,
+          "min": 34.6,
+          "max": 40.1
+        },
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 10.21,
+            "warpMs": 33.68,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 309.98,
+            "extractStageMs": 309.98,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 34.6,
+            "redactMs": 34.6,
+            "totalMs": 541.28,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 9.07,
+            "warpMs": 31.54,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 313.43,
+            "extractStageMs": 313.43,
+            "piiMs": 0.23,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 40.07,
+            "redactMs": 40.07,
+            "totalMs": 542.71,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 25.54,
+            "warpMs": 42.15,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 345.02,
+            "extractStageMs": 345.02,
+            "piiMs": 0.25,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 39.04,
+            "redactMs": 39.04,
+            "totalMs": 630.56,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 9.77,
+            "warpMs": 37.1,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 327.34,
+            "extractStageMs": 327.34,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 35.24,
+            "redactMs": 35.24,
+            "totalMs": 575.05,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 9.47,
+            "warpMs": 32.43,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 339.77,
+            "extractStageMs": 339.77,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 35.07,
+            "redactMs": 35.07,
+            "totalMs": 567.37,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 571.4,
+          "std": 32.4,
+          "median": 567.4,
+          "p25": 542.7,
+          "p75": 575,
+          "iqr": 32.3,
+          "min": 541.3,
+          "max": 630.6
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 327.1,
+          "std": 13.9,
+          "median": 327.3,
+          "p25": 313.4,
+          "p75": 339.8,
+          "iqr": 26.3,
+          "min": 310,
+          "max": 345
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 36.8,
+          "std": 2.3,
+          "median": 35.2,
+          "p25": 35.1,
+          "p75": 39,
+          "iqr": 4,
+          "min": 34.6,
+          "max": 40.1
+        },
+        "textLayerInspectMsMedian": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 10.21,
+            "warpMs": 33.68,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 309.98,
+            "extractStageMs": 309.98,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 34.6,
+            "redactMs": 34.6,
+            "totalMs": 541.28,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 9.07,
+            "warpMs": 31.54,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 313.43,
+            "extractStageMs": 313.43,
+            "piiMs": 0.23,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 40.07,
+            "redactMs": 40.07,
+            "totalMs": 542.71,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 25.54,
+            "warpMs": 42.15,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 345.02,
+            "extractStageMs": 345.02,
+            "piiMs": 0.25,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 39.04,
+            "redactMs": 39.04,
+            "totalMs": 630.56,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 9.77,
+            "warpMs": 37.1,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 327.34,
+            "extractStageMs": 327.34,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 35.24,
+            "redactMs": 35.24,
+            "totalMs": 575.05,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4447489,
+            "outputBytes": 2216555,
+            "detectMs": 9.47,
+            "warpMs": 32.43,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 339.77,
+            "extractStageMs": 339.77,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 35.07,
+            "redactMs": 35.07,
+            "totalMs": 567.37,
+            "wordCount": 135,
+            "matchCount": 8,
+            "boxCount": 21,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 1540.7,
+          "std": 32.8,
+          "median": 1547.7,
+          "p25": 1508.5,
+          "p75": 1549.7,
+          "iqr": 41.3,
+          "min": 1503.8,
+          "max": 1594
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 692.3,
+          "std": 18.7,
+          "median": 685.2,
+          "p25": 682.9,
+          "p75": 713.1,
+          "iqr": 30.2,
+          "min": 665.9,
+          "max": 714.3
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 81.6,
+          "std": 2.5,
+          "median": 81.5,
+          "p25": 79.3,
+          "p75": 82.3,
+          "iqr": 3,
+          "min": 78.9,
+          "max": 86
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 353.09,
+            "warpMs": 392.8,
+            "extractStageMs": 682.91,
+            "ocrMs": 682.91,
+            "piiMs": 0.31,
+            "redactMs": 79.34,
+            "totalMs": 1508.47,
+            "outputBytes": 3687583,
+            "wordCount": 115,
+            "findings": 9
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 364.52,
+            "warpMs": 394.3,
+            "extractStageMs": 665.87,
+            "ocrMs": 665.87,
+            "piiMs": 0.25,
+            "redactMs": 78.87,
+            "totalMs": 1503.81,
+            "outputBytes": 3687583,
+            "wordCount": 115,
+            "findings": 9
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 358.11,
+            "warpMs": 395.55,
+            "extractStageMs": 714.28,
+            "ocrMs": 714.28,
+            "piiMs": 0.26,
+            "redactMs": 81.54,
+            "totalMs": 1549.74,
+            "outputBytes": 3687583,
+            "wordCount": 115,
+            "findings": 9
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 376.72,
+            "warpMs": 403.18,
+            "extractStageMs": 685.21,
+            "ocrMs": 685.21,
+            "piiMs": 0.27,
+            "redactMs": 82.34,
+            "totalMs": 1547.72,
+            "outputBytes": 3687583,
+            "wordCount": 115,
+            "findings": 9
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 383.23,
+            "warpMs": 411.4,
+            "extractStageMs": 713.09,
+            "ocrMs": 713.09,
+            "piiMs": 0.28,
+            "redactMs": 85.99,
+            "totalMs": 1594,
+            "outputBytes": 3687583,
+            "wordCount": 115,
+            "findings": 9
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 2.73,
+        "pureWasmOverheadTotalMean": 2.7,
+        "pureWasmOverheadExtractMedian": 2.09,
+        "architecturalRoutingGainTotalMedian": 1,
+        "architecturalRoutingGainTotalMean": 1,
+        "architecturalRoutingGainExtractMedian": 1,
+        "apparentWasmToNativeRasterMedian": 2.73,
+        "apparentWasmToNativeRasterMean": 2.7
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 685.52,
+          "networkTransferMs": 2274.9,
+          "totalMs": 2960.4,
+          "wasmdocSpeedupVsHttpHybrid": 1.91
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 678.65,
+          "networkTransferMs": 8642.1,
+          "totalMs": 9320.8,
+          "wasmdocSpeedupVsHttpHybrid": 6.02
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 4447489,
+          "outputBytes": 2216555,
+          "serverComputeMs": 679.14,
+          "networkTransferMs": 56039.1,
+          "totalMs": 56718.2,
+          "wasmdocSpeedupVsHttpHybrid": 36.65
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 1683.4,
+        "nativePngRasterTotalMs": 647.11,
+        "nativePngRenderMs": null,
+        "step4Ratio": 2.6
+      }
+    },
+    {
+      "dataset": "real_iphone13",
+      "workloadId": "P02_egik",
+      "kind": "image",
+      "inputBytes": 4076185,
+      "routingParity": null,
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 661.9,
+          "std": 23.9,
+          "median": 659.6,
+          "p25": 643.6,
+          "p75": 661.2,
+          "iqr": 17.6,
+          "min": 638.7,
+          "max": 706.4
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 395,
+          "std": 7.5,
+          "median": 399.6,
+          "p25": 387.1,
+          "p75": 400,
+          "iqr": 12.9,
+          "min": 385,
+          "max": 403.3
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 49.6,
+          "std": 1.3,
+          "median": 49.2,
+          "p25": 49.2,
+          "p75": 49.4,
+          "iqr": 0.1,
+          "min": 48.2,
+          "max": 52
+        },
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.61,
+            "warpMs": 45.2,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 403.32,
+            "extractStageMs": 403.32,
+            "piiMs": 0.25,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 52,
+            "redactMs": 52,
+            "totalMs": 706.35,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.45,
+            "warpMs": 42.58,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 400,
+            "extractStageMs": 400,
+            "piiMs": 0.24,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 49.36,
+            "redactMs": 49.36,
+            "totalMs": 661.19,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.56,
+            "warpMs": 43.62,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 399.61,
+            "extractStageMs": 399.61,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 49.22,
+            "redactMs": 49.22,
+            "totalMs": 659.61,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 8.93,
+            "warpMs": 42.13,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 385,
+            "extractStageMs": 385,
+            "piiMs": 0.23,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 49.24,
+            "redactMs": 49.24,
+            "totalMs": 643.59,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.73,
+            "warpMs": 41.64,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 387.12,
+            "extractStageMs": 387.12,
+            "piiMs": 0.23,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 48.23,
+            "redactMs": 48.23,
+            "totalMs": 638.67,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 661.9,
+          "std": 23.9,
+          "median": 659.6,
+          "p25": 643.6,
+          "p75": 661.2,
+          "iqr": 17.6,
+          "min": 638.7,
+          "max": 706.4
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 395,
+          "std": 7.5,
+          "median": 399.6,
+          "p25": 387.1,
+          "p75": 400,
+          "iqr": 12.9,
+          "min": 385,
+          "max": 403.3
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 49.6,
+          "std": 1.3,
+          "median": 49.2,
+          "p25": 49.2,
+          "p75": 49.4,
+          "iqr": 0.1,
+          "min": 48.2,
+          "max": 52
+        },
+        "textLayerInspectMsMedian": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.61,
+            "warpMs": 45.2,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 403.32,
+            "extractStageMs": 403.32,
+            "piiMs": 0.25,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 52,
+            "redactMs": 52,
+            "totalMs": 706.35,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.45,
+            "warpMs": 42.58,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 400,
+            "extractStageMs": 400,
+            "piiMs": 0.24,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 49.36,
+            "redactMs": 49.36,
+            "totalMs": 661.19,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.56,
+            "warpMs": 43.62,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 399.61,
+            "extractStageMs": 399.61,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 49.22,
+            "redactMs": 49.22,
+            "totalMs": 659.61,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 8.93,
+            "warpMs": 42.13,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 385,
+            "extractStageMs": 385,
+            "piiMs": 0.23,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 49.24,
+            "redactMs": 49.24,
+            "totalMs": 643.59,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4076185,
+            "outputBytes": 3064050,
+            "detectMs": 9.73,
+            "warpMs": 41.64,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 387.12,
+            "extractStageMs": 387.12,
+            "piiMs": 0.23,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 48.23,
+            "redactMs": 48.23,
+            "totalMs": 638.67,
+            "wordCount": 129,
+            "matchCount": 6,
+            "boxCount": 9,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 2305.8,
+          "std": 68.4,
+          "median": 2264.4,
+          "p25": 2251.4,
+          "p75": 2376.2,
+          "iqr": 124.7,
+          "min": 2236.6,
+          "max": 2400.6
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 1002.6,
+          "std": 32.6,
+          "median": 986.3,
+          "p25": 976,
+          "p75": 1029.7,
+          "iqr": 53.7,
+          "min": 968.7,
+          "max": 1052.3
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 154.1,
+          "std": 6.7,
+          "median": 150.7,
+          "p25": 149.4,
+          "p75": 156.6,
+          "iqr": 7.2,
+          "min": 147.6,
+          "max": 166.1
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 401.06,
+            "warpMs": 771.84,
+            "extractStageMs": 1052.26,
+            "ocrMs": 1052.26,
+            "piiMs": 0.28,
+            "redactMs": 150.72,
+            "totalMs": 2376.16,
+            "outputBytes": 6901544,
+            "wordCount": 125,
+            "findings": 5
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 356.04,
+            "warpMs": 782.69,
+            "extractStageMs": 976.05,
+            "ocrMs": 976.05,
+            "piiMs": 0.25,
+            "redactMs": 149.39,
+            "totalMs": 2264.41,
+            "outputBytes": 6901544,
+            "wordCount": 125,
+            "findings": 5
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 350.32,
+            "warpMs": 743.11,
+            "extractStageMs": 986.28,
+            "ocrMs": 986.28,
+            "piiMs": 0.24,
+            "redactMs": 156.62,
+            "totalMs": 2236.57,
+            "outputBytes": 6901544,
+            "wordCount": 125,
+            "findings": 5
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 433.06,
+            "warpMs": 771.4,
+            "extractStageMs": 1029.71,
+            "ocrMs": 1029.71,
+            "piiMs": 0.31,
+            "redactMs": 166.12,
+            "totalMs": 2400.6,
+            "outputBytes": 6901544,
+            "wordCount": 125,
+            "findings": 5
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 364.09,
+            "warpMs": 770.94,
+            "extractStageMs": 968.66,
+            "ocrMs": 968.66,
+            "piiMs": 0.2,
+            "redactMs": 147.56,
+            "totalMs": 2251.45,
+            "outputBytes": 6901544,
+            "wordCount": 125,
+            "findings": 5
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 3.43,
+        "pureWasmOverheadTotalMean": 3.48,
+        "pureWasmOverheadExtractMedian": 2.47,
+        "architecturalRoutingGainTotalMedian": 1,
+        "architecturalRoutingGainTotalMean": 1,
+        "architecturalRoutingGainExtractMedian": 1,
+        "apparentWasmToNativeRasterMedian": 3.43,
+        "apparentWasmToNativeRasterMean": 3.48
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4076185,
+          "outputBytes": 3064050,
+          "serverComputeMs": 749.15,
+          "networkTransferMs": 2250.7,
+          "totalMs": 2999.8,
+          "wasmdocSpeedupVsHttpHybrid": 1.32
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4076185,
+          "outputBytes": 3064050,
+          "serverComputeMs": 739.7,
+          "networkTransferMs": 8695.3,
+          "totalMs": 9435,
+          "wasmdocSpeedupVsHttpHybrid": 4.17
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 2240.5,
+        "nativePngRasterTotalMs": 910.01,
+        "nativePngRenderMs": null,
+        "step4Ratio": 2.46
+      }
+    },
+    {
+      "dataset": "real_iphone13",
+      "workloadId": "P04_golge",
+      "kind": "image",
+      "inputBytes": 4055135,
+      "routingParity": null,
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 599.3,
+          "std": 8.4,
+          "median": 597.3,
+          "p25": 597.3,
+          "p75": 603.5,
+          "iqr": 6.2,
+          "min": 586.4,
+          "max": 611.8
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 337.6,
+          "std": 4.4,
+          "median": 338.7,
+          "p25": 333.3,
+          "p75": 341.6,
+          "iqr": 8.3,
+          "min": 331.8,
+          "max": 342.7
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 47.8,
+          "std": 2,
+          "median": 46.7,
+          "p25": 46.3,
+          "p75": 48.1,
+          "iqr": 1.9,
+          "min": 46.2,
+          "max": 51.5
+        },
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 9.36,
+            "warpMs": 39.02,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 342.71,
+            "extractStageMs": 342.71,
+            "piiMs": 0.24,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 46.28,
+            "redactMs": 46.28,
+            "totalMs": 597.33,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 10.88,
+            "warpMs": 40.92,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 331.79,
+            "extractStageMs": 331.79,
+            "piiMs": 0.2,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 48.13,
+            "redactMs": 48.13,
+            "totalMs": 597.32,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 9.26,
+            "warpMs": 38.05,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 333.26,
+            "extractStageMs": 333.26,
+            "piiMs": 0.21,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 46.71,
+            "redactMs": 46.71,
+            "totalMs": 586.35,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 9.54,
+            "warpMs": 40.29,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 338.74,
+            "extractStageMs": 338.74,
+            "piiMs": 0.21,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 51.49,
+            "redactMs": 51.49,
+            "totalMs": 603.54,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 8.78,
+            "warpMs": 44.66,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 341.57,
+            "extractStageMs": 341.57,
+            "piiMs": 0.21,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 46.2,
+            "redactMs": 46.2,
+            "totalMs": 611.78,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 599.3,
+          "std": 8.4,
+          "median": 597.3,
+          "p25": 597.3,
+          "p75": 603.5,
+          "iqr": 6.2,
+          "min": 586.4,
+          "max": 611.8
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 337.6,
+          "std": 4.4,
+          "median": 338.7,
+          "p25": 333.3,
+          "p75": 341.6,
+          "iqr": 8.3,
+          "min": 331.8,
+          "max": 342.7
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 47.8,
+          "std": 2,
+          "median": 46.7,
+          "p25": 46.3,
+          "p75": 48.1,
+          "iqr": 1.9,
+          "min": 46.2,
+          "max": 51.5
+        },
+        "textLayerInspectMsMedian": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 9.36,
+            "warpMs": 39.02,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 342.71,
+            "extractStageMs": 342.71,
+            "piiMs": 0.24,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 46.28,
+            "redactMs": 46.28,
+            "totalMs": 597.33,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 10.88,
+            "warpMs": 40.92,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 331.79,
+            "extractStageMs": 331.79,
+            "piiMs": 0.2,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 48.13,
+            "redactMs": 48.13,
+            "totalMs": 597.32,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 9.26,
+            "warpMs": 38.05,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 333.26,
+            "extractStageMs": 333.26,
+            "piiMs": 0.21,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 46.71,
+            "redactMs": 46.71,
+            "totalMs": 586.35,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 9.54,
+            "warpMs": 40.29,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 338.74,
+            "extractStageMs": 338.74,
+            "piiMs": 0.21,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 51.49,
+            "redactMs": 51.49,
+            "totalMs": 603.54,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 4055135,
+            "outputBytes": 3069342,
+            "detectMs": 8.78,
+            "warpMs": 44.66,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 341.57,
+            "extractStageMs": 341.57,
+            "piiMs": 0.21,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 46.2,
+            "redactMs": 46.2,
+            "totalMs": 611.78,
+            "wordCount": 118,
+            "matchCount": 4,
+            "boxCount": 14,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 1800.8,
+          "std": 26.5,
+          "median": 1792.9,
+          "p25": 1787.7,
+          "p75": 1828.5,
+          "iqr": 40.8,
+          "min": 1762.2,
+          "max": 1832.6
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 809.1,
+          "std": 24.5,
+          "median": 801,
+          "p25": 800.8,
+          "p75": 806.2,
+          "iqr": 5.4,
+          "min": 782.1,
+          "max": 855.2
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 113.4,
+          "std": 2.2,
+          "median": 112.6,
+          "p25": 112.5,
+          "p75": 113.1,
+          "iqr": 0.6,
+          "min": 111.2,
+          "max": 117.6
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 369.84,
+            "warpMs": 491.99,
+            "extractStageMs": 855.21,
+            "ocrMs": 855.21,
+            "piiMs": 0.24,
+            "redactMs": 111.23,
+            "totalMs": 1828.5,
+            "outputBytes": 5343220,
+            "wordCount": 109,
+            "findings": 6
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 358.18,
+            "warpMs": 480.04,
+            "extractStageMs": 806.22,
+            "ocrMs": 806.22,
+            "piiMs": 0.21,
+            "redactMs": 117.56,
+            "totalMs": 1762.21,
+            "outputBytes": 5343220,
+            "wordCount": 109,
+            "findings": 6
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 383.54,
+            "warpMs": 534.91,
+            "extractStageMs": 800.84,
+            "ocrMs": 800.84,
+            "piiMs": 0.25,
+            "redactMs": 113.07,
+            "totalMs": 1832.62,
+            "outputBytes": 5343220,
+            "wordCount": 109,
+            "findings": 6
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 378.08,
+            "warpMs": 501.08,
+            "extractStageMs": 801,
+            "ocrMs": 801,
+            "piiMs": 0.19,
+            "redactMs": 112.51,
+            "totalMs": 1792.87,
+            "outputBytes": 5343220,
+            "wordCount": 109,
+            "findings": 6
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 386.67,
+            "warpMs": 506.13,
+            "extractStageMs": 782.06,
+            "ocrMs": 782.06,
+            "piiMs": 0.24,
+            "redactMs": 112.56,
+            "totalMs": 1787.67,
+            "outputBytes": 5343220,
+            "wordCount": 109,
+            "findings": 6
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 3,
+        "pureWasmOverheadTotalMean": 3,
+        "pureWasmOverheadExtractMedian": 2.36,
+        "architecturalRoutingGainTotalMedian": 1,
+        "architecturalRoutingGainTotalMean": 1,
+        "architecturalRoutingGainExtractMedian": 1,
+        "apparentWasmToNativeRasterMedian": 3,
+        "apparentWasmToNativeRasterMean": 3
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 4055135,
+          "outputBytes": 3069342,
+          "serverComputeMs": 701.41,
+          "networkTransferMs": 2247.8,
+          "totalMs": 2949.2,
+          "wasmdocSpeedupVsHttpHybrid": 1.64
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 4055135,
+          "outputBytes": 3069342,
+          "serverComputeMs": 733.43,
+          "networkTransferMs": 8697.7,
+          "totalMs": 9431.1,
+          "wasmdocSpeedupVsHttpHybrid": 5.26
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 1710.5,
+        "nativePngRasterTotalMs": 628.81,
+        "nativePngRenderMs": null,
+        "step4Ratio": 2.72
+      }
+    },
+    {
+      "dataset": "docscanner",
+      "workloadId": "docscan_17_printed_a4_S1",
+      "kind": "image",
+      "inputBytes": 136042,
+      "routingParity": null,
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 383.5,
+          "std": 5.4,
+          "median": 381.4,
+          "p25": 380.9,
+          "p75": 381.8,
+          "iqr": 0.9,
+          "min": 379.2,
+          "max": 394
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 303.6,
+          "std": 4.5,
+          "median": 301.9,
+          "p25": 301.5,
+          "p75": 302.2,
+          "iqr": 0.8,
+          "min": 300.1,
+          "max": 312.6
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 19,
+          "std": 0.6,
+          "median": 18.9,
+          "p25": 18.8,
+          "p75": 19.2,
+          "iqr": 0.5,
+          "min": 18.2,
+          "max": 20.1
+        },
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 7.18,
+            "warpMs": 26.91,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 302.23,
+            "extractStageMs": 302.23,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.24,
+            "redactMs": 18.24,
+            "totalMs": 381.84,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 6.96,
+            "warpMs": 26.3,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 300.05,
+            "extractStageMs": 300.05,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.77,
+            "redactMs": 18.77,
+            "totalMs": 380.92,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 7.28,
+            "warpMs": 26.21,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 301.48,
+            "extractStageMs": 301.48,
+            "piiMs": 0.31,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 20.11,
+            "redactMs": 20.11,
+            "totalMs": 381.39,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 6.98,
+            "warpMs": 25.82,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 301.87,
+            "extractStageMs": 301.87,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.87,
+            "redactMs": 18.87,
+            "totalMs": 379.22,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 7.41,
+            "warpMs": 26.58,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 312.59,
+            "extractStageMs": 312.59,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 19.24,
+            "redactMs": 19.24,
+            "totalMs": 394.04,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 383.5,
+          "std": 5.4,
+          "median": 381.4,
+          "p25": 380.9,
+          "p75": 381.8,
+          "iqr": 0.9,
+          "min": 379.2,
+          "max": 394
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 303.6,
+          "std": 4.5,
+          "median": 301.9,
+          "p25": 301.5,
+          "p75": 302.2,
+          "iqr": 0.8,
+          "min": 300.1,
+          "max": 312.6
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 19,
+          "std": 0.6,
+          "median": 18.9,
+          "p25": 18.8,
+          "p75": 19.2,
+          "iqr": 0.5,
+          "min": 18.2,
+          "max": 20.1
+        },
+        "textLayerInspectMsMedian": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 7.18,
+            "warpMs": 26.91,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 302.23,
+            "extractStageMs": 302.23,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.24,
+            "redactMs": 18.24,
+            "totalMs": 381.84,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 6.96,
+            "warpMs": 26.3,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 300.05,
+            "extractStageMs": 300.05,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.77,
+            "redactMs": 18.77,
+            "totalMs": 380.92,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 7.28,
+            "warpMs": 26.21,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 301.48,
+            "extractStageMs": 301.48,
+            "piiMs": 0.31,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 20.11,
+            "redactMs": 20.11,
+            "totalMs": 381.39,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 6.98,
+            "warpMs": 25.82,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 301.87,
+            "extractStageMs": 301.87,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.87,
+            "redactMs": 18.87,
+            "totalMs": 379.22,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "inputBytes": 136042,
+            "outputBytes": 1061978,
+            "detectMs": 7.41,
+            "warpMs": 26.58,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 0,
+            "ocrMs": 312.59,
+            "extractStageMs": 312.59,
+            "piiMs": 0.27,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 19.24,
+            "redactMs": 19.24,
+            "totalMs": 394.04,
+            "wordCount": 257,
+            "matchCount": 2,
+            "boxCount": 2,
+            "mode": "raster_ocr"
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 1356.5,
+          "std": 35.4,
+          "median": 1347.5,
+          "p25": 1331.2,
+          "p75": 1349.6,
+          "iqr": 18.5,
+          "min": 1328.8,
+          "max": 1425.4
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 978.2,
+          "std": 32.9,
+          "median": 966.4,
+          "p25": 959.1,
+          "p75": 967.3,
+          "iqr": 8.2,
+          "min": 954.9,
+          "max": 1043.3
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 18.4,
+          "std": 0.1,
+          "median": 18.3,
+          "p25": 18.3,
+          "p75": 18.4,
+          "iqr": 0.1,
+          "min": 18.2,
+          "max": 18.6
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 199.6,
+            "warpMs": 155.82,
+            "extractStageMs": 954.92,
+            "ocrMs": 954.92,
+            "piiMs": 0.22,
+            "redactMs": 18.19,
+            "totalMs": 1328.76,
+            "outputBytes": 748760,
+            "wordCount": 241,
+            "findings": 0
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 197.61,
+            "warpMs": 155.96,
+            "extractStageMs": 959.06,
+            "ocrMs": 959.06,
+            "piiMs": 0.18,
+            "redactMs": 18.36,
+            "totalMs": 1331.17,
+            "outputBytes": 748760,
+            "wordCount": 241,
+            "findings": 0
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 203.28,
+            "warpMs": 159.31,
+            "extractStageMs": 966.44,
+            "ocrMs": 966.44,
+            "piiMs": 0.19,
+            "redactMs": 18.3,
+            "totalMs": 1347.53,
+            "outputBytes": 748760,
+            "wordCount": 241,
+            "findings": 0
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 199.11,
+            "warpMs": 164.44,
+            "extractStageMs": 1043.3,
+            "ocrMs": 1043.3,
+            "piiMs": 0.2,
+            "redactMs": 18.33,
+            "totalMs": 1425.38,
+            "outputBytes": 748760,
+            "wordCount": 241,
+            "findings": 0
+          },
+          {
+            "kind": "image",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "detectMs": 205.17,
+            "warpMs": 158.37,
+            "extractStageMs": 967.3,
+            "ocrMs": 967.3,
+            "piiMs": 0.19,
+            "redactMs": 18.59,
+            "totalMs": 1349.63,
+            "outputBytes": 748760,
+            "wordCount": 241,
+            "findings": 0
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 3.53,
+        "pureWasmOverheadTotalMean": 3.54,
+        "pureWasmOverheadExtractMedian": 3.2,
+        "architecturalRoutingGainTotalMedian": 1,
+        "architecturalRoutingGainTotalMean": 1,
+        "architecturalRoutingGainExtractMedian": 1,
+        "apparentWasmToNativeRasterMedian": 3.53,
+        "apparentWasmToNativeRasterMean": 3.54
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 136042,
+          "outputBytes": 1061978,
+          "serverComputeMs": 527.36,
+          "networkTransferMs": 373.2,
+          "totalMs": 900.6,
+          "wasmdocSpeedupVsHttpHybrid": 0.67
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 136042,
+          "outputBytes": 1061978,
+          "serverComputeMs": 469.99,
+          "networkTransferMs": 1134.3,
+          "totalMs": 1604.3,
+          "wasmdocSpeedupVsHttpHybrid": 1.19
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 136042,
+          "outputBytes": 1061978,
+          "serverComputeMs": 446.22,
+          "networkTransferMs": 6563.1,
+          "totalMs": 7009.3,
+          "wasmdocSpeedupVsHttpHybrid": 5.2
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 1272.4,
+        "nativePngRasterTotalMs": 396.52,
+        "nativePngRenderMs": null,
+        "step4Ratio": 3.21
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "workloadId": "doclaynet_01_financial_reports_off0",
+      "kind": "pdf",
+      "inputBytes": 67924,
+      "routingParity": {
+        "pages": 1,
+        "digitalPages": 1,
+        "ocrPages": 0,
+        "nativeHybridSourceSummary": "pdf_text",
+        "wasmdocSourceSummary": "pdf_text",
+        "nativeHybridPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "pdf_text",
+            "wordCount": 208,
+            "pdftotextWordCount": 208,
+            "pdftotextNonSpaceChars": 996,
+            "pdftotextHasReadableToken": true
+          }
+        ],
+        "wasmdocPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "pdf_text",
+            "wordCount": 208
+          }
+        ],
+        "exactPageRoutingMatch": true
+      },
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 670.4,
+          "std": 10.4,
+          "median": 663.1,
+          "p25": 662.4,
+          "p75": 678.1,
+          "iqr": 15.7,
+          "min": 661.3,
+          "max": 687.3
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 653.9,
+          "std": 12.8,
+          "median": 649.4,
+          "p25": 648.9,
+          "p75": 664.8,
+          "iqr": 16,
+          "min": 635.2,
+          "max": 671.3
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 13.1,
+          "std": 1.7,
+          "median": 12.3,
+          "p25": 12,
+          "p75": 15.1,
+          "iqr": 3.1,
+          "min": 11,
+          "max": 15.2
+        },
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 209
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 126.34,
+            "ocrMs": 508.89,
+            "extractStageMs": 635.22,
+            "piiMs": 0.25,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 15.18,
+            "redactMs": 15.18,
+            "totalMs": 662.43,
+            "wordCount": 209,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 209
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 126.58,
+            "ocrMs": 544.71,
+            "extractStageMs": 671.29,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 15.11,
+            "redactMs": 15.11,
+            "totalMs": 687.33,
+            "wordCount": 209,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 209
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 136.34,
+            "ocrMs": 513.04,
+            "extractStageMs": 649.38,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 12.04,
+            "redactMs": 12.04,
+            "totalMs": 663.07,
+            "wordCount": 209,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 209
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 127.76,
+            "ocrMs": 521.11,
+            "extractStageMs": 648.87,
+            "piiMs": 0.26,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 11,
+            "redactMs": 11,
+            "totalMs": 661.3,
+            "wordCount": 209,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 209
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 135,
+            "ocrMs": 529.82,
+            "extractStageMs": 664.82,
+            "piiMs": 0.29,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 12.31,
+            "redactMs": 12.31,
+            "totalMs": 678.1,
+            "wordCount": 209,
+            "matchCount": 0,
+            "boxCount": 0
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 170.6,
+          "std": 6,
+          "median": 172.2,
+          "p25": 171.4,
+          "p75": 173.8,
+          "iqr": 2.4,
+          "min": 159.2,
+          "max": 176.6
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 23.1,
+          "std": 0.8,
+          "median": 23.1,
+          "p25": 23,
+          "p75": 23.7,
+          "iqr": 0.8,
+          "min": 21.7,
+          "max": 23.9
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 145.5,
+          "std": 5.2,
+          "median": 148.1,
+          "p25": 142.8,
+          "p75": 149,
+          "iqr": 6.2,
+          "min": 136.7,
+          "max": 151
+        },
+        "textLayerInspectMsMedian": 23.1,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208,
+                "pdftotextWordCount": 208,
+                "pdftotextNonSpaceChars": 996,
+                "pdftotextHasReadableToken": true
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 23.72,
+            "ocrRenderMs": 0,
+            "ocrMs": 0,
+            "extractStageMs": 23.72,
+            "piiMs": 0.25,
+            "redactRenderMs": 130.38,
+            "redactEncodeMs": 12.38,
+            "redactMs": 142.75,
+            "totalMs": 171.45,
+            "wordCount": 208,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208,
+                "pdftotextWordCount": 208,
+                "pdftotextNonSpaceChars": 996,
+                "pdftotextHasReadableToken": true
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 22.97,
+            "ocrRenderMs": 0,
+            "ocrMs": 0,
+            "extractStageMs": 22.97,
+            "piiMs": 0.27,
+            "redactRenderMs": 138.46,
+            "redactEncodeMs": 12.53,
+            "redactMs": 151,
+            "totalMs": 176.55,
+            "wordCount": 208,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208,
+                "pdftotextWordCount": 208,
+                "pdftotextNonSpaceChars": 996,
+                "pdftotextHasReadableToken": true
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 21.69,
+            "ocrRenderMs": 0,
+            "ocrMs": 0,
+            "extractStageMs": 21.69,
+            "piiMs": 0.24,
+            "redactRenderMs": 124.84,
+            "redactEncodeMs": 11.89,
+            "redactMs": 136.74,
+            "totalMs": 159.23,
+            "wordCount": 208,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208,
+                "pdftotextWordCount": 208,
+                "pdftotextNonSpaceChars": 996,
+                "pdftotextHasReadableToken": true
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 23.1,
+            "ocrRenderMs": 0,
+            "ocrMs": 0,
+            "extractStageMs": 23.1,
+            "piiMs": 0.24,
+            "redactRenderMs": 136.27,
+            "redactEncodeMs": 11.87,
+            "redactMs": 148.14,
+            "totalMs": 172.15,
+            "wordCount": 208,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208,
+                "pdftotextWordCount": 208,
+                "pdftotextNonSpaceChars": 996,
+                "pdftotextHasReadableToken": true
+              }
+            ],
+            "inputBytes": 67924,
+            "outputBytes": 225239,
+            "textLayerInspectMs": 23.9,
+            "ocrRenderMs": 0,
+            "ocrMs": 0,
+            "extractStageMs": 23.9,
+            "piiMs": 0.26,
+            "redactRenderMs": 134.76,
+            "redactEncodeMs": 14.22,
+            "redactMs": 148.98,
+            "totalMs": 173.81,
+            "wordCount": 208,
+            "matchCount": 0,
+            "boxCount": 0
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 134.5,
+          "std": 5.4,
+          "median": 132.6,
+          "p25": 131.2,
+          "p75": 132.7,
+          "iqr": 1.5,
+          "min": 130.9,
+          "max": 145.1
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 50.4,
+          "std": 0.9,
+          "median": 50.1,
+          "p25": 49.8,
+          "p75": 51.4,
+          "iqr": 1.5,
+          "min": 49.2,
+          "max": 51.4
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 83.9,
+          "std": 4.8,
+          "median": 81.8,
+          "p25": 81.1,
+          "p75": 82.4,
+          "iqr": 1.3,
+          "min": 80.9,
+          "max": 93.5
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208
+              }
+            ],
+            "extractStageMs": 51.38,
+            "ocrMs": 51.38,
+            "piiMs": 0.2,
+            "redactMs": 93.54,
+            "totalMs": 145.11,
+            "outputBytes": 356331,
+            "wordCount": 208,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208
+              }
+            ],
+            "extractStageMs": 49.82,
+            "ocrMs": 49.82,
+            "piiMs": 0.21,
+            "redactMs": 80.87,
+            "totalMs": 130.9,
+            "outputBytes": 356331,
+            "wordCount": 208,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208
+              }
+            ],
+            "extractStageMs": 51.36,
+            "ocrMs": 51.36,
+            "piiMs": 0.17,
+            "redactMs": 81.08,
+            "totalMs": 132.61,
+            "outputBytes": 356331,
+            "wordCount": 208,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208
+              }
+            ],
+            "extractStageMs": 50.1,
+            "ocrMs": 50.1,
+            "piiMs": 0.16,
+            "redactMs": 82.41,
+            "totalMs": 132.69,
+            "outputBytes": 356331,
+            "wordCount": 208,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "pdf_text",
+            "pages": 1,
+            "digitalPages": 1,
+            "ocrPages": 0,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 208
+              }
+            ],
+            "extractStageMs": 49.18,
+            "ocrMs": 49.18,
+            "piiMs": 0.19,
+            "redactMs": 81.84,
+            "totalMs": 131.22,
+            "outputBytes": 356331,
+            "wordCount": 208,
+            "findings": 0
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 0.77,
+        "pureWasmOverheadTotalMean": 0.79,
+        "pureWasmOverheadExtractMedian": 2.17,
+        "architecturalRoutingGainTotalMedian": 3.85,
+        "architecturalRoutingGainTotalMean": 3.93,
+        "architecturalRoutingGainExtractMedian": 28.11,
+        "apparentWasmToNativeRasterMedian": 0.2,
+        "apparentWasmToNativeRasterMean": 0.2
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 67924,
+          "outputBytes": 225201,
+          "serverComputeMs": 256.17,
+          "networkTransferMs": 184.5,
+          "totalMs": 440.7,
+          "wasmdocSpeedupVsHttpHybrid": 3.32
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 67924,
+          "outputBytes": 225201,
+          "serverComputeMs": 194.04,
+          "networkTransferMs": 398.9,
+          "totalMs": 592.9,
+          "wasmdocSpeedupVsHttpHybrid": 4.47
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 67924,
+          "outputBytes": 225201,
+          "serverComputeMs": 208.82,
+          "networkTransferMs": 1895,
+          "totalMs": 2103.8,
+          "wasmdocSpeedupVsHttpHybrid": 15.87
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 221.7,
+        "nativePngRasterTotalMs": 1566.39,
+        "nativePngRenderMs": 1030.91,
+        "step4Ratio": 0.14
+      }
+    },
+    {
+      "dataset": "doclaynet_v1_2",
+      "workloadId": "doclaynet_02_financial_reports_off150",
+      "kind": "pdf",
+      "inputBytes": 130735,
+      "routingParity": {
+        "pages": 1,
+        "digitalPages": 0,
+        "ocrPages": 1,
+        "nativeHybridSourceSummary": "native_ocr",
+        "wasmdocSourceSummary": "wasm_ocr",
+        "nativeHybridPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "native_ocr",
+            "wordCount": 0,
+            "pdftotextWordCount": 0,
+            "pdftotextNonSpaceChars": 0,
+            "pdftotextHasReadableToken": false
+          }
+        ],
+        "wasmdocPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "wasm_ocr",
+            "wordCount": 3
+          }
+        ],
+        "exactPageRoutingMatch": true
+      },
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 429.1,
+          "std": 10.2,
+          "median": 427.8,
+          "p25": 421.7,
+          "p75": 436.5,
+          "iqr": 14.8,
+          "min": 415.5,
+          "max": 444.2
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 415.2,
+          "std": 10.1,
+          "median": 415.2,
+          "p25": 406.1,
+          "p75": 423.6,
+          "iqr": 17.5,
+          "min": 402.4,
+          "max": 428.9
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 13.3,
+          "std": 1.2,
+          "median": 12.5,
+          "p25": 12.3,
+          "p75": 14.3,
+          "iqr": 2,
+          "min": 12.1,
+          "max": 15.1
+        },
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 135.8,
+            "ocrMs": 270.31,
+            "extractStageMs": 406.11,
+            "piiMs": 0.05,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 15.13,
+            "redactMs": 15.13,
+            "totalMs": 421.69,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 133.97,
+            "ocrMs": 281.18,
+            "extractStageMs": 415.16,
+            "piiMs": 0.05,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 12.11,
+            "redactMs": 12.11,
+            "totalMs": 427.75,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 130.44,
+            "ocrMs": 271.93,
+            "extractStageMs": 402.37,
+            "piiMs": 0.05,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 12.48,
+            "redactMs": 12.48,
+            "totalMs": 415.52,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 141.23,
+            "ocrMs": 287.72,
+            "extractStageMs": 428.94,
+            "piiMs": 0.05,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 14.28,
+            "redactMs": 14.28,
+            "totalMs": 444.21,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 142.48,
+            "ocrMs": 281.16,
+            "extractStageMs": 423.64,
+            "piiMs": 0.04,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 12.28,
+            "redactMs": 12.28,
+            "totalMs": 436.49,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 457,
+          "std": 29,
+          "median": 440.1,
+          "p25": 436.8,
+          "p75": 462.5,
+          "iqr": 25.7,
+          "min": 434.1,
+          "max": 511.3
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 441.1,
+          "std": 27.9,
+          "median": 425.9,
+          "p25": 420.5,
+          "p75": 445.2,
+          "iqr": 24.7,
+          "min": 420.3,
+          "max": 493.8
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 14.9,
+          "std": 1.8,
+          "median": 15.1,
+          "p25": 13.5,
+          "p75": 16.8,
+          "iqr": 3.2,
+          "min": 12.2,
+          "max": 16.9
+        },
+        "textLayerInspectMsMedian": 20.2,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 20.23,
+            "ocrRenderMs": 130.59,
+            "ocrMs": 269.65,
+            "extractStageMs": 420.47,
+            "piiMs": 0.05,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 12.2,
+            "redactMs": 12.2,
+            "totalMs": 434.05,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 20.05,
+            "ocrRenderMs": 134.25,
+            "ocrMs": 271.57,
+            "extractStageMs": 425.88,
+            "piiMs": 0.04,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 13.54,
+            "redactMs": 13.54,
+            "totalMs": 440.07,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 20.69,
+            "ocrRenderMs": 135.9,
+            "ocrMs": 288.59,
+            "extractStageMs": 445.19,
+            "piiMs": 0.04,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 16.78,
+            "redactMs": 16.78,
+            "totalMs": 462.5,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 22.84,
+            "ocrRenderMs": 140.92,
+            "ocrMs": 329.99,
+            "extractStageMs": 493.76,
+            "piiMs": 0.07,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 16.88,
+            "redactMs": 16.88,
+            "totalMs": 511.34,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "native_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 0,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 130735,
+            "outputBytes": 178278,
+            "textLayerInspectMs": 19.22,
+            "ocrRenderMs": 134.2,
+            "ocrMs": 266.87,
+            "extractStageMs": 420.29,
+            "piiMs": 0.04,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 15.12,
+            "redactMs": 15.12,
+            "totalMs": 436.83,
+            "wordCount": 0,
+            "matchCount": 0,
+            "boxCount": 0
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 700.5,
+          "std": 8.4,
+          "median": 703.4,
+          "p25": 696.9,
+          "p75": 705.5,
+          "iqr": 8.7,
+          "min": 686.2,
+          "max": 710.5
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 510.9,
+          "std": 6.5,
+          "median": 512.5,
+          "p25": 510.2,
+          "p75": 514,
+          "iqr": 3.8,
+          "min": 499.2,
+          "max": 518.6
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 189.6,
+          "std": 2.3,
+          "median": 190.8,
+          "p25": 187,
+          "p75": 191.5,
+          "iqr": 4.5,
+          "min": 186.7,
+          "max": 191.9
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "wasm_ocr",
+                "wordCount": 3
+              }
+            ],
+            "extractStageMs": 510.17,
+            "ocrMs": 510.17,
+            "piiMs": 0.02,
+            "redactMs": 186.66,
+            "totalMs": 696.86,
+            "outputBytes": 350287,
+            "wordCount": 3,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "wasm_ocr",
+                "wordCount": 3
+              }
+            ],
+            "extractStageMs": 499.17,
+            "ocrMs": 499.17,
+            "piiMs": 0.02,
+            "redactMs": 187,
+            "totalMs": 686.18,
+            "outputBytes": 350287,
+            "wordCount": 3,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "wasm_ocr",
+                "wordCount": 3
+              }
+            ],
+            "extractStageMs": 518.61,
+            "ocrMs": 518.61,
+            "piiMs": 0.02,
+            "redactMs": 191.88,
+            "totalMs": 710.52,
+            "outputBytes": 350287,
+            "wordCount": 3,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "wasm_ocr",
+                "wordCount": 3
+              }
+            ],
+            "extractStageMs": 512.5,
+            "ocrMs": 512.5,
+            "piiMs": 0.02,
+            "redactMs": 190.83,
+            "totalMs": 703.36,
+            "outputBytes": 350287,
+            "wordCount": 3,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "wasm_ocr",
+            "pages": 1,
+            "digitalPages": 0,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "wasm_ocr",
+                "wordCount": 3
+              }
+            ],
+            "extractStageMs": 514,
+            "ocrMs": 514,
+            "piiMs": 0.02,
+            "redactMs": 191.52,
+            "totalMs": 705.54,
+            "outputBytes": 350287,
+            "wordCount": 3,
+            "findings": 0
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 1.6,
+        "pureWasmOverheadTotalMean": 1.53,
+        "pureWasmOverheadExtractMedian": 1.2,
+        "architecturalRoutingGainTotalMedian": 0.97,
+        "architecturalRoutingGainTotalMean": 0.94,
+        "architecturalRoutingGainExtractMedian": 0.97,
+        "apparentWasmToNativeRasterMedian": 1.64,
+        "apparentWasmToNativeRasterMean": 1.63
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 130735,
+          "outputBytes": 178236,
+          "serverComputeMs": 490.54,
+          "networkTransferMs": 199.6,
+          "totalMs": 690.1,
+          "wasmdocSpeedupVsHttpHybrid": 0.98
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 130735,
+          "outputBytes": 178236,
+          "serverComputeMs": 473.81,
+          "networkTransferMs": 456.6,
+          "totalMs": 930.4,
+          "wasmdocSpeedupVsHttpHybrid": 1.32
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 130735,
+          "outputBytes": 178236,
+          "serverComputeMs": 547.88,
+          "networkTransferMs": 2328.6,
+          "totalMs": 2876.5,
+          "wasmdocSpeedupVsHttpHybrid": 4.09
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 684.4,
+        "nativePngRasterTotalMs": 3485.71,
+        "nativePngRenderMs": 3182.7,
+        "step4Ratio": 0.2
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "workloadId": "rg_05_20260108-7",
+      "kind": "pdf",
+      "inputBytes": 193879,
+      "routingParity": {
+        "pages": 3,
+        "digitalPages": 2,
+        "ocrPages": 1,
+        "nativeHybridSourceSummary": "hybrid",
+        "wasmdocSourceSummary": "hybrid",
+        "nativeHybridPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "pdf_text",
+            "wordCount": 24,
+            "pdftotextWordCount": 24,
+            "pdftotextNonSpaceChars": 132,
+            "pdftotextHasReadableToken": false
+          },
+          {
+            "pageNumber": 2,
+            "route": "native_ocr",
+            "wordCount": 45,
+            "pdftotextWordCount": 0,
+            "pdftotextNonSpaceChars": 0,
+            "pdftotextHasReadableToken": false
+          },
+          {
+            "pageNumber": 3,
+            "route": "pdf_text",
+            "wordCount": 3,
+            "pdftotextWordCount": 3,
+            "pdftotextNonSpaceChars": 16,
+            "pdftotextHasReadableToken": false
+          }
+        ],
+        "wasmdocPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "pdf_text",
+            "wordCount": 21
+          },
+          {
+            "pageNumber": 2,
+            "route": "wasm_ocr",
+            "wordCount": 33
+          },
+          {
+            "pageNumber": 3,
+            "route": "wasm_ocr",
+            "wordCount": 24
+          }
+        ],
+        "exactPageRoutingMatch": false
+      },
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 1148.8,
+          "std": 64,
+          "median": 1123.1,
+          "p25": 1119.3,
+          "p75": 1126.5,
+          "iqr": 7.2,
+          "min": 1099.6,
+          "max": 1275.4
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 1117.6,
+          "std": 64.7,
+          "median": 1093.9,
+          "p25": 1089.1,
+          "p75": 1100.6,
+          "iqr": 11.5,
+          "min": 1060.5,
+          "max": 1244.1
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 29.6,
+          "std": 4.4,
+          "median": 28.6,
+          "p25": 27.7,
+          "p75": 29.7,
+          "iqr": 2,
+          "min": 24.4,
+          "max": 37.7
+        },
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 3,
+            "digitalPages": 0,
+            "ocrPages": 3,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 68
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45
+              },
+              {
+                "pageNumber": 3,
+                "route": "native_ocr",
+                "wordCount": 61
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 266709,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 94.09,
+            "ocrMs": 966.44,
+            "extractStageMs": 1060.53,
+            "piiMs": 0.35,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 37.7,
+            "redactMs": 37.7,
+            "totalMs": 1099.59,
+            "wordCount": 174,
+            "matchCount": 4,
+            "boxCount": 19
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 3,
+            "digitalPages": 0,
+            "ocrPages": 3,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 68
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45
+              },
+              {
+                "pageNumber": 3,
+                "route": "native_ocr",
+                "wordCount": 61
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 266709,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 93.33,
+            "ocrMs": 995.77,
+            "extractStageMs": 1089.09,
+            "piiMs": 0.47,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 28.64,
+            "redactMs": 28.64,
+            "totalMs": 1119.3,
+            "wordCount": 174,
+            "matchCount": 4,
+            "boxCount": 19
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 3,
+            "digitalPages": 0,
+            "ocrPages": 3,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 68
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45
+              },
+              {
+                "pageNumber": 3,
+                "route": "native_ocr",
+                "wordCount": 61
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 266709,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 109.09,
+            "ocrMs": 1134.98,
+            "extractStageMs": 1244.06,
+            "piiMs": 0.36,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 29.7,
+            "redactMs": 29.7,
+            "totalMs": 1275.36,
+            "wordCount": 174,
+            "matchCount": 4,
+            "boxCount": 19
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 3,
+            "digitalPages": 0,
+            "ocrPages": 3,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 68
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45
+              },
+              {
+                "pageNumber": 3,
+                "route": "native_ocr",
+                "wordCount": 61
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 266709,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 95.78,
+            "ocrMs": 998.1,
+            "extractStageMs": 1093.88,
+            "piiMs": 0.39,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 27.74,
+            "redactMs": 27.74,
+            "totalMs": 1123.13,
+            "wordCount": 174,
+            "matchCount": 4,
+            "boxCount": 19
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 3,
+            "digitalPages": 0,
+            "ocrPages": 3,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 68
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45
+              },
+              {
+                "pageNumber": 3,
+                "route": "native_ocr",
+                "wordCount": 61
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 266709,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 97.7,
+            "ocrMs": 1002.88,
+            "extractStageMs": 1100.58,
+            "piiMs": 0.37,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 24.39,
+            "redactMs": 24.39,
+            "totalMs": 1126.53,
+            "wordCount": 174,
+            "matchCount": 4,
+            "boxCount": 19
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 507.6,
+          "std": 27.7,
+          "median": 497.6,
+          "p25": 487.5,
+          "p75": 505.3,
+          "iqr": 17.9,
+          "min": 486.4,
+          "max": 561.1
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 381.5,
+          "std": 18.2,
+          "median": 374.5,
+          "p25": 370.2,
+          "p75": 377.2,
+          "iqr": 7,
+          "min": 368.2,
+          "max": 417.4
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 124.9,
+          "std": 9.5,
+          "median": 121.8,
+          "p25": 117.1,
+          "p75": 127.1,
+          "iqr": 10,
+          "min": 116.3,
+          "max": 142.4
+        },
+        "textLayerInspectMsMedian": 21.4,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 2,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 24,
+                "pdftotextWordCount": 24,
+                "pdftotextNonSpaceChars": 132,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 3,
+                "route": "pdf_text",
+                "wordCount": 3,
+                "pdftotextWordCount": 3,
+                "pdftotextNonSpaceChars": 16,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 267265,
+            "textLayerInspectMs": 19.55,
+            "ocrRenderMs": 43.81,
+            "ocrMs": 306.84,
+            "extractStageMs": 370.2,
+            "piiMs": 0.14,
+            "redactRenderMs": 89.47,
+            "redactEncodeMs": 26.82,
+            "redactMs": 116.29,
+            "totalMs": 487.46,
+            "wordCount": 72,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 2,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 24,
+                "pdftotextWordCount": 24,
+                "pdftotextNonSpaceChars": 132,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 3,
+                "route": "pdf_text",
+                "wordCount": 3,
+                "pdftotextWordCount": 3,
+                "pdftotextNonSpaceChars": 16,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 267265,
+            "textLayerInspectMs": 24.92,
+            "ocrRenderMs": 51.77,
+            "ocrMs": 340.7,
+            "extractStageMs": 417.4,
+            "piiMs": 0.16,
+            "redactRenderMs": 113.89,
+            "redactEncodeMs": 28.5,
+            "redactMs": 142.39,
+            "totalMs": 561.1,
+            "wordCount": 72,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 2,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 24,
+                "pdftotextWordCount": 24,
+                "pdftotextNonSpaceChars": 132,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 3,
+                "route": "pdf_text",
+                "wordCount": 3,
+                "pdftotextWordCount": 3,
+                "pdftotextNonSpaceChars": 16,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 267265,
+            "textLayerInspectMs": 21.45,
+            "ocrRenderMs": 45.55,
+            "ocrMs": 307.46,
+            "extractStageMs": 374.47,
+            "piiMs": 0.14,
+            "redactRenderMs": 94.07,
+            "redactEncodeMs": 27.7,
+            "redactMs": 121.77,
+            "totalMs": 497.55,
+            "wordCount": 72,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 2,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 24,
+                "pdftotextWordCount": 24,
+                "pdftotextNonSpaceChars": 132,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 3,
+                "route": "pdf_text",
+                "wordCount": 3,
+                "pdftotextWordCount": 3,
+                "pdftotextNonSpaceChars": 16,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 267265,
+            "textLayerInspectMs": 20.17,
+            "ocrRenderMs": 43.96,
+            "ocrMs": 313.11,
+            "extractStageMs": 377.24,
+            "piiMs": 0.14,
+            "redactRenderMs": 101.14,
+            "redactEncodeMs": 25.97,
+            "redactMs": 127.11,
+            "totalMs": 505.32,
+            "wordCount": 72,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 2,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 24,
+                "pdftotextWordCount": 24,
+                "pdftotextNonSpaceChars": 132,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 45,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              },
+              {
+                "pageNumber": 3,
+                "route": "pdf_text",
+                "wordCount": 3,
+                "pdftotextWordCount": 3,
+                "pdftotextNonSpaceChars": 16,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 193879,
+            "outputBytes": 267265,
+            "textLayerInspectMs": 22.26,
+            "ocrRenderMs": 47.21,
+            "ocrMs": 298.71,
+            "extractStageMs": 368.17,
+            "piiMs": 0.14,
+            "redactRenderMs": 91.66,
+            "redactEncodeMs": 25.45,
+            "redactMs": 117.11,
+            "totalMs": 486.35,
+            "wordCount": 72,
+            "matchCount": 1,
+            "boxCount": 1
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 919.3,
+          "std": 12.6,
+          "median": 918.4,
+          "p25": 915.3,
+          "p75": 927.2,
+          "iqr": 11.9,
+          "min": 898.9,
+          "max": 936.7
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 744.9,
+          "std": 10,
+          "median": 747.4,
+          "p25": 746.6,
+          "p75": 750,
+          "iqr": 3.3,
+          "min": 725.8,
+          "max": 754.9
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 174.2,
+          "std": 5.6,
+          "median": 172.9,
+          "p25": 168.5,
+          "p75": 179.7,
+          "iqr": 11.2,
+          "min": 168.3,
+          "max": 181.7
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 1,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 33
+              },
+              {
+                "pageNumber": 3,
+                "route": "wasm_ocr",
+                "wordCount": 24
+              }
+            ],
+            "extractStageMs": 749.98,
+            "ocrMs": 749.98,
+            "piiMs": 0.14,
+            "redactMs": 168.27,
+            "totalMs": 918.4,
+            "outputBytes": 270298,
+            "wordCount": 78,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 1,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 33
+              },
+              {
+                "pageNumber": 3,
+                "route": "wasm_ocr",
+                "wordCount": 24
+              }
+            ],
+            "extractStageMs": 725.77,
+            "ocrMs": 725.77,
+            "piiMs": 0.15,
+            "redactMs": 172.94,
+            "totalMs": 898.87,
+            "outputBytes": 270298,
+            "wordCount": 78,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 1,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 33
+              },
+              {
+                "pageNumber": 3,
+                "route": "wasm_ocr",
+                "wordCount": 24
+              }
+            ],
+            "extractStageMs": 747.39,
+            "ocrMs": 747.39,
+            "piiMs": 0.15,
+            "redactMs": 179.71,
+            "totalMs": 927.24,
+            "outputBytes": 270298,
+            "wordCount": 78,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 1,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 33
+              },
+              {
+                "pageNumber": 3,
+                "route": "wasm_ocr",
+                "wordCount": 24
+              }
+            ],
+            "extractStageMs": 754.9,
+            "ocrMs": 754.9,
+            "piiMs": 0.14,
+            "redactMs": 181.66,
+            "totalMs": 936.7,
+            "outputBytes": 270298,
+            "wordCount": 78,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 3,
+            "digitalPages": 1,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 33
+              },
+              {
+                "pageNumber": 3,
+                "route": "wasm_ocr",
+                "wordCount": 24
+              }
+            ],
+            "extractStageMs": 746.65,
+            "ocrMs": 746.65,
+            "piiMs": 0.14,
+            "redactMs": 168.53,
+            "totalMs": 915.33,
+            "outputBytes": 270298,
+            "wordCount": 78,
+            "findings": 0
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 1.85,
+        "pureWasmOverheadTotalMean": 1.81,
+        "pureWasmOverheadExtractMedian": 2,
+        "architecturalRoutingGainTotalMedian": 2.26,
+        "architecturalRoutingGainTotalMean": 2.26,
+        "architecturalRoutingGainExtractMedian": 2.92,
+        "apparentWasmToNativeRasterMedian": 0.82,
+        "apparentWasmToNativeRasterMean": 0.8
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 193879,
+          "outputBytes": 267265,
+          "serverComputeMs": 665.05,
+          "networkTransferMs": 256.6,
+          "totalMs": 921.6,
+          "wasmdocSpeedupVsHttpHybrid": 1
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 193879,
+          "outputBytes": 267265,
+          "serverComputeMs": 721.62,
+          "networkTransferMs": 657.1,
+          "totalMs": 1378.7,
+          "wasmdocSpeedupVsHttpHybrid": 1.5
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 193879,
+          "outputBytes": 267265,
+          "serverComputeMs": 621.38,
+          "networkTransferMs": 3405.8,
+          "totalMs": 4027.2,
+          "wasmdocSpeedupVsHttpHybrid": 4.39
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 860.1,
+        "nativePngRasterTotalMs": 1215.9,
+        "nativePngRenderMs": 391.64,
+        "step4Ratio": 0.71
+      }
+    },
+    {
+      "dataset": "resmigazete_pdf",
+      "workloadId": "rg_18_20260122-9",
+      "kind": "pdf",
+      "inputBytes": 1092660,
+      "routingParity": {
+        "pages": 2,
+        "digitalPages": 1,
+        "ocrPages": 1,
+        "nativeHybridSourceSummary": "hybrid",
+        "wasmdocSourceSummary": "hybrid",
+        "nativeHybridPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "pdf_text",
+            "wordCount": 21,
+            "pdftotextWordCount": 21,
+            "pdftotextNonSpaceChars": 116,
+            "pdftotextHasReadableToken": true
+          },
+          {
+            "pageNumber": 2,
+            "route": "native_ocr",
+            "wordCount": 9,
+            "pdftotextWordCount": 0,
+            "pdftotextNonSpaceChars": 0,
+            "pdftotextHasReadableToken": false
+          }
+        ],
+        "wasmdocPageRoutes": [
+          {
+            "pageNumber": 1,
+            "route": "pdf_text",
+            "wordCount": 21
+          },
+          {
+            "pageNumber": 2,
+            "route": "wasm_ocr",
+            "wordCount": 49
+          }
+        ],
+        "exactPageRoutingMatch": true
+      },
+      "nativeRasterOcr": {
+        "totalMs": {
+          "count": 5,
+          "mean": 668.1,
+          "std": 2.3,
+          "median": 667.7,
+          "p25": 666.2,
+          "p75": 668.5,
+          "iqr": 2.4,
+          "min": 666,
+          "max": 672.2
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 648.8,
+          "std": 2.1,
+          "median": 648.3,
+          "p25": 647.9,
+          "p75": 648.6,
+          "iqr": 0.7,
+          "min": 646.4,
+          "max": 652.9
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 18.4,
+          "std": 0.6,
+          "median": 18.5,
+          "p25": 18.5,
+          "p75": 18.6,
+          "iqr": 0.2,
+          "min": 17.3,
+          "max": 19
+        },
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 2,
+            "digitalPages": 0,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 50
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 80.18,
+            "ocrMs": 567.74,
+            "extractStageMs": 647.93,
+            "piiMs": 0.16,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 17.3,
+            "redactMs": 17.3,
+            "totalMs": 666.16,
+            "wordCount": 59,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 2,
+            "digitalPages": 0,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 50
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 80.65,
+            "ocrMs": 572.21,
+            "extractStageMs": 652.85,
+            "piiMs": 0.14,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.48,
+            "redactMs": 18.48,
+            "totalMs": 672.22,
+            "wordCount": 59,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 2,
+            "digitalPages": 0,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 50
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 79.92,
+            "ocrMs": 566.5,
+            "extractStageMs": 646.42,
+            "piiMs": 0.15,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.65,
+            "redactMs": 18.65,
+            "totalMs": 665.98,
+            "wordCount": 59,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 2,
+            "digitalPages": 0,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 50
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 80.35,
+            "ocrMs": 567.94,
+            "extractStageMs": 648.29,
+            "piiMs": 0.14,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 18.51,
+            "redactMs": 18.51,
+            "totalMs": 667.68,
+            "wordCount": 59,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_raster_ocr",
+            "sourceSummary": "native_ocr",
+            "pages": 2,
+            "digitalPages": 0,
+            "ocrPages": 2,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "native_ocr",
+                "wordCount": 50
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 0,
+            "ocrRenderMs": 83.03,
+            "ocrMs": 565.61,
+            "extractStageMs": 648.64,
+            "piiMs": 0.14,
+            "redactRenderMs": 0,
+            "redactEncodeMs": 19.03,
+            "redactMs": 19.03,
+            "totalMs": 668.55,
+            "wordCount": 59,
+            "matchCount": 1,
+            "boxCount": 1
+          }
+        ]
+      },
+      "nativeHybrid": {
+        "totalMs": {
+          "count": 5,
+          "mean": 410,
+          "std": 3.2,
+          "median": 410.3,
+          "p25": 407.2,
+          "p75": 412.4,
+          "iqr": 5.2,
+          "min": 405.8,
+          "max": 414.3
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 354,
+          "std": 2.4,
+          "median": 354.4,
+          "p25": 354.1,
+          "p75": 356.1,
+          "iqr": 2,
+          "min": 349.4,
+          "max": 356.1
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 55.3,
+          "std": 1.6,
+          "median": 55.6,
+          "p25": 55.3,
+          "p75": 55.7,
+          "iqr": 0.4,
+          "min": 52.4,
+          "max": 57.4
+        },
+        "textLayerInspectMsMedian": 22.3,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21,
+                "pdftotextWordCount": 21,
+                "pdftotextNonSpaceChars": 116,
+                "pdftotextHasReadableToken": true
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 21.94,
+            "ocrRenderMs": 63.89,
+            "ocrMs": 263.59,
+            "extractStageMs": 349.42,
+            "piiMs": 0.09,
+            "redactRenderMs": 36.48,
+            "redactEncodeMs": 19.22,
+            "redactMs": 55.7,
+            "totalMs": 405.75,
+            "wordCount": 30,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21,
+                "pdftotextWordCount": 21,
+                "pdftotextNonSpaceChars": 116,
+                "pdftotextHasReadableToken": true
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 22.1,
+            "ocrRenderMs": 66.34,
+            "ocrMs": 267.62,
+            "extractStageMs": 356.06,
+            "piiMs": 0.09,
+            "redactRenderMs": 36.46,
+            "redactEncodeMs": 19.15,
+            "redactMs": 55.61,
+            "totalMs": 412.4,
+            "wordCount": 30,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21,
+                "pdftotextWordCount": 21,
+                "pdftotextNonSpaceChars": 116,
+                "pdftotextHasReadableToken": true
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 22.3,
+            "ocrRenderMs": 67.97,
+            "ocrMs": 263.78,
+            "extractStageMs": 354.05,
+            "piiMs": 0.09,
+            "redactRenderMs": 36.47,
+            "redactEncodeMs": 15.94,
+            "redactMs": 52.41,
+            "totalMs": 407.2,
+            "wordCount": 30,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21,
+                "pdftotextWordCount": 21,
+                "pdftotextNonSpaceChars": 116,
+                "pdftotextHasReadableToken": true
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 22.92,
+            "ocrRenderMs": 63.84,
+            "ocrMs": 267.6,
+            "extractStageMs": 354.36,
+            "piiMs": 0.09,
+            "redactRenderMs": 38.01,
+            "redactEncodeMs": 17.26,
+            "redactMs": 55.26,
+            "totalMs": 410.29,
+            "wordCount": 30,
+            "matchCount": 1,
+            "boxCount": 1
+          },
+          {
+            "kind": "pdf",
+            "mode": "native_hybrid",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21,
+                "pdftotextWordCount": 21,
+                "pdftotextNonSpaceChars": 116,
+                "pdftotextHasReadableToken": true
+              },
+              {
+                "pageNumber": 2,
+                "route": "native_ocr",
+                "wordCount": 9,
+                "pdftotextWordCount": 0,
+                "pdftotextNonSpaceChars": 0,
+                "pdftotextHasReadableToken": false
+              }
+            ],
+            "inputBytes": 1092660,
+            "outputBytes": 312504,
+            "textLayerInspectMs": 22.76,
+            "ocrRenderMs": 64.77,
+            "ocrMs": 268.6,
+            "extractStageMs": 356.13,
+            "piiMs": 0.09,
+            "redactRenderMs": 38.85,
+            "redactEncodeMs": 18.54,
+            "redactMs": 57.39,
+            "totalMs": 414.27,
+            "wordCount": 30,
+            "matchCount": 1,
+            "boxCount": 1
+          }
+        ]
+      },
+      "wasmdocBrowserWasm": {
+        "totalMs": {
+          "count": 5,
+          "mean": 4876.8,
+          "std": 260.8,
+          "median": 4960.1,
+          "p25": 4938.1,
+          "p75": 5017.5,
+          "iqr": 79.4,
+          "min": 4367.6,
+          "max": 5101
+        },
+        "extractStageMs": {
+          "count": 5,
+          "mean": 4635.5,
+          "std": 252.1,
+          "median": 4721.4,
+          "p25": 4718.4,
+          "p75": 4755,
+          "iqr": 36.6,
+          "min": 4139.6,
+          "max": 4843.4
+        },
+        "redactMs": {
+          "count": 5,
+          "mean": 241.2,
+          "std": 17.3,
+          "median": 241.6,
+          "p25": 227.9,
+          "p75": 257.5,
+          "iqr": 29.6,
+          "min": 216.6,
+          "max": 262.3
+        },
+        "uploadedBytes": 0,
+        "rawRuns": [
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 49
+              }
+            ],
+            "extractStageMs": 4718.37,
+            "ocrMs": 4718.37,
+            "piiMs": 0.13,
+            "redactMs": 241.56,
+            "totalMs": 4960.06,
+            "outputBytes": 438427,
+            "wordCount": 70,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 49
+              }
+            ],
+            "extractStageMs": 4755.01,
+            "ocrMs": 4755.01,
+            "piiMs": 0.16,
+            "redactMs": 262.31,
+            "totalMs": 5017.49,
+            "outputBytes": 438427,
+            "wordCount": 70,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 49
+              }
+            ],
+            "extractStageMs": 4843.36,
+            "ocrMs": 4843.36,
+            "piiMs": 0.13,
+            "redactMs": 257.52,
+            "totalMs": 5101.01,
+            "outputBytes": 438427,
+            "wordCount": 70,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 49
+              }
+            ],
+            "extractStageMs": 4721.36,
+            "ocrMs": 4721.36,
+            "piiMs": 0.13,
+            "redactMs": 216.58,
+            "totalMs": 4938.08,
+            "outputBytes": 438427,
+            "wordCount": 70,
+            "findings": 0
+          },
+          {
+            "kind": "pdf",
+            "sourceSummary": "hybrid",
+            "pages": 2,
+            "digitalPages": 1,
+            "ocrPages": 1,
+            "pageRoutes": [
+              {
+                "pageNumber": 1,
+                "route": "pdf_text",
+                "wordCount": 21
+              },
+              {
+                "pageNumber": 2,
+                "route": "wasm_ocr",
+                "wordCount": 49
+              }
+            ],
+            "extractStageMs": 4139.59,
+            "ocrMs": 4139.59,
+            "piiMs": 0.13,
+            "redactMs": 227.88,
+            "totalMs": 4367.59,
+            "outputBytes": 438427,
+            "wordCount": 70,
+            "findings": 0
+          }
+        ]
+      },
+      "decomposition": {
+        "pureWasmOverheadTotalMedian": 12.09,
+        "pureWasmOverheadTotalMean": 11.89,
+        "pureWasmOverheadExtractMedian": 13.32,
+        "architecturalRoutingGainTotalMedian": 1.63,
+        "architecturalRoutingGainTotalMean": 1.63,
+        "architecturalRoutingGainExtractMedian": 1.83,
+        "apparentWasmToNativeRasterMedian": 7.43,
+        "apparentWasmToNativeRasterMean": 7.3
+      },
+      "httpNativeHybridThrottled": {
+        "fiber_wifi": {
+          "label": "Fiber / Wi-Fi (50↓ / 20↑ Mbps, 20 ms RTT)",
+          "uploadedBytes": 1092660,
+          "outputBytes": 312504,
+          "serverComputeMs": 467.68,
+          "networkTransferMs": 601.5,
+          "totalMs": 1069.2,
+          "wasmdocSpeedupVsHttpHybrid": 0.22
+        },
+        "fast_4g": {
+          "label": "Fast 4G / LTE (10↓ / 5↑ Mbps, 60 ms RTT)",
+          "uploadedBytes": 1092660,
+          "outputBytes": 312504,
+          "serverComputeMs": 404.78,
+          "networkTransferMs": 2046.3,
+          "totalMs": 2451.1,
+          "wasmdocSpeedupVsHttpHybrid": 0.49
+        },
+        "slow_4g": {
+          "label": "Slow 4G / Mobil (1.6↓ / 0.75↑ Mbps, 150 ms RTT)",
+          "uploadedBytes": 1092660,
+          "outputBytes": 312504,
+          "serverComputeMs": 429.29,
+          "networkTransferMs": 12760.6,
+          "totalMs": 13189.9,
+          "wasmdocSpeedupVsHttpHybrid": 2.66
+        }
+      },
+      "step4SingleRunReference": {
+        "wasmdocTotalMs": 4240.8,
+        "nativePngRasterTotalMs": 819.55,
+        "nativePngRenderMs": 353.31,
+        "step4Ratio": 5.17
+      }
+    }
+  ]
+}

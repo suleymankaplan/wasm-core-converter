@@ -236,8 +236,8 @@ function buildFigure2(crossData) {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="font-family:${FONT};background:#ffffff;">
-  <text x="${W / 2}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 2. Kontrollü Bant Genişliği Geçiş Eğrileri ve Analitik Model (M1) Örneklem-Dışı Doğrulaması (N = 5 Medyan)</text>
-  <text x="${W / 2}" y="42" text-anchor="middle" font-size="10.2" fill="#475569">Mavi bölge: WasmDoc istemci daha hızlı · Turuncu bölge: C++ Hibrit Sunucu daha hızlı · Diğer 4 belgede (dijital PDF, S3) WasmDoc &gt;100 Mbps'de de önde (MAPE %1,41)</text>
+  <text x="${W / 2}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. Kontrollü Bant Genişliği Geçiş Eğrileri ve Koşullu Analitik Model (M1) Doğrulaması (N = 5 Medyan)</text>
+  <text x="${W / 2}" y="42" text-anchor="middle" font-size="10.0" fill="#475569">Mavi bölge: WasmDoc daha hızlı · Turuncu bölge: Sunucu daha hızlı · Diğer 4 belgede WasmDoc test edilen 100 Mbps'e kadar hızlı · Koşullu M1 MAPE: %${crossData.analyticalCalibration.validationOutOfSampleMeanMapePct.m1_calibrated}</text>
   ${panels.join('\n')}
   <!-- Legend -->
   <g transform="translate(175, 595)">
@@ -352,7 +352,7 @@ function buildFigure3(wp5Data) {
       <circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.5" fill="#dc2626"/>
       <line x1="${(dx + 6).toFixed(1)}" y1="${(dy + 6).toFixed(1)}" x2="${(dx + 42).toFixed(1)}" y2="${(dy + 34).toFixed(1)}" stroke="#dc2626" stroke-width="1.2"/>
       <rect x="${(dx + 42).toFixed(1)}" y="${(dy + 22).toFixed(1)}" width="154" height="34" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
-      <text x="${(dx + 119).toFixed(1)}" y="${(dy + 36).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan (Pareto Dizi)</text>
+      <text x="${(dx + 119).toFixed(1)}" y="${(dy + 36).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan Pay</text>
       <text x="${(dx + 119).toFixed(1)}" y="${(dy + 49).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#7f1d1d">Belge ≥%95: %${defPt.docBox95RatePct} · Alan: %${defPt.meanOverRedactedMargin6Pct.toFixed(3)}</text>
 
       <text x="${pl + iw / 2}" y="${pt + ih + 30}" text-anchor="middle" font-size="9.3" fill="#334155">Gereksiz Karartılan Sayfa Alanı (margin = 6 px, %)</text>
@@ -362,8 +362,8 @@ function buildFigure3(wp5Data) {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="font-family:${FONT};background:#ffffff;">
-  <text x="${W / 2}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 3. Güvenlik Payı (Padding) Gizlilik–Kullanılabilirlik Ödünleşimi ve Pareto Dizi (v2.2 c203c24)</text>
-  <text x="${W / 2}" y="41" text-anchor="middle" font-size="10" fill="#475569">0 px → 3 px / v2.2 geçişi belge korumasını hızla artırırken, 8–12 px'de gereksiz alan 4×–40× patlamakta, harici OCR sızıntıları plato yapmaktadır</text>
+  <text x="${W / 2}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 3. Güvenlik Payı (Padding) Gizlilik–Kullanılabilirlik Ödünleşimi (v2.2 c203c24)</text>
+  <text x="${W / 2}" y="41" text-anchor="middle" font-size="9.8" fill="#475569">Sabit 3 px ve v2.2 varsayılanı benzer düşük maliyetli diz bölgesindedir; 8–12 px'de gereksiz alan hızla artarken yeniden okunabilen OCR sinyalleri plato yapar</text>
   ${panels.join('\n')}
   <g transform="translate(210, 366)">
     <circle cx="8" cy="5" r="4" fill="#2563eb"/>
@@ -562,8 +562,8 @@ function buildFigure5(piiAblData, regV22Audit, holdV2Audit, holdV21Audit) {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="font-family:${FONT};background:#ffffff;">
-  <text x="${W / 2}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
-  <text x="${W / 2}" y="41" text-anchor="middle" font-size="10" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%96,45) kalırken Belge Görsel ≥%95 oranı −17,71 puan düşmekte; v2→v2.2 en büyük artışı EMAIL ve PERSON kategorilerinde sağlamaktadır</text>
+  <text x="${W / 2}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 2. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
+  <text x="${W / 2}" y="41" text-anchor="middle" font-size="9.8" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%${regVars.A5_full_v2_2.entityLevel.f1Pct}) kalırken Belge Görsel ≥%95 oranı ${(regVars.LOO_no_person_propagation.visual.docCompleteVis95RatePct - regVars.A5_full_v2_2.visual.docCompleteVis95RatePct).toFixed(2)} puan düşmektedir (McNemar 17/0, p=1,53e-5)</text>
 
   <!-- Panel A Frame -->
   <rect x="20" y="52" width="504" height="346" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
@@ -603,11 +603,14 @@ function main() {
 
   const figures = [
     ['fig1_system_architecture.svg', buildFigure1()],
-    ['fig2_bandwidth_crossover.svg', buildFigure2(crossData)],
+    ['fig2_pii_ablation_and_categories.svg', buildFigure5(piiAblData, regV22Audit, holdV2Audit, holdV21Audit)],
     ['fig3_privacy_utility_pareto.svg', buildFigure3(wp5Data)],
     ['fig4_threshold_sensitivity.svg', buildFigure4(wp5Data)],
-    ['fig5_pii_ablation_and_categories.svg', buildFigure5(piiAblData, regV22Audit, holdV2Audit, holdV21Audit)],
+    ['fig5_bandwidth_crossover.svg', buildFigure2(crossData)],
   ];
+  for (const stale of ['fig2_bandwidth_crossover.svg', 'fig5_pii_ablation_and_categories.svg']) {
+    fs.rmSync(path.join(OUT_FIG_DIR, stale), { force: true });
+  }
 
   for (const [name, svg] of figures) {
     fs.writeFileSync(path.join(OUT_FIG_DIR, name), svg, 'utf8');

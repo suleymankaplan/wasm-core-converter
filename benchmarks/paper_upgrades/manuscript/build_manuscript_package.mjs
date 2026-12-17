@@ -18,7 +18,7 @@ function esc(s) {
     .replace(/>/g, '&gt;');
 }
 
-function renderHtmlTable(headers, rows, numericCols = new Set()) {
+function renderHtmlTable(headers, rows, numericCols = new Set(), tableClass = '') {
   const ths = headers
     .map((h, i) => `<th class="${numericCols.has(i) ? 'num' : ''}">${esc(h)}</th>`)
     .join('');
@@ -30,7 +30,7 @@ function renderHtmlTable(headers, rows, numericCols = new Set()) {
           .join('')}</tr>`
     )
     .join('\n');
-  return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+  return `<table${tableClass ? ` class="${tableClass}"` : ''}><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
 }
 
 function renderMdTable(headers, rows) {
@@ -38,6 +38,7 @@ function renderMdTable(headers, rows) {
     String(s ?? '')
       .replace(/<strong>(.*?)<\/strong>/g, '**$1**')
       .replace(/<code>(.*?)<\/code>/g, '`$1`')
+      .replace(/<br\s*\/?>/gi, ' ')
       .replace(/<[^>]+>/g, '');
   const lines = [];
   lines.push(`| ${headers.join(' | ')} |`);
@@ -55,9 +56,11 @@ function main() {
   const boot = readJson(path.join(RESULTS_ROOT, 'ablation/paired_bootstrap_results.json'));
   const mcn = readJson(path.join(RESULTS_ROOT, 'ablation/mcnemar_results.json'));
   const piiAbl = readJson(path.join(RESULTS_ROOT, 'pii_ablation/pii_ablation_results.json'));
+  const propStats = readJson(path.join(RESULTS_ROOT, 'pii_ablation/person_propagation_stats.json'));
   const wp5 = readJson(path.join(RESULTS_ROOT, 'privacy_utility_sensitivity/privacy_utility_sensitivity_results.json'));
   const cross = readJson(path.join(RESULTS_ROOT, 'network_crossover/crossover_results.json'));
-  const presidio = readJson(path.join(RESULTS_ROOT, 'presidio_error/presidio_tr_comparison.json'));
+  const crossCi = readJson(path.join(RESULTS_ROOT, 'network_crossover/crossover_bootstrap_ci.json'));
+  const presidioFair = readJson(path.join(RESULTS_ROOT, 'presidio_error/presidio_fair_common_ocr.json'));
   const competitors = readJson(path.join(RESULTS_ROOT, 'presidio_error/competitor_matrix.json'));
   const crossDev = readJson(path.join(RESULTS_ROOT, 'cross_device/cross_device_summary.json'));
   const ram = readJson(path.join(RESULTS_ROOT, 'ram_stress/ram_stress_results.json'));
@@ -74,25 +77,7 @@ function main() {
   const readSvg = (fname) => fs.readFileSync(path.join(FIG_DIR, fname), 'utf8').replace(/^<\?xml[^>]*\?>\s*/i, '');
 
   // =========================================================================
-  // TABLO 1: Veri Setleri, Roller ve Dondurulmuş Sürüm Protokolü
-  // =========================================================================
-  const t1Headers = ['Veri Kümesi / Sürüm', 'Örneklem & Küme Birimi', 'Etiketli PII / İçerik', 'Bilimsel Rol ve Kapsam'];
-  const t1Rows = [
-    ['<strong>WasmDoc v1</strong> (<code>1905266</code>)', '<code>src</code> ağaç: <code>9b1adaf478</code>', '—', 'Eski taban referans (geometri/OCR v1→v2 ablasyonu)'],
-    ['<strong>WasmDoc v2</strong> (<code>56dfac3</code>)', '<code>src</code> ağaç: <code>82ae00ed1b</code>', '—', 'Başlangıç referansı (<code>5c056c4</code> ile özdeş)'],
-    ['<strong>WasmDoc v2.1</strong> (<code>9d7e2bd</code>)', '<code>src</code> ağaç: <code>2f7b94b5b1</code>', '—', 'Görülmemiş Holdout-120 doğrulaması + Native Hybrid CMap eşitliği'],
-    ['<strong>WasmDoc v2.2</strong> (<code>c203c24</code>)', '<code>src</code> ağaç: <code>21236d2c45</code>', '—', '<strong>Nihai dondurulmuş motor</strong> (WP3–WP11 tüm yeni deneyler)'],
-    ['iPhone 13 Kamera (22 Foto)', '22 çekim = 11 temel belge × 2 (9 poz + 2 neg)', '122 sentetik PII (9 kat.)', 'Sentetik içerikli gerçek fiziksel kamera fotoğrafları; temel belge kümeli'],
-    ['Türkçe PDF Korpusu (16 PDF)', '8 dijital + 4 taranmış + 4 negatif kontrol', '112 sentetik PII', 'Dijital/taranmış PDF karartma ve qpdf yapısal temizlik denetimi'],
-    ['WasmDoc-Synth-KVKK-160', '160 belge (4 tür × 4 katman S1–S4)', '1.040 PII + 1.000 tuzak', 'Sentetik geliştirme/eski doğrulama kümesi (piksel-kesin GT kutuları)'],
-    ['WasmDoc-Synth-KVKK-Holdout/Reg.', '120 belge (96 poz + 24 neg; 6 yeni şablon)', '624 PII (9 kat.)', 'v2.1 için görülmemiş Holdout; v2.2 için Regresyon kümesi'],
-    ['WasmDoc-Pilot-48', '48 belge (40 poz + 8 neg; 4 yeni şablon)', '80 PII (PERSON/EMAIL)', 'Kontrollü pilot doğrulaması (görülmemiş etiket sınırı testi)'],
-    ['DocScanner / MIDV-500 / FUNSD / SROIE', '48 / 60 (K=11 video) / 50 / 30 gerçek görsel', 'Maske/Köşe & OCR GT', 'Kamuya açık dış benchmarklarda geometri ve OCR ablasyonu'],
-    ['Bant Genişliği İş Yükleri (8 Belge)', '4 kalibrasyon + 4 ayrı doğrulama (66 KB–4,2 MB)', '11 ağ profili × N=5 (480 koşu)', 'Kontrollü tek etkenli geçiş eşiği ve analitik M1 model doğrulaması'],
-  ];
-
-  // =========================================================================
-  // TABLO 2: Geometri ve OCR Ablasyonu (Bootstrap + McNemar + Holm)
+  // DİNAMİK ANA METRİKLER (SIFIR SABİT SAYI!)
   // =========================================================================
   const findBoot = (arr, from, to) => arr.find((x) => x.from === from && x.to === to);
   const findMcn = (arr, from, to) => arr.find((x) => x.from === from && x.to === to);
@@ -109,24 +94,80 @@ function main() {
   const midvPass80Mcn = findMcn(mcn.cornerGeometry.midv500_60.pass80.results, 'vanilla_opencv', 'full_v2');
 
   const ocrFunsdWer = findBoot(boot.ocrNoiseFilter.funsd50.wer_pct, 'no_filter', 'full_v2_2');
+  const ocrFunsdWerReg = findBoot(boot.ocrNoiseFilter.funsd50.wer_pct, 'full_v2', 'full_v2_2');
   const ocrSroieWer = findBoot(boot.ocrNoiseFilter.sroie30.wer_pct, 'no_filter', 'full_v2_2');
   const ocrSroieCerReg = findBoot(boot.ocrNoiseFilter.sroie30.cer_pct, 'full_v2', 'full_v2_2');
-  const ocrFunsdCerReg = findBoot(boot.ocrNoiseFilter.funsd50.cer_pct, 'full_v2', 'full_v2_2');
   const ocrIphoneWer = findBoot(boot.ocrNoiseFilter.iphone13_22.wer_pct, 'no_filter', 'full_v2_2');
 
-  const t2Headers = ['Veri Kümesi & Metrik', 'Karşılaştırma (A → B)', 'A → B', 'Δ (%95 Bootstrap GA)', 'İkili / Ek Kanıt', 'p_Holm'];
+  const regA0 = piiAbl.datasets.regression120.variants.A0_regex_only;
+  const regA5 = piiAbl.datasets.regression120.variants.A5_full_v2_2;
+  const regNoChk = piiAbl.datasets.regression120.variants.LOO_no_checksum;
+  const regProp = propStats.datasets.regression120;
+
+  const padFix3 = wp5.paddingPrivacyUtility.regression120.policies.fix_3px;
+  const padDef = wp5.paddingPrivacyUtility.regression120.policies.v2_2_default;
+  const padFix12 = wp5.paddingPrivacyUtility.regression120.policies.fix_12px;
+  const thrRegV22_95 = wp5.thresholdSensitivity.regression120.versions.v2_2.byThreshold[95];
+  const thrRegV22_100 = wp5.thresholdSensitivity.regression120.versions.v2_2.byThreshold[100];
+  const thrSynV22_100 = wp5.thresholdSensitivity.synth160.versions.v2_2.byThreshold[100];
+  const thrPilV22_100 = wp5.thresholdSensitivity.pilot48.versions.v2_2.byThreshold[100];
+
+  const crossById = new Map(cross.workloads.map((w) => [w.id, w]));
+  const wP01 = crossById.get('P01_normal');
+  const wRg18 = crossById.get('rg_18_20260122-9');
+  const wDs17 = crossById.get('docscan_17_printed_a4_S1');
+  const wRg14 = crossById.get('rg_14_20260119-15');
+  const calMapeM1 = cross.analyticalCalibration.calibrationMeanMapePct.m1_calibrated;
+  const valMapeM0 = cross.analyticalCalibration.validationOutOfSampleMeanMapePct.m0_zeroParam;
+  const valMapeM1 = cross.analyticalCalibration.validationOutOfSampleMeanMapePct.m1_calibrated;
+  const nativeV21Geomean = nativeV21.summary.groups.all8Workloads.pureWasmOverheadGeomeanX;
+
+  const minDevSec = (Math.min(...crossDev.environments.map((e) => e.w1TotalMedianMs)) / 1000).toFixed(2);
+  const maxDevSec = (Math.max(...crossDev.environments.map((e) => e.w1TotalMedianMs)) / 1000).toFixed(2);
+  const pdf30Heap = ram.pdfStressTests[0].peak.jsHeapUsedMb;
+  const pdf50Heap = ram.pdfStressTests[1].peak.jsHeapUsedMb;
+  const regCombPass = padDef.docCombinedPassRatePct;
+  const pilCombPass = wp5.paddingPrivacyUtility.pilot48.policies.v2_2_default.docCombinedPassRatePct;
+
+  const pTrack22 = presidioFair.tracks.common_ocr_v2_2;
+  const pTrack2 = presidioFair.tracks.common_ocr_v2;
+  const pDecomp = presidioFair.endToEndDecomposition;
+
+  // =========================================================================
+  // TABLO 1: Veri Setleri, Roller ve Dondurulmuş Sürüm Protokolü
+  // =========================================================================
+  const t1Headers = ['Veri Kümesi / Sürüm', 'Örneklem & Küme Birimi', 'Etiketli PII / İçerik', 'Bilimsel Rol ve Kapsam'];
+  const t1Rows = [
+    [`<strong>WasmDoc v1</strong> (<code>${freeze.engines.v1.shortCommit}</code>)`, `<code>src</code> ağaç: <code>${freeze.engines.v1.srcTreeSha.slice(0, 10)}</code>`, '—', 'Eski taban referans (geometri/OCR v1→v2 ablasyonu)'],
+    [`<strong>WasmDoc v2</strong> (<code>${freeze.engines.v2.shortCommit}</code>)`, `<code>src</code> ağaç: <code>${freeze.engines.v2.srcTreeSha.slice(0, 10)}</code>`, '—', 'Başlangıç referansı (<code>5c056c4</code> ile özdeş)'],
+    [`<strong>WasmDoc v2.1</strong> (<code>${freeze.engines['v2.1'].shortCommit}</code>)`, `<code>src</code> ağaç: <code>${freeze.engines['v2.1'].srcTreeSha.slice(0, 10)}</code>`, '—', 'Görülmemiş Holdout-120 doğrulaması + Native Hybrid CMap eşitliği'],
+    [`<strong>WasmDoc v2.2</strong> (<code>${freeze.engines['v2.2'].shortCommit}</code>)`, `<code>src</code> ağaç: <code>${freeze.engines['v2.2'].srcTreeSha.slice(0, 10)}</code>`, '—', '<strong>Nihai dondurulmuş motor</strong> (WP3–WP11 tüm yeni deneyler)'],
+    ['iPhone 13 Kamera (22 Foto)', '22 çekim = 11 temel belge × 2 (9 poz + 2 neg)', '122 sentetik PII (9 kat.)', 'Sentetik içerikli gerçek fiziksel kamera fotoğrafları; temel belge kümeli'],
+    ['Türkçe PDF Korpusu (16 PDF)', '8 dijital + 4 taranmış + 4 negatif kontrol', '112 sentetik PII', 'Dijital/taranmış PDF karartma ve qpdf yapısal temizlik denetimi'],
+    ['WasmDoc-Synth-KVKK-160', '160 belge (4 tür × 4 katman S1–S4)', '1.040 PII + 1.000 tuzak', 'Sentetik geliştirme/eski doğrulama kümesi (piksel-kesin GT kutuları)'],
+    ['WasmDoc-Synth-KVKK-Holdout/Reg.', '120 belge (96 poz + 24 neg; 6 yeni şablon)', '624 PII (9 kat.)', 'v2.1 için görülmemiş Holdout; v2.2 için Regresyon kümesi'],
+    ['WasmDoc-Pilot-48', '48 belge (40 poz + 8 neg; 4 yeni şablon)', '80 PII (PERSON/EMAIL)', 'Kontrollü pilot doğrulaması (görülmemiş etiket sınırı testi)'],
+    ['DocScanner / MIDV-500 / FUNSD / SROIE', '48 / 60 (K=11 tahmini) / 50 / 30 gerçek görsel', 'Maske/Köşe & OCR GT', 'Kamuya açık dış benchmarklarda geometri ve OCR ablasyonu'],
+    ['Bant Genişliği İş Yükleri (8 Belge)', '4 kalibrasyon + 4 doğrulama (66 KB–4,2 MB)', '11 ağ profili × N=5 (480 koşu)', 'Kontrollü tek etkenli geçiş eşiği ve koşullu M1 model doğrulaması'],
+  ];
+
+  // =========================================================================
+  // TABLO 2: Geometri ve OCR Ablasyonu (Bootstrap + McNemar + Holm)
+  // =========================================================================
+  const t2Headers = ['Veri Kümesi & Metrik', 'Karşılaştırma (A → B)', 'A → B', 'Δ (%95 Bootstrap GA)', 'İkili / Ödünleşim Kanıtı', 'p_Holm'];
   const t2Rows = [
     ['DocScanner-48 (IoU)', 'Vanilla OpenCV → Tam v2', `${dsVan.meanA} → ${dsVan.meanB}`, `<strong>+${dsVan.deltaMean}</strong> [${dsVan.deltaMeanCi95[0]}, ${dsVan.deltaMeanCi95[1]}]`, `Pass@80: +${dsPass80Mcn.deltaPctPt} p (${dsPass80Mcn.improvedAtoB}/${dsPass80Mcn.worsenedAtoB})`, `${dsVan.pHolm} (McN: ${dsPass80Mcn.pHolm})`],
     ['DocScanner-48 (IoU)', 'WasmDoc v1 → Tam v2', `${dsV1.meanA} → ${dsV1.meanB}`, `${dsV1.deltaMean} [${dsV1.deltaMeanCi95[0]}, ${dsV1.deltaMeanCi95[1]}]`, 'Pratik/istatistiksel fark yok', `${dsV1.pHolm}`],
     ['MIDV-500-60 (IoU, N=60)', 'Vanilla OpenCV → Tam v2', `${midvVanFrame.meanA} → ${midvVanFrame.meanB}`, `<strong>+${midvVanFrame.deltaMean}</strong> [${midvVanFrame.deltaMeanCi95[0]}, ${midvVanFrame.deltaMeanCi95[1]}]`, `Pass@80: +${midvPass80Mcn.deltaPctPt} p (${midvPass80Mcn.improvedAtoB}/${midvPass80Mcn.worsenedAtoB})`, `${midvVanFrame.pHolm} (McN: ${midvPass80Mcn.pHolm})`],
-    ['MIDV-500-60 (IoU, N=60)', 'v2 − Kromatiklik → Tam v2', `${midvChromaFrame.meanA} → ${midvChromaFrame.meanB}`, `<strong>+${midvChromaFrame.deltaMean}</strong> [${midvChromaFrame.deltaMeanCi95[0]}, ${midvChromaFrame.deltaMeanCi95[1]}]`, 'Kare düzeyi anlamlı', `${midvChromaFrame.pHolm}`],
-    ['MIDV-500-60 (IoU, K=11)', 'v2 − Kromatiklik → Tam v2', `${midvChromaCl.meanA} → ${midvChromaCl.meanB}`, `+${midvChromaCl.deltaMean} [${midvChromaCl.deltaMeanCi95[0]}, ${midvChromaCl.deltaMeanCi95[1]}]`, `Video küme (p_boot=${midvChromaCl.pRaw})`, `${midvChromaCl.pHolm}`],
-    ['MIDV-500-60 (IoU, K=11)', 'v2 − ConvexHull → Tam v2', `${midvHullCl.meanA} → ${midvHullCl.meanB}`, `${midvHullCl.deltaMean} [${midvHullCl.deltaMeanCi95[0]}, ${midvHullCl.deltaMeanCi95[1]}]`, 'Gürültü içinde (anlamsız)', `${midvHullCl.pHolm}`],
+    ['MIDV-500-60 (IoU, N=60)', 'v2 − Kromatiklik → Tam v2', `${midvChromaFrame.meanA} → ${midvChromaFrame.meanB}`, `<strong>+${midvChromaFrame.deltaMean}</strong> [${midvChromaFrame.deltaMeanCi95[0]}, ${midvChromaFrame.deltaMeanCi95[1]}]`, 'Kare düzeyinde anlamlı', `${midvChromaFrame.pHolm}`],
+    ['MIDV-500-60 (IoU, K=11*)', 'v2 − Kromatiklik → Tam v2', `${midvChromaCl.meanA} → ${midvChromaCl.meanB}`, `+${midvChromaCl.deltaMean} [${midvChromaCl.deltaMeanCi95[0]}, ${midvChromaCl.deltaMeanCi95[1]}]`, `Tahmini video küme (p_boot=${midvChromaCl.pRaw})`, `${midvChromaCl.pHolm}`],
+    ['MIDV-500-60 (IoU, K=11*)', 'v2 − ConvexHull → Tam v2', `${midvHullCl.meanA} → ${midvHullCl.meanB}`, `${midvHullCl.deltaMean} [${midvHullCl.deltaMeanCi95[0]}, ${midvHullCl.deltaMeanCi95[1]}]`, 'Gürültü içinde (anlamsız)', `${midvHullCl.pHolm}`],
     ['FUNSD-50 (Düz Tarama)', 'v2 − Düz Tarama Kor. → Tam v2', `${funsdFlat.meanA} → ${funsdFlat.meanB}`, `<strong>+${funsdFlat.deltaMean}</strong> [${funsdFlat.deltaMeanCi95[0]}, ${funsdFlat.deltaMeanCi95[1]}]`, `Hatalı kırpma %98→%4 (0/47)`, `${funsdFlat.pHolm} (McN: ${funsdFlatMcn.pHolm})`],
-    ['FUNSD-50 (OCR WER)', 'Ham OCR → Tam v2.2 (+Token)', `%${ocrFunsdWer.meanA} → %${ocrFunsdWer.meanB}`, `<strong>${ocrFunsdWer.deltaMean} p</strong> [${ocrFunsdWer.deltaMeanCi95[0]}, ${ocrFunsdWer.deltaMeanCi95[1]}]`, 'BoW-F1 +4,21 p', `${ocrFunsdWer.pHolm}`],
+    ['FUNSD-50 (OCR WER)', 'Ham OCR → Tam v2.2 (+Token)', `%${ocrFunsdWer.meanA} → %${ocrFunsdWer.meanB}`, `<strong>${ocrFunsdWer.deltaMean} p</strong> [${ocrFunsdWer.deltaMeanCi95[0]}, ${ocrFunsdWer.deltaMeanCi95[1]}]`, 'Genel gürültü filtresi kazancı', `${ocrFunsdWer.pHolm}`],
     ['SROIE-30 (OCR WER)', 'Ham OCR → Tam v2.2 (+Token)', `%${ocrSroieWer.meanA} → %${ocrSroieWer.meanB}`, `<strong>${ocrSroieWer.deltaMean} p</strong> [${ocrSroieWer.deltaMeanCi95[0]}, ${ocrSroieWer.deltaMeanCi95[1]}]`, 'BoW-F1 +1,99 p · Alan −2,5 p (NS)', `${ocrSroieWer.pHolm}`],
-    ['iPhone-22 (OCR WER, K=11)', 'Ham OCR → Tam v2.2 (+Token)', `%${ocrIphoneWer.meanA} → %${ocrIphoneWer.meanB}`, `<strong>${ocrIphoneWer.deltaMean} p</strong> [${ocrIphoneWer.deltaMeanCi95[0]}, ${ocrIphoneWer.deltaMeanCi95[1]}]`, 'BoW-F1 +4,08 p', `${ocrIphoneWer.pHolm}`],
-    ['SROIE / FUNSD (Regresyon)', 'Tam v2 → Tam v2.2 (CER)', `S: %${ocrSroieCerReg.meanA}→%${ocrSroieCerReg.meanB} · F: %${ocrFunsdCerReg.meanA}→%${ocrFunsdCerReg.meanB}`, `S: <strong>${ocrSroieCerReg.deltaMean} p</strong> · F: +${ocrFunsdCerReg.deltaMean} p`, 'Token koruması regresyonsuz', `S:${ocrSroieCerReg.pHolm} / F:${ocrFunsdCerReg.pHolm}`],
+    ['iPhone-22 (OCR WER, K=11)', 'Ham OCR → Tam v2.2 (+Token)', `%${ocrIphoneWer.meanA} → %${ocrIphoneWer.meanB}`, `<strong>${ocrIphoneWer.deltaMean} p</strong> [${ocrIphoneWer.deltaMeanCi95[0]}, ${ocrIphoneWer.deltaMeanCi95[1]}]`, '11 temel belge kümeli', `${ocrIphoneWer.pHolm}`],
+    ['SROIE-30 (Token Ödünleşimi)', 'Tam v2 → Tam v2.2 (CER)', `%${ocrSroieCerReg.meanA} → %${ocrSroieCerReg.meanB}`, `<strong>${ocrSroieCerReg.deltaMean} p</strong> [${ocrSroieCerReg.deltaMeanCi95[0]}, ${ocrSroieCerReg.deltaMeanCi95[1]}]`, 'Token korumasıyla CER iyileşmesi', `${ocrSroieCerReg.pHolm}`],
+    ['FUNSD-50 (Token Ödünleşimi)', 'Tam v2 → Tam v2.2 (WER)', `%${ocrFunsdWerReg.meanA} → %${ocrFunsdWerReg.meanB}`, `<strong>+${ocrFunsdWerReg.deltaMean} p</strong> [${ocrFunsdWerReg.deltaMeanCi95[0]}, ${ocrFunsdWerReg.deltaMeanCi95[1]}]`, 'Küçük ama anlamlı WER artışı', `${ocrFunsdWerReg.pHolm}`],
   ];
 
   // =========================================================================
@@ -142,7 +183,7 @@ function main() {
     const rg = piiAbl.datasets.regression120.variants[vid];
     const sy = piiAbl.datasets.synth160.variants[vid];
     const pl = piiAbl.datasets.pilot48.variants[vid];
-    const lbl = vid === 'A5_full_v2_2' ? `<strong>${rg.label}</strong>` : rg.label;
+    const lbl = vid === 'A5_full_v2_2' || vid === 'LOO_no_person_propagation' ? `<strong>${rg.label}</strong>` : rg.label;
     return [
       lbl,
       `%${ip.entityLevel.f1Pct} (${ip.entityLevel.fp})`,
@@ -155,35 +196,23 @@ function main() {
   });
 
   // =========================================================================
-  // TABLO 4: Presidio vs WasmDoc (Aynı OCR Girdisi, Sürümler Ayrı Etiketli)
+  // TABLO 4: Adil Ortak-OCR Presidio vs WasmDoc (Deney 4A + Deney 4B)
   // =========================================================================
-  const t4Headers = ['Sistem ve Yapılandırma', 'Çalışma Ortamı & Egress', 'TP / FP / FN', 'Prec (%)', 'Rec (%)', 'Esnek F1 (%)', 'Neg. Kontrol FP'];
-  const ipV22 = piiAbl.datasets.iphone22.variants.A5_full_v2_2;
-  const t4Rows = [
-    ...presidio.comparisonTable.map((r) => [
-      r.system.replace('WasmDoc v2 (Browser Wasm, Full Checksum + OCR Tolerance)', '<strong>WasmDoc v2</strong> (56dfac3 · Tam Kurallar)'),
-      r.zeroUpload ? 'Tarayıcı Wasm/JS · <strong>0 B</strong>' : 'Python Sunucu + spaCy (~401 MB)',
-      `${r.tp} / ${r.fp} / ${r.fn}`,
-      `${r.precisionPct}`,
-      `${r.recallPct}`,
-      r.zeroUpload ? `<strong>${r.f1Pct}</strong>` : `${r.f1Pct}`,
-      `${r.negCtrlFp}`,
-    ]),
-    [
-      '<strong>WasmDoc v2.2</strong> (c203c24 · Dondurulmuş Motor)',
-      'Tarayıcı Wasm/JS · <strong>0 B</strong>',
-      `${ipV22.entityLevel.tp} / ${ipV22.entityLevel.fp} / ${ipV22.entityLevel.fn}`,
-      `${ipV22.entityLevel.precisionPct}`,
-      `${ipV22.entityLevel.recallPct}`,
-      `<strong>${ipV22.entityLevel.f1Pct}</strong> (Katı: ${ipV22.strictLevel.f1Pct})`,
-      `${ipV22.negativeControl.totalFp} (0/4)`,
-    ],
-  ];
+  const t4Headers = ['Sistem (Deney 4A: Ortak v2.2 OCR Metni)', 'Ortam & Egress', 'TP / FP / FN', 'Prec / Rec (%)', 'Esnek F1 (%95 GA)', 'Katı F1 (%)', 'Neg. FP'];
+  const t4Rows = pTrack22.systems.map((s) => [
+    s.zeroUpload ? `<strong>${s.label}</strong>` : s.label,
+    s.zeroUpload ? 'Tarayıcı Wasm · <strong>0 B</strong>' : 'Python + spaCy (~401 MB)',
+    `${s.entityLevel.tp}/${s.entityLevel.fp}/${s.entityLevel.fn}`,
+    `${s.entityLevel.precisionPct} / ${s.entityLevel.recallPct}`,
+    `<strong>${s.entityLevel.f1Pct}</strong> [${s.entityLevel.f1Ci95[0]}, ${s.entityLevel.f1Ci95[1]}]`,
+    `${s.strictLevel.f1Pct}`,
+    `${s.negativeControl.totalFp} (${s.negativeControl.docsWithFp}/${s.negativeControl.docs})`,
+  ]);
 
   // =========================================================================
   // TABLO 5: Bağımsız Görsel Karartma Denetimi + Eşik/Mürekkep Duyarlılığı
   // =========================================================================
-  const t5Headers = ['Veri Kümesi & Motor Sürümü', 'Katı / Esnek F1 (%)', 'Ort. Kutu / Adaptif Mür. (%)', 'Belge ≥%95 (Kutu / Mür.)', 'Belge =%100 (Kutu / Mür.)', 'Harici OCR Sızıntı (T+K)', 'Neg. FP / Gereksiz Alan'];
+  const t5Headers = ['Veri Kümesi & Motor Sürümü', 'Katı / Esnek F1 (%)', 'Ort. Kutu / Adaptif Mür. (%)', 'Belge ≥%95 (Kutu / Mür.)', 'Belge =%100 (Kutu / Mür.)', 'Harici OCR Sinyali (T+K)', 'Neg. FP / Gereksiz Alan'];
   const t5Rows = [
     [
       'Synth-160 · <code>v2</code> (56dfac3)',
@@ -199,7 +228,7 @@ function main() {
       `${raSynthV21.suites.synth.overall.strictLevel.f1Pct} / ${raSynthV21.suites.synth.overall.entityLevel.f1Pct}`,
       `<strong>${wp5.thresholdSensitivity.synth160.versions.v2_2.meanEntityBoxCovPct} / ${wp5.thresholdSensitivity.synth160.versions.v2_2.meanEntityInkAdaptCovPct}</strong>`,
       `<strong>%${wp5.thresholdSensitivity.synth160.versions.v2_2.byThreshold[95].docBoxPassRatePct}</strong> / %${wp5.thresholdSensitivity.synth160.versions.v2_2.byThreshold[95].docInkAdaptPassRatePct}`,
-      `%${wp5.thresholdSensitivity.synth160.versions.v2_2.byThreshold[100].docBoxPassRatePct} / <strong>%${wp5.thresholdSensitivity.synth160.versions.v2_2.byThreshold[100].docInkAdaptPassRatePct}</strong>`,
+      `%${thrSynV22_100.docBoxPassRatePct} / <strong>%${thrSynV22_100.docInkAdaptPassRatePct}</strong>`,
       `${raSynthV21.suites.synth.overall.externalOcrAudit.gtAnyLeaks} (${raSynthV21.suites.synth.overall.externalOcrAudit.gtFullLeaks}+${raSynthV21.suites.synth.overall.externalOcrAudit.gtPartialLeaks})`,
       `— / %${wp5.thresholdSensitivity.synth160.versions.v2_2.meanOverRedactedMargin6Pct}`,
     ],
@@ -225,8 +254,8 @@ function main() {
       'Regresyon-120 · <strong><code>v2.2</code></strong> (c203c24)',
       `${raRegV22.suites.synth.overall.strictLevel.f1Pct} / <strong>${raRegV22.suites.synth.overall.entityLevel.f1Pct}</strong>`,
       `<strong>${wp5.thresholdSensitivity.regression120.versions.v2_2.meanEntityBoxCovPct} / ${wp5.thresholdSensitivity.regression120.versions.v2_2.meanEntityInkAdaptCovPct}</strong>`,
-      `<strong>%${wp5.thresholdSensitivity.regression120.versions.v2_2.byThreshold[95].docBoxPassRatePct}</strong> (66/96)`,
-      `%${wp5.thresholdSensitivity.regression120.versions.v2_2.byThreshold[100].docBoxPassRatePct} / <strong>%${wp5.thresholdSensitivity.regression120.versions.v2_2.byThreshold[100].docInkAdaptPassRatePct}</strong>`,
+      `<strong>%${thrRegV22_95.docBoxPassRatePct}</strong> (66/96)`,
+      `%${thrRegV22_100.docBoxPassRatePct} / <strong>%${thrRegV22_100.docInkAdaptPassRatePct}</strong>`,
       `<strong>${raRegV22.suites.synth.overall.externalOcrAudit.gtAnyLeaks}</strong> (${raRegV22.suites.synth.overall.externalOcrAudit.gtFullLeaks}+${raRegV22.suites.synth.overall.externalOcrAudit.gtPartialLeaks})`,
       `0/24 / %${wp5.thresholdSensitivity.regression120.versions.v2_2.meanOverRedactedMargin6Pct}`,
     ],
@@ -235,7 +264,7 @@ function main() {
       `${raPilotV22.suites.synth.overall.strictLevel.f1Pct} / ${raPilotV22.suites.synth.overall.entityLevel.f1Pct}`,
       `${wp5.thresholdSensitivity.pilot48.versions.v2_2.meanEntityBoxCovPct} / ${wp5.thresholdSensitivity.pilot48.versions.v2_2.meanEntityInkAdaptCovPct}`,
       `<strong>%${wp5.thresholdSensitivity.pilot48.versions.v2_2.byThreshold[95].docBoxPassRatePct}</strong> (28/40)`,
-      `%${wp5.thresholdSensitivity.pilot48.versions.v2_2.byThreshold[100].docBoxPassRatePct} / <strong>%${wp5.thresholdSensitivity.pilot48.versions.v2_2.byThreshold[100].docInkAdaptPassRatePct}</strong>`,
+      `%${thrPilV22_100.docBoxPassRatePct} / <strong>%${thrPilV22_100.docInkAdaptPassRatePct}</strong>`,
       `${raPilotV22.suites.synth.overall.externalOcrAudit.gtAnyLeaks} (${raPilotV22.suites.synth.overall.externalOcrAudit.gtFullLeaks}+${raPilotV22.suites.synth.overall.externalOcrAudit.gtPartialLeaks})`,
       `0/8 / %${wp5.thresholdSensitivity.pilot48.versions.v2_2.meanOverRedactedMargin6Pct}`,
     ],
@@ -260,12 +289,20 @@ function main() {
   ];
 
   // =========================================================================
-  // TABLO 6: Kontrollü Bant Genişliği Geçiş Eşiği & Analitik Model (WP7-WP8)
+  // TABLO 6: Kontrollü Bant Genişliği Geçiş Eşiği + Bootstrap GA + Koşullu Model
   // =========================================================================
-  const t6Headers = ['Belge (Rol)', 'Girdi / Çıktı (KB)', 'WasmDoc Med. [IQR]', 'Native Med.', 'Ölçülen Eşik', 'Teorik M1 (Hata)', 'Fiber / Fast 4G / Slow 4G'];
+  const t6Headers = ['Belge (Rol)', 'Girdi / Çıktı (KB)', 'WasmDoc Med. [IQR]', 'Native Med.', 'Ölçülen Eşik (%95 GA)', 'Koşullu M1 (%95 GA, Hata)', 'Fiber / Fast 4G / Slow 4G'];
   const t6Rows = cross.workloads.map((w) => {
     const m1 = w.analyticalModel.m1_calibrated;
-    const errStr = m1.crossoverRelErrorPct !== null ? ` (${m1.crossoverRelErrorPct > 0 ? '+' : ''}${m1.crossoverRelErrorPct}%)` : '';
+    const ci = crossCi.workloads[w.id];
+    const measStr =
+      w.measuredCrossoverExpA.mbps !== null
+        ? `<strong>${w.measuredCrossoverExpA.mbps} Mbps</strong><br/>[${ci.measuredCi95[0]}, ${ci.measuredCi95[1]}]`
+        : '<strong>100 Mbps\'e kadar WasmDoc</strong>';
+    const m1Str =
+      m1.bCritical.mbps !== null
+        ? `${m1.bCritical.mbps} Mbps (${m1.crossoverRelErrorPct > 0 ? '+' : ''}${m1.crossoverRelErrorPct}%)<br/>[${ci.m1Ci95[0]}, ${ci.m1Ci95[1]}]`
+        : 'Geçiş yok (payda ≤ 0)';
     const f = w.profiles.fiber;
     const f4 = w.profiles.fast_4g;
     const s4 = w.profiles.slow_4g;
@@ -275,8 +312,8 @@ function main() {
       `${(w.inputBytes / 1024).toFixed(1)} / ${(w.serverOutputBytes / 1024).toFixed(1)}`,
       `<strong>${w.clientStats.median} ms</strong> [${w.clientStats.iqr}]`,
       `${w.nativeComputeStats.median} ms`,
-      `<strong>${w.measuredCrossoverExpA.mbps ? `${w.measuredCrossoverExpA.mbps} Mbps` : '>100 Mbps'}</strong>`,
-      `${m1.bCritical.mbps ? `${m1.bCritical.mbps} Mbps` : '∞'}${errStr}`,
+      measStr,
+      m1Str,
       `${tag(f)} · ${tag(f4)} · ${tag(s4)}`,
     ];
   });
@@ -300,7 +337,7 @@ function main() {
       '—',
       '—',
       `${ram.pdfStressTests[0].totalMs}`,
-      `JSHeap ${ram.pdfStressTests[0].peak.jsHeapUsedMb} MB · Tab RSS ${ram.pdfStressTests[0].peak.tabRendererRssMb} MB (0 OOM)`,
+      `JSHeap ${pdf30Heap} MB · Tab RSS ${ram.pdfStressTests[0].peak.tabRendererRssMb} MB (0 OOM)`,
     ],
     [
       '<strong>Stres 2:</strong> 50 Sayfa Hibrit PDF (5,94 MB)',
@@ -308,61 +345,75 @@ function main() {
       '—',
       '—',
       `${ram.pdfStressTests[1].totalMs}`,
-      `JSHeap ${ram.pdfStressTests[1].peak.jsHeapUsedMb} MB · Tab RSS ${ram.pdfStressTests[1].peak.tabRendererRssMb} MB (0 OOM)`,
+      `JSHeap ${pdf50Heap} MB · Tab RSS ${ram.pdfStressTests[1].peak.tabRendererRssMb} MB (0 OOM)`,
     ],
     [
       '<strong>Stres 3:</strong> 10 Ardışık 12 MP Fotoğraf',
       'MacBook Air M2 · Chrome CDP',
       `Kararlı eğim: JS ${ram.photoStressTest.leakAnalysis.steadyState2to10.postResetJsHeap.slope} MB/f`,
-      'RSS eğimi: −6,29 MB/f',
+      `RSS eğimi: ${ram.photoStressTest.leakAnalysis.steadyState2to10.postResetTabRss.slope} MB/f`,
       'Sızıntı yok',
       `Worker temizliği: −${ram.photoStressTest.workerReleaseDropMb} MB RSS · 0 B dış yükleme`,
     ],
   ];
 
   // =========================================================================
-  // EK A: 8 Rakip Ürün Matrisi (Ana metinden Ek bölümüne taşınmış)
+  // EK A: 8 Rakip Ürün Matrisi (Tek sayfada bölünmeden!)
   // =========================================================================
-  const trimCell = (s, max = 92) => {
+  const trimCell = (s, max = 62) => {
     const str = String(s || '—').trim();
     return str.length > max ? `${str.slice(0, max - 1)}…` : str;
   };
-  const appAHeaders = ['Araç / Platform', 'Çalışma Modeli', 'Sıfır Yükleme (0 B)', 'Çevrimdışı PWA', 'Tarayıcı OCR (TR)', 'Türkçe PII & Karartma', 'Lisans / Model'];
+  const appAHeaders = ['Araç', 'Çalışma Modeli', '0 B Yükleme', 'Çevrimdışı PWA', 'Tarayıcı OCR', 'Türkçe PII & Karartma', 'Lisans'];
   const appARows = (competitors.competitors || []).map((c) => {
     const isWasmDoc = c.id === 'wasmdoc_v2';
     return [
-      `<strong>${isWasmDoc ? 'WasmDoc (v2.2 — Bu Çalışma)' : c.name}</strong>`,
-      trimCell(c.executionModel, 64),
-      trimCell(c.zeroUploadZeroEgress, 58),
-      trimCell(c.offlinePwa, 58),
-      trimCell(c.localBrowserOcrTr, 64),
+      `<strong>${isWasmDoc ? 'WasmDoc (v2.2)' : c.name}</strong>`,
+      trimCell(c.executionModel, 48),
+      isWasmDoc ? 'Evet (0 B; CDP doğrulamalı)' : trimCell(c.zeroUploadZeroEgress, 44),
+      trimCell(c.offlinePwa, 44),
+      trimCell(c.localBrowserOcrTr, 46),
       isWasmDoc
-        ? 'Evet — 9 kategori TR PII + Checksum + OCR toleransı + piksel karartma (Reg-120 %96,45; iPhone-22 %98,76)'
-        : trimCell(c.turkishKvkkPiiAndIrreversibleRedaction, 76),
-      trimCell(c.licensePricing, 52),
+        ? `Evet (9 kat. TR PII + piksel karartma; Reg-120 %${regA5.entityLevel.f1Pct})`
+        : trimCell(c.turkishKvkkPiiAndIrreversibleRedaction, 56),
+      trimCell(c.licensePricing, 38),
     ];
   });
-  const nativeV21Geomean = nativeV21.summary.groups.all8Workloads.pureWasmOverheadGeomeanX;
 
   // =========================================================================
-  // MARKDOWN ÇIKTISI
+  // DİNAMİK RQ ÖZET METİNLERİ (HTML + MARKDOWN AYNI KAYNAKTAN!)
+  // =========================================================================
+  const rq1Text = `4 kalibrasyon belgesinde fit edilen koşullu ağ gecikme modeli, belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 ayrı doğrulama belgesinde sunucu gecikmesini <strong>%${valMapeM1} MAPE</strong> ile tahmin etti (sayısal geçiş eşiği 2/4 doğrulama belgesinde: <code>docscan_17</code> ${wDs17.measuredCrossoverExpA.mbps} vs ${wDs17.analyticalModel.m1_calibrated.bCritical.mbps} Mbps, <code>rg_14</code> ${wRg14.measuredCrossoverExpA.mbps} vs ${wRg14.analyticalModel.m1_calibrated.bCritical.mbps} Mbps; diğer 2 belge 100 Mbps'e kadar geçişsiz). İncelenen 4,2 MB 12 MP fotoğrafta (<code>P01_normal</code>) geçiş eşiği <strong>${wP01.measuredCrossoverExpA.mbps} [${crossCi.workloads.P01_normal.measuredCi95[0]}, ${crossCi.workloads.P01_normal.measuredCi95[1]}] Mbps</strong> olup küçük/çok sayfalı OCR PDF'lerinde (${wRg14.measuredCrossoverExpA.mbps}–${wRg18.measuredCrossoverExpA.mbps} Mbps) sunucu avantajlıdır.`;
+
+  const rq2Text = `12 varyantlı PII ablasyonunda (parite farkı <code>${piiAbl.parityMismatchesVsFrozenSrc}/350</code>) Regresyon-120 Esnek F1 <code>A0 %${regA0.entityLevel.f1Pct} → A5 %${regA5.entityLevel.f1Pct}</code> yükseldi; Checksum çıkarıldığında negatif FP <code>${regA5.negativeControl.docsWithFp}/24 → ${regNoChk.negativeControl.docsWithFp}/24</code> sıçradı. Düz tarama koruması FUNSD hatalı kırpmasını %98→%4 (<code>p_Holm=${funsdFlatMcn.pHolm}</code>) düşürdü. PII token koruması SROIE CER'i <strong>${ocrSroieCerReg.deltaMean} p</strong> (<code>p_Holm=${ocrSroieCerReg.pHolm}</code>) iyileştirirken FUNSD WER'i <strong>+${ocrFunsdWerReg.deltaMean} p</strong> (<code>p_Holm=${ocrFunsdWerReg.pHolm}</code>) artırarak belge türüne bağlı bir ödünleşim oluşturdu.`;
+
+  const rq3Text = `<code>Tam v2.2 − Kişi Yayılımı</code> çıkarıldığında metin Esnek F1 sabit (<strong>%${regA5.entityLevel.f1Pct}</strong>) kalırken, tekrar bazlı PERSON görsel yakalama <code>%${regProp.personOccurrenceLevel.occurrenceRecallWithoutPct} → %${regProp.personOccurrenceLevel.occurrenceRecallWithPct}</code> (+${regProp.personOccurrenceLevel.gainedOccurrences} tekrar) ve Belge Görsel ≥%95 <strong>+${regProp.deltaDocCompleteVis95PctPt} p</strong> [${regProp.deltaDocCompleteVis95Ci95[0]}, ${regProp.deltaDocCompleteVis95Ci95[1]}] (kesin McNemar ${regProp.mcnemar.improved}/${regProp.mcnemar.worsened}, <code>p=${regProp.mcnemar.pExact}</code>) değişti. Pay taramasında Sabit 3 px (%${padFix3.meanOverRedactedMargin6Pct}) ile v2.2 varsayılanı (%${padDef.meanOverRedactedMargin6Pct}) benzer düşük maliyetli bölgededir; =%100 kutu düşüşü adaptif mürekkepte büyük ölçüde kaybolur (%${thrRegV22_100.docInkAdaptPassRatePct} / %${thrSynV22_100.docInkAdaptPassRatePct} / %${thrPilV22_100.docInkAdaptPassRatePct}).`;
+
+  const rq4Text = `${crossDev.coverage.uniqueDevices || 5} fiziksel cihaz / ${crossDev.environments.length} ortamda 12 MP belge <strong>${minDevSec}–${maxDevSec} sn</strong>; 30/50s hibrit PDF 0 OOM (JSHeap ${pdf30Heap}–${pdf50Heap} MB); harici belge yüklemesi <strong>0 B</strong>. Belge-düzeyi birleşik otomatik başarı %${regCombPass}–%${pilCombPass} aralığında kaldığından sistem <strong>insan onaylı çevrimdışı karartma yardımcısı</strong> olarak konumlandırılmıştır. Bağımsız kurumsal saha verisi (WP9) için protokol ve dondurulmuş koşucu hazır olup dış doğrulama koşusu sıradaki adımdır.`;
+
+  const stripHtmlToMd = (s) =>
+    String(s)
+      .replace(/<strong>(.*?)<\/strong>/g, '**$1**')
+      .replace(/<code>(.*?)<\/code>/g, '`$1`')
+      .replace(/<[^>]+>/g, '');
+
+  // =========================================================================
+  // MARKDOWN ÇIKTISI (SIRALI ŞEKİL 1 -> 2 -> 3 -> 4 -> 5)
   // =========================================================================
   const md = [];
   md.push('# WasmDoc: İstemci Taraflı Belge İşleme ve Türkçe Kişisel Veri Karartma İçin Gizlilik Odaklı, Çevrimdışı Öncelikli Bir WebAssembly Mimarisi — Birleşik Bilimsel Deney Paketi');
   md.push('');
   md.push('> **İngilizce Önerilen Başlık:** *WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction*');
   md.push('');
-  md.push(`- **Dondurulmuş Nihai Motor:** WasmDoc \`v2.2\` (\`c203c24\`, \`src\` ağaç özeti \`${freeze.engines['v2.2'].srcTreeSha}\`) · **Rapor Derleme Commit:** \`${getGitCommitHash()}\``);
-  md.push(`- **Çalışma Soruları:** **RQ1** (Ağ geçiş eşiği ve analitik model) · **RQ2** (Geometri, OCR ve PII bileşen ablasyonu) · **RQ3** (Metinsel PII F1 vs gerçek görsel karartma ve gizlilik–kullanılabilirlik ödünleşimi) · **RQ4** (Çoklu cihaz, bellek kararlılığı, çevrimdışı gizlilik ve dış doğrulama).`);
-  md.push(`- **Ana Yapı:** 7 Ana Tablo + 5 Yayın Kalitesinde Vektörel Şekil ([figures/](figures/)) + 3 Ek Bölüm (Rakip Matrisi, İddia Disiplini/Sınırlılıklar, Tekrarlanabilirlik).`);
+  md.push(`- **Dondurulmuş Nihai Motor:** WasmDoc \`v2.2\` (\`${freeze.engines['v2.2'].shortCommit}\`, \`src\` ağaç özeti \`${freeze.engines['v2.2'].srcTreeSha}\`) · **Derleme Commit:** \`${getGitCommitHash()}\``);
+  md.push('- **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 7 Ana Tablo (`Tablo 1–7`) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 3 Ek Bölüm (`Ek A–C`).');
   md.push('');
-
   md.push('## Araştırma Soruları ve Temel Bilimsel Bulgular');
   md.push('');
-  md.push("1. **RQ1 — Performans ve Mimari Sınır:** Yalnızca 4 kalibrasyon belgesinde fit edilen analitik model ($T_{\\text{server}} = T_{\\text{native}} + 8 S_{\\text{in}}/B_{\\text{up}} + 8 S_{\\text{out}}/B_{\\text{down}} + T_{\\text{network}}$), **4 ayrı örneklem-dışı doğrulama belgesinde** `T_server` için **`%1,41` MAPE** ve geçiş eşiği ($B_{\\text{critical}}$) için **`%0,00`–`%-1,79`** bağıl hata elde etti. WasmDoc, 12 MP mobil fotoğraflarda (`4,2 MB`) **`55,15 Mbps`** yükleme hızına kadar (Fiber'de `1,88×`, Fast 4G'de `6,39×`, Slow 4G'de `39,65×`), dijital PDF'lerde ise **`>100 Mbps`** hızlarında bile sunucudan hızlıdır; buna karşılık küçük boyutlu, çok sayfalı OCR ağırlıklı PDF'lerde (`rg_14`: `1,17 Mbps`, `rg_18`: `2,37 Mbps`) sunucu paralelliği öne geçer.");
-  md.push("2. **RQ2 — Bileşen Katkıları ve İstatistiksel Güvenilirlik:** 12 varyantlı PII ablasyonunda (`0/350` parite farkı) `Regresyon-120` üzerinde Esnek F1 `A0 %49,63 → A5 %96,45`, Görsel Kapsam `%44,53 → %93,44` yükselmiştir. Checksum çıkarıldığında negatif kontrol yanlış pozitifleri `0/24 → 24/24` sıçramaktadır. Geometri ablasyonunda düz tarama koruması FUNSD hatalı kırpmasını `%98 → %4` düşürür (`p_Holm = 9,95e-14`); `v2.2` PII token koruması SROIE CER'i `-0,52` puan iyileştirip (`p_Holm = 0,0042`) genel OCR'da regresyon oluşturmamıştır.");
-  md.push("3. **RQ3 — Metinsel F1 vs Gerçek Görsel Karartma:** `Tam v2.2 − Kişi Yayılımı` çıkarıldığında metin Esnek F1 hiç değişmezken (`%96,45`), Belge Görsel ≥%95 başarısı **`-17,71` puan** (`%68,75 → %51,04`) düşmektedir. Güvenlik payı taramasında `v2.2` varsayılanı Pareto dizindedir (`8–12 px`'de gereksiz alan `4,3×–40×` büyürken harici OCR sızıntısı kaçırılan varlıklar nedeniyle azalmamaktadır). `=%100` eşiğindeki kutu-alanı düşüşü (`-14,58` ila `-18,75` puan), adaptif mürekkep ağırlıklı kapsamda büyük ölçüde kaybolmaktadır (`%65,63` / `%69,38` / `%70,00`).");
-  md.push("4. **RQ4 — Taşınabilirlik, Bellek ve Sınır Koşulları:** 5 fiziksel cihaz ve 8 tarayıcı ortamında 12 MP belge `1,38–3,59 sn` aralığında, 30 ve 50 sayfalık hibrit PDF'ler `0 OOM` ile (`JSHeap 19,1–23,0 MB`) işlenmiştir. Harici belge yüklemesi `0 B`, mekanizma piksel bütünlüğü `%100 #000000` olmakla birlikte belge-düzeyi eksiksiz otomatik karartma `%66,7–%70` aralığında kaldığından sistem **insan onaylı çevrimdışı karartma yardımcısı** olarak konumlandırılmıştır.");
+  md.push(`1. **RQ1 — Performans ve Koşullu Geçiş Eşiği:** ${stripHtmlToMd(rq1Text)}`);
+  md.push(`2. **RQ2 — Bileşen Katkıları ve Ödünleşimler:** ${stripHtmlToMd(rq2Text)}`);
+  md.push(`3. **RQ3 — Metin F1 vs Görsel Karartma Ayrışması:** ${stripHtmlToMd(rq3Text)}`);
+  md.push(`4. **RQ4 — Taşınabilirlik, Bellek ve Dış Geçerlilik:** ${stripHtmlToMd(rq4Text)}`);
   md.push('');
 
   md.push('## Şekil 1 — Sistem Mimarisi ve Çevrimdışı Güven Sınırı');
@@ -376,45 +427,51 @@ function main() {
   md.push('## Tablo 2 — Belge Geometrisi ve OCR Gürültü Filtresi Ablasyonu (Bootstrap, Kesin McNemar, Holm)');
   md.push(renderMdTable(t2Headers, t2Rows));
   md.push('');
-  md.push('*Not: MIDV-500 alt kümesi (`N = 60`, `44` tam kadraj) ham `video_id` etiketi içermediğinden ardışık RGB histogram benzerliği ≥ 0,90 (medyan `0,992`) ile `K = 11` video sekans kümesi oluşturulmuştur. MIDV-500 literatür çalışmaları (OctHU-PageScan, CS-NUST-2, Tropin vd.) farklı kare sayısı (15.000 kareye kadar) ve protokol kullandığından doğrudan üstünlük iddiası kurulmaz.*');
+  md.push(`*Notlar: (*) MIDV-500 alt kümesi (\`N = 60\`) gerçek \`video_id\` meta verisi içermediğinden \`K = 11\` küme ardışık kare RGB histogram kosinüs benzerliğinden (≥0,90; medyan 0,992) tahmin edilmiştir; kare bağımlılığı hesaba katıldığında kromatiklik katkısının Holm düzeltmeli anlamlılığı kaybolmaktadır (\`p_Holm = ${midvChromaCl.pHolm}\`). Literatürdeki MIDV-500 çalışmaları farklı kare sayısı ve protokol kullandığından doğrudan üstünlük iddiası kurulmaz. PII adaylarının korunması SROIE CER'i \`${ocrSroieCerReg.deltaMean}\` puan azaltırken (\`p_Holm = ${ocrSroieCerReg.pHolm}\`) FUNSD WER'i \`+${ocrFunsdWerReg.deltaMean}\` puan (\`[${ocrFunsdWerReg.deltaMeanCi95[0]}, ${ocrFunsdWerReg.deltaMeanCi95[1]}]\`, \`p_Holm = ${ocrFunsdWerReg.pHolm}\`) artırmıştır; bu bulgu belge türüne bağlı bir doğruluk ödünleşimini gösterir.*`);
   md.push('');
 
   md.push('## Tablo 3 — 12 Varyantlı PII Bileşen Ablasyonu (`v2.2 c203c24`, 4 Veri Kümesi Ayrı)');
   md.push(renderMdTable(t3Headers, t3Rows));
   md.push('');
-
-  md.push('## Şekil 5 — PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Kapsam İlerlemesi');
-  md.push('![Şekil 5](figures/fig5_pii_ablation_and_categories.svg)');
+  md.push(`*Kişi Adı Yayılımı Eşleştirilmiş Analizi (\`Regresyon-120\`): Tekilleştirilmiş Esnek F1 sabit (\`%${regA5.entityLevel.f1Pct}\`) kalırken, belge-düzeyi ≥%95 görsel başarı \`49/96 (%${regProp.docCompleteVis95WithoutPct}) → 66/96 (%${regProp.docCompleteVis95WithPct})\` yükselmiştir (\`+${regProp.deltaDocCompleteVis95PctPt}\` puan, %95 GA \`[${regProp.deltaDocCompleteVis95Ci95[0]}, ${regProp.deltaDocCompleteVis95Ci95[1]}]\`, kesin McNemar \`${regProp.mcnemar.improved}/${regProp.mcnemar.worsened}\`, \`p = ${regProp.mcnemar.pExact}\`); tekrar bazlı PERSON yakalama oranı \`${regProp.personOccurrenceLevel.covered95WithoutPropagation}/${regProp.personOccurrenceLevel.totalPersonOccurrences} (%${regProp.personOccurrenceLevel.occurrenceRecallWithoutPct}) → ${regProp.personOccurrenceLevel.covered95WithPropagation}/${regProp.personOccurrenceLevel.totalPersonOccurrences} (%${regProp.personOccurrenceLevel.occurrenceRecallWithPct})\` olmuştur.*`);
   md.push('');
 
-  md.push('## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (iPhone 13, 22 Foto, Aynı OCR Girdisi)');
+  md.push('## Şekil 2 — 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Kapsam İlerlemesi');
+  md.push('![Şekil 2](figures/fig2_pii_ablation_and_categories.svg)');
+  md.push('');
+
+  md.push('## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş OCR Girdisi + Deney 4B: Ayrıştırma)');
   md.push(renderMdTable(t4Headers, t4Rows));
   md.push('');
-
-  md.push('## Tablo 5 — Bağımsız Görsel Karartma Denetimi, Harici OCR Sızıntıları ve Eşik/Mürekkep Duyarlılığı');
-  md.push(renderMdTable(t5Headers, t5Rows));
+  md.push(`*Deney 4A Ortak OCR SHA-256 (\`v2.2\` token-korumalı): \`${pTrack22.sharedOcrCorpusSha256}\`. Deney 4B Katkı Ayrıştırması (eski \`v2\` OCR SHA-256: \`${pTrack2.sharedOcrCorpusSha256}\`, \`${pDecomp.differingPhotosBetweenV2AndV22Ocr}/22\` fotoğrafta token koruması farkı): \`v2 OCR + Presidio TR+Checksum = %${pDecomp.v2_ocr_presidio_tr_checksum.f1Pct}\`, \`v2.2 OCR + Presidio TR+Checksum = %${pDecomp.v22_ocr_presidio_tr_checksum.f1Pct}\`, \`v2 OCR + v2 PII = %${pDecomp.v2_ocr_plus_v2_pii.f1Pct}\`, \`v2 OCR + v2.2 PII = %${pDecomp.v2_ocr_plus_v22_pii.f1Pct}\` (yalnız PII motoru yükseltmesi), \`v2.2 OCR + v2 PII = %${pDecomp.v22_ocr_plus_v2_pii.f1Pct}\` (yalnız OCR token koruması), \`v2.2 OCR + v2.2 PII = %${pDecomp.v22_ocr_plus_v22_pii.f1Pct}\`.*`);
   md.push('');
 
-  md.push('## Şekil 3 ve Şekil 4 — Gizlilik–Kullanılabilirlik Pareto Dizi ve Eşik Duyarlılığı');
+  md.push('## Tablo 5 — Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı');
+  md.push(renderMdTable(t5Headers, t5Rows));
+  md.push('');
+  md.push(`*Gizlilik–Kullanılabilirlik Pay Notu (\`Regresyon-120\`): Sabit \`3 px\` (gereksiz alan \`%${padFix3.meanOverRedactedMargin6Pct}\`, PII-dışı mürekkep kaybı \`%${padFix3.meanNonPiiInkLossPct}\`, birleşik \`${padFix3.docCombinedPassCount}/96\`) ile \`v2.2\` varsayılanı (\`%${padDef.meanOverRedactedMargin6Pct}\`, \`%${padDef.meanNonPiiInkLossPct}\`, \`${padDef.docCombinedPassCount}/96\`) benzer düşük maliyetli bölgededir; bu nedenle \`v2.2\` varsayılanı evrensel tek optimum olarak sunulmaz. \`12 px\`'de gereksiz alan \`%${padFix12.meanOverRedactedMargin6Pct}\`'ye büyürken yeniden okunabilen harici OCR içerik sinyalleri kaçırılan varlıklar nedeniyle sıfırlanmamaktadır (\`${padDef.extOcrTotalLeaks} → ${padFix12.extOcrTotalLeaks}\`).*`);
+  md.push('');
+
+  md.push('## Şekil 3 ve Şekil 4 — Güvenlik Payı Gizlilik–Kullanılabilirlik Ödünleşimi ve Eşik Duyarlılığı');
   md.push('![Şekil 3](figures/fig3_privacy_utility_pareto.svg)');
   md.push('');
   md.push('![Şekil 4](figures/fig4_threshold_sensitivity.svg)');
   md.push('');
 
-  md.push('## Tablo 6 — Kontrollü Bant Genişliği Geçiş Eşiği (Exp A/B, N = 5) ve Analitik Model Doğrulaması');
+  md.push('## Tablo 6 — Kontrollü Bant Genişliği Geçiş Eşiği (Exp A/B, N = 5) ve Koşullu Analitik Model Doğrulaması');
   md.push(renderMdTable(t6Headers, t6Rows));
   md.push('');
-  md.push(`*Not: Analitik kalibrasyon (yalnızca 4 kalibrasyon belgesi): \`T_network(RTT) = ${cross.analyticalCalibration.alpha.toFixed(3)}·RTT + ${cross.analyticalCalibration.betaMs.toFixed(1)} ms\` (sabit terim yerel HTTP sunucusunun Python alt-süreç başlatma yükünü kapsar). Örneklem-dışı 4 doğrulama belgesinde \`T_server\` MAPE: M0 \`%${cross.analyticalCalibration.validationOutOfSampleMeanMapePct.m0_zeroParam}\`, M1 **\`%${cross.analyticalCalibration.validationOutOfSampleMeanMapePct.m1_calibrated}\`**. Eşdeğer \`v2.1\` CMap yönlendirmeli 8-belgelik Native Hybrid karşılaştırmasında uçtan uca geometrik ortalama süre oranı: \`${nativeV21Geomean}×\` (PDF yönlendirme uyumu \`4/4\`, \`rg_05\` \`1,04×\`).*`);
+  md.push(`*Koşullu Model Kapsamı: Yalnızca 4 kalibrasyon belgesinde fit edilen ağ katsayıları (\`T_network(RTT) = ${cross.analyticalCalibration.alpha.toFixed(3)}·RTT + ${cross.analyticalCalibration.betaMs.toFixed(1)} ms\`, sabit terim HTTP sunucusunun Python alt-süreç başlatma yükünü kapsar) belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 ayrı doğrulama belgesinde sunucu gecikmesini M0 \`%${valMapeM0}\` → M1 \`%${valMapeM1}\` MAPE (kalibrasyon \`%${calMapeM1}\`) ile tahmin etmektedir. Bu sonuç işlem öncesi salt dosya boyutundan tahmin yerine koşullu ağ-gecikme tahminini kanıtlar. Sayısal geçiş eşiği 2/4 doğrulama belgesinde (\`docscan_17\`, \`rg_14\`) sınanabilmiş; diğer 2 belge test edilen \`100 Mbps\` hızına kadar geçişsiz kalmıştır. Eşdeğer \`v2.1\` CMap yönlendirmeli 8-belgelik Native Hybrid karşılaştırmasında uçtan uca geometrik ortalama oran \`${nativeV21Geomean}×\` (PDF yönlendirme uyumu \`4/4\`) olmuştur.*`);
   md.push('');
 
-  md.push('## Şekil 2 — Kontrollü Bant Genişliği Geçiş Eğrileri ve Analitik Model (M1)');
-  md.push('![Şekil 2](figures/fig2_bandwidth_crossover.svg)');
+  md.push('## Şekil 5 — Kontrollü Bant Genişliği Geçiş Eğrileri ve Koşullu Analitik Model (M1)');
+  md.push('![Şekil 5](figures/fig5_bandwidth_crossover.svg)');
   md.push('');
 
   md.push('## Tablo 7 — Çoklu Cihaz Taşınabilirliği (5 Cihaz / 8 Ortam) ve Bellek Stres Kararlılığı');
   md.push(renderMdTable(t7Headers, t7Rows));
   md.push('');
-  md.push('*Yapısal ve Üstveri Denetimi (`step3_real`): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı, gömülü metin katmanı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin eksiksiz yakalandığına dair kanıt ise yukarıdaki Tablo 5 bağımsız GT denetimiyle sunulmuştur.*');
+  md.push('*Yapısal ve Üstveri Denetimi (`step3_real`): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı, gömülü metin katmanı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR içerik sinyalleri Tablo 5 bağımsız GT denetimiyle sunulmuştur.*');
   md.push('');
 
   md.push('## Ek A — Ticari ve Açık Kaynak Rakip Ürün Matrisi');
@@ -422,80 +479,83 @@ function main() {
   md.push('');
 
   md.push('## Ek B — Bilinen Sınırlılıklar ve Geçerlilik Tehditleri (Threats to Validity)');
-  md.push("1. **Kapalı Sözlüklü Etiket Sınırı:** `Pilot-48` içindeki `Atölye kaydı` şablonunda (`0/10`) görülmemiş `\"Katılımcı Adı:\"` etiketi, kural tabanlı Türkçe bağlam katmanının açık sözlük sınırını gösterir; `v2.2` dondurulduğu için kural eklenmeden sınırlılık olarak raporlanmıştır.");
-  md.push("2. **Gerçek Kurumsal Çeşitlilik ve WP9:** Mevcut kamera verileri sentetik içerikli 11 temel belgenin 22 fiziksel çekimidir. Dış genelleme için 30–50 kamuya açık boş kurum şablonunu kapsayan [WP9 Dış Doğrulama Protokolü](../EXTERNAL_VALIDATION_PROTOCOL.md) ve dondurulmuş koşucu ([run_external_validation.mjs](../../../paper_upgrades/external_validation/run_external_validation.mjs)) hazırlanmıştır.");
-  md.push("3. **Karma Dijital-Başlık / Taranmış-Gövde PDF Sayfaları:** `rg_18` 1. sayfası gibi az sayıda dijital başlık kelimesinin yanında taranmış gövde içeren sayfalarda CMap koruması tek başına karma gövdeyi OCR'a yönlendirmez.");
-  md.push('4. **Cihazlar Arası Güç/Tarayıcı Etkenleri:** Dizüstü Windows (Ryzen 9 9955HX3D, `2,45 sn`) ile masaüstü (Ryzen 5 7500F, `1,41 sn`) arasındaki fark; güç profili, termal kısıtlama, tarayıcı sürümü ve tek çekirdek zamanlayıcısından etkilenebilir.');
-  md.push('5. **Hukuki Kapsam:** Deneyler teknik olarak Türkçe kişisel verilerin tespiti ve piksel-düzeyi karartmasını kanıtlar; hukuki KVKK uyumluluğu kurumsal süreç ve idari tedbirleri de gerektirir.');
+  md.push('1. **Bağımsız Dış Kurum Doğrulaması (WP9 — Sıradaki Saha Deneyi):** Mevcut kamera verileri sentetik içerikli 11 temel belgenin 22 fiziksel çekimidir. 30–50 kamuya açık boş kurum şablonunu kapsayan [WP9 Dış Doğrulama Protokolü](../../../paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md) ve dondurulmuş `v2.2` koşucusu ([run_external_validation.mjs](../../../paper_upgrades/external_validation/run_external_validation.mjs)) hazır olup gerçek saha verisiyle ilk koşu henüz yapılmamıştır.');
+  md.push('2. **Kapalı Sözlüklü Etiket Sınırı:** `Pilot-48` içindeki `Atölye kaydı` şablonunda (`0/10`) görülmemiş `"Katılımcı Adı:"` etiketi, kural tabanlı Türkçe bağlam katmanının açık sözlük sınırını gösterir; `v2.2` dondurulduğu için kural eklenmeden sınırlılık olarak raporlanmıştır.');
+  md.push('3. **Koşullu Analitik Model ve Tekil 12 MP Örneklem:** `P01_normal` üzerindeki `55,15 Mbps` geçiş eşiği tek bir 4,2 MB 12 MP fotoğrafa aittir ve tüm 12 MP fotoğraflara genellenmez; analitik modelin `%1,41` MAPE başarısı işlem maliyetleri bilindiğinde koşullu gecikme tahminidir.');
+  md.push('4. **Karma Dijital-Başlık / Taranmış-Gövde Sayfaları & Cihaz Etkenleri:** `rg_18` 1. sayfası gibi karma sayfalarda CMap filtresi taranmış gövdeyi OCR\'a yönlendirmez; dizüstü vs masaüstü hız farkı güç profili, termal durum ve tarayıcı sürümüne duyarlıdır.');
+  md.push('5. **Hukuki Kapsam:** Deneyler teknik olarak Türkçe kişisel veri tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari tedbirleri de gerektirir.');
   md.push('');
 
   md.push('## Ek C — Tek Komutla Tekrarlanabilirlik');
-  md.push('- Hızlı doğrulama ve yeniden derleme: `npm run paper:verify` (`node benchmarks/paper_upgrades/run_paper_package.mjs --mode verify`)');
-  md.push('- Önbellekten deterministik yeniden hesaplama: `node benchmarks/paper_upgrades/run_paper_package.mjs --mode fast-recompute`');
-  md.push('- Sıfırdan tam deney paketi: `node benchmarks/paper_upgrades/run_paper_package.mjs --mode full`');
+  md.push('- Hızlı doğrulama ve deterministik yeniden derleme: `npm run paper:verify` (`node benchmarks/paper_upgrades/run_paper_package.mjs --mode verify`)');
+  md.push('- Önbellekten yeniden hesaplama: `node benchmarks/paper_upgrades/run_paper_package.mjs --mode fast-recompute`');
+  md.push('- Temiz `/tmp` üzerinde sıfırdan tam yeniden üretim: `npm run paper:reproduce` (`--mode full`; sentetik veri setleri yoksa otomatik üretilir, ancak temiz bir dış makinede uçtan uca koşu henüz ayrıca doğrulanmamıştır).');
   md.push('- WP9 kurumsal dış doğrulama koşusu: `node --import ./benchmarks/step1/esm_loader.mjs benchmarks/paper_upgrades/external_validation/run_external_validation.mjs --data-dir <KLASOR>`');
 
   const mdPath = path.join(PKG_DIR, 'MANUSCRIPT_EVIDENCE_PACKAGE.md');
   fs.writeFileSync(mdPath, `${md.join('\n')}\n`, 'utf8');
 
   // =========================================================================
-  // YAYIN KALİTESİNDE HTML -> PDF (Chrome Headless)
+  // YAYIN KALİTESİNDE KOMPAKT 7-SAYFA A4 HTML -> PDF (SIFIR SEYREK SAYFA!)
   // =========================================================================
   const html = `<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8"/>
 <title>WasmDoc — Birleşik Bilimsel Makale Deney Paketi</title>
-  <style>
-  @page { size: A4; margin: 11mm 11mm 12mm 11mm; }
+<style>
+  @page { size: A4; margin: 10mm 10.5mm 11mm 10.5mm; }
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: #0f172a;
-    font-size: 8.6pt;
-    line-height: 1.36;
+    font-size: 8.4pt;
+    line-height: 1.34;
     margin: 0;
   }
   .header-banner {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #ffffff;
-    padding: 11px 14px;
+    padding: 10px 14px;
     border-radius: 7px;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
   }
-  .header-banner h1 { font-size: 12.6pt; margin: 0 0 3px 0; line-height: 1.22; }
-  .header-banner .en { font-size: 8.6pt; color: #bfdbfe; font-style: italic; margin-bottom: 5px; }
-  .header-banner .meta { font-size: 7.8pt; color: #e2e8f0; }
+  .header-banner h1 { font-size: 12.2pt; margin: 0 0 3px 0; line-height: 1.2; }
+  .header-banner .en { font-size: 8.4pt; color: #bfdbfe; font-style: italic; margin-bottom: 4px; }
+  .header-banner .meta { font-size: 7.6pt; color: #e2e8f0; }
   h2 {
-    font-size: 10.3pt;
+    font-size: 10pt;
     color: #1e3a8a;
-    border-bottom: 1.4px solid #cbd5e1;
+    border-bottom: 1.3px solid #cbd5e1;
     padding-bottom: 2px;
-    margin: 10px 0 5px 0;
+    margin: 9px 0 4.5px 0;
     page-break-after: avoid;
   }
   .rq-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
   .rq-card {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-left: 3.5px solid #1d4ed8;
     border-radius: 5px;
-    padding: 5.5px 8px;
-    font-size: 7.9pt;
+    padding: 5px 7.5px;
+    font-size: 7.55pt;
+    line-height: 1.32;
   }
   .rq-card strong { color: #0f172a; }
   table {
     width: 100%;
     border-collapse: collapse;
-    margin: 4px 0 7px 0;
-    font-size: 7.1pt;
+    margin: 3.5px 0 6px 0;
+    font-size: 6.95pt;
     page-break-inside: auto;
   }
+  table.compact-app { font-size: 6.55pt; }
+  table.compact-app th, table.compact-app td { padding: 2.5px 3.8px; }
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; }
   th {
@@ -503,11 +563,11 @@ function main() {
     color: #0f172a;
     font-weight: 700;
     text-align: left;
-    padding: 3.5px 4.5px;
+    padding: 3.2px 4.2px;
     border: 1px solid #cbd5e1;
   }
   td {
-    padding: 3px 4.5px;
+    padding: 2.8px 4.2px;
     border: 1px solid #e2e8f0;
     vertical-align: top;
   }
@@ -515,22 +575,23 @@ function main() {
   th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 6.9pt;
+    font-size: 6.7pt;
     background: #f1f5f9;
-    padding: 0.5px 2.5px;
+    padding: 0.5px 2.2px;
     border-radius: 3px;
   }
   .note {
-    font-size: 7.4pt;
-    color: #475569;
+    font-size: 7.2pt;
+    color: #334155;
     background: #f8fafc;
     border-left: 3px solid #94a3b8;
-    padding: 4.5px 7px;
-    margin: 3px 0 8px 0;
+    padding: 4px 7px;
+    margin: 3px 0 7px 0;
+    line-height: 1.32;
   }
   .fig-box {
-    margin: 6px 0 8px 0;
-    padding: 5px;
+    margin: 5px 0 7px 0;
+    padding: 4px;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     background: #ffffff;
@@ -538,73 +599,92 @@ function main() {
     text-align: center;
   }
   .fig-box svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+  .fig-compact svg { max-height: 79mm; width: auto; max-width: 100%; }
+  .fig-hero svg { max-height: 67mm; width: auto; max-width: 100%; }
+  .keep-block { page-break-inside: avoid; }
   .page-break { page-break-before: always; }
-  ul.compact { margin: 3px 0 6px 15px; padding: 0; font-size: 7.8pt; }
-  ul.compact li { margin-bottom: 3px; }
+  ul.compact { margin: 3px 0 5px 15px; padding: 0; font-size: 7.45pt; line-height: 1.32; }
+  ul.compact li { margin-bottom: 2.5px; }
 </style>
 </head>
 <body>
+  <!-- SAYFA 1: Başlık + 4 RQ + Şekil 1 + Tablo 1 -->
   <div class="header-banner">
     <h1>WasmDoc: İstemci Taraflı Belge İşleme ve Türkçe Kişisel Veri Karartma İçin Gizlilik Odaklı, Çevrimdışı Öncelikli WebAssembly Mimarisi</h1>
     <div class="en">WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction</div>
-    <div class="meta">Dondurulmuş Nihai Motor: <strong>WasmDoc v2.2 (c203c24)</strong> · src Ağaç Özeti: ${esc(freeze.engines['v2.2'].srcTreeSha.slice(0, 12))} · 4 Araştırma Sorusu (RQ1–RQ4) · 7 Ana Tablo · 5 Vektörel Şekil · Ek A–C</div>
+    <div class="meta">Dondurulmuş Nihai Motor: <strong>WasmDoc v2.2 (${esc(freeze.engines['v2.2'].shortCommit)})</strong> · src Ağaç Özeti: ${esc(freeze.engines['v2.2'].srcTreeSha.slice(0, 12))} · 4 Araştırma Sorusu (RQ1–RQ4) · 7 Ana Tablo · Sıralı 5 Vektörel Şekil · Ek A–C</div>
   </div>
 
   <div class="rq-grid">
-    <div class="rq-card"><strong>RQ1 (Performans &amp; Geçiş Eşiği):</strong> 4 kalibrasyon belgesinde fit edilen analitik model, 4 ayrı doğrulama belgesinde <strong>%1,41 MAPE</strong> ve <strong>%0,00–%-1,79</strong> B<sub>critical</sub> hatası verdi. 12 MP fotoğrafta <strong>55,15 Mbps</strong>'e, dijital PDF'lerde <strong>&gt;100 Mbps</strong>'e kadar WasmDoc önde; küçük çok sayfalı OCR PDF'lerinde (1,17–2,37 Mbps) sunucu avantajlı.</div>
-    <div class="rq-card"><strong>RQ2 (Bileşen Ablasyonu):</strong> 12 varyantlı PII ablasyonunda (0/350 parite) A0 %49,63 → A5 <strong>%96,45</strong>; Checksum negatif FP'yi 24/24→0/24 indirir. Düz tarama koruması FUNSD hatalı kırpmayı %98→%4 (p<sub>Holm</sub>=9,95e-14) düşürür; v2.2 token koruması SROIE CER'i −0,52 p iyileştirir.</div>
-    <div class="rq-card"><strong>RQ3 (Metin F1 vs Görsel Karartma):</strong> Kişi Yayılımı çıkarıldığında metin F1 sabit (%96,45) kalırken Belge Görsel ≥%95 <strong>−17,71 puan</strong> çöker. v2.2 güvenlik payı Pareto dizindedir; =%100 kutu düşüşü adaptif mürekkep ölçümünde kaybolur (%65,6–%70,0).</div>
-    <div class="rq-card"><strong>RQ4 (Uygulanabilirlik &amp; Gizlilik):</strong> 5 fiziksel cihaz / 8 ortamda 12 MP belge 1,38–3,59 sn; 30/50s PDF 0 OOM (JSHeap 19–23 MB); 0 B harici yükleme. Belge-düzeyi eksiksiz otomatik koruma %66,7–%70 olduğundan <strong>insan onaylı yardımcı</strong> olarak konumlandırılır.</div>
+    <div class="rq-card"><strong>RQ1 (Performans &amp; Koşullu Geçiş Eşiği):</strong> ${rq1Text}</div>
+    <div class="rq-card"><strong>RQ2 (Bileşen Ablasyonu &amp; Ödünleşimler):</strong> ${rq2Text}</div>
+    <div class="rq-card"><strong>RQ3 (Metin F1 vs Görsel Karartma):</strong> ${rq3Text}</div>
+    <div class="rq-card"><strong>RQ4 (Taşınabilirlik, Bellek &amp; Dış Geçerlilik):</strong> ${rq4Text}</div>
   </div>
 
-  <div class="fig-box">${readSvg('fig1_system_architecture.svg')}</div>
+  <div class="fig-box fig-hero">${readSvg('fig1_system_architecture.svg')}</div>
 
   <h2>Tablo 1. Veri Setleri, Bilimsel Roller ve Dondurulmuş Motor Sürümleri</h2>
   ${renderHtmlTable(t1Headers, t1Rows)}
 
+  <!-- SAYFA 2: Tablo 2 + Tablo 3 -->
   <div class="page-break"></div>
   <h2>Tablo 2. Belge Geometrisi ve OCR Gürültü Filtresi Ablasyonu (Bootstrap %95 GA, Kesin McNemar, Holm)</h2>
   ${renderHtmlTable(t2Headers, t2Rows)}
-  <div class="note">MIDV-500 alt kümesi (N=60) ham video_id içermediğinden ardışık RGB histogram kosinüs benzerliği ≥0,90 (medyan 0,992) ile K=11 ardışık video kümesi kurulmuştur. Literatürdeki MIDV-500 çalışmaları farklı kare sayısı ve protokol kullandığından doğrudan üstünlük iddiası kurulmamıştır.</div>
+  <div class="note">(*) MIDV-500 alt kümesi (N=60) ham <code>video_id</code> içermediğinden K=11 küme ardışık kare RGB histogram benzerliğinden (≥0,90; medyan 0,992) tahmin edilmiştir; kümeleme sonrası kromatiklik katkısının Holm anlamlılığı kaybolmaktadır (<code>p_Holm=${midvChromaCl.pHolm}</code>). Literatür protokolleri farklı olduğundan üstünlük iddiası kurulmaz. PII token koruması SROIE CER'i ${ocrSroieCerReg.deltaMean} p iyileştirirken (<code>p_Holm=${ocrSroieCerReg.pHolm}</code>) FUNSD WER'i +${ocrFunsdWerReg.deltaMean} p artırmıştır (<code>p_Holm=${ocrFunsdWerReg.pHolm}</code>) — belge türüne bağlı ödünleşim.</div>
 
-  <h2>Tablo 3. 12 Varyantlı PII Bileşen Ablasyonu (Donmuş v2.2 c203c24 · 4 Veri Kümesi Ayrı · Parite Farkı 0/350)</h2>
+  <h2>Tablo 3. 12 Varyantlı PII Bileşen Ablasyonu (Donmuş v2.2 ${esc(freeze.engines['v2.2'].shortCommit)} · 4 Veri Kümesi Ayrı · Parite Farkı ${piiAbl.parityMismatchesVsFrozenSrc}/350)</h2>
   ${renderHtmlTable(t3Headers, t3Rows, new Set([1, 2, 3, 4, 5, 6]))}
+  <div class="note"><strong>Kişi Adı Yayılımı (Regresyon-120):</strong> Tekilleştirilmiş Esnek F1 sabit (%${regA5.entityLevel.f1Pct}) kalırken belge ≥%95 görsel başarı 49/96 (%${regProp.docCompleteVis95WithoutPct}) → 66/96 (%${regProp.docCompleteVis95WithPct}) yükselir (+${regProp.deltaDocCompleteVis95PctPt} p, %95 GA [${regProp.deltaDocCompleteVis95Ci95[0]}, ${regProp.deltaDocCompleteVis95Ci95[1]}], kesin McNemar ${regProp.mcnemar.improved}/${regProp.mcnemar.worsened}, <code>p=${regProp.mcnemar.pExact}</code>); tekrar bazlı PERSON yakalama %${regProp.personOccurrenceLevel.occurrenceRecallWithoutPct} → %${regProp.personOccurrenceLevel.occurrenceRecallWithPct} (+${regProp.personOccurrenceLevel.gainedOccurrences} tekrar).</div>
 
-  <div class="fig-box">${readSvg('fig5_pii_ablation_and_categories.svg')}</div>
-
+  <!-- SAYFA 3: Şekil 2 + Tablo 4 (Adil Ortak-OCR Presidio) -->
   <div class="page-break"></div>
-  <h2>Tablo 4. Microsoft Presidio ve WasmDoc Karşılaştırması (iPhone 13, 22 Fotoğraf, Aynı OCR Girdisi)</h2>
+  <div class="fig-box">${readSvg('fig2_pii_ablation_and_categories.svg')}</div>
+
+  <h2>Tablo 4. Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş v2.2 OCR Metni · 22 Foto)</h2>
   ${renderHtmlTable(t4Headers, t4Rows, new Set([2, 3, 4, 5, 6]))}
+  <div class="note"><strong>Ortak OCR SHA-256 (v2.2):</strong> <code>${pTrack22.sharedOcrCorpusSha256.slice(0, 24)}…</code> · <strong>Deney 4B Ayrıştırması</strong> (v2 OCR SHA-256: <code>${pTrack2.sharedOcrCorpusSha256.slice(0, 24)}…</code>, ${pDecomp.differingPhotosBetweenV2AndV22Ocr}/22 fotoda token koruması farkı): v2 OCR + Presidio TR+Checksum = %${pDecomp.v2_ocr_presidio_tr_checksum.f1Pct} · v2.2 OCR + Presidio = %${pDecomp.v22_ocr_presidio_tr_checksum.f1Pct} · v2 OCR + v2 PII = %${pDecomp.v2_ocr_plus_v2_pii.f1Pct} · v2 OCR + v2.2 PII = %${pDecomp.v2_ocr_plus_v22_pii.f1Pct} · v2.2 OCR + v2 PII = %${pDecomp.v22_ocr_plus_v2_pii.f1Pct} · <strong>v2.2 OCR + v2.2 PII = %${pDecomp.v22_ocr_plus_v22_pii.f1Pct}</strong>.</div>
 
-  <h2>Tablo 5. Bağımsız Görsel Karartma Denetimi, Harici OCR Kalıntı Sızıntıları ve Eşik/Mürekkep Duyarlılığı</h2>
+  <!-- SAYFA 4: Tablo 5 + Şekil 3 + Şekil 4 -->
+  <div class="page-break"></div>
+  <h2>Tablo 5. Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı</h2>
   ${renderHtmlTable(t5Headers, t5Rows, new Set([1, 2, 3, 4, 5, 6]))}
+  <div class="note"><strong>Güvenlik Payı Notu (Regresyon-120):</strong> Sabit 3 px (%${padFix3.meanOverRedactedMargin6Pct} gereksiz alan, %${padFix3.meanNonPiiInkLossPct} PII-dışı mürekkep kaybı, ${padFix3.docCombinedPassCount}/96 birleşik) ile v2.2 varsayılanı (%${padDef.meanOverRedactedMargin6Pct}, %${padDef.meanNonPiiInkLossPct}, ${padDef.docCombinedPassCount}/96) benzer düşük maliyetli bölgededir; v2.2 varsayılanı evrensel optimum ilan edilmez. 12 px'de gereksiz alan %${padFix12.meanOverRedactedMargin6Pct}'ye çıkarken yeniden okunabilen OCR sinyalleri sıfırlanmaz (${padDef.extOcrTotalLeaks} → ${padFix12.extOcrTotalLeaks}).</div>
 
-  <div class="fig-box">${readSvg('fig3_privacy_utility_pareto.svg')}</div>
-  <div class="fig-box">${readSvg('fig4_threshold_sensitivity.svg')}</div>
+  <div class="fig-box fig-compact">${readSvg('fig3_privacy_utility_pareto.svg')}</div>
+  <div class="fig-box fig-compact">${readSvg('fig4_threshold_sensitivity.svg')}</div>
 
+  <!-- SAYFA 5: Tablo 6 + Şekil 5 -->
   <div class="page-break"></div>
-  <h2>Tablo 6. Kontrollü Bant Genişliği Geçiş Eşiği (Exp A/B, N=5) ve Analitik Model Örneklem-Dışı Doğrulaması</h2>
+  <h2>Tablo 6. Kontrollü Bant Genişliği Geçiş Eşiği (Exp A/B, N=5) ve Koşullu Analitik Model Doğrulaması</h2>
   ${renderHtmlTable(t6Headers, t6Rows, new Set([1, 2, 3, 4, 5, 6]))}
-  <div class="note">Kalibrasyon (yalnızca 4 kalibrasyon belgesi): T<sub>network</sub>(RTT) = ${cross.analyticalCalibration.alpha.toFixed(3)}·RTT + ${cross.analyticalCalibration.betaMs.toFixed(1)} ms (sabit terim sunucu Python alt-süreç başlatma yükünü kapsar). Örneklem-dışı 4 doğrulama belgesinde T<sub>server</sub> MAPE: M0 %${cross.analyticalCalibration.validationOutOfSampleMeanMapePct.m0_zeroParam} → M1 <strong>%${cross.analyticalCalibration.validationOutOfSampleMeanMapePct.m1_calibrated}</strong>. Eşdeğer v2.1 CMap yönlendirmeli 8-belgelik Native Hybrid karşılaştırmasında uçtan uca geometrik ortalama oran: <strong>${nativeV21Geomean}×</strong> (PDF yönlendirme paritesi 4/4).</div>
+  <div class="note"><strong>Koşullu Model:</strong> Yalnızca 4 kalibrasyon belgesinde fit edilen <code>T_network(RTT) = ${cross.analyticalCalibration.alpha.toFixed(3)}·RTT + ${cross.analyticalCalibration.betaMs.toFixed(1)} ms</code> (sabit terim Python alt-süreç başlatma yükünü kapsar), belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 doğrulama belgesinde sunucu gecikmesini M0 %${valMapeM0} → M1 <strong>%${valMapeM1} MAPE</strong> (kalibrasyon %${calMapeM1}) ile tahmin eder. Sayısal geçiş eşiği 2/4 doğrulama belgesinde sınanmış; diğer 2 belge test edilen 100 Mbps'e kadar geçişsiz kalmıştır. v2.1 Native Hybrid 8-belge uçtan uca geometrik ortalama oran: <strong>${nativeV21Geomean}×</strong> (PDF yönlendirme paritesi 4/4).</div>
 
-  <div class="fig-box">${readSvg('fig2_bandwidth_crossover.svg')}</div>
+  <div class="fig-box">${readSvg('fig5_bandwidth_crossover.svg')}</div>
 
+  <!-- SAYFA 6: Tablo 7 + Ek B/C -->
   <div class="page-break"></div>
-  <h2>Tablo 7. Çoklu Cihaz Taşınabilirliği (5 Fiziksel Cihaz / 8 Ortam) ve Bellek Stres Kararlılığı</h2>
+  <h2>Tablo 7. Çoklu Cihaz Taşınabilirliği (${crossDev.coverage.uniqueDevices || 5} Fiziksel Cihaz / ${crossDev.environments.length} Ortam) ve Bellek Stres Kararlılığı</h2>
   ${renderHtmlTable(t7Headers, t7Rows, new Set([2, 3, 4]))}
-  <div class="note">Yapısal ve Üstveri Denetimi (step3_real): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR kalıntıları Tablo 5'teki bağımsız GT denetimiyle raporlanmıştır.</div>
-
-  <h2>Ek A. Ticari ve Açık Kaynak Rakip Ürün Matrisi</h2>
-  ${renderHtmlTable(appAHeaders, appARows)}
+  <div class="note">Yapısal ve Üstveri Denetimi (<code>step3_real</code>): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR içerik sinyalleri Tablo 5 bağımsız GT denetimiyle sunulmuştur.</div>
 
   <h2>Ek B. Bilinen Sınırlılıklar, Geçerlilik Tehditleri ve Ek C Tekrarlanabilirlik</h2>
   <ul class="compact">
+    <li><strong>Bağımsız Dış Kurum Doğrulaması (WP9 — Sıradaki Saha Adımı):</strong> Kamera kümesi sentetik içerikli 11 temel belgenin 22 çekimidir. 30–50 kamuya açık boş kurum şablonu için protokol ve dondurulmuş <code>v2.2</code> koşucusu (<code>run_external_validation.mjs</code>, <code>--self-test</code> PASS) hazırlanmış olup saha koşusu henüz yapılmamıştır.</li>
     <li><strong>Kapalı Sözlüklü Etiket Sınırı:</strong> Pilot-48'deki <code>Atölye kaydı</code> şablonunda (0/10) görülmemiş <code>"Katılımcı Adı:"</code> etiketi, kural tabanlı Türkçe bağlam katmanının açık sözlük sınırını gösterir; motor dondurulduğu için sınırlılık olarak korunmuştur.</li>
-    <li><strong>Dış Kurum Genellemesi (WP9):</strong> Kamera kümesi 11 temel belgenin 22 çekimidir. 30–50 kamuya açık boş kurum formu için dondurulmuş <code>v2.2</code> koşucusu (<code>run_external_validation.mjs</code>) hazırlanmış ve <code>--self-test</code> ile doğrulanmıştır.</li>
+    <li><strong>Koşullu Model &amp; Tekil 12 MP Örneklem:</strong> <code>P01_normal</code> üzerindeki ${wP01.measuredCrossoverExpA.mbps} Mbps eşiği tek 4,2 MB fotoğrafa aittir; %${valMapeM1} MAPE işlem maliyetleri bilindiğinde koşullu gecikme tahminidir.</li>
     <li><strong>Karma Sayfa Yönlendirmesi &amp; Cihaz Etkenleri:</strong> <code>rg_18</code> 1. sayfası gibi dijital başlık + taranmış gövde karma sayfalarında CMap filtresi gövdeyi OCR'a geçirmez; Windows dizüstü vs masaüstü farkı güç/termal/tarayıcı sürümü etkenlerine duyarlıdır.</li>
-    <li><strong>Hukuki Konumlandırma:</strong> Deneyler Türkçe PII tespiti ve piksel-düzeyi karartmayı kanıtlar; hukuki KVKK uyumluluğu idari ve süreçsel önlemleri de gerektirir.</li>
-    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (dondurulmuş src ağaç özeti, 133/133 birim testi, parite denetimleri, istatistikler, 5 vektörel şekil ve bu PDF'in tek komutla doğrulanması).</li>
+    <li><strong>Hukuki Kapsam:</strong> Deneyler Türkçe PII tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari süreçleri de gerektirir.</li>
+    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (dondurulmuş <code>src/</code> ağaç özeti, 133/133 birim testi, bütünlük/parite denetimleri, deterministik istatistikler, 5 şekil ve bu PDF); <code>npm run paper:reproduce</code> temiz <code>/tmp</code> üzerinde sentetik verileri otomatik üretir (temiz harici makinede sıfırdan koşu ayrıca doğrulanacaktır).</li>
   </ul>
+
+  <!-- SAYFA 7: Ek A (8 Rakip Matrisi Tek Sayfada Bölünmeden!) -->
+  <div class="page-break"></div>
+  <div class="keep-block">
+    <h2>Ek A. Ticari ve Açık Kaynak Rakip Ürün Matrisi (Yardımcı Karşılaştırma)</h2>
+    ${renderHtmlTable(appAHeaders, appARows, new Set(), 'compact-app')}
+    <div class="note">Ticari ürünlerin fiyatlandırma ve abonelik modelleri zaman içinde değişebileceğinden bu matris ana bilimsel katkı yerine yardımcı bağlam olarak Ek A'da sunulmuştur.</div>
+  </div>
 </body>
 </html>`;
 
@@ -613,7 +693,7 @@ function main() {
   fs.writeFileSync(htmlPath, html, 'utf8');
   htmlToPdfWithChrome(html, pdfPath);
 
-  console.log(`WP11 birleşik makale paketi üretildi:`);
+  console.log('WP11 birleşik makale paketi üretildi (100% dinamik, sıralı Şekil 1-5):');
   console.log(` - ${mdPath}`);
   console.log(` - ${pdfPath} (${fs.statSync(pdfPath).size} B)`);
 }

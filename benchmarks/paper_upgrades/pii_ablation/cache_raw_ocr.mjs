@@ -329,7 +329,35 @@ async function main() {
   ensureDir(workImgDir);
   const langPath = path.join(REPO_ROOT, 'public/tesseract/lang-data');
 
-  // Ensure Pilot-48 exists deterministically
+  // Temiz bir makinede /tmp sentetik veri setleri yoksa deterministik tohumlarla otomatik uret
+  const synthDir = '/tmp/wasmdoc_synth_kvkk_160';
+  if (!fs.existsSync(path.join(synthDir, 'gt_pii_boxes.json'))) {
+    console.log('Rendering deterministic WasmDoc-Synth-KVKK-160...');
+    execFileSync(
+      process.execPath,
+      ['--import', './benchmarks/step1/esm_loader.mjs', 'benchmarks/paper_upgrades/synth_kvkk/generate_synth_kvkk.mjs'],
+      { cwd: REPO_ROOT, stdio: 'inherit' }
+    );
+    execFileSync('python3', [path.join(REPO_ROOT, 'benchmarks/paper_upgrades/synth_kvkk/render_synth_images.py')], {
+      cwd: REPO_ROOT,
+      stdio: 'inherit',
+    });
+  }
+
+  const holdoutDir = '/tmp/wasmdoc_synth_kvkk_holdout';
+  if (!fs.existsSync(path.join(holdoutDir, 'gt_pii_boxes.json'))) {
+    console.log('Rendering deterministic WasmDoc-Synth-KVKK-Holdout/Regresyon (120)...');
+    execFileSync(
+      process.execPath,
+      ['--import', './benchmarks/step1/esm_loader.mjs', 'benchmarks/paper_upgrades/holdout_kvkk/generate_holdout_kvkk.mjs'],
+      { cwd: REPO_ROOT, stdio: 'inherit' }
+    );
+    execFileSync('python3', [path.join(REPO_ROOT, 'benchmarks/paper_upgrades/holdout_kvkk/render_holdout_images.py')], {
+      cwd: REPO_ROOT,
+      stdio: 'inherit',
+    });
+  }
+
   const pilotDir = '/tmp/wasmdoc_pilot_48';
   if (!fs.existsSync(path.join(pilotDir, 'gt_pii_boxes.json'))) {
     console.log('Rendering deterministic WasmDoc-Pilot-48...');

@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-17T10:48:24.188Z",
+  "gitCommit": "87b618c",
+  "datasets": {
+    "regression120": {
+      "docCompleteVis95WithoutPct": 51.04,
+      "docCompleteVis95WithPct": 68.75,
+      "deltaDocCompleteVis95PctPt": 17.71,
+      "deltaDocCompleteVis95Ci95": [
+        10.42,
+        25
+      ],
+      "mcnemar": {
+        "n": 96,
+        "n11": 49,
+        "n00": 30,
+        "improved": 17,
+        "worsened": 0,
+        "pExact": 0.00001526,
+        "pExactNum": 0.000015258789062500003
+      },
+      "personOccurrenceLevel": {
+        "multiOccurrencePersonEntities": 32,
+        "totalPersonOccurrences": 128,
+        "covered95WithoutPropagation": 88,
+        "covered95WithPropagation": 117,
+        "occurrenceRecallWithoutPct": 68.75,
+        "occurrenceRecallWithPct": 91.41,
+        "gainedOccurrences": 29
+      }
+    },
+    "synth160": {
+      "docCompleteVis95WithoutPct": 71.25,
+      "docCompleteVis95WithPct": 71.25,
+      "deltaDocCompleteVis95PctPt": 0,
+      "deltaDocCompleteVis95Ci95": [
+        0,
+        0
+      ],
+      "mcnemar": {
+        "n": 160,
+        "n11": 114,
+        "n00": 46,
+        "improved": 0,
+        "worsened": 0,
+        "pExact": 1,
+        "pExactNum": 1
+      },
+      "personOccurrenceLevel": {
+        "multiOccurrencePersonEntities": 0,
+        "totalPersonOccurrences": 160,
+        "covered95WithoutPropagation": 153,
+        "covered95WithPropagation": 153,
+        "occurrenceRecallWithoutPct": 95.63,
+        "occurrenceRecallWithPct": 95.63,
+        "gainedOccurrences": 0
+      }
+    },
+    "pilot48": {
+      "docCompleteVis95WithoutPct": 70,
+      "docCompleteVis95WithPct": 70,
+      "deltaDocCompleteVis95PctPt": 0,
+      "deltaDocCompleteVis95Ci95": [
+        0,
+        0
+      ],
+      "mcnemar": {
+        "n": 40,
+        "n11": 28,
+        "n00": 12,
+        "improved": 0,
+        "worsened": 0,
+        "pExact": 1,
+        "pExactNum": 1
+      },
+      "personOccurrenceLevel": {
+        "multiOccurrencePersonEntities": 0,
+        "totalPersonOccurrences": 40,
+        "covered95WithoutPropagation": 28,
+        "covered95WithPropagation": 28,
+        "occurrenceRecallWithoutPct": 70,
+        "occurrenceRecallWithPct": 70,
+        "gainedOccurrences": 0
+      }
+    }
+  }
+}

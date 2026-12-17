@@ -3,56 +3,59 @@
 <head>
 <meta charset="utf-8"/>
 <title>WasmDoc — Birleşik Bilimsel Makale Deney Paketi</title>
-  <style>
-  @page { size: A4; margin: 11mm 11mm 12mm 11mm; }
+<style>
+  @page { size: A4; margin: 10mm 10.5mm 11mm 10.5mm; }
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: #0f172a;
-    font-size: 8.6pt;
-    line-height: 1.36;
+    font-size: 8.4pt;
+    line-height: 1.34;
     margin: 0;
   }
   .header-banner {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #ffffff;
-    padding: 11px 14px;
+    padding: 10px 14px;
     border-radius: 7px;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
   }
-  .header-banner h1 { font-size: 12.6pt; margin: 0 0 3px 0; line-height: 1.22; }
-  .header-banner .en { font-size: 8.6pt; color: #bfdbfe; font-style: italic; margin-bottom: 5px; }
-  .header-banner .meta { font-size: 7.8pt; color: #e2e8f0; }
+  .header-banner h1 { font-size: 12.2pt; margin: 0 0 3px 0; line-height: 1.2; }
+  .header-banner .en { font-size: 8.4pt; color: #bfdbfe; font-style: italic; margin-bottom: 4px; }
+  .header-banner .meta { font-size: 7.6pt; color: #e2e8f0; }
   h2 {
-    font-size: 10.3pt;
+    font-size: 10pt;
     color: #1e3a8a;
-    border-bottom: 1.4px solid #cbd5e1;
+    border-bottom: 1.3px solid #cbd5e1;
     padding-bottom: 2px;
-    margin: 10px 0 5px 0;
+    margin: 9px 0 4.5px 0;
     page-break-after: avoid;
   }
   .rq-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
   .rq-card {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-left: 3.5px solid #1d4ed8;
     border-radius: 5px;
-    padding: 5.5px 8px;
-    font-size: 7.9pt;
+    padding: 5px 7.5px;
+    font-size: 7.55pt;
+    line-height: 1.32;
   }
   .rq-card strong { color: #0f172a; }
   table {
     width: 100%;
     border-collapse: collapse;
-    margin: 4px 0 7px 0;
-    font-size: 7.1pt;
+    margin: 3.5px 0 6px 0;
+    font-size: 6.95pt;
     page-break-inside: auto;
   }
+  table.compact-app { font-size: 6.55pt; }
+  table.compact-app th, table.compact-app td { padding: 2.5px 3.8px; }
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; }
   th {
@@ -60,11 +63,11 @@
     color: #0f172a;
     font-weight: 700;
     text-align: left;
-    padding: 3.5px 4.5px;
+    padding: 3.2px 4.2px;
     border: 1px solid #cbd5e1;
   }
   td {
-    padding: 3px 4.5px;
+    padding: 2.8px 4.2px;
     border: 1px solid #e2e8f0;
     vertical-align: top;
   }
@@ -72,22 +75,23 @@
   th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 6.9pt;
+    font-size: 6.7pt;
     background: #f1f5f9;
-    padding: 0.5px 2.5px;
+    padding: 0.5px 2.2px;
     border-radius: 3px;
   }
   .note {
-    font-size: 7.4pt;
-    color: #475569;
+    font-size: 7.2pt;
+    color: #334155;
     background: #f8fafc;
     border-left: 3px solid #94a3b8;
-    padding: 4.5px 7px;
-    margin: 3px 0 8px 0;
+    padding: 4px 7px;
+    margin: 3px 0 7px 0;
+    line-height: 1.32;
   }
   .fig-box {
-    margin: 6px 0 8px 0;
-    padding: 5px;
+    margin: 5px 0 7px 0;
+    padding: 4px;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     background: #ffffff;
@@ -95,26 +99,30 @@
     text-align: center;
   }
   .fig-box svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+  .fig-compact svg { max-height: 79mm; width: auto; max-width: 100%; }
+  .fig-hero svg { max-height: 67mm; width: auto; max-width: 100%; }
+  .keep-block { page-break-inside: avoid; }
   .page-break { page-break-before: always; }
-  ul.compact { margin: 3px 0 6px 15px; padding: 0; font-size: 7.8pt; }
-  ul.compact li { margin-bottom: 3px; }
+  ul.compact { margin: 3px 0 5px 15px; padding: 0; font-size: 7.45pt; line-height: 1.32; }
+  ul.compact li { margin-bottom: 2.5px; }
 </style>
 </head>
 <body>
+  <!-- SAYFA 1: Başlık + 4 RQ + Şekil 1 + Tablo 1 -->
   <div class="header-banner">
     <h1>WasmDoc: İstemci Taraflı Belge İşleme ve Türkçe Kişisel Veri Karartma İçin Gizlilik Odaklı, Çevrimdışı Öncelikli WebAssembly Mimarisi</h1>
     <div class="en">WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction</div>
-    <div class="meta">Dondurulmuş Nihai Motor: <strong>WasmDoc v2.2 (c203c24)</strong> · src Ağaç Özeti: 21236d2c4571 · 4 Araştırma Sorusu (RQ1–RQ4) · 7 Ana Tablo · 5 Vektörel Şekil · Ek A–C</div>
+    <div class="meta">Dondurulmuş Nihai Motor: <strong>WasmDoc v2.2 (c203c24)</strong> · src Ağaç Özeti: 21236d2c4571 · 4 Araştırma Sorusu (RQ1–RQ4) · 7 Ana Tablo · Sıralı 5 Vektörel Şekil · Ek A–C</div>
   </div>
 
   <div class="rq-grid">
-    <div class="rq-card"><strong>RQ1 (Performans &amp; Geçiş Eşiği):</strong> 4 kalibrasyon belgesinde fit edilen analitik model, 4 ayrı doğrulama belgesinde <strong>%1,41 MAPE</strong> ve <strong>%0,00–%-1,79</strong> B<sub>critical</sub> hatası verdi. 12 MP fotoğrafta <strong>55,15 Mbps</strong>'e, dijital PDF'lerde <strong>&gt;100 Mbps</strong>'e kadar WasmDoc önde; küçük çok sayfalı OCR PDF'lerinde (1,17–2,37 Mbps) sunucu avantajlı.</div>
-    <div class="rq-card"><strong>RQ2 (Bileşen Ablasyonu):</strong> 12 varyantlı PII ablasyonunda (0/350 parite) A0 %49,63 → A5 <strong>%96,45</strong>; Checksum negatif FP'yi 24/24→0/24 indirir. Düz tarama koruması FUNSD hatalı kırpmayı %98→%4 (p<sub>Holm</sub>=9,95e-14) düşürür; v2.2 token koruması SROIE CER'i −0,52 p iyileştirir.</div>
-    <div class="rq-card"><strong>RQ3 (Metin F1 vs Görsel Karartma):</strong> Kişi Yayılımı çıkarıldığında metin F1 sabit (%96,45) kalırken Belge Görsel ≥%95 <strong>−17,71 puan</strong> çöker. v2.2 güvenlik payı Pareto dizindedir; =%100 kutu düşüşü adaptif mürekkep ölçümünde kaybolur (%65,6–%70,0).</div>
-    <div class="rq-card"><strong>RQ4 (Uygulanabilirlik &amp; Gizlilik):</strong> 5 fiziksel cihaz / 8 ortamda 12 MP belge 1,38–3,59 sn; 30/50s PDF 0 OOM (JSHeap 19–23 MB); 0 B harici yükleme. Belge-düzeyi eksiksiz otomatik koruma %66,7–%70 olduğundan <strong>insan onaylı yardımcı</strong> olarak konumlandırılır.</div>
+    <div class="rq-card"><strong>RQ1 (Performans &amp; Koşullu Geçiş Eşiği):</strong> 4 kalibrasyon belgesinde fit edilen koşullu ağ gecikme modeli, belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 ayrı doğrulama belgesinde sunucu gecikmesini <strong>%1.41 MAPE</strong> ile tahmin etti (sayısal geçiş eşiği 2/4 doğrulama belgesinde: <code>docscan_17</code> 1.68 vs 1.65 Mbps, <code>rg_14</code> 1.17 vs 1.17 Mbps; diğer 2 belge 100 Mbps'e kadar geçişsiz). İncelenen 4,2 MB 12 MP fotoğrafta (<code>P01_normal</code>) geçiş eşiği <strong>55.15 [54.41, 56.22] Mbps</strong> olup küçük/çok sayfalı OCR PDF'lerinde (1.17–2.37 Mbps) sunucu avantajlıdır.</div>
+    <div class="rq-card"><strong>RQ2 (Bileşen Ablasyonu &amp; Ödünleşimler):</strong> 12 varyantlı PII ablasyonunda (parite farkı <code>0/350</code>) Regresyon-120 Esnek F1 <code>A0 %49.63 → A5 %96.45</code> yükseldi; Checksum çıkarıldığında negatif FP <code>0/24 → 24/24</code> sıçradı. Düz tarama koruması FUNSD hatalı kırpmasını %98→%4 (<code>p_Holm=9.95e-14</code>) düşürdü. PII token koruması SROIE CER'i <strong>-0.52 p</strong> (<code>p_Holm=0.0042</code>) iyileştirirken FUNSD WER'i <strong>+0.31 p</strong> (<code>p_Holm=0.0016</code>) artırarak belge türüne bağlı bir ödünleşim oluşturdu.</div>
+    <div class="rq-card"><strong>RQ3 (Metin F1 vs Görsel Karartma):</strong> <code>Tam v2.2 − Kişi Yayılımı</code> çıkarıldığında metin Esnek F1 sabit (<strong>%96.45</strong>) kalırken, tekrar bazlı PERSON görsel yakalama <code>%68.75 → %91.41</code> (+29 tekrar) ve Belge Görsel ≥%95 <strong>+17.71 p</strong> [10.42, 25] (kesin McNemar 17/0, <code>p=0.00001526</code>) değişti. Pay taramasında Sabit 3 px (%0.2275) ile v2.2 varsayılanı (%0.2334) benzer düşük maliyetli bölgededir; =%100 kutu düşüşü adaptif mürekkepte büyük ölçüde kaybolur (%65.63 / %69.38 / %70).</div>
+    <div class="rq-card"><strong>RQ4 (Taşınabilirlik, Bellek &amp; Dış Geçerlilik):</strong> 5 fiziksel cihaz / 8 ortamda 12 MP belge <strong>1.38–3.59 sn</strong>; 30/50s hibrit PDF 0 OOM (JSHeap 19.13–22.98 MB); harici belge yüklemesi <strong>0 B</strong>. Belge-düzeyi birleşik otomatik başarı %66.67–%70 aralığında kaldığından sistem <strong>insan onaylı çevrimdışı karartma yardımcısı</strong> olarak konumlandırılmıştır. Bağımsız kurumsal saha verisi (WP9) için protokol ve dondurulmuş koşucu hazır olup dış doğrulama koşusu sıradaki adımdır.</div>
   </div>
 
-  <div class="fig-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
+  <div class="fig-box fig-hero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
@@ -259,23 +267,25 @@
 <tr><td class="">WasmDoc-Synth-KVKK-160</td><td class="">160 belge (4 tür × 4 katman S1–S4)</td><td class="">1.040 PII + 1.000 tuzak</td><td class="">Sentetik geliştirme/eski doğrulama kümesi (piksel-kesin GT kutuları)</td></tr>
 <tr><td class="">WasmDoc-Synth-KVKK-Holdout/Reg.</td><td class="">120 belge (96 poz + 24 neg; 6 yeni şablon)</td><td class="">624 PII (9 kat.)</td><td class="">v2.1 için görülmemiş Holdout; v2.2 için Regresyon kümesi</td></tr>
 <tr><td class="">WasmDoc-Pilot-48</td><td class="">48 belge (40 poz + 8 neg; 4 yeni şablon)</td><td class="">80 PII (PERSON/EMAIL)</td><td class="">Kontrollü pilot doğrulaması (görülmemiş etiket sınırı testi)</td></tr>
-<tr><td class="">DocScanner / MIDV-500 / FUNSD / SROIE</td><td class="">48 / 60 (K=11 video) / 50 / 30 gerçek görsel</td><td class="">Maske/Köşe & OCR GT</td><td class="">Kamuya açık dış benchmarklarda geometri ve OCR ablasyonu</td></tr>
-<tr><td class="">Bant Genişliği İş Yükleri (8 Belge)</td><td class="">4 kalibrasyon + 4 ayrı doğrulama (66 KB–4,2 MB)</td><td class="">11 ağ profili × N=5 (480 koşu)</td><td class="">Kontrollü tek etkenli geçiş eşiği ve analitik M1 model doğrulaması</td></tr></tbody></table>
+<tr><td class="">DocScanner / MIDV-500 / FUNSD / SROIE</td><td class="">48 / 60 (K=11 tahmini) / 50 / 30 gerçek görsel</td><td class="">Maske/Köşe & OCR GT</td><td class="">Kamuya açık dış benchmarklarda geometri ve OCR ablasyonu</td></tr>
+<tr><td class="">Bant Genişliği İş Yükleri (8 Belge)</td><td class="">4 kalibrasyon + 4 doğrulama (66 KB–4,2 MB)</td><td class="">11 ağ profili × N=5 (480 koşu)</td><td class="">Kontrollü tek etkenli geçiş eşiği ve koşullu M1 model doğrulaması</td></tr></tbody></table>
 
+  <!-- SAYFA 2: Tablo 2 + Tablo 3 -->
   <div class="page-break"></div>
   <h2>Tablo 2. Belge Geometrisi ve OCR Gürültü Filtresi Ablasyonu (Bootstrap %95 GA, Kesin McNemar, Holm)</h2>
-  <table><thead><tr><th class="">Veri Kümesi &amp; Metrik</th><th class="">Karşılaştırma (A → B)</th><th class="">A → B</th><th class="">Δ (%95 Bootstrap GA)</th><th class="">İkili / Ek Kanıt</th><th class="">p_Holm</th></tr></thead><tbody><tr><td class="">DocScanner-48 (IoU)</td><td class="">Vanilla OpenCV → Tam v2</td><td class="">0.5722 → 0.8699</td><td class=""><strong>+0.2978</strong> [0.2028, 0.3923]</td><td class="">Pass@80: +56.25 p (28/1)</td><td class="">0.0014 (McN: 7.82e-7)</td></tr>
+  <table><thead><tr><th class="">Veri Kümesi &amp; Metrik</th><th class="">Karşılaştırma (A → B)</th><th class="">A → B</th><th class="">Δ (%95 Bootstrap GA)</th><th class="">İkili / Ödünleşim Kanıtı</th><th class="">p_Holm</th></tr></thead><tbody><tr><td class="">DocScanner-48 (IoU)</td><td class="">Vanilla OpenCV → Tam v2</td><td class="">0.5722 → 0.8699</td><td class=""><strong>+0.2978</strong> [0.2028, 0.3923]</td><td class="">Pass@80: +56.25 p (28/1)</td><td class="">0.0014 (McN: 7.82e-7)</td></tr>
 <tr><td class="">DocScanner-48 (IoU)</td><td class="">WasmDoc v1 → Tam v2</td><td class="">0.8702 → 0.8699</td><td class="">-0.0003 [-0.0021, 0.0013]</td><td class="">Pratik/istatistiksel fark yok</td><td class="">1</td></tr>
 <tr><td class="">MIDV-500-60 (IoU, N=60)</td><td class="">Vanilla OpenCV → Tam v2</td><td class="">0.3846 → 0.7567</td><td class=""><strong>+0.372</strong> [0.2989, 0.4462]</td><td class="">Pass@80: +40 p (24/0)</td><td class="">0.0014 (McN: 8.34e-7)</td></tr>
-<tr><td class="">MIDV-500-60 (IoU, N=60)</td><td class="">v2 − Kromatiklik → Tam v2</td><td class="">0.718 → 0.7567</td><td class=""><strong>+0.0386</strong> [0.0141, 0.0688]</td><td class="">Kare düzeyi anlamlı</td><td class="">0.0014</td></tr>
-<tr><td class="">MIDV-500-60 (IoU, K=11)</td><td class="">v2 − Kromatiklik → Tam v2</td><td class="">0.718 → 0.7567</td><td class="">+0.0386 [0.0001, 0.0858]</td><td class="">Video küme (p_boot=0.0366)</td><td class="">0.2196</td></tr>
-<tr><td class="">MIDV-500-60 (IoU, K=11)</td><td class="">v2 − ConvexHull → Tam v2</td><td class="">0.7611 → 0.7567</td><td class="">-0.0045 [-0.033, 0.0334]</td><td class="">Gürültü içinde (anlamsız)</td><td class="">1</td></tr>
+<tr><td class="">MIDV-500-60 (IoU, N=60)</td><td class="">v2 − Kromatiklik → Tam v2</td><td class="">0.718 → 0.7567</td><td class=""><strong>+0.0386</strong> [0.0141, 0.0688]</td><td class="">Kare düzeyinde anlamlı</td><td class="">0.0014</td></tr>
+<tr><td class="">MIDV-500-60 (IoU, K=11*)</td><td class="">v2 − Kromatiklik → Tam v2</td><td class="">0.718 → 0.7567</td><td class="">+0.0386 [0.0001, 0.0858]</td><td class="">Tahmini video küme (p_boot=0.0366)</td><td class="">0.2196</td></tr>
+<tr><td class="">MIDV-500-60 (IoU, K=11*)</td><td class="">v2 − ConvexHull → Tam v2</td><td class="">0.7611 → 0.7567</td><td class="">-0.0045 [-0.033, 0.0334]</td><td class="">Gürültü içinde (anlamsız)</td><td class="">1</td></tr>
 <tr><td class="">FUNSD-50 (Düz Tarama)</td><td class="">v2 − Düz Tarama Kor. → Tam v2</td><td class="">0.5727 → 0.9924</td><td class=""><strong>+0.4197</strong> [0.3372, 0.5096]</td><td class="">Hatalı kırpma %98→%4 (0/47)</td><td class="">0.0014 (McN: 9.95e-14)</td></tr>
-<tr><td class="">FUNSD-50 (OCR WER)</td><td class="">Ham OCR → Tam v2.2 (+Token)</td><td class="">%57.18 → %40.65</td><td class=""><strong>-16.53 p</strong> [-22.39, -11.89]</td><td class="">BoW-F1 +4,21 p</td><td class="">0.0016</td></tr>
+<tr><td class="">FUNSD-50 (OCR WER)</td><td class="">Ham OCR → Tam v2.2 (+Token)</td><td class="">%57.18 → %40.65</td><td class=""><strong>-16.53 p</strong> [-22.39, -11.89]</td><td class="">Genel gürültü filtresi kazancı</td><td class="">0.0016</td></tr>
 <tr><td class="">SROIE-30 (OCR WER)</td><td class="">Ham OCR → Tam v2.2 (+Token)</td><td class="">%70.62 → %62.86</td><td class=""><strong>-7.77 p</strong> [-11.44, -4.57]</td><td class="">BoW-F1 +1,99 p · Alan −2,5 p (NS)</td><td class="">0.0016</td></tr>
-<tr><td class="">iPhone-22 (OCR WER, K=11)</td><td class="">Ham OCR → Tam v2.2 (+Token)</td><td class="">%34.19 → %21.95</td><td class=""><strong>-12.24 p</strong> [-22.99, -3.38]</td><td class="">BoW-F1 +4,08 p</td><td class="">0.0144</td></tr>
-<tr><td class="">SROIE / FUNSD (Regresyon)</td><td class="">Tam v2 → Tam v2.2 (CER)</td><td class="">S: %42.65→%42.12 · F: %20.09→%20.42</td><td class="">S: <strong>-0.52 p</strong> · F: +0.32 p</td><td class="">Token koruması regresyonsuz</td><td class="">S:0.0042 / F:0.4937</td></tr></tbody></table>
-  <div class="note">MIDV-500 alt kümesi (N=60) ham video_id içermediğinden ardışık RGB histogram kosinüs benzerliği ≥0,90 (medyan 0,992) ile K=11 ardışık video kümesi kurulmuştur. Literatürdeki MIDV-500 çalışmaları farklı kare sayısı ve protokol kullandığından doğrudan üstünlük iddiası kurulmamıştır.</div>
+<tr><td class="">iPhone-22 (OCR WER, K=11)</td><td class="">Ham OCR → Tam v2.2 (+Token)</td><td class="">%34.19 → %21.95</td><td class=""><strong>-12.24 p</strong> [-22.99, -3.38]</td><td class="">11 temel belge kümeli</td><td class="">0.0144</td></tr>
+<tr><td class="">SROIE-30 (Token Ödünleşimi)</td><td class="">Tam v2 → Tam v2.2 (CER)</td><td class="">%42.65 → %42.12</td><td class=""><strong>-0.52 p</strong> [-0.97, -0.15]</td><td class="">Token korumasıyla CER iyileşmesi</td><td class="">0.0042</td></tr>
+<tr><td class="">FUNSD-50 (Token Ödünleşimi)</td><td class="">Tam v2 → Tam v2.2 (WER)</td><td class="">%40.34 → %40.65</td><td class=""><strong>+0.31 p</strong> [0.09, 0.63]</td><td class="">Küçük ama anlamlı WER artışı</td><td class="">0.0016</td></tr></tbody></table>
+  <div class="note">(*) MIDV-500 alt kümesi (N=60) ham <code>video_id</code> içermediğinden K=11 küme ardışık kare RGB histogram benzerliğinden (≥0,90; medyan 0,992) tahmin edilmiştir; kümeleme sonrası kromatiklik katkısının Holm anlamlılığı kaybolmaktadır (<code>p_Holm=0.2196</code>). Literatür protokolleri farklı olduğundan üstünlük iddiası kurulmaz. PII token koruması SROIE CER'i -0.52 p iyileştirirken (<code>p_Holm=0.0042</code>) FUNSD WER'i +0.31 p artırmıştır (<code>p_Holm=0.0016</code>) — belge türüne bağlı ödünleşim.</div>
 
   <h2>Tablo 3. 12 Varyantlı PII Bileşen Ablasyonu (Donmuş v2.2 c203c24 · 4 Veri Kümesi Ayrı · Parite Farkı 0/350)</h2>
   <table><thead><tr><th class="">Varyant (v2.2 Parite 0/350)</th><th class="num">iPhone-22 F1 (FP)</th><th class="num">Reg-120 Esnek F1 (%95 GA)</th><th class="num">Reg-120 Görsel / Belge ≥%95</th><th class="num">Reg-120 Neg. FP</th><th class="num">Synth-160 F1 / Görsel</th><th class="num">Pilot-48 F1 / Görsel</th></tr></thead><tbody><tr><td class="">A0 — Yalnız Regex</td><td class="num">%44.92 (23)</td><td class="num"><strong>%49.63</strong> [46.59, 52.46]</td><td class="num">%44.53 / <strong>%0</strong></td><td class="num">65 (24/24)</td><td class="num">%56.58 / %49.3</td><td class="num">%0 / %0</td></tr>
@@ -289,11 +299,14 @@
 <tr><td class="">Tam v2.2 − OCR Toleransı</td><td class="num">%89.59 (0)</td><td class="num"><strong>%88.01</strong> [85.93, 89.74]</td><td class="num">%77.58 / <strong>%0</strong></td><td class="num">0 (0/24)</td><td class="num">%89.78 / %81.14</td><td class="num">%54.55 / %36.4</td></tr>
 <tr><td class="">Tam v2.2 − Token Koruması</td><td class="num">%98.33 (0)</td><td class="num"><strong>%95.43</strong> [93.26, 97.2]</td><td class="num">%92.21 / <strong>%59.38</strong></td><td class="num">0 (0/24)</td><td class="num">%93.59 / %88.98</td><td class="num">%80.54 / %85.09</td></tr>
 <tr><td class="">Tam v2.2 − Geometrik Adres</td><td class="num">%98.76 (0)</td><td class="num"><strong>%93.81</strong> [91.59, 95.81]</td><td class="num">%92.19 / <strong>%54.17</strong></td><td class="num">0 (0/24)</td><td class="num">%95.25 / %92.32</td><td class="num">%80 / %86.34</td></tr>
-<tr><td class="">Tam v2.2 − Kişi Yayılımı</td><td class="num">%98.76 (0)</td><td class="num"><strong>%96.45</strong> [94.34, 98.13]</td><td class="num">%91.12 / <strong>%51.04</strong></td><td class="num">0 (0/24)</td><td class="num">%95.25 / %92.29</td><td class="num">%80 / %86.34</td></tr></tbody></table>
+<tr><td class=""><strong>Tam v2.2 − Kişi Yayılımı</strong></td><td class="num">%98.76 (0)</td><td class="num"><strong>%96.45</strong> [94.34, 98.13]</td><td class="num">%91.12 / <strong>%51.04</strong></td><td class="num">0 (0/24)</td><td class="num">%95.25 / %92.29</td><td class="num">%80 / %86.34</td></tr></tbody></table>
+  <div class="note"><strong>Kişi Adı Yayılımı (Regresyon-120):</strong> Tekilleştirilmiş Esnek F1 sabit (%96.45) kalırken belge ≥%95 görsel başarı 49/96 (%51.04) → 66/96 (%68.75) yükselir (+17.71 p, %95 GA [10.42, 25], kesin McNemar 17/0, <code>p=0.00001526</code>); tekrar bazlı PERSON yakalama %68.75 → %91.41 (+29 tekrar).</div>
 
+  <!-- SAYFA 3: Şekil 2 + Tablo 4 (Adil Ortak-OCR Presidio) -->
+  <div class="page-break"></div>
   <div class="fig-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
-  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
-  <text x="490" y="41" text-anchor="middle" font-size="10" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%96,45) kalırken Belge Görsel ≥%95 oranı −17,71 puan düşmekte; v2→v2.2 en büyük artışı EMAIL ve PERSON kategorilerinde sağlamaktadır</text>
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 2. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
+  <text x="490" y="41" text-anchor="middle" font-size="9.8" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%96.45) kalırken Belge Görsel ≥%95 oranı -17.71 puan düşmektedir (McNemar 17/0, p=1,53e-5)</text>
 
   <!-- Panel A Frame -->
   <rect x="20" y="52" width="504" height="346" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
@@ -459,18 +472,20 @@
   </g>
 </svg></div>
 
-  <div class="page-break"></div>
-  <h2>Tablo 4. Microsoft Presidio ve WasmDoc Karşılaştırması (iPhone 13, 22 Fotoğraf, Aynı OCR Girdisi)</h2>
-  <table><thead><tr><th class="">Sistem ve Yapılandırma</th><th class="">Çalışma Ortamı &amp; Egress</th><th class="num">TP / FP / FN</th><th class="num">Prec (%)</th><th class="num">Rec (%)</th><th class="num">Esnek F1 (%)</th><th class="num">Neg. Kontrol FP</th></tr></thead><tbody><tr><td class="">Presidio Default (Out-of-the-Box, All Built-in)</td><td class="">Python Sunucu + spaCy (~401 MB)</td><td class="num">34 / 465 / 88</td><td class="num">6.81</td><td class="num">27.87</td><td class="num">10.95</td><td class="num">127</td></tr>
-<tr><td class="">Presidio Default (KVKK-Mapped Entities Only)</td><td class="">Python Sunucu + spaCy (~401 MB)</td><td class="num">34 / 309 / 88</td><td class="num">9.91</td><td class="num">27.87</td><td class="num">14.62</td><td class="num">77</td></tr>
-<tr><td class="">Presidio + TR Regex + spaCy NER (No Checksum)</td><td class="">Python Sunucu + spaCy (~401 MB)</td><td class="num">81 / 195 / 41</td><td class="num">29.35</td><td class="num">66.39</td><td class="num">40.7</td><td class="num">65</td></tr>
-<tr><td class="">Presidio + TR Regex Only (No spaCy PERSON, No Checksum)</td><td class="">Python Sunucu + spaCy (~401 MB)</td><td class="num">77 / 12 / 45</td><td class="num">86.52</td><td class="num">63.11</td><td class="num">72.99</td><td class="num">5</td></tr>
-<tr><td class="">Presidio + TR Regex + Checksum (No OCR Tolerance)</td><td class="">Python Sunucu + spaCy (~401 MB)</td><td class="num">77 / 0 / 45</td><td class="num">100</td><td class="num">63.11</td><td class="num">77.39</td><td class="num">0</td></tr>
-<tr><td class=""><strong>WasmDoc v2</strong> (56dfac3 · Tam Kurallar)</td><td class="">Tarayıcı Wasm/JS · <strong>0 B</strong></td><td class="num">112 / 0 / 10</td><td class="num">100</td><td class="num">91.8</td><td class="num"><strong>95.73</strong></td><td class="num">0</td></tr>
-<tr><td class=""><strong>WasmDoc v2.2</strong> (c203c24 · Dondurulmuş Motor)</td><td class="">Tarayıcı Wasm/JS · <strong>0 B</strong></td><td class="num">119 / 0 / 3</td><td class="num">100</td><td class="num">97.54</td><td class="num"><strong>98.76</strong> (Katı: 82.16)</td><td class="num">0 (0/4)</td></tr></tbody></table>
+  <h2>Tablo 4. Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş v2.2 OCR Metni · 22 Foto)</h2>
+  <table><thead><tr><th class="">Sistem (Deney 4A: Ortak v2.2 OCR Metni)</th><th class="">Ortam &amp; Egress</th><th class="num">TP / FP / FN</th><th class="num">Prec / Rec (%)</th><th class="num">Esnek F1 (%95 GA)</th><th class="num">Katı F1 (%)</th><th class="num">Neg. FP</th></tr></thead><tbody><tr><td class="">Presidio Default (Tüm Yerleşik)</td><td class="">Python + spaCy (~401 MB)</td><td class="num">33/467/89</td><td class="num">6.6 / 27.05</td><td class="num"><strong>10.61</strong> [5.72, 16.11]</td><td class="num">9.97</td><td class="num">124 (4/4)</td></tr>
+<tr><td class="">Presidio Default (Yalnız KVKK Eşleşen)</td><td class="">Python + spaCy (~401 MB)</td><td class="num">33/308/89</td><td class="num">9.68 / 27.05</td><td class="num"><strong>14.25</strong> [7.84, 21.51]</td><td class="num">13.39</td><td class="num">75 (4/4)</td></tr>
+<tr><td class="">Presidio + TR Regex + spaCy NER</td><td class="">Python + spaCy (~401 MB)</td><td class="num">81/193/41</td><td class="num">29.56 / 66.39</td><td class="num"><strong>40.91</strong> [27.73, 52.03]</td><td class="num">39.9</td><td class="num">62 (4/4)</td></tr>
+<tr><td class="">Presidio + Yalnız TR Regex (Checksum Yok)</td><td class="">Python + spaCy (~401 MB)</td><td class="num">77/12/45</td><td class="num">86.52 / 63.11</td><td class="num"><strong>72.99</strong> [64, 80.42]</td><td class="num">72.99</td><td class="num">5 (2/4)</td></tr>
+<tr><td class="">Presidio + TR Regex + Checksum (OCR Tol. Yok)</td><td class="">Python + spaCy (~401 MB)</td><td class="num">77/0/45</td><td class="num">100 / 63.11</td><td class="num"><strong>77.39</strong> [69.68, 83.87]</td><td class="num">77.39</td><td class="num">0 (0/4)</td></tr>
+<tr><td class=""><strong>WasmDoc v2 PII Motoru (56dfac3)</strong></td><td class="">Tarayıcı Wasm · <strong>0 B</strong></td><td class="num">112/0/10</td><td class="num">100 / 91.8</td><td class="num"><strong>95.73</strong> [91.95, 98.99]</td><td class="num">82.91</td><td class="num">0 (0/4)</td></tr>
+<tr><td class=""><strong>WasmDoc v2.2 PII Motoru (c203c24)</strong></td><td class="">Tarayıcı Wasm · <strong>0 B</strong></td><td class="num">119/0/3</td><td class="num">100 / 97.54</td><td class="num"><strong>98.76</strong> [97.06, 100]</td><td class="num">82.16</td><td class="num">0 (0/4)</td></tr></tbody></table>
+  <div class="note"><strong>Ortak OCR SHA-256 (v2.2):</strong> <code>5ac1060a45040c44b44336ce…</code> · <strong>Deney 4B Ayrıştırması</strong> (v2 OCR SHA-256: <code>eaada779752aaca1ca5346f6…</code>, 3/22 fotoda token koruması farkı): v2 OCR + Presidio TR+Checksum = %77.39 · v2.2 OCR + Presidio = %77.39 · v2 OCR + v2 PII = %95.28 · v2 OCR + v2.2 PII = %98.33 · v2.2 OCR + v2 PII = %95.73 · <strong>v2.2 OCR + v2.2 PII = %98.76</strong>.</div>
 
-  <h2>Tablo 5. Bağımsız Görsel Karartma Denetimi, Harici OCR Kalıntı Sızıntıları ve Eşik/Mürekkep Duyarlılığı</h2>
-  <table><thead><tr><th class="">Veri Kümesi &amp; Motor Sürümü</th><th class="num">Katı / Esnek F1 (%)</th><th class="num">Ort. Kutu / Adaptif Mür. (%)</th><th class="num">Belge ≥%95 (Kutu / Mür.)</th><th class="num">Belge =%100 (Kutu / Mür.)</th><th class="num">Harici OCR Sızıntı (T+K)</th><th class="num">Neg. FP / Gereksiz Alan</th></tr></thead><tbody><tr><td class="">Synth-160 · <code>v2</code> (56dfac3)</td><td class="num">86.14 / 93.3</td><td class="num">88.22 / 88.22</td><td class="num">%48.75 / %48.75</td><td class="num">%36.25 / %48.75</td><td class="num">128 (93+35)</td><td class="num">— / %0.0152</td></tr>
+  <!-- SAYFA 4: Tablo 5 + Şekil 3 + Şekil 4 -->
+  <div class="page-break"></div>
+  <h2>Tablo 5. Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı</h2>
+  <table><thead><tr><th class="">Veri Kümesi &amp; Motor Sürümü</th><th class="num">Katı / Esnek F1 (%)</th><th class="num">Ort. Kutu / Adaptif Mür. (%)</th><th class="num">Belge ≥%95 (Kutu / Mür.)</th><th class="num">Belge =%100 (Kutu / Mür.)</th><th class="num">Harici OCR Sinyali (T+K)</th><th class="num">Neg. FP / Gereksiz Alan</th></tr></thead><tbody><tr><td class="">Synth-160 · <code>v2</code> (56dfac3)</td><td class="num">86.14 / 93.3</td><td class="num">88.22 / 88.22</td><td class="num">%48.75 / %48.75</td><td class="num">%36.25 / %48.75</td><td class="num">128 (93+35)</td><td class="num">— / %0.0152</td></tr>
 <tr><td class="">Synth-160 · <code>v2.1</code> / <code>v2.2</code></td><td class="num">84.16 / 95.25</td><td class="num"><strong>92.32 / 92.34</strong></td><td class="num"><strong>%71.25</strong> / %71.25</td><td class="num">%52.5 / <strong>%69.38</strong></td><td class="num">50 (38+12)</td><td class="num">— / %0.0204</td></tr>
 <tr><td class="">Holdout-120 · <code>v2</code> (Referans)</td><td class="num">73.98 / 80.21</td><td class="num">73.42 / 73.59</td><td class="num">%0 / %0</td><td class="num">%0 / %0</td><td class="num">197 (145+52)</td><td class="num">0/24 / %0.0744</td></tr>
 <tr><td class="">Holdout-120 · <code>v2.1</code> (Görülmemiş)</td><td class="num">69.15 / 94.29</td><td class="num">92.14 / 92.21</td><td class="num">%56.25 / %56.25</td><td class="num">%44.79 / %55.21</td><td class="num">38 (24+14)</td><td class="num">0/24 / %0.2334</td></tr>
@@ -478,10 +493,11 @@
 <tr><td class="">Pilot-48 · <strong><code>v2.2</code></strong> (Yeni Pilot)</td><td class="num">37.33 / 80</td><td class="num">86.34 / 86.44</td><td class="num"><strong>%70</strong> (28/40)</td><td class="num">%60 / <strong>%70</strong></td><td class="num">11 (10+1)</td><td class="num">0/8 / %0.0408</td></tr>
 <tr><td class="">iPhone-22 (Gerçek Kamera) · <strong><code>v2.2</code></strong></td><td class="num">82.16 / <strong>98.76</strong></td><td class="num">Piksel #000000: 22/22</td><td class="num">EXIF Temiz: 22/22</td><td class="num">Tam Tespit: 15/18 (7/9 baz)</td><td class="num">5 (3+2)</td><td class="num">0/4 / —</td></tr>
 <tr><td class="">PDF-16 (Türkçe PDF) · <strong><code>v2.2</code></strong></td><td class="num">93.21 / <strong>98.64</strong></td><td class="num">Dijital PDF: %91.13</td><td class="num">Dijital ≥%95: 4/8</td><td class="num">qpdf Yapısal: 16/16</td><td class="num">5 (3+2)</td><td class="num">0/4 / —</td></tr></tbody></table>
+  <div class="note"><strong>Güvenlik Payı Notu (Regresyon-120):</strong> Sabit 3 px (%0.2275 gereksiz alan, %2.1477 PII-dışı mürekkep kaybı, 64/96 birleşik) ile v2.2 varsayılanı (%0.2334, %2.1783, 64/96) benzer düşük maliyetli bölgededir; v2.2 varsayılanı evrensel optimum ilan edilmez. 12 px'de gereksiz alan %0.9962'ye çıkarken yeniden okunabilen OCR sinyalleri sıfırlanmaz (26 → 25).</div>
 
-  <div class="fig-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
-  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 3. Güvenlik Payı (Padding) Gizlilik–Kullanılabilirlik Ödünleşimi ve Pareto Dizi (v2.2 c203c24)</text>
-  <text x="490" y="41" text-anchor="middle" font-size="10" fill="#475569">0 px → 3 px / v2.2 geçişi belge korumasını hızla artırırken, 8–12 px'de gereksiz alan 4×–40× patlamakta, harici OCR sızıntıları plato yapmaktadır</text>
+  <div class="fig-box fig-compact"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 3. Güvenlik Payı (Padding) Gizlilik–Kullanılabilirlik Ödünleşimi (v2.2 c203c24)</text>
+  <text x="490" y="41" text-anchor="middle" font-size="9.8" fill="#475569">Sabit 3 px ve v2.2 varsayılanı benzer düşük maliyetli diz bölgesindedir; 8–12 px'de gereksiz alan hızla artarken yeniden okunabilen OCR sinyalleri plato yapar</text>
   
       <rect x="28" y="52" width="450" height="296" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
       <text x="253" y="69" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(a) WasmDoc-Synth-KVKK-Regresyon (120 Belge · Harici OCR Denetimli)</text>
@@ -518,7 +534,7 @@
       <circle cx="164.5" cy="148.0" r="3.5" fill="#dc2626"/>
       <line x1="170.5" y1="154.0" x2="206.5" y2="182.0" stroke="#dc2626" stroke-width="1.2"/>
       <rect x="206.5" y="170.0" width="154" height="34" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
-      <text x="283.5" y="184.0" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan (Pareto Dizi)</text>
+      <text x="283.5" y="184.0" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan Pay</text>
       <text x="283.5" y="197.0" text-anchor="middle" font-size="8.5" fill="#7f1d1d">Belge ≥%95: %68.75 · Alan: %0.233</text>
 
       <text x="271" y="332" text-anchor="middle" font-size="9.3" fill="#334155">Gereksiz Karartılan Sayfa Alanı (margin = 6 px, %)</text>
@@ -561,7 +577,7 @@
       <circle cx="568.4" cy="143.3" r="3.5" fill="#dc2626"/>
       <line x1="574.4" y1="149.3" x2="610.4" y2="177.3" stroke="#dc2626" stroke-width="1.2"/>
       <rect x="610.4" y="165.3" width="154" height="34" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
-      <text x="687.4" y="179.3" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan (Pareto Dizi)</text>
+      <text x="687.4" y="179.3" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan Pay</text>
       <text x="687.4" y="192.3" text-anchor="middle" font-size="8.5" fill="#7f1d1d">Belge ≥%95: %71.25 · Alan: %0.020</text>
 
       <text x="745" y="332" text-anchor="middle" font-size="9.3" fill="#334155">Gereksiz Karartılan Sayfa Alanı (margin = 6 px, %)</text>
@@ -576,7 +592,7 @@
     <text x="430" y="9" font-size="10" fill="#0f172a">v2.2 Varsayılan Adaptif Pay</text>
   </g>
 </svg></div>
-  <div class="fig-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
+  <div class="fig-box fig-compact"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
   <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 4. Görsel Kapsam Eşiği Duyarlılık Analizi: Kutu Alanı (Kesikli) vs Adaptif Mürekkep Ağırlıklı Kapsam (Düz)</text>
   <text x="490" y="41" text-anchor="middle" font-size="10" fill="#475569">≥%80–%99 bandında sonuçlar kararlıdır; =%100 eşiğindeki kutu düşüşü, mürekkep ağırlıklı ölçümde büyük ölçüde ortadan kalkmaktadır</text>
   
@@ -725,21 +741,22 @@
   </g>
 </svg></div>
 
+  <!-- SAYFA 5: Tablo 6 + Şekil 5 -->
   <div class="page-break"></div>
-  <h2>Tablo 6. Kontrollü Bant Genişliği Geçiş Eşiği (Exp A/B, N=5) ve Analitik Model Örneklem-Dışı Doğrulaması</h2>
-  <table><thead><tr><th class="">Belge (Rol)</th><th class="num">Girdi / Çıktı (KB)</th><th class="num">WasmDoc Med. [IQR]</th><th class="num">Native Med.</th><th class="num">Ölçülen Eşik</th><th class="num">Teorik M1 (Hata)</th><th class="num">Fiber / Fast 4G / Slow 4G</th></tr></thead><tbody><tr><td class="">12 MP Fotoğraf (iPhone 13)<br/><code>P01_normal</code> (Kal.)</td><td class="num">4343.3 / 2164.6</td><td class="num"><strong>1498.9 ms</strong> [3.7]</td><td class="num">532.6 ms</td><td class="num"><strong>55.15 Mbps</strong></td><td class="num">54.28 Mbps (-1.58%)</td><td class="num">1.88×W · 6.39×W · 39.65×W</td></tr>
-<tr><td class="">Dijital PDF (1 Sayfa)<br/><code>doclaynet_01_financial_reports_off0</code> (Kal.)</td><td class="num">66.3 / 219.9</td><td class="num"><strong>127.2 ms</strong> [14.1]</td><td class="num">169.1 ms</td><td class="num"><strong>>100 Mbps</strong></td><td class="num">∞</td><td class="num">2.78×W · 4.5×W · 17.06×W</td></tr>
-<tr><td class="">Taranmış / Bozuk CMap PDF (3 Sayfa)<br/><code>rg_05_20260108-7</code> (Kal.)</td><td class="num">189.3 / 260.5</td><td class="num"><strong>1135.1 ms</strong> [15.4]</td><td class="num">1116.6 ms</td><td class="num"><strong>>100 Mbps</strong></td><td class="num">∞</td><td class="num">1.19×W · 1.57×W · 4.13×W</td></tr>
-<tr><td class="">Hibrit PDF (2 Sayfa)<br/><code>rg_18_20260122-9</code> (Kal.)</td><td class="num">1067.1 / 305.2</td><td class="num"><strong>4248.9 ms</strong> [3.7]</td><td class="num">394.1 ms</td><td class="num"><strong>2.37 Mbps</strong></td><td class="num">2.36 Mbps (-0.42%)</td><td class="num">0.24×S · 0.6×S · 3.24×W</td></tr>
-<tr><td class="">Kamera Fotoğrafı — Basılı A4 (Doğrulama)<br/><code>docscan_17_printed_a4_S1</code> (<strong>Doğr.</strong>)</td><td class="num">132.9 / 1037.1</td><td class="num"><strong>1266 ms</strong> [2.3]</td><td class="num">387.8 ms</td><td class="num"><strong>1.68 Mbps</strong></td><td class="num">1.65 Mbps (-1.79%)</td><td class="num">0.57×S · 1.25×W · 5.77×W</td></tr>
-<tr><td class="">Perspektifli Fotoğraf — S3 (Doğrulama)<br/><code>docscan_03_handwritten_S3</code> (<strong>Doğr.</strong>)</td><td class="num">647.4 / 3186.5</td><td class="num"><strong>671.2 ms</strong> [1.6]</td><td class="num">664.7 ms</td><td class="num"><strong>>100 Mbps</strong></td><td class="num">∞</td><td class="num">2.37×W · 6.66×W · 36.06×W</td></tr>
-<tr><td class="">Büyük Dijital PDF — 398 KB (Doğrulama)<br/><code>doclaynet_04_financial_reports_off550</code> (<strong>Doğr.</strong>)</td><td class="num">398.3 / 404.0</td><td class="num"><strong>116 ms</strong> [1.6]</td><td class="num">116.4 ms</td><td class="num"><strong>>100 Mbps</strong></td><td class="num">∞</td><td class="num">4.07×W · 10.68×W · 57.7×W</td></tr>
-<tr><td class="">Çok Sayfalı Taranmış PDF — 5 Sayfa (Doğrulama)<br/><code>rg_14_20260119-15</code> (<strong>Doğr.</strong>)</td><td class="num">522.6 / 1009.7</td><td class="num"><strong>7482.4 ms</strong> [39.7]</td><td class="num">3594.5 ms</td><td class="num"><strong>1.17 Mbps</strong></td><td class="num">1.17 Mbps (0%)</td><td class="num">0.55×S · 0.73×S · 1.95×W</td></tr></tbody></table>
-  <div class="note">Kalibrasyon (yalnızca 4 kalibrasyon belgesi): T<sub>network</sub>(RTT) = 0.460·RTT + 115.1 ms (sabit terim sunucu Python alt-süreç başlatma yükünü kapsar). Örneklem-dışı 4 doğrulama belgesinde T<sub>server</sub> MAPE: M0 %6.91 → M1 <strong>%1.41</strong>. Eşdeğer v2.1 CMap yönlendirmeli 8-belgelik Native Hybrid karşılaştırmasında uçtan uca geometrik ortalama oran: <strong>2.48×</strong> (PDF yönlendirme paritesi 4/4).</div>
+  <h2>Tablo 6. Kontrollü Bant Genişliği Geçiş Eşiği (Exp A/B, N=5) ve Koşullu Analitik Model Doğrulaması</h2>
+  <table><thead><tr><th class="">Belge (Rol)</th><th class="num">Girdi / Çıktı (KB)</th><th class="num">WasmDoc Med. [IQR]</th><th class="num">Native Med.</th><th class="num">Ölçülen Eşik (%95 GA)</th><th class="num">Koşullu M1 (%95 GA, Hata)</th><th class="num">Fiber / Fast 4G / Slow 4G</th></tr></thead><tbody><tr><td class="">12 MP Fotoğraf (iPhone 13)<br/><code>P01_normal</code> (Kal.)</td><td class="num">4343.3 / 2164.6</td><td class="num"><strong>1498.9 ms</strong> [3.7]</td><td class="num">532.6 ms</td><td class="num"><strong>55.15 Mbps</strong><br/>[54.41, 56.22]</td><td class="num">54.28 Mbps (-1.58%)<br/>[53.7, 55.25]</td><td class="num">1.88×W · 6.39×W · 39.65×W</td></tr>
+<tr><td class="">Dijital PDF (1 Sayfa)<br/><code>doclaynet_01_financial_reports_off0</code> (Kal.)</td><td class="num">66.3 / 219.9</td><td class="num"><strong>127.2 ms</strong> [14.1]</td><td class="num">169.1 ms</td><td class="num"><strong>100 Mbps'e kadar WasmDoc</strong></td><td class="num">Geçiş yok (payda ≤ 0)</td><td class="num">2.78×W · 4.5×W · 17.06×W</td></tr>
+<tr><td class="">Taranmış / Bozuk CMap PDF (3 Sayfa)<br/><code>rg_05_20260108-7</code> (Kal.)</td><td class="num">189.3 / 260.5</td><td class="num"><strong>1135.1 ms</strong> [15.4]</td><td class="num">1116.6 ms</td><td class="num"><strong>100 Mbps'e kadar WasmDoc</strong></td><td class="num">Geçiş yok (payda ≤ 0)</td><td class="num">1.19×W · 1.57×W · 4.13×W</td></tr>
+<tr><td class="">Hibrit PDF (2 Sayfa)<br/><code>rg_18_20260122-9</code> (Kal.)</td><td class="num">1067.1 / 305.2</td><td class="num"><strong>4248.9 ms</strong> [3.7]</td><td class="num">394.1 ms</td><td class="num"><strong>2.37 Mbps</strong><br/>[2.36, 2.38]</td><td class="num">2.36 Mbps (-0.42%)<br/>[2.35, 2.37]</td><td class="num">0.24×S · 0.6×S · 3.24×W</td></tr>
+<tr><td class="">Kamera Fotoğrafı — Basılı A4 (Doğrulama)<br/><code>docscan_17_printed_a4_S1</code> (<strong>Doğr.</strong>)</td><td class="num">132.9 / 1037.1</td><td class="num"><strong>1266 ms</strong> [2.3]</td><td class="num">387.8 ms</td><td class="num"><strong>1.68 Mbps</strong><br/>[1.66, 1.69]</td><td class="num">1.65 Mbps (-1.79%)<br/>[1.64, 1.66]</td><td class="num">0.57×S · 1.25×W · 5.77×W</td></tr>
+<tr><td class="">Perspektifli Fotoğraf — S3 (Doğrulama)<br/><code>docscan_03_handwritten_S3</code> (<strong>Doğr.</strong>)</td><td class="num">647.4 / 3186.5</td><td class="num"><strong>671.2 ms</strong> [1.6]</td><td class="num">664.7 ms</td><td class="num"><strong>100 Mbps'e kadar WasmDoc</strong></td><td class="num">Geçiş yok (payda ≤ 0)</td><td class="num">2.37×W · 6.66×W · 36.06×W</td></tr>
+<tr><td class="">Büyük Dijital PDF — 398 KB (Doğrulama)<br/><code>doclaynet_04_financial_reports_off550</code> (<strong>Doğr.</strong>)</td><td class="num">398.3 / 404.0</td><td class="num"><strong>116 ms</strong> [1.6]</td><td class="num">116.4 ms</td><td class="num"><strong>100 Mbps'e kadar WasmDoc</strong></td><td class="num">Geçiş yok (payda ≤ 0)</td><td class="num">4.07×W · 10.68×W · 57.7×W</td></tr>
+<tr><td class="">Çok Sayfalı Taranmış PDF — 5 Sayfa (Doğrulama)<br/><code>rg_14_20260119-15</code> (<strong>Doğr.</strong>)</td><td class="num">522.6 / 1009.7</td><td class="num"><strong>7482.4 ms</strong> [39.7]</td><td class="num">3594.5 ms</td><td class="num"><strong>1.17 Mbps</strong><br/>[1.16, 1.18]</td><td class="num">1.17 Mbps (0%)<br/>[1.16, 1.18]</td><td class="num">0.55×S · 0.73×S · 1.95×W</td></tr></tbody></table>
+  <div class="note"><strong>Koşullu Model:</strong> Yalnızca 4 kalibrasyon belgesinde fit edilen <code>T_network(RTT) = 0.460·RTT + 115.1 ms</code> (sabit terim Python alt-süreç başlatma yükünü kapsar), belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 doğrulama belgesinde sunucu gecikmesini M0 %6.91 → M1 <strong>%1.41 MAPE</strong> (kalibrasyon %1.98) ile tahmin eder. Sayısal geçiş eşiği 2/4 doğrulama belgesinde sınanmış; diğer 2 belge test edilen 100 Mbps'e kadar geçişsiz kalmıştır. v2.1 Native Hybrid 8-belge uçtan uca geometrik ortalama oran: <strong>2.48×</strong> (PDF yönlendirme paritesi 4/4).</div>
 
   <div class="fig-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
-  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 2. Kontrollü Bant Genişliği Geçiş Eğrileri ve Analitik Model (M1) Örneklem-Dışı Doğrulaması (N = 5 Medyan)</text>
-  <text x="490" y="42" text-anchor="middle" font-size="10.2" fill="#475569">Mavi bölge: WasmDoc istemci daha hızlı · Turuncu bölge: C++ Hibrit Sunucu daha hızlı · Diğer 4 belgede (dijital PDF, S3) WasmDoc &gt;100 Mbps'de de önde (MAPE %1,41)</text>
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. Kontrollü Bant Genişliği Geçiş Eğrileri ve Koşullu Analitik Model (M1) Doğrulaması (N = 5 Medyan)</text>
+  <text x="490" y="42" text-anchor="middle" font-size="10.0" fill="#475569">Mavi bölge: WasmDoc daha hızlı · Turuncu bölge: Sunucu daha hızlı · Diğer 4 belgede WasmDoc test edilen 100 Mbps'e kadar hızlı · Koşullu M1 MAPE: %1.41</text>
   
       <rect x="46" y="60" width="424" height="202" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
       <text x="258" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(a) 12 MP Fotoğraf — P01_normal (4,2 MB · Kalibrasyon)</text>
@@ -930,6 +947,7 @@
   </g>
 </svg></div>
 
+  <!-- SAYFA 6: Tablo 7 + Ek B/C -->
   <div class="page-break"></div>
   <h2>Tablo 7. Çoklu Cihaz Taşınabilirliği (5 Fiziksel Cihaz / 8 Ortam) ve Bellek Stres Kararlılığı</h2>
   <table><thead><tr><th class="">Cihaz / Ortam (veya Stres Senaryosu)</th><th class="">İşletim Sistemi / Motor</th><th class="num">12 MP Foto (ms)</th><th class="num">Dijital PDF (ms)</th><th class="num">Hibrit PDF (ms)</th><th class="">Tepe Bellek / Kararlılık</th></tr></thead><tbody><tr><td class="">Windows Desktop (R5 7500F, 16 GB)</td><td class="">Windows 11 · Firefox</td><td class="num"><strong>1381.7</strong></td><td class="num">135.3</td><td class="num">3950.7</td><td class="">WebKit/Gecko (0 çökme)</td></tr>
@@ -942,26 +960,32 @@
 <tr><td class="">POCO F5 Pro (Snapdragon 8+ Gen 1)</td><td class="">Android · Android Chrome</td><td class="num"><strong>3587.8</strong></td><td class="num">354.8</td><td class="num">8562.1</td><td class="">JSHeap 43.9 MB</td></tr>
 <tr><td class=""><strong>Stres 1:</strong> 30 Sayfa Hibrit PDF (3,57 MB)</td><td class="">MacBook Air M2 · Chrome CDP</td><td class="num">—</td><td class="num">—</td><td class="num">5391</td><td class="">JSHeap 19.13 MB · Tab RSS 609.97 MB (0 OOM)</td></tr>
 <tr><td class=""><strong>Stres 2:</strong> 50 Sayfa Hibrit PDF (5,94 MB)</td><td class="">MacBook Air M2 · Chrome CDP</td><td class="num">—</td><td class="num">—</td><td class="num">8070.4</td><td class="">JSHeap 22.98 MB · Tab RSS 534.73 MB (0 OOM)</td></tr>
-<tr><td class=""><strong>Stres 3:</strong> 10 Ardışık 12 MP Fotoğraf</td><td class="">MacBook Air M2 · Chrome CDP</td><td class="num">Kararlı eğim: JS -0.065 MB/f</td><td class="num">RSS eğimi: −6,29 MB/f</td><td class="num">Sızıntı yok</td><td class="">Worker temizliği: −209.29 MB RSS · 0 B dış yükleme</td></tr></tbody></table>
-  <div class="note">Yapısal ve Üstveri Denetimi (step3_real): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR kalıntıları Tablo 5'teki bağımsız GT denetimiyle raporlanmıştır.</div>
-
-  <h2>Ek A. Ticari ve Açık Kaynak Rakip Ürün Matrisi</h2>
-  <table><thead><tr><th class="">Araç / Platform</th><th class="">Çalışma Modeli</th><th class="">Sıfır Yükleme (0 B)</th><th class="">Çevrimdışı PWA</th><th class="">Tarayıcı OCR (TR)</th><th class="">Türkçe PII &amp; Karartma</th><th class="">Lisans / Model</th></tr></thead><tbody><tr><td class=""><strong>WasmDoc (v2.2 — Bu Çalışma)</strong></td><td class="">Tarayıcı İçi WebAssembly + JS (OpenCV.wasm, Tesseract.wasm, PDF…</td><td class="">Evet (0 bayt ağ çıkışı; HAR ile doğrulandı)</td><td class="">Evet (Vite PWA + önbellekli Wasm/OCR dil dosyaları)</td><td class="">Evet — Tarayıcı içi Tesseract.wasm (tur + eng) + v2 gürültü fil…</td><td class="">Evet — 9 kategori TR PII + Checksum + OCR toleransı + piksel karartma (Reg-120 %96,45; iPhone-22 %98,76)</td><td class="">Açık kaynak akademik/uygulama prototipi; ücretsiz, …</td></tr>
-<tr><td class=""><strong>Stirling-PDF</strong></td><td class="">Öz-barındırılan Sunucu (Docker / Java Spring Boot + OCRmyPDF/Te…</td><td class="">Kısmi — Üçüncü taraf buluta yüklemez ancak belgeler yerel…</td><td class="">Hayır (Yerel sunucu/Docker veya masaüstü kurulumu gerekir)</td><td class="">Hayır — OCR sunucu tarafında OCRmyPDF/Tesseract ile çalışır (ta…</td><td class="">Kısmi — Manuel veya kullanıcı tanımlı regex ile otomatik karartma + düzleşt…</td><td class="">Open-Core (MIT/Apache tabanlı çekirdek ücretsiz öz-…</td></tr>
-<tr><td class=""><strong>PDF24 (Web Tools / Creator Desktop)</strong></td><td class="">Web Tools: Bulut Sunucu (Almanya/AB sunucuları); PDF24 Creator:…</td><td class="">Web: Hayır (Dosyalar SSL ile Almanya sunucularına yükleni…</td><td class="">Hayır (Web çevrimiçi gerektirir; çevrimdışı kullanım yaln…</td><td class="">Hayır — Web OCR sunucuda çalışır; yerel OCR yalnızca Windows ma…</td><td class="">Kısmi — Manuel "Redact PDF" rasterizasyonla kalıcı karartma yapar; otomatik…</td><td class="">Ücretsiz (Reklam destekli web araçları ve ücretsiz …</td></tr>
-<tr><td class=""><strong>iLovePDF (Web)</strong></td><td class="">Bulut Sunucu (AET/Avrupa Ekonomik Alanı sunucuları, HTTPS aktar…</td><td class="">Hayır — Dosyalar işlenmek üzere bulut sunucularına yüklen…</td><td class="">Hayır (Web uygulaması çevrimiçi sunucu bağlantısı gerekti…</td><td class="">Hayır — OCR bulut sunucularında çalışır ve gelişmiş OCR PDF/Off…</td><td class="">Kısmi — Bulut üzerinde manuel karartma ve genel desen (e-posta/telefon/kart…</td><td class="">Freemium — Ücretsiz katman sınırlı ve reklamlı; Pre…</td></tr>
-<tr><td class=""><strong>Smallpdf (Web)</strong></td><td class="">Bulut Sunucu (İsviçre merkezli SaaS, TLS ile aktarım)</td><td class="">Hayır — Dosyalar bulut sunucularına yüklenerek işlenir ve…</td><td class="">Hayır (Web araçları çevrimiçi sunucu gerektirir)</td><td class="">Hayır — OCR bulut sunucularında çalışır ve Pro abonelik gerekti…</td><td class="">Kısmi — Kalıcı manuel "Redact PDF" aracı mevcuttur; ancak otomatik PII/KVKK…</td><td class="">Freemium — Ücretsiz katman günlük görev sınırlı; Pr…</td></tr>
-<tr><td class=""><strong>Adobe Acrobat Web (Online / Pro)</strong></td><td class="">Acrobat Web: Bulut Sunucu (Adobe Document Cloud); Kalıcı Redaks…</td><td class="">Web: Hayır (Belgeler Adobe bulut sunucularında işlenir); …</td><td class="">Hayır (Acrobat Web çevrimiçidir; çevrimdışı işlem masaüst…</td><td class="">Hayır — Acrobat Online OCR bulutta çalışır; yerel OCR ücretli m…</td><td class="">Kısmi (Pro) — Kalıcı redaksiyon ve temel desen (kart/e-posta/ABD SSN) arama…</td><td class="">Ticari Abonelik — Temel web araçları kısıtlı ücrets…</td></tr>
-<tr><td class=""><strong>BentoPDF</strong></td><td class="">Tarayıcı İçi WebAssembly (PyMuPDF/Ghostscript/CoherentPDF/Tesse…</td><td class="">Evet — İstemci tarafı tarayıcı belleğinde işleme; sunucuy…</td><td class="">Evet — PWA desteği ile çevrimdışı tarayıcı kullanımı dest…</td><td class="">Evet — Tarayıcı içi Tesseract tabanlı OCR PDF (aranabilir PDF ü…</td><td class="">Hayır (Otomatik KVKK yok) — Manuel/etkileşimli PDF karartma sunar; yerleşik…</td><td class="">Açık kaynak (AGPL-3.0-only; ağ üzerinden değiştiril…</td></tr>
-<tr><td class=""><strong>SimplePDF</strong></td><td class="">Tarayıcı İçi JavaScript (ücretsiz düzenleyici istemci tarafında…</td><td class="">Evet (Ücretsiz Web Düzenleyici) — Belgeler sunucuya yükle…</td><td class="">Kısmi / Hayır — Çevrimdışı PWA + yerel OCR/Wasm belge işl…</td><td class="">Hayır — Yerleşik yerel tarayıcı OCR motoru bulunmaz</td><td class="">Hayır — Otomatik PII/KVKK tespiti yoktur; görsel beyazlatma/şekil kapatma a…</td><td class="">Freemium (Tescilli SaaS; bireysel tarayıcı düzenley…</td></tr></tbody></table>
+<tr><td class=""><strong>Stres 3:</strong> 10 Ardışık 12 MP Fotoğraf</td><td class="">MacBook Air M2 · Chrome CDP</td><td class="num">Kararlı eğim: JS -0.065 MB/f</td><td class="num">RSS eğimi: -6.2933 MB/f</td><td class="num">Sızıntı yok</td><td class="">Worker temizliği: −209.29 MB RSS · 0 B dış yükleme</td></tr></tbody></table>
+  <div class="note">Yapısal ve Üstveri Denetimi (<code>step3_real</code>): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR içerik sinyalleri Tablo 5 bağımsız GT denetimiyle sunulmuştur.</div>
 
   <h2>Ek B. Bilinen Sınırlılıklar, Geçerlilik Tehditleri ve Ek C Tekrarlanabilirlik</h2>
   <ul class="compact">
+    <li><strong>Bağımsız Dış Kurum Doğrulaması (WP9 — Sıradaki Saha Adımı):</strong> Kamera kümesi sentetik içerikli 11 temel belgenin 22 çekimidir. 30–50 kamuya açık boş kurum şablonu için protokol ve dondurulmuş <code>v2.2</code> koşucusu (<code>run_external_validation.mjs</code>, <code>--self-test</code> PASS) hazırlanmış olup saha koşusu henüz yapılmamıştır.</li>
     <li><strong>Kapalı Sözlüklü Etiket Sınırı:</strong> Pilot-48'deki <code>Atölye kaydı</code> şablonunda (0/10) görülmemiş <code>"Katılımcı Adı:"</code> etiketi, kural tabanlı Türkçe bağlam katmanının açık sözlük sınırını gösterir; motor dondurulduğu için sınırlılık olarak korunmuştur.</li>
-    <li><strong>Dış Kurum Genellemesi (WP9):</strong> Kamera kümesi 11 temel belgenin 22 çekimidir. 30–50 kamuya açık boş kurum formu için dondurulmuş <code>v2.2</code> koşucusu (<code>run_external_validation.mjs</code>) hazırlanmış ve <code>--self-test</code> ile doğrulanmıştır.</li>
+    <li><strong>Koşullu Model &amp; Tekil 12 MP Örneklem:</strong> <code>P01_normal</code> üzerindeki 55.15 Mbps eşiği tek 4,2 MB fotoğrafa aittir; %1.41 MAPE işlem maliyetleri bilindiğinde koşullu gecikme tahminidir.</li>
     <li><strong>Karma Sayfa Yönlendirmesi &amp; Cihaz Etkenleri:</strong> <code>rg_18</code> 1. sayfası gibi dijital başlık + taranmış gövde karma sayfalarında CMap filtresi gövdeyi OCR'a geçirmez; Windows dizüstü vs masaüstü farkı güç/termal/tarayıcı sürümü etkenlerine duyarlıdır.</li>
-    <li><strong>Hukuki Konumlandırma:</strong> Deneyler Türkçe PII tespiti ve piksel-düzeyi karartmayı kanıtlar; hukuki KVKK uyumluluğu idari ve süreçsel önlemleri de gerektirir.</li>
-    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (dondurulmuş src ağaç özeti, 133/133 birim testi, parite denetimleri, istatistikler, 5 vektörel şekil ve bu PDF'in tek komutla doğrulanması).</li>
+    <li><strong>Hukuki Kapsam:</strong> Deneyler Türkçe PII tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari süreçleri de gerektirir.</li>
+    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (dondurulmuş <code>src/</code> ağaç özeti, 133/133 birim testi, bütünlük/parite denetimleri, deterministik istatistikler, 5 şekil ve bu PDF); <code>npm run paper:reproduce</code> temiz <code>/tmp</code> üzerinde sentetik verileri otomatik üretir (temiz harici makinede sıfırdan koşu ayrıca doğrulanacaktır).</li>
   </ul>
+
+  <!-- SAYFA 7: Ek A (8 Rakip Matrisi Tek Sayfada Bölünmeden!) -->
+  <div class="page-break"></div>
+  <div class="keep-block">
+    <h2>Ek A. Ticari ve Açık Kaynak Rakip Ürün Matrisi (Yardımcı Karşılaştırma)</h2>
+    <table class="compact-app"><thead><tr><th class="">Araç</th><th class="">Çalışma Modeli</th><th class="">0 B Yükleme</th><th class="">Çevrimdışı PWA</th><th class="">Tarayıcı OCR</th><th class="">Türkçe PII &amp; Karartma</th><th class="">Lisans</th></tr></thead><tbody><tr><td class=""><strong>WasmDoc (v2.2)</strong></td><td class="">Tarayıcı İçi WebAssembly + JS (OpenCV.wasm, Tes…</td><td class="">Evet (0 B; CDP doğrulamalı)</td><td class="">Evet (Vite PWA + önbellekli Wasm/OCR dil do…</td><td class="">Evet — Tarayıcı içi Tesseract.wasm (tur + eng…</td><td class="">Evet (9 kat. TR PII + piksel karartma; Reg-120 %96.45)</td><td class="">Açık kaynak akademik/uygulama prototi…</td></tr>
+<tr><td class=""><strong>Stirling-PDF</strong></td><td class="">Öz-barındırılan Sunucu (Docker / Java Spring Bo…</td><td class="">Kısmi — Üçüncü taraf buluta yüklemez ancak …</td><td class="">Hayır (Yerel sunucu/Docker veya masaüstü ku…</td><td class="">Hayır — OCR sunucu tarafında OCRmyPDF/Tessera…</td><td class="">Kısmi — Manuel veya kullanıcı tanımlı regex ile otomati…</td><td class="">Open-Core (MIT/Apache tabanlı çekirde…</td></tr>
+<tr><td class=""><strong>PDF24 (Web Tools / Creator Desktop)</strong></td><td class="">Web Tools: Bulut Sunucu (Almanya/AB sunucuları)…</td><td class="">Web: Hayır (Dosyalar SSL ile Almanya sunucu…</td><td class="">Hayır (Web çevrimiçi gerektirir; çevrimdışı…</td><td class="">Hayır — Web OCR sunucuda çalışır; yerel OCR y…</td><td class="">Kısmi — Manuel "Redact PDF" rasterizasyonla kalıcı kara…</td><td class="">Ücretsiz (Reklam destekli web araçlar…</td></tr>
+<tr><td class=""><strong>iLovePDF (Web)</strong></td><td class="">Bulut Sunucu (AET/Avrupa Ekonomik Alanı sunucul…</td><td class="">Hayır — Dosyalar işlenmek üzere bulut sunuc…</td><td class="">Hayır (Web uygulaması çevrimiçi sunucu bağl…</td><td class="">Hayır — OCR bulut sunucularında çalışır ve ge…</td><td class="">Kısmi — Bulut üzerinde manuel karartma ve genel desen (…</td><td class="">Freemium — Ücretsiz katman sınırlı ve…</td></tr>
+<tr><td class=""><strong>Smallpdf (Web)</strong></td><td class="">Bulut Sunucu (İsviçre merkezli SaaS, TLS ile ak…</td><td class="">Hayır — Dosyalar bulut sunucularına yüklene…</td><td class="">Hayır (Web araçları çevrimiçi sunucu gerekt…</td><td class="">Hayır — OCR bulut sunucularında çalışır ve Pr…</td><td class="">Kısmi — Kalıcı manuel "Redact PDF" aracı mevcuttur; anc…</td><td class="">Freemium — Ücretsiz katman günlük gör…</td></tr>
+<tr><td class=""><strong>Adobe Acrobat Web (Online / Pro)</strong></td><td class="">Acrobat Web: Bulut Sunucu (Adobe Document Cloud…</td><td class="">Web: Hayır (Belgeler Adobe bulut sunucuları…</td><td class="">Hayır (Acrobat Web çevrimiçidir; çevrimdışı…</td><td class="">Hayır — Acrobat Online OCR bulutta çalışır; y…</td><td class="">Kısmi (Pro) — Kalıcı redaksiyon ve temel desen (kart/e-…</td><td class="">Ticari Abonelik — Temel web araçları …</td></tr>
+<tr><td class=""><strong>BentoPDF</strong></td><td class="">Tarayıcı İçi WebAssembly (PyMuPDF/Ghostscript/C…</td><td class="">Evet — İstemci tarafı tarayıcı belleğinde i…</td><td class="">Evet — PWA desteği ile çevrimdışı tarayıcı …</td><td class="">Evet — Tarayıcı içi Tesseract tabanlı OCR PDF…</td><td class="">Hayır (Otomatik KVKK yok) — Manuel/etkileşimli PDF kara…</td><td class="">Açık kaynak (AGPL-3.0-only; ağ üzerin…</td></tr>
+<tr><td class=""><strong>SimplePDF</strong></td><td class="">Tarayıcı İçi JavaScript (ücretsiz düzenleyici i…</td><td class="">Evet (Ücretsiz Web Düzenleyici) — Belgeler …</td><td class="">Kısmi / Hayır — Çevrimdışı PWA + yerel OCR/…</td><td class="">Hayır — Yerleşik yerel tarayıcı OCR motoru bu…</td><td class="">Hayır — Otomatik PII/KVKK tespiti yoktur; görsel beyazl…</td><td class="">Freemium (Tescilli SaaS; bireysel tar…</td></tr></tbody></table>
+    <div class="note">Ticari ürünlerin fiyatlandırma ve abonelik modelleri zaman içinde değişebileceğinden bu matris ana bilimsel katkı yerine yardımcı bağlam olarak Ek A'da sunulmuştur.</div>
+  </div>
 </body>
 </html>

@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-17T10:48:26.695Z",
+  "gitCommit": "87b618c",
+  "bootstrapIterations": 5000,
+  "bootstrapSeed": 20261217,
+  "note": "Her belge için N=5 bağımsız ölçüm turu iadeli örneklenerek ölçülen geçiş eşiği (1/B interpolasyonu) ve analitik M1 B_critical için %95 bootstrap güven aralıkları hesaplanmıştır.",
+  "workloads": {
+    "P01_normal": {
+      "role": "calibration",
+      "measuredCrossoverMbps": 55.15,
+      "measuredCi95": [
+        54.41,
+        56.22
+      ],
+      "m1TheoryMbps": 54.28,
+      "m1Ci95": [
+        53.7,
+        55.25
+      ],
+      "clientAlwaysFasterUpTo100Mbps": false
+    },
+    "doclaynet_01_financial_reports_off0": {
+      "role": "calibration",
+      "measuredCrossoverMbps": null,
+      "measuredCi95": null,
+      "m1TheoryMbps": null,
+      "m1Ci95": null,
+      "clientAlwaysFasterUpTo100Mbps": true
+    },
+    "rg_05_20260108-7": {
+      "role": "calibration",
+      "measuredCrossoverMbps": null,
+      "measuredCi95": null,
+      "m1TheoryMbps": null,
+      "m1Ci95": null,
+      "clientAlwaysFasterUpTo100Mbps": true
+    },
+    "rg_18_20260122-9": {
+      "role": "calibration",
+      "measuredCrossoverMbps": 2.37,
+      "measuredCi95": [
+        2.36,
+        2.38
+      ],
+      "m1TheoryMbps": 2.36,
+      "m1Ci95": [
+        2.35,
+        2.37
+      ],
+      "clientAlwaysFasterUpTo100Mbps": false
+    },
+    "docscan_17_printed_a4_S1": {
+      "role": "validation",
+      "measuredCrossoverMbps": 1.68,
+      "measuredCi95": [
+        1.66,
+        1.69
+      ],
+      "m1TheoryMbps": 1.65,
+      "m1Ci95": [
+        1.64,
+        1.66
+      ],
+      "clientAlwaysFasterUpTo100Mbps": false
+    },
+    "docscan_03_handwritten_S3": {
+      "role": "validation",
+      "measuredCrossoverMbps": null,
+      "measuredCi95": null,
+      "m1TheoryMbps": null,
+      "m1Ci95": null,
+      "clientAlwaysFasterUpTo100Mbps": true
+    },
+    "doclaynet_04_financial_reports_off550": {
+      "role": "validation",
+      "measuredCrossoverMbps": null,
+      "measuredCi95": null,
+      "m1TheoryMbps": null,
+      "m1Ci95": null,
+      "clientAlwaysFasterUpTo100Mbps": true
+    },
+    "rg_14_20260119-15": {
+      "role": "validation",
+      "measuredCrossoverMbps": 1.17,
+      "measuredCi95": [
+        1.16,
+        1.18
+      ],
+      "m1TheoryMbps": 1.17,
+      "m1Ci95": [
+        1.16,
+        1.18
+      ],
+      "clientAlwaysFasterUpTo100Mbps": false
+    }
+  }
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
-  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 2. Kontrollü Bant Genişliği Geçiş Eğrileri ve Analitik Model (M1) Örneklem-Dışı Doğrulaması (N = 5 Medyan)</text>
-  <text x="490" y="42" text-anchor="middle" font-size="10.2" fill="#475569">Mavi bölge: WasmDoc istemci daha hızlı · Turuncu bölge: C++ Hibrit Sunucu daha hızlı · Diğer 4 belgede (dijital PDF, S3) WasmDoc &gt;100 Mbps'de de önde (MAPE %1,41)</text>
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. Kontrollü Bant Genişliği Geçiş Eğrileri ve Koşullu Analitik Model (M1) Doğrulaması (N = 5 Medyan)</text>
+  <text x="490" y="42" text-anchor="middle" font-size="10.0" fill="#475569">Mavi bölge: WasmDoc daha hızlı · Turuncu bölge: Sunucu daha hızlı · Diğer 4 belgede WasmDoc test edilen 100 Mbps'e kadar hızlı · Koşullu M1 MAPE: %1.41</text>
   
       <rect x="46" y="60" width="424" height="202" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
       <text x="258" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(a) 12 MP Fotoğraf — P01_normal (4,2 MB · Kalibrasyon)</text>

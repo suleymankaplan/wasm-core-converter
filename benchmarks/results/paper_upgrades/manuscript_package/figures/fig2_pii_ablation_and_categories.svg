@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
-  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
-  <text x="490" y="41" text-anchor="middle" font-size="10" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%96,45) kalırken Belge Görsel ≥%95 oranı −17,71 puan düşmekte; v2→v2.2 en büyük artışı EMAIL ve PERSON kategorilerinde sağlamaktadır</text>
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 2. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
+  <text x="490" y="41" text-anchor="middle" font-size="9.8" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%96.45) kalırken Belge Görsel ≥%95 oranı -17.71 puan düşmektedir (McNemar 17/0, p=1,53e-5)</text>
 
   <!-- Panel A Frame -->
   <rect x="20" y="52" width="504" height="346" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>

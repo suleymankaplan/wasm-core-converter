@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T10:26:13.886Z",
-  "gitCommit": "51185be",
+  "generatedAt": "2026-12-17T10:48:24.067Z",
+  "gitCommit": "87b618c",
   "bootstrapIterations": 5000,
   "bootstrapSeed": 20261217,
   "midvClusteringNote": "MIDV-500 alt kümesinde ham video_id etiketi bulunmadığından, ardışık kare RGB histogram kosinüs benzerliği >= 0.90 (medyan 0.992) ile K=11 ardışık video kümesi yeniden oluşturulmuş ve hem kare (N=60) hem küme (K=11) tabanlı bootstrap %95 GA birlikte raporlanmıştır.",

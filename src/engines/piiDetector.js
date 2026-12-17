@@ -295,7 +295,7 @@ const KNOWN_EMAIL_TLD_SRC =
   '(?:com\\.tr|org\\.tr|net\\.tr|edu\\.tr|gov\\.tr|bel\\.tr|pol\\.tr|mil\\.tr|k12\\.tr|av\\.tr|dr\\.tr|gen\\.tr|biz\\.tr|info\\.tr|co\\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)';
 
 function isUrlOrWebAddress(str) {
-  return /^(?:https?:\/\/|ftp:\/\/|www\.)/i.test(String(str || '').trim());
+  return /(?:^|[\s(<])(?:https?:\/\/|ftp:\/\/|www\.)/i.test(String(str || '').trim());
 }
 
 /**
@@ -313,10 +313,18 @@ export function detectPiiInText(rawText, options = {}) {
   const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/g;
   let match;
   while ((match = emailRegex.exec(text)) !== null) {
+    // Etiketli OCR alanında "ad. soyad@..." iki kutuya bölünebilir.
+    // Sadece yerel bölümün noktayla ayrılmış parçalarını kapsa, önceki cümleyi alma.
+    let start = match.index;
+    if (includeContextual && /[ \t]/.test(text[start - 1] || '')) {
+      const prefix = text.slice(Math.max(0, start - 128), start);
+      const splitLocal = /(?:^|[ \t\n<])(?:E[ \t-]?(?:posta|mail)|Mail|Elektronik[ \t]+Posta)(?:[ \t]+Adresi)?[ \t]*[:;-][ \t]*<?((?:[\p{L}\d_%+-]{1,40}\.[ \t]*){1,4})$/iu.exec(prefix);
+      if (splitLocal) start -= splitLocal[1].length;
+    }
     addCandidate(candidates, {
       category: 'EMAIL',
-      value: match[0],
-      start: match.index,
+      value: text.slice(start, match.index + match[0].length),
+      start,
       end: match.index + match[0].length,
       confidence: 0.98,
       method: 'regex',
@@ -551,12 +559,16 @@ export function detectPiiInText(rawText, options = {}) {
         .replace(/\s*<[^>]*>[\s\S]*$/, '')
         .replace(/\s*\([^)]*\)[\s\S]*$/, '')
         .replace(
-          /\s+(?:T\.?C\.?|TCKN|Tel|Telefon|GSM|E-?posta|Mail|IBAN|Adres|Do[gğ]um|VKN|Tarih|Ekstre|Referans|M[üu][şs]teri\s*No|Belge\s*No|Hesap\s*No|Fatura\s*No|Dosya\s*No|Poli[çc]e\s*No|Abone\s*No|Sicil\s*No|S[öo]zle[şs]me\s*No)\b[\s\S]*$/i,
+          /\s+(?:T\.?C\.?|TCKN|Tel|Telefon|GSM|E-?posta|Mail|IBAN|Adres|Do[gğ]um|VKN|(?:Ödeme|Kayıt|Başvuru|İşlem|Teslim|Düzenleme|Son[ \t]+Ödeme)[ \t]+Tarih[iİ]|Tarih|Ekstre|Referans|M[üu][şs]teri\s*No|Belge\s*No|Hesap\s*No|Fatura\s*No|Dosya\s*No|Poli[çc]e\s*No|Abone\s*No|Sicil\s*No|S[öo]zle[şs]me\s*No)\b[\s\S]*$/i,
           ''
         )
+        // Bilinmeyen alanın başına soyadı eklememek için ilk iki sözcüğü koru.
         .replace(
-          /\s+[A-ZÇĞİÖŞÜ][\p{L}\d./-]{1,22}(?:\s+[A-ZÇĞİÖŞÜ][\p{L}\d./-]{1,22}){0,2}\s*:[\s\S]*$/u,
-          ''
+          /^(\S+[ \t]+\S+)(.*)$/u,
+          (_, name, rest) => name + rest.replace(
+            /[ \t]+[A-ZÇĞİÖŞÜ][\p{L}\d./-]{1,22}(?:[ \t]+[A-ZÇĞİÖŞÜ][\p{L}\d./-]{1,22}){0,2}[ \t]*:[\s\S]*$/u,
+            ''
+          )
         )
         .trim();
 

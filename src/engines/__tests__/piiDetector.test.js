@@ -441,4 +441,29 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
     expect(personFindings).toHaveLength(2);
     expect(personFindings.map((p) => p.pageNumber).sort()).toEqual([1, 2]);
   });
+
+  it.each([
+    ['E-posta: elif. arslan@example.com', 'EMAIL', 'elif. arslan@example.com'],
+    ['Mail: ada. deniz. kaya@ornek.com.tr', 'EMAIL', 'ada. deniz. kaya@ornek.com.tr'],
+    ['Müşteri Adı: Zeynep Kılıç Ödeme Tarihi: 12.03.2026', 'PERSON', 'Zeynep Kılıç'],
+    ['Müşteri Adı: Ali Veli Ödeme Tarihi: 12.03.2026', 'PERSON', 'Ali Veli'],
+    ['Ad Soyad: Ali Can Aksoy Başvuru Tarihi: 01.01.2026', 'PERSON', 'Ali Can Aksoy'],
+    ['Ad Soyad: Seda Akın Evrak Kodu: 12', 'PERSON', 'Seda Akın'],
+  ])('preserves full text and both edges of OCR boxes for %s', (text, category, value) => {
+    const words = text.split(' ').map((text, i) => ({
+      text, bbox: { x0: i * 100, x1: i * 100 + 96, y0: 10, y1: 30 },
+    }));
+    const first = text.slice(0, text.indexOf(value)).trim().split(' ').length;
+    const last = first + value.split(' ').length - 1;
+    const match = detectPiiInOcrResult({pages:[{words}]}).findings.find(f => f.category === category);
+    expect(match?.value).toBe(value);
+    expect(match.boxes[0].x0).toBe(words[first].bbox.x0);
+    expect(match.boxes.at(-1).x1).toBe(words[last].bbox.x1);
+  });
+
+  it('rejects embedded web addresses without absorbing adjacent sentences', () => {
+    const text = 'Mail: Bilgi için www.ornek.com\nBitti. arslan@example.com';
+    expect(detectPiiInText(text).filter(f=>f.category==='EMAIL').map(f=>f.value))
+      .toEqual(['arslan@example.com']);
+  });
 });

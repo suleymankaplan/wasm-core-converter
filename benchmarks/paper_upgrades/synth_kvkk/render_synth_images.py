@@ -69,7 +69,7 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont
     return lines
 
 
-def render_clean_document(doc: dict) -> Image.Image:
+def render_clean_document(doc: dict, collect_lines: bool = False):
     font_style = doc.get("degradation", {}).get("fontStyle", "sans")
     fonts = load_fonts(font_style)
 
@@ -82,9 +82,15 @@ def render_clean_document(doc: dict) -> Image.Image:
 
     y = 74
     content_w = PAGE_W - 2 * MARGIN_X
+    drawn_blocks = []
+
+    def record_line(block_lines, text, tx, ty, font_obj):
+        if collect_lines:
+            block_lines.append({"text": str(text), "x": float(tx), "y": float(ty), "font": font_obj})
 
     for blk in doc["blocks"]:
         kind = blk["kind"]
+        block_lines = []
 
         if kind == "banner":
             accent_fg, accent_bg = ACCENT_PALETTES[blk.get("accent", 0) % len(ACCENT_PALETTES)]
@@ -98,7 +104,9 @@ def render_clean_document(doc: dict) -> Image.Image:
             )
             draw.rectangle([MARGIN_X - 14, y, MARGIN_X - 4, y + box_h], fill=accent_fg)
             draw.text((MARGIN_X + 14, y + 18), blk["title"], fill=accent_fg, font=fonts["banner_title"])
+            record_line(block_lines, blk["title"], MARGIN_X + 14, y + 18, fonts["banner_title"])
             draw.text((MARGIN_X + 14, y + 66), blk["subtitle"], fill=(45, 50, 58), font=fonts["banner_sub"])
+            record_line(block_lines, blk["subtitle"], MARGIN_X + 14, y + 66, fonts["banner_sub"])
             y += box_h + 26
 
         elif kind == "petition_header":
@@ -106,11 +114,15 @@ def render_clean_document(doc: dict) -> Image.Image:
             for line in inst_lines:
                 bbox = draw.textbbox((0, 0), line, font=fonts["petition_head"])
                 lw = bbox[2] - bbox[0]
-                draw.text(((PAGE_W - lw) // 2, y), line, fill=(20, 22, 28), font=fonts["petition_head"])
+                tx = (PAGE_W - lw) // 2
+                draw.text((tx, y), line, fill=(20, 22, 28), font=fonts["petition_head"])
+                record_line(block_lines, line, tx, y, fonts["petition_head"])
                 y += 38
             date_str = f"Tarih: {blk['date']}"
             db = draw.textbbox((0, 0), date_str, font=fonts["body"])
-            draw.text((PAGE_W - MARGIN_X - (db[2] - db[0]), y + 8), date_str, fill=(35, 38, 44), font=fonts["body"])
+            tx_date = PAGE_W - MARGIN_X - (db[2] - db[0])
+            draw.text((tx_date, y + 8), date_str, fill=(35, 38, 44), font=fonts["body"])
+            record_line(block_lines, date_str, tx_date, y + 8, fonts["body"])
             y += 50
 
         elif kind == "divider":
@@ -141,6 +153,8 @@ def render_clean_document(doc: dict) -> Image.Image:
                         draw.line([(x, y), (x, y + row_h)], fill=(195, 200, 208), width=1)
                     fnt = fonts["table_head"] if (is_head or is_total) else fonts["table_cell"]
                     draw.text((x + 12, y + 10), str(cell), fill=(22, 26, 32), font=fnt)
+                    if collect_lines:
+                        drawn_blocks.append([{"text": str(cell), "x": float(x + 12), "y": float(y + 10), "font": fnt}])
                     x += cw
                 y += row_h
             y += 16
@@ -150,35 +164,183 @@ def render_clean_document(doc: dict) -> Image.Image:
             text = blk["text"]
             if style == "section":
                 draw.text((MARGIN_X, y), text, fill=(24, 48, 82), font=fonts["section"])
+                record_line(block_lines, text, MARGIN_X, y, fonts["section"])
                 y += 38
             elif style == "meta":
                 lines = wrap_text(draw, text, fonts["meta"], content_w)
                 for line in lines:
                     draw.text((MARGIN_X, y), line, fill=(50, 56, 66), font=fonts["meta"])
+                    record_line(block_lines, line, MARGIN_X, y, fonts["meta"])
                     y += 31
             elif style == "muted":
                 lines = wrap_text(draw, text, fonts["muted"], content_w)
                 for line in lines:
                     draw.text((MARGIN_X, y), line, fill=(80, 86, 96), font=fonts["muted"])
+                    record_line(block_lines, line, MARGIN_X, y, fonts["muted"])
                     y += 30
             elif style == "paragraph":
                 lines = wrap_text(draw, text, fonts["body"], content_w)
                 for line in lines:
                     draw.text((MARGIN_X, y), line, fill=(22, 24, 28), font=fonts["body"])
+                    record_line(block_lines, line, MARGIN_X, y, fonts["body"])
                     y += 36
                 y += 6
             else:
                 lines = wrap_text(draw, text, fonts["body"], content_w)
                 for line in lines:
                     draw.text((MARGIN_X, y), line, fill=(20, 22, 26), font=fonts["body"])
+                    record_line(block_lines, line, MARGIN_X, y, fonts["body"])
                     y += 35
+
+        if collect_lines and block_lines:
+            drawn_blocks.append(block_lines)
 
     # Alt bilgi satiri (sentetik dogrulama damgasi degil, sayfa no)
     footer_txt = f"Sayfa 1 / 1   -   Ref: {doc['id']}"
     fb = draw.textbbox((0, 0), footer_txt, font=fonts["muted"])
     draw.text(((PAGE_W - (fb[2] - fb[0])) // 2, PAGE_H - 82), footer_txt, fill=(115, 120, 130), font=fonts["muted"])
 
+    if collect_lines:
+        return img, draw, drawn_blocks
     return img
+
+
+def extract_clean_pii_boxes(draw: ImageDraw.ImageDraw, drawn_blocks: list, pii_list: list):
+    """
+    Her GT PII varliginin (cok satirli sarilmis adresler ve belgede birden fazla gecen
+    varliklar dahil) temiz belge goruntusundeki piksel-kesin sinirlayici kutularini cikarir.
+    """
+    # Her blogun satirlarini tek boslukla birlestirip karakter ofset haritasi olustur
+    indexed_blocks = []
+    for blk in drawn_blocks:
+        parts = []
+        spans = []
+        cursor = 0
+        for idx, ln in enumerate(blk):
+            if idx > 0:
+                parts.append(" ")
+                cursor += 1
+            txt = ln["text"]
+            start = cursor
+            end = start + len(txt)
+            parts.append(txt)
+            spans.append((start, end, ln))
+            cursor = end
+        indexed_blocks.append(("".join(parts), spans))
+
+    entities = []
+    for pii_idx, item in enumerate(pii_list):
+        val = str(item.get("value", "")).strip()
+        cat = str(item.get("category", ""))
+        occurrences = []
+
+        if val:
+            for joined, spans in indexed_blocks:
+                search_from = 0
+                while True:
+                    pos = joined.find(val, search_from)
+                    if pos == -1:
+                        break
+                    m_start = pos
+                    m_end = pos + len(val)
+                    occ_boxes = []
+                    for l_start, l_end, ln in spans:
+                        ov_s = max(l_start, m_start)
+                        ov_e = min(l_end, m_end)
+                        if ov_e <= ov_s:
+                            continue
+                        rel_s = ov_s - l_start
+                        rel_e = ov_e - l_start
+                        sub_txt = ln["text"][rel_s:rel_e].strip()
+                        if not sub_txt:
+                            continue
+                        lead_spaces = len(ln["text"][rel_s:rel_e]) - len(ln["text"][rel_s:rel_e].lstrip())
+                        adj_s = rel_s + lead_spaces
+                        adj_e = adj_s + len(sub_txt)
+                        prefix = ln["text"][:adj_s]
+                        prefix_w = draw.textlength(prefix, font=ln["font"])
+                        bx0, by0, bx1, by1 = draw.textbbox((ln["x"] + prefix_w, ln["y"]), sub_txt, font=ln["font"])
+                        occ_boxes.append({
+                            "x0": round(float(bx0), 2),
+                            "y0": round(float(by0), 2),
+                            "x1": round(float(bx1), 2),
+                            "y1": round(float(by1), 2),
+                        })
+                    if occ_boxes:
+                        occurrences.append(occ_boxes)
+                    search_from = pos + max(1, len(val))
+
+        all_boxes = [b for occ in occurrences for b in occ]
+        entities.append({
+            "entityIndex": pii_idx,
+            "category": cat,
+            "value": val,
+            "page": 1,
+            "occurrenceCount": len(occurrences),
+            "occurrences": occurrences,
+            "cleanBoxes": all_boxes,
+        })
+
+    return entities
+
+
+def box_to_poly(box: dict):
+    return [
+        [box["x0"], box["y0"]],
+        [box["x1"], box["y0"]],
+        [box["x1"], box["y1"]],
+        [box["x0"], box["y1"]],
+    ]
+
+
+def poly_to_bbox(poly: list):
+    xs = [p[0] for p in poly]
+    ys = [p[1] for p in poly]
+    return {
+        "x0": round(float(min(xs)), 2),
+        "y0": round(float(min(ys)), 2),
+        "x1": round(float(max(xs)), 2),
+        "y1": round(float(max(ys)), 2),
+    }
+
+
+def transform_poly_s4_rotate(poly: list, rot_deg: float, w: int = PAGE_W, h: int = PAGE_H):
+    """
+    PIL Image.rotate(angle, expand=False) merkez (w/2, h/2) etrafinda saat yonunun tersine
+    dondurur: x' = cx + dx*cos(a) + dy*sin(a), y' = cy - dx*sin(a) + dy*cos(a).
+    """
+    cx, cy = w * 0.5, h * 0.5
+    rad = math.radians(rot_deg)
+    ca = math.cos(rad)
+    sa = math.sin(rad)
+    out = []
+    for x, y in poly:
+        dx = x - cx
+        dy = y - cy
+        nx = cx + dx * ca + dy * sa
+        ny = cy - dx * sa + dy * ca
+        out.append([round(float(nx), 2), round(float(ny), 2)])
+    return out
+
+
+def compute_homography_matrix(src_pts, dst_pts):
+    """src_pts -> dst_pts 3x3 homografi matrisi (H[2,2] = 1)."""
+    coeffs = find_perspective_coeffs(src_pts, dst_pts)
+    return [
+        [coeffs[0], coeffs[1], coeffs[2]],
+        [coeffs[3], coeffs[4], coeffs[5]],
+        [coeffs[6], coeffs[7], 1.0],
+    ]
+
+
+def transform_poly_homography(poly: list, H: list):
+    out = []
+    for x, y in poly:
+        denom = H[2][0] * x + H[2][1] * y + H[2][2]
+        nx = (H[0][0] * x + H[0][1] * y + H[0][2]) / denom
+        ny = (H[1][0] * x + H[1][1] * y + H[1][2]) / denom
+        out.append([round(float(nx), 2), round(float(ny), 2)])
+    return out
 
 
 def apply_s2_lighting_shadow(img: Image.Image, deg: dict) -> Image.Image:
@@ -268,22 +430,18 @@ def find_perspective_coeffs(dst_pts, src_pts):
     return coeffs.tolist()
 
 
-def apply_s3_perspective_desk(img: Image.Image, deg: dict):
+def compute_s3_geometry(deg: dict):
     cw, ch = 1560, 2100
-    desk = generate_desk_background(cw, ch, deg["deskStyle"], int(deg["deskSeed"]))
-
-    # Belgeyi masa ortasina ~0.78 olcekle yerlestir, 4-11 derece dondur ve perspektif yamult
     scale = 0.77
     pw = PAGE_W * scale
     ph = PAGE_H * scale
     ks = float(deg["keystoneRatio"])
 
-    # Temel dikdortgen merkezde (0,0) etrafinda + perspektif daralma (ust kenar hafif dar)
     local_pts = np.array([
-        [-pw / 2 * (1.0 - ks), -ph / 2],          # TL
-        [+pw / 2 * (1.0 - ks), -ph / 2 * 0.985],  # TR
-        [+pw / 2 * (1.0 + ks * 0.35), +ph / 2],   # BR
-        [-pw / 2 * (1.0 + ks * 0.35), +ph / 2 * 0.99],  # BL
+        [-pw / 2 * (1.0 - ks), -ph / 2],
+        [+pw / 2 * (1.0 - ks), -ph / 2 * 0.985],
+        [+pw / 2 * (1.0 + ks * 0.35), +ph / 2],
+        [-pw / 2 * (1.0 + ks * 0.35), +ph / 2 * 0.99],
     ], dtype=np.float64)
 
     rad = math.radians(float(deg["rotationDeg"]))
@@ -295,7 +453,6 @@ def apply_s3_perspective_desk(img: Image.Image, deg: dict):
     rotated = local_pts @ rot.T
     dst_pts = rotated + np.array([cw * 0.5, ch * 0.5])
 
-    # Tum koselerin guvenli sekilde cerceve icinde kalmasini garanti et
     margin_min = 60.0
     xs = dst_pts[:, 0]
     ys = dst_pts[:, 1]
@@ -307,7 +464,15 @@ def apply_s3_perspective_desk(img: Image.Image, deg: dict):
 
     dst_list = [(float(p[0]), float(p[1])) for p in dst_pts]
     src_list = [(0.0, 0.0), (float(PAGE_W), 0.0), (float(PAGE_W), float(PAGE_H)), (0.0, float(PAGE_H))]
-    coeffs = find_perspective_coeffs(dst_list, src_list)
+    coeffs_dst_to_src = find_perspective_coeffs(dst_list, src_list)
+    H_clean_to_desk = compute_homography_matrix(src_list, dst_list)
+    gt_corners = [{"x": round(p[0], 2), "y": round(p[1], 2)} for p in dst_list]
+    return cw, ch, dst_list, coeffs_dst_to_src, H_clean_to_desk, gt_corners
+
+
+def apply_s3_perspective_desk(img: Image.Image, deg: dict):
+    cw, ch, dst_list, coeffs, _H_clean_to_desk, gt_corners = compute_s3_geometry(deg)
+    desk = generate_desk_background(cw, ch, deg["deskStyle"], int(deg["deskSeed"]))
 
     # Belge + alfa maskesini ayni perspektifle donustur
     warped_doc = img.transform((cw, ch), Image.Transform.PERSPECTIVE, coeffs, resample=Image.Resampling.BICUBIC)
@@ -324,7 +489,6 @@ def apply_s3_perspective_desk(img: Image.Image, deg: dict):
     comp = Image.alpha_composite(desk.convert("RGBA"), shadow_layer).convert("RGB")
     comp.paste(warped_doc, (0, 0), warped_mask)
 
-    gt_corners = [{"x": round(p[0], 2), "y": round(p[1], 2)} for p in dst_list]
     return comp, gt_corners
 
 
@@ -363,45 +527,101 @@ def apply_s4_mobile_combined(img: Image.Image, deg: dict) -> bytes:
     return buf.getvalue()
 
 
+def project_entities_for_stratum(clean_entities: list, stratum: str, deg: dict):
+    H_clean_to_desk = None
+    gt_corners = None
+    if stratum == "S3":
+        _cw, _ch, _dst_list, _coeffs, H_clean_to_desk, gt_corners = compute_s3_geometry(deg)
+
+    projected = []
+    for ent in clean_entities:
+        clean_boxes = ent["cleanBoxes"]
+        image_polys = []
+        image_boxes = []
+        for b in clean_boxes:
+            p0 = box_to_poly(b)
+            if stratum in ("S1", "S2"):
+                p1 = p0
+            elif stratum == "S4":
+                p1 = transform_poly_s4_rotate(p0, float(deg["microRotationDeg"]), PAGE_W, PAGE_H)
+            elif stratum == "S3":
+                p1 = transform_poly_homography(p0, H_clean_to_desk)
+            else:
+                raise ValueError(f"Unknown stratum: {stratum}")
+            image_polys.append(p1)
+            image_boxes.append(poly_to_bbox(p1))
+
+        projected.append({
+            "entityIndex": ent["entityIndex"],
+            "category": ent["category"],
+            "value": ent["value"],
+            "page": ent["page"],
+            "occurrenceCount": ent["occurrenceCount"],
+            "cleanBoxes": clean_boxes,
+            "boxes": image_boxes,
+            "polys": image_polys,
+        })
+
+    return projected, gt_corners, H_clean_to_desk
+
+
 def main():
     if len(sys.argv) < 3:
-        print("Usage: render_synth_images.py <corpus_json> <out_dir>", file=sys.stderr)
+        print("Usage: render_synth_images.py <corpus_json> <out_dir> [--boxes-only]", file=sys.stderr)
         sys.exit(1)
 
     corpus_path = Path(sys.argv[1])
     out_dir = Path(sys.argv[2])
+    boxes_only = "--boxes-only" in sys.argv[3:]
     out_dir.mkdir(parents=True, exist_ok=True)
 
     corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
     results = []
+    boxes_manifest = {
+        "seed": corpus.get("seed"),
+        "totalDocuments": len(corpus["documents"]),
+        "documents": [],
+    }
 
     for doc in corpus["documents"]:
         stratum = doc["stratum"]
         deg = doc["degradation"]
-        clean_img = render_clean_document(doc)
+        clean_img, draw, drawn_blocks = render_clean_document(doc, collect_lines=True)
+        clean_entities = extract_clean_pii_boxes(draw, drawn_blocks, doc.get("pii", []))
+        projected_entities, gt_corners_geom, H_clean_to_desk = project_entities_for_stratum(
+            clean_entities, stratum, deg
+        )
         out_path = out_dir / doc["imageFile"]
 
-        gt_corners = None
-        if stratum == "S1":
-            clean_img.save(out_path, format="PNG", compress_level=6)
-            w, h = clean_img.size
-        elif stratum == "S2":
-            im2 = apply_s2_lighting_shadow(clean_img, deg)
-            im2.save(out_path, format="PNG", compress_level=6)
-            w, h = im2.size
-        elif stratum == "S3":
-            im3, gt_corners = apply_s3_perspective_desk(clean_img, deg)
-            im3.save(out_path, format="PNG", compress_level=6)
-            w, h = im3.size
-        elif stratum == "S4":
-            jpg_bytes = apply_s4_mobile_combined(clean_img, deg)
-            out_path.write_bytes(jpg_bytes)
-            w, h = clean_img.size
+        gt_corners = gt_corners_geom
+        if boxes_only:
+            if stratum == "S3":
+                w, h = 1560, 2100
+            else:
+                w, h = PAGE_W, PAGE_H
+            raw = out_path.read_bytes() if out_path.exists() else b""
+            sha = hashlib.sha256(raw).hexdigest()[:16] if raw else None
         else:
-            raise ValueError(f"Unknown stratum: {stratum}")
+            if stratum == "S1":
+                clean_img.save(out_path, format="PNG", compress_level=6)
+                w, h = clean_img.size
+            elif stratum == "S2":
+                im2 = apply_s2_lighting_shadow(clean_img, deg)
+                im2.save(out_path, format="PNG", compress_level=6)
+                w, h = im2.size
+            elif stratum == "S3":
+                im3, gt_corners = apply_s3_perspective_desk(clean_img, deg)
+                im3.save(out_path, format="PNG", compress_level=6)
+                w, h = im3.size
+            elif stratum == "S4":
+                jpg_bytes = apply_s4_mobile_combined(clean_img, deg)
+                out_path.write_bytes(jpg_bytes)
+                w, h = clean_img.size
+            else:
+                raise ValueError(f"Unknown stratum: {stratum}")
+            raw = out_path.read_bytes()
+            sha = hashlib.sha256(raw).hexdigest()[:16]
 
-        raw = out_path.read_bytes()
-        sha = hashlib.sha256(raw).hexdigest()[:16]
         item = {
             "id": doc["id"],
             "width": w,
@@ -413,7 +633,27 @@ def main():
             item["gtCorners"] = gt_corners
         results.append(item)
 
-    print(json.dumps({"rendered": len(results), "images": results}))
+        doc_boxes = {
+            "id": doc["id"],
+            "docType": doc["docType"],
+            "stratum": stratum,
+            "imageFile": doc["imageFile"],
+            "cleanWidth": PAGE_W,
+            "cleanHeight": PAGE_H,
+            "imageWidth": w,
+            "imageHeight": h,
+            "piiEntities": projected_entities,
+        }
+        if gt_corners is not None:
+            doc_boxes["gtCorners"] = gt_corners
+        if H_clean_to_desk is not None:
+            doc_boxes["cleanToDeskHomography"] = H_clean_to_desk
+        boxes_manifest["documents"].append(doc_boxes)
+
+    boxes_path = out_dir / "gt_pii_boxes.json"
+    boxes_path.write_text(json.dumps(boxes_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(json.dumps({"rendered": len(results), "boxesPath": str(boxes_path), "images": results}))
 
 
 if __name__ == "__main__":

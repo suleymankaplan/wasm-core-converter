@@ -189,6 +189,80 @@ function normalizeBbox(bbox, maxW, maxH) {
 
 const PURE_SYMBOL_OR_LINE_REGEX = /^[\s|_—–=~·•.,:;'"`^~\\/\-*+<>()[\]{}«»“”‘’]+$/;
 
+const PII_EMAIL_TLD_REGEX =
+  /\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)(?:[>,;:.!?\])]*)$/i;
+const PII_EMAIL_LABEL_REGEX = /(?:e[\s-]?posta|e[\s-]?mail|mail|elektronik\s*posta)/i;
+const PII_OCR_AT_TOKEN_REGEX = /^(?:@|©|®|&|\([DOQ0aAoO]\)?)$/;
+const PII_URL_PREFIX_REGEX = /^(?:https?:\/\/|www\.)/i;
+
+/**
+ * Gurultu filtresinden once tek bir OCR satirindaki olasi PII (ozellikle parcalanmis
+ * veya dusuk guvenli e-posta / IBAN / TCKN) token indekslerini isaretler.
+ * Genel OCR filtresinin (FUNSD/SROIE) davranisini bozmadan yalnizca PII adaylarini korur.
+ */
+export function markPiiProtectedLineWordIndices(rawLineWords) {
+  const protectedIndices = new Set();
+  if (!Array.isArray(rawLineWords) || rawLineWords.length === 0) {
+    return protectedIndices;
+  }
+
+  const texts = rawLineWords.map((w) => (typeof w?.text === 'string' ? w.text.trim() : ''));
+  const joinedLine = texts.join(' ');
+  const lineHasEmailLabel = PII_EMAIL_LABEL_REGEX.test(joinedLine);
+
+  for (let i = 0; i < texts.length; i += 1) {
+    const t = texts[i];
+    if (!t) continue;
+
+    // 1) '@' veya bilinen TLD iceren e-posta adayi token'lar (URL/www haric)
+    const isTldToken = PII_EMAIL_TLD_REGEX.test(t) && !PII_URL_PREFIX_REGEX.test(t);
+    const hasAtOrGlyphEmail =
+      !PII_URL_PREFIX_REGEX.test(t) &&
+      (t.includes('@') || (/[©®&]/.test(t) && t.includes('.')));
+
+    if (isTldToken || hasAtOrGlyphEmail) {
+      protectedIndices.add(i);
+      // Ayni e-postanin parcalanmis sol komsulari: "elif. | arslan | © | kurumsal-ornek | .com"
+      for (let back = 1; back <= 4 && i - back >= 0; back += 1) {
+        const prev = texts[i - back];
+        if (!prev || /[:;]$/.test(prev)) break;
+        if (
+          PII_OCR_AT_TOKEN_REGEX.test(prev) ||
+          /^[<([]?[A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+-]+[.,]?$/.test(prev)
+        ) {
+          protectedIndices.add(i - back);
+          // Kisa yerel parcadan once etiket geliyorsa dur
+          if (prev.startsWith('<')) break;
+        } else {
+          break;
+        }
+      }
+      // Sag komsu parcalanmis TLD (".tr", ".com")
+      if (i + 1 < texts.length && /^\.[a-z]{2,4}[>,;.]?$/i.test(texts[i + 1])) {
+        protectedIndices.add(i + 1);
+      }
+      continue;
+    }
+
+    // 2) E-posta etiketi bulunan satirdaki tum deger token'larini koru
+    if (lineHasEmailLabel && /[:;-]$/.test(t)) {
+      for (let k = i + 1; k < Math.min(texts.length, i + 6); k += 1) {
+        if (texts[k] && !/^[|—–=_]+$/.test(texts[k])) {
+          protectedIndices.add(k);
+        }
+      }
+      continue;
+    }
+
+    // 3) Uzun sayisal/IBAN bloklari (TCKN, VKN, IBAN, Kredi Karti, Telefon)
+    if (/^(?:TR[\dOoIl|]{2,}|\+?\d[\d\s.-]{8,}|[\dOoIl|]{10,16})$/i.test(t)) {
+      protectedIndices.add(i);
+    }
+  }
+
+  return protectedIndices;
+}
+
 /**
  * Yazıcı lekesi, tablo çizgisi, kenar gürültüsü veya düşük güvenli Tesseract
  * halüsinasyon token'larını gerçek metin kelimelerini kaybetmeden ayıklar.
@@ -267,7 +341,10 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0, options = 
   const filterNoise = options.filterNoise !== false;
   const words = [];
   const lines = [];
+  const rawWordsAll = [];
+  const rawLinesAll = [];
   let droppedWordCount = 0;
+  let protectedPiiWordCount = 0;
 
   const blocks = Array.isArray(data?.blocks) ? data.blocks : [];
   for (const block of blocks) {
@@ -277,22 +354,58 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0, options = 
       for (const line of paraLines) {
         const lineWords = [];
         const rawWords = Array.isArray(line?.words) ? line.words : [];
+        const normalizedRawLineWords = [];
         for (const w of rawWords) {
           const text = typeof w?.text === 'string' ? w.text.trim() : '';
           if (!text) continue;
-          const wordItem = {
+          normalizedRawLineWords.push({
             text,
             confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
             bbox: normalizeBbox(w?.bbox, width, height),
-          };
-          if (filterNoise && isLikelyOcrNoiseWord(wordItem)) {
+          });
+        }
+
+        if (normalizedRawLineWords.length > 0) {
+          for (const item of normalizedRawLineWords) rawWordsAll.push(item);
+          rawLinesAll.push({
+            text: normalizedRawLineWords.map((item) => item.text).join(' '),
+            confidence:
+              Math.round(
+                (normalizedRawLineWords.reduce((s, item) => s + item.confidence, 0) /
+                  normalizedRawLineWords.length) *
+                  10
+              ) / 10,
+            bbox: normalizeBbox(line?.bbox, width, height),
+            words: normalizedRawLineWords,
+          });
+        }
+
+        // Gurultu filtresinden ONCE satir bazli PII aday token'larini isaretle
+        const protectedIdxSet = filterNoise
+          ? markPiiProtectedLineWordIndices(normalizedRawLineWords)
+          : new Set();
+        let lineHasProtectedPii = false;
+
+        for (let wIdx = 0; wIdx < normalizedRawLineWords.length; wIdx += 1) {
+          const wordItem = normalizedRawLineWords[wIdx];
+          const isProtected = protectedIdxSet.has(wIdx);
+          if (filterNoise && !isProtected && isLikelyOcrNoiseWord(wordItem)) {
             droppedWordCount += 1;
             continue;
           }
+          if (isProtected && isLikelyOcrNoiseWord(wordItem)) {
+            protectedPiiWordCount += 1;
+          }
+          if (isProtected) lineHasProtectedPii = true;
           lineWords.push(wordItem);
         }
 
-        if (filterNoise && lineWords.length > 0 && isLikelyOcrNoiseLine(lineWords)) {
+        if (
+          filterNoise &&
+          !lineHasProtectedPii &&
+          lineWords.length > 0 &&
+          isLikelyOcrNoiseLine(lineWords)
+        ) {
           droppedWordCount += lineWords.length;
           continue;
         }
@@ -327,17 +440,28 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0, options = 
 
   // Eski veya düz word listesi yapısı varsa yedek olarak oku
   if (words.length === 0 && Array.isArray(data?.words)) {
+    const fallbackRaw = [];
     for (const w of data.words) {
       const text = typeof w?.text === 'string' ? w.text.trim() : '';
       if (!text) continue;
-      const wordItem = {
+      fallbackRaw.push({
         text,
         confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
         bbox: normalizeBbox(w?.bbox, width, height),
-      };
-      if (filterNoise && isLikelyOcrNoiseWord(wordItem)) {
+      });
+    }
+    const protectedFallback = filterNoise
+      ? markPiiProtectedLineWordIndices(fallbackRaw)
+      : new Set();
+    for (let i = 0; i < fallbackRaw.length; i += 1) {
+      const wordItem = fallbackRaw[i];
+      rawWordsAll.push(wordItem);
+      if (filterNoise && !protectedFallback.has(i) && isLikelyOcrNoiseWord(wordItem)) {
         droppedWordCount += 1;
         continue;
+      }
+      if (protectedFallback.has(i) && isLikelyOcrNoiseWord(wordItem)) {
+        protectedPiiWordCount += 1;
       }
       words.push(wordItem);
     }
@@ -365,6 +489,9 @@ export function normalizeTesseractBlocks(data, width = 0, height = 0, options = 
     confidence,
     words,
     lines,
+    rawWords: rawWordsAll,
+    rawLines: rawLinesAll,
+    protectedPiiWordCount,
   };
 }
 

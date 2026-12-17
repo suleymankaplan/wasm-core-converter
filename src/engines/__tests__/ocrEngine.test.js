@@ -234,6 +234,53 @@ describe('ocrEngine (Zero-CDN Local Tesseract.wasm SIMD)', () => {
     expect(parsed.lines).toHaveLength(1);
     expect(parsed.text).toBe('NAME: GEORGE R. TELFORD');
     expect(parsed.words.map((w) => w.text)).toEqual(['NAME:', 'GEORGE', 'R.', 'TELFORD']);
+    expect(parsed.rawWords.length).toBeGreaterThan(parsed.words.length);
+  });
+
+  it('protects split low-confidence email and PII tokens before noise filtering while preserving rawWords', () => {
+    const splitEmailData = {
+      text: 'E-posta: elif. arslan © kurumsal-ornek .com\n| Yr',
+      confidence: 52,
+      blocks: [
+        {
+          paragraphs: [
+            {
+              lines: [
+                {
+                  text: 'E-posta: elif. arslan © kurumsal-ornek .com',
+                  confidence: 45,
+                  bbox: { x0: 10, y0: 20, x1: 480, y1: 48 },
+                  words: [
+                    { text: 'E-posta:', confidence: 88, bbox: { x0: 10, y0: 20, x1: 90, y1: 48 } },
+                    { text: 'elif.', confidence: 24, bbox: { x0: 96, y0: 20, x1: 140, y1: 48 } },
+                    { text: 'arslan', confidence: 14, bbox: { x0: 146, y0: 20, x1: 210, y1: 48 } },
+                    { text: '©', confidence: 12, bbox: { x0: 214, y0: 20, x1: 230, y1: 48 } },
+                    { text: 'kurumsal-ornek', confidence: 15, bbox: { x0: 236, y0: 20, x1: 390, y1: 48 } },
+                    { text: '.com', confidence: 16, bbox: { x0: 394, y0: 20, x1: 450, y1: 48 } },
+                  ],
+                },
+                {
+                  text: '| Yr',
+                  confidence: 22,
+                  bbox: { x0: 10, y0: 80, x1: 90, y1: 100 },
+                  words: [
+                    { text: '|', confidence: 80, bbox: { x0: 10, y0: 80, x1: 14, y1: 100 } },
+                    { text: 'Yr', confidence: 25, bbox: { x0: 30, y0: 80, x1: 60, y1: 100 } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const parsed = normalizeTesseractBlocks(splitEmailData, 500, 200);
+    expect(parsed.lines).toHaveLength(1);
+    expect(parsed.text).toBe('E-posta: elif. arslan © kurumsal-ornek .com');
+    expect(parsed.protectedPiiWordCount).toBeGreaterThanOrEqual(4);
+    expect(parsed.rawLines).toHaveLength(2);
+    expect(parsed.rawWords).toHaveLength(8);
   });
 
   it('runs real offline Tesseract.wasm recognition using local tur.traineddata.gz and returns word bboxes', async () => {

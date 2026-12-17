@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -603,6 +604,11 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
       // Hassas ham degeri nihai raporda gereksiz yere sisirmemek icin temiz tut (sentetik olsa da maskeli var)
     }
 
+    if (process.env.WASMDOC_REVIEW_DIR && /^HO_(075|082)_/.test(dr.id)) {
+      const dest = path.join(process.env.WASMDOC_REVIEW_DIR, dr.id);
+      fs.copyFileSync(dr.redactedPngPath, dest+'.png');
+      fs.writeFileSync(dest+'.json',JSON.stringify({extText,signals:dr.entityVisuals.filter(e=>e.externalOcrLeakStatus!=='none')}));
+    }
     dr.mechanismPixelIntegrityOk = dr.mechPixelIntegrity.intact;
     dr.mechanismIntegrityEchoLeaks = mechanismLeaks.length;
     dr.externalOcrCharCount = extText.trim().length;
@@ -1667,9 +1673,41 @@ function buildMarkdownSummary(report) {
   return `${lines.join('\n')}\n`;
 }
 
+function provenance(args) {
+  const engine = CUSTOM_SRC_ROOT || path.join(REPO_ROOT, 'src');
+  const git = (...params) => execFileSync('git', params, {cwd: REPO_ROOT, encoding:'utf8'}).trim();
+  const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+  const digest = (root, files) => sha(JSON.stringify(files.sort().map(f => [f,sha(fs.readFileSync(path.join(root,f)))])));
+  const commit = git('rev-parse', '--verify', (process.env.WASMDOC_ENGINE || 'HEAD')+'^{commit}');
+  const files = fs.readdirSync(engine,{recursive:true}).filter(f=>fs.statSync(path.join(engine,f)).isFile());
+  const expected = git('ls-tree','-r',commit+':src').split('\n');
+  const blobs = new Map(expected.map(row=>{const [meta,name]=row.split('\t');return [name,meta.split(' ')[2]];}));
+  if (files.length !== blobs.size || files.some(f=>{
+    const b = fs.readFileSync(path.join(engine,f));
+    return createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex') !== blobs.get(f);
+  })) throw Error('Motor dosyaları belirtilen commit ile uyuşmuyor');
+  const inputs = {};
+  if(args.suites.includes('synth')){
+    const docs=JSON.parse(fs.readFileSync(path.join(args.synthDir,'corpus_ground_truth_full.json'))).documents;
+    inputs.synth=digest(args.synthDir,['corpus_ground_truth_full.json','gt_pii_boxes.json',...docs.map(d=>d.imageFile)]);
+  }
+  if(args.suites.includes('iphone')){
+    const root=path.join(EXTERNAL_DIR,'real_camera');
+    inputs.iphone=digest(root,['originals/ground_truth_10_sayfa.json',...fs.readdirSync(root).filter(f=>/\.jpg$/i.test(f)).map(f=>'_debug_outputs/warped_'+path.parse(f).name+'.png')]);
+  }
+  if(args.suites.includes('pdf')){
+    if(CUSTOM_SRC_ROOT) throw Error('PDF tarayıcı testi yalnızca etkin çalışma ağacını kullanabilir');
+    const root=path.join(EXTERNAL_DIR,'step2_pdf_corpus');
+    inputs.pdf=digest(root,fs.readdirSync(root).filter(f=>/\.pdf$|^ground_truth.json$/i.test(f)));
+  }
+  return {engineCommit:commit,engineSourceSha256:digest(engine,files),datasetSha256:inputs,
+    protocolVersion:'1.1',benchmarkCommit:git('rev-parse','HEAD'),benchmarkSha256:digest(path.join(REPO_ROOT,'benchmarks/paper_upgrades/redaction_audit'),['audit_metrics.mjs','eval_independent_redaction_audit.mjs'])};
+}
+
 async function main() {
   const args = parseCliArgs(process.argv.slice(2));
-  const outDir = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/redaction_audit', args.tag);
+  const source = provenance(args);
+  const outDir = path.join(process.env.WASMDOC_AUDIT_OUT || path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/redaction_audit'), args.tag);
   ensureDir(outDir);
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), `wasmdoc-redaudit-${args.tag}-`));
 
@@ -1699,6 +1737,7 @@ async function main() {
   }
 
   const report = {
+    provenance: source,
     tag: args.tag,
     generatedAt: new Date().toISOString(),
     gitCommit: getGitCommitHash(),

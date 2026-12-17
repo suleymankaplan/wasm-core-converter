@@ -32,7 +32,15 @@ function quantileSorted(sorted, q) {
 }
 
 function pairedBootstrapCi(docsA, docsB, metricFn, B = BOOTSTRAP_B, seed = SEED) {
-  const n = docsA.length;
+  // Aynı belgenin iki çekimini birlikte yeniden örnekle.
+  const groups = new Map();
+  docsA.forEach((d,i)=>{
+    const key = d.postFullLeaks !== undefined ? d.id.split('_')[0] : d.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(i);
+  });
+  const clusters = [...groups.values()];
+  const n = clusters.length;
   const rng = createRng(seed);
   const valsA = new Float64Array(B);
   const valsB = new Float64Array(B);
@@ -41,10 +49,10 @@ function pairedBootstrapCi(docsA, docsB, metricFn, B = BOOTSTRAP_B, seed = SEED)
   const sampleA = new Array(n);
   const sampleB = new Array(n);
   for (let b = 0; b < B; b += 1) {
+    sampleA.length = sampleB.length = 0;
     for (let i = 0; i < n; i += 1) {
       const idx = Math.floor(rng() * n);
-      sampleA[i] = docsA[idx];
-      sampleB[i] = docsB[idx];
+      for (const j of clusters[idx]) { sampleA.push(docsA[j]); sampleB.push(docsB[j]); }
     }
     const a = metricFn(sampleA);
     const bv = metricFn(sampleB);
@@ -61,15 +69,6 @@ function pairedBootstrapCi(docsA, docsB, metricFn, B = BOOTSTRAP_B, seed = SEED)
   const obsB = metricFn(docsB);
   const obsDiff = obsB - obsA;
 
-  // Iki yonlu bootstrap p-degeri (H0: delta = 0)
-  let geZero = 0;
-  let leZero = 0;
-  for (let b = 0; b < B; b += 1) {
-    if (diffs[b] >= 0) geZero += 1;
-    if (diffs[b] <= 0) leZero += 1;
-  }
-  const pTwoSided = Math.min(1, 2 * Math.min(geZero / B, leZero / B));
-
   return {
     v2: Number(obsA.toFixed(2)),
     v2Ci95: [Number(quantileSorted(valsA, 0.025).toFixed(2)), Number(quantileSorted(valsA, 0.975).toFixed(2))],
@@ -77,7 +76,7 @@ function pairedBootstrapCi(docsA, docsB, metricFn, B = BOOTSTRAP_B, seed = SEED)
     v2_1Ci95: [Number(quantileSorted(valsB, 0.025).toFixed(2)), Number(quantileSorted(valsB, 0.975).toFixed(2))],
     delta: Number(obsDiff.toFixed(2)),
     deltaCi95: [Number(quantileSorted(diffs, 0.025).toFixed(2)), Number(quantileSorted(diffs, 0.975).toFixed(2))],
-    bootstrapP: Number(pTwoSided.toFixed(6)),
+
   };
 }
 
@@ -120,7 +119,7 @@ function exactMcNemar(flagsA, flagsB) {
     v2OnlyPass_n10: aOnly,
     v2_1OnlyPass_n01: bOnly,
     bothFail,
-    pExact: Number(pExact.toFixed(6)),
+    pExact,
   };
 }
 
@@ -133,7 +132,7 @@ function applyHolmCorrection(items) {
   for (let rank = 0; rank < m; rank += 1) {
     const val = Math.min(1.0, indexed[rank].p * (m - rank));
     runningMax = Math.max(runningMax, val);
-    adjusted[indexed[rank].idx] = Number(runningMax.toFixed(6));
+    adjusted[indexed[rank].idx] = runningMax;
   }
   return adjusted;
 }
@@ -153,6 +152,9 @@ function alignById(arrA, arrB) {
       outB.push(b);
     }
   }
+  if (outA.length !== arrA.length || outA.length !== arrB.length ||
+      new Set(outA.map(d=>d.id)).size !== arrA.length ||
+      outA.some((a,i)=>a.gtCount !== outB[i].gtCount)) throw Error('Eşleştirilemeyen deney kayıtları');
   return [outA, outB];
 }
 
@@ -212,16 +214,26 @@ function analyzeDataset(name, docsAAll, docsBAll, { hasVisualCoverage = false, i
     docZeroExternalOcrFullLeakRate: pairedBootstrapCi(posA, posB, docZeroFullLeakRate),
   };
 
-  const mcnemarDocCompleteEnt = exactMcNemar(
-    posA.map((d) => d.entFn === 0),
-    posB.map((d) => d.entFn === 0)
-  );
-  const mcnemarDocZeroFullLeak = exactMcNemar(
-    posA.map((d) => (isIphone ? d.postFullLeaks : d.externalOcrFullLeaks) === 0),
-    posB.map((d) => (isIphone ? d.postFullLeaks : d.externalOcrFullLeaks) === 0)
-  );
-
-  let mcnemarDocVis95 = null;
+  const groupedFlags = (rows, pass) => {
+    const groups = new Map();
+    for (const d of rows) {
+      const key = isIphone ? d.id.split('_')[0] : d.id;
+      groups.set(key, (groups.get(key) ?? true) && pass(d));
+    }
+    return [...groups.values()];
+  };
+  const compare = pass => exactMcNemar(groupedFlags(posA,pass), groupedFlags(posB,pass));
+  const noSignal = d => isIphone ? d.postFullLeaks + d.postPartialLeaks === 0
+                                 : d.externalOcrFullLeaks + d.externalOcrPartialLeaks === 0;
+  const visual = d => d.fullyRedactedEntities === d.gtCount;
+  const combined = d => visual(d) && noSignal(d);
+  const rate = pass => rows => 100 * rows.filter(pass).length / rows.length;
+  const mcnemar = {
+    docCompleteDetectionEntity: compare(d => d.entFn === 0),
+    docZeroExternalOcrFullLeak: compare(d => (isIphone ? d.postFullLeaks : d.externalOcrFullLeaks) === 0),
+    docZeroAny: compare(noSignal),
+  };
+  metrics.noSignalRate = pairedBootstrapCi(posA,posB,rate(noSignal));
   if (hasVisualCoverage) {
     const meanCov = (arr) => {
       let sum = 0, gt = 0;
@@ -246,10 +258,10 @@ function analyzeDataset(name, docsAAll, docsBAll, { hasVisualCoverage = false, i
     metrics.meanVisualCoveragePct = pairedBootstrapCi(posA, posB, meanCov);
     metrics.fullyRedactedEntityRate95 = pairedBootstrapCi(posA, posB, fullVisRate);
     metrics.docCompleteVisualRedaction95Rate = pairedBootstrapCi(posA, posB, docVis95Rate);
-    mcnemarDocVis95 = exactMcNemar(
-      posA.map((d) => d.fullyRedactedEntities === d.gtCount),
-      posB.map((d) => d.fullyRedactedEntities === d.gtCount)
-    );
+    mcnemar.docCompleteVisualRedaction95 = compare(visual);
+    mcnemar.combined = compare(combined);
+    metrics.combined = pairedBootstrapCi(posA,posB,rate(combined));
+    metrics.overArea = pairedBootstrapCi(allA,allB,rows=>rows.reduce((a,d)=>a+d.overRedactedAreaPct,0)/rows.length);
   }
 
   return {
@@ -262,11 +274,8 @@ function analyzeDataset(name, docsAAll, docsBAll, { hasVisualCoverage = false, i
     negativeControlTotalFp_v2: negA.reduce((s, d) => s + d.detectedCount, 0),
     negativeControlTotalFp_v2_1: negB.reduce((s, d) => s + d.detectedCount, 0),
     metrics,
-    mcnemar: {
-      docCompleteDetectionEntity: mcnemarDocCompleteEnt,
-      docZeroExternalOcrFullLeak: mcnemarDocZeroFullLeak,
-      ...(mcnemarDocVis95 ? { docCompleteVisualRedaction95: mcnemarDocVis95 } : {}),
-    },
+    mcnemar,
+    signalsDespiteCoverage: hasVisualCoverage ? posB.filter(d => visual(d) && !noSignal(d)).map(d=>d.id) : [],
   };
 }
 
@@ -292,13 +301,12 @@ const datasets = [
   analyzeDataset('Türkçe PDF Korpusu (16 PDF)', v2.suites.pdf.perDocument, v2_1.suites.pdf.perDocument, { hasVisualCoverage: false }),
 ];
 
-// Aile-bazli Holm-Bonferroni duzeltmesi (4 veri seti uzerinde McNemar p-degerleri)
-const holmZeroLeak = applyHolmCorrection(datasets.map((d) => d.mcnemar.docZeroExternalOcrFullLeak));
-const holmCompleteDet = applyHolmCorrection(datasets.map((d) => d.mcnemar.docCompleteDetectionEntity));
-datasets.forEach((d, idx) => {
-  d.mcnemar.docZeroExternalOcrFullLeak.pHolm = holmZeroLeak[idx];
-  d.mcnemar.docCompleteDetectionEntity.pHolm = holmCompleteDet[idx];
-});
+// Her sonlanım ayrı bir aile. Görsel sonlanımlar yalnız iki sentetik kümede ölçüldü.
+for (const key of Object.keys(datasets[0].mcnemar)) {
+  const family = datasets.map(d => d.mcnemar[key]).filter(Boolean);
+  const adjusted = applyHolmCorrection(family);
+  family.forEach((test,i)=>{ test.pHolm = adjusted[i]; test.familySize = family.length; });
+}
 
 const outJson = {
   generatedAt: new Date().toISOString(),
@@ -315,47 +323,35 @@ fs.writeFileSync(
   'utf8'
 );
 
-// Yayina hazir Markdown karsilastirma raporu
-const md = [];
-md.push('# WasmDoc v2 (`56dfac3`) vs v2.1 (`9d7e2bd`) — Bağımsız Karartma Doğrulaması ve İstatistiksel Karşılaştırma');
-md.push('');
-md.push(`- **Referans Sürümler:** Dondurulmuş **v2** (\`src/\` @ \`56dfac3\`) vs Dondurulmuş **v2.1** (\`src/\` @ \`9d7e2bd\`)`);
-md.push(`- **İstatistiksel Yöntem:** Belge-kümeli eşleştirilmiş bootstrap (%95 güven aralığı, \`B = ${BOOTSTRAP_B}\`, \`seed = ${SEED}\`) + kesin iki yönlü McNemar testi + 4 veri seti ailesi üzerinde Holm-Bonferroni çoklu karşılaştırma düzeltmesi.`);
-md.push(`- **Veri Sızıntısı (Overfitting) Koruması:** \`WasmDoc-Synth-KVKK-Holdout\` (120 belge: 96 pozitif + 24 negatif kontrol [%20], 6 yeni belge türü, 4 yeni yazı tipi, 624 GT PII, 704 tuzak) **v2.1 tamamen dondurulduktan sonra** üretilmiş ve tek seferde hem \`v2\` hem \`v2.1\` üzerinde koşturulmuştur.`);
-md.push('');
-md.push('## 1. Ana Karşılaştırma Tablosu (Eski Veri Kümeleri + Bağımsız Görülmemiş Holdout)');
-md.push('');
-md.push('| Veri Seti | Belge (+ / −) | Varlık F1 (%) [v2 → v2.1, Δ (%95 GA)] | Katı F1 (%) [v2 → v2.1] | Ort. Görsel Kapsama (%) [v2 → v2.1] | Harici OCR Tam Sızıntı Oranı (%) [v2 → v2.1] | Belge Tam Görsel Karartma / Sıfır Tam Sızıntı [v2 → v2.1] | McNemar `p` / `p_Holm` | Negatif Kontrol FP (`v2` / `v2.1`) |');
-md.push('|---|---:|---|---|---|---|---|---|---:|');
-
+const md = [
+  '# WasmDoc v2 ve v2.1 | Bağımsız karartma denetimi',
+  '',
+  'Motorlar `56dfac3` ve `9d7e2bd`. Her hücrede önce v2, sonra v2.1 yer alır. Yüzdeler ve farklar yuvarlanmadan önce hesaplandı.',
+  '',
+  '## Doğruluk ve görsel kapsam',
+  '',
+  'Parantez içindeki fark yüzde puanıdır. Köşeli ayraçlar %95 eşleştirilmiş bootstrap aralığını gösterir. 10.000 tekrar, tohum 20261217. Aynı iPhone belgesinin iki çekimi birlikte örneklendi. F1 değerleri havuzlanmış sayımlardan, kapsam ise öğe başına ortalama olarak hesaplandı.',
+  '',
+  '| Küme | Esnek F1 | Katı F1 | Görsel kapsam | Gereksiz alan (%) | Negatif kontrol FP |',
+  '|---|---|---|---|---|---|',
+];
 for (const d of datasets) {
-  const m = d.metrics;
-  const visCol = m.meanVisualCoveragePct ? fmtCi(m.meanVisualCoveragePct) : '— *(harici OCR önce/sonra)*';
-  const docMetric = m.docCompleteVisualRedaction95Rate || m.docZeroExternalOcrFullLeakRate;
-  const mc = d.mcnemar.docCompleteVisualRedaction95 || d.mcnemar.docZeroExternalOcrFullLeak;
-  const pHolmStr = d.mcnemar.docZeroExternalOcrFullLeak.pHolm !== undefined
-    ? `${fmtP(mc.pExact)} / ${fmtP(d.mcnemar.docZeroExternalOcrFullLeak.pHolm)}`
-    : fmtP(mc.pExact);
-  const negStr = d.negativeDocs > 0 ? `${d.negativeControlTotalFp_v2} / ${d.negativeControlTotalFp_v2_1} (${d.negativeDocs} belge)` : '—';
-  md.push(
-    `| **${d.name}** | ${d.positiveDocs} / ${d.negativeDocs} | ${fmtCi(m.entityF1)} | ${m.strictF1.v2} → ${m.strictF1.v2_1} (${m.strictF1.delta > 0 ? '+' : ''}${m.strictF1.delta}) | ${visCol} | ${m.externalOcrFullLeakRate.v2} → **${m.externalOcrFullLeakRate.v2_1}** (${m.externalOcrFullLeakRate.delta}) | ${docMetric.v2}% → **${docMetric.v2_1}%** (${mc.v2Pass}/${mc.n} → ${mc.v2_1Pass}/${mc.n}) | ${pHolmStr} | ${negStr} |`
-  );
+  const m=d.metrics;
+  md.push(`| ${d.name} | ${fmtCi(m.entityF1)} | ${fmtCi(m.strictF1)} | ${m.meanVisualCoveragePct ? fmtCi(m.meanVisualCoveragePct) : '—'} | ${m.overArea ? fmtCi(m.overArea) : '—'} | ${d.negativeDocs ? d.negativeControlTotalFp_v2+' → '+d.negativeControlTotalFp_v2_1+' ('+d.negativeDocs+' belge)' : '—'} |`);
 }
-
-const hoCov = datasets[0].metrics.meanVisualCoveragePct;
-const hoFull = datasets[0].metrics.fullyRedactedEntityRate95;
-const hoDoc = datasets[0].metrics.docCompleteVisualRedaction95Rate;
-const hoLeakV2 = hoV2.suites.synth.overall.externalOcrAudit.gtAnyLeaks;
-const hoLeakV2_1 = hoV2_1.suites.synth.overall.externalOcrAudit.gtAnyLeaks;
-const hoLeakDropPct = (((hoLeakV2 - hoLeakV2_1) / Math.max(1, hoLeakV2)) * 100).toFixed(1);
-
-md.push('');
-md.push('## 2. Temel Bilimsel Bulgular ve Şeffaf Sınırlılıklar');
-md.push('');
-md.push(`1. **Bağımsız Görülmemiş Holdout Setinde Genelleme Kanıtı:** Geliştirmede hiç kullanılmayan 6 yeni belge türü, 4 yeni yazı tipi ve gerçek iki sütunlu/çok satırlı yerleşimlerde \`v2.1\`, ortalama görsel karartma kapsamını **%${hoCov.v2} → %${hoCov.v2_1} (+${hoCov.delta} puan, %95 GA [+${hoCov.deltaCi95[0]}, +${hoCov.deltaCi95[1]}])**, tam karartılmış varlık oranını (\`≥%95\`) **%${hoFull.v2} → %${hoFull.v2_1} (+${hoFull.delta} puan)**, belge düzeyinde eksiksiz görsel karartmayı **0/96 (%${hoDoc.v2}) → 54/96 (%${hoDoc.v2_1})** düzeyine çıkarmış ve harici OCR sızıntılarını **%${hoLeakDropPct} azaltmıştır** (\`${hoLeakV2} → ${hoLeakV2_1}\`).`);
-md.push('2. **Sıfır Yanlış Pozitif Maliyeti (Negatif Kontroller):** 24 görülmemiş Holdout negatif kontrolü (`BILGIsistemleri.com`, `ABCGlobal.com`, `OpenData.org`, `TeknolojiGrubu.com.tr` CamelCase alan adı tuzakları dahil), 4 iPhone negatif kontrolü ve 4 PDF negatif kontrolünün tamamında (**32/32 negatif belge**) hem `v2` hem `v2.1` **0 yanlış pozitif** üretmiştir.');
-md.push('3. **Katı Metin F1 vs Görsel Karartma Kapsamı Ayrışması (Metodolojik Bulgu):** `v2.1`, OCR tarafından bozulmuş e-postaları (`©`, `&`, `G`, boşluk parçalanması) ve çok satırlı adresleri başarıyla yakalayıp görsel olarak kararttığında, ham OCR dizesi temiz GT dizesiyle birebir karakter eşleşmediği için Katı Metin F1 marjinal olarak düşerken (`%73,98 → %69,15` Holdout; `%86,14 → %84,16` Synth-160), gerçek görsel karartma kapsamı ve dış OCR sızıntı önleme başarısı dramatik biçimde artmaktadır. Bu bulgu, gizlilik-odaklı belge karartmada yalnızca katı metin F1\'in yetersiz olduğunu ve **piksel-kesin Sensitive Region Coverage + bağımsız harici OCR sızıntı denetiminin** zorunlu olduğunu ampirik olarak kanıtlar.');
-md.push('4. **İnsan Onaylı (Human-in-the-Loop) Konumlandırma Kanıtı:** `v2.1` iyileştirmeleri sonrasında dahi yoğun gölge (`S2`) veya iki sütunlu IBAN kırılması gibi zorlu koşullarda belge düzeyinde tam otomatik sıfır-sızıntı oranı %100 değildir (`%56,25` Holdout, `%71,25` Synth-160, `%83,33` iPhone/PDF). Buna karşın karartma mekanizması bütünlüğü **%100** (`318/318` test belgesinde tüm karartılmış pikseller `#000000`, `16/16` PDF yapısal/ikili temiz) olduğundan, WasmDoc en güvenilir biçimde **insan onaylı otomatik karartma yardımcısı** olarak konumlandırılmalıdır.');
-
-fs.writeFileSync(path.join(AUDIT_ROOT, 'V2_VS_V2_1_REPORT.md'), `${md.join('\n')}\n`, 'utf8');
-console.log(md.join('\n'));
+md.push('', '## Eşleştirilmiş belge sonuçları', '',
+  'Her ölçüt ayrı bir Holm ailesidir. İki yönlü kesin McNemar testi aynı ölçütü iki sürümde karşılaştırır. iPhone için bir temel belgenin iki çekimi de ölçütü sağlamalıdır. Negatif kontroller bu tabloda dışarıda tutuldu.',
+  '', '| Ölçüt | Küme | v2 | v2.1 | Yalnız v2 / yalnız v2.1 | p | Holm p | Aile boyutu |','|---|---|---|---|---|---|---|---|');
+const labels={docCompleteDetectionEntity:'Eksiksiz esnek tespit',docCompleteVisualRedaction95:'Her öğede ≥%95 kapsam',docZeroExternalOcrFullLeak:'Tam OCR eşleşmesi yok',docZeroAny:'Tam veya kısmi OCR eşleşmesi yok',combined:'≥%95 kapsam ve OCR bulgusu yok'};
+for (const [key,label] of Object.entries(labels)) for (const d of datasets) {
+  const t=d.mcnemar[key];
+  if(!t) continue;
+  md.push(`| ${label} | ${d.name} | ${t.v2Pass}/${t.n} | ${t.v2_1Pass}/${t.n} | ${t.v2OnlyPass_n10} / ${t.v2_1OnlyPass_n01} | ${fmtP(t.pExact)} | ${fmtP(t.pHolm)} | ${t.familySize} |`);
+}
+md.push('', '## Yorum ve sınırlar','',
+  'Katı eşleşme temiz referans metniyle uyumu ölçer. Daha geniş kutular ve OCR bozulmaları katı eşleşmeyi azaltabilir. Bu iki etkinin ayrı payları ölçülmedi. Gereksiz alan, referans kutularının altı piksel dışına taşan karartmanın toplam sayfa alanına oranıdır. Negatif kontrollerdeki sonuçlar tüm belgeler için yanlış pozitif garantisi vermez.',
+  '', 'Görsel eşik karakterlerin tamamının gizlendiğini garanti etmez. Harici Tesseract bir eşleşmeyi kaçırabilir veya yanlış işaretleyebilir. Birleşik ölçüt her iki koşulu birlikte gerektirir. İnsan incelemesi önerilir.',
+  '', 'v2.1’de her öğesi eşiği geçen ancak harici OCR bulgusu olan belgeler', '');
+for(const d of datasets) if(d.signalsDespiteCoverage.length) md.push('- '+d.signalsDespiteCoverage.join(', '));
+md.push('', 'Holdout, v2.1 dondurulduktan sonra oluşturulan sentetik bir kümedir. Sonraki sürümler için regresyon kümesi olarak kullanılmalıdır. Aynı şablonu kullanan belgeler ilişkili olabileceğinden aralıklar yeni şablonlara koşulsuz genellenemez.');
+fs.writeFileSync(path.join(AUDIT_ROOT,'V2_VS_V2_1_REPORT.md'),md.join('\n')+'\n');

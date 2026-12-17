@@ -14,7 +14,7 @@ import {
 } from '../../step1/common.mjs';
 import { launchChromeCdp, startLocalFileBridge } from '../../common/chrome_cdp.mjs';
 
-const OUT_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/native_hybrid');
+const OUT_DIR = process.env.WASMDOC_NATIVE_OUT || path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/native_hybrid');
 const STEP4_REF_PATH = path.join(REPO_ROOT, 'benchmarks/results/step4_real/step4_real_architecture_results.json');
 const NATIVE_PY = '/tmp/wasmdoc-bench-venv/bin/python';
 const NATIVE_SCRIPT = path.join(REPO_ROOT, 'benchmarks/paper_upgrades/native_hybrid/native_pipelines.py');
@@ -791,7 +791,8 @@ async function main() {
       warmupRunsPerWorkload: WARMUP_RUNS,
       wasmdocReMeasuredFreshly: true,
       nativePdfRasterFormat: 'pdftoppm -r 144 (lossless uncompressed PPM; avoids Poppler libpng compression bottleneck discovered in step4_real)',
-      nativeHybridRoutingRule: 'Exact parity with src/utils/pdfTextExtractor.js: hasUsableTextLayer = (nonSpaceChars >= 4 && hasReadableToken(/\\p{L}|\\d/{3,})) || wordCount >= 3',
+      nativeHybridRoutingRule: process.env.WASMDOC_ROUTING_RULE === 'v2' ? 'v2 legacy' : 'v2.1: >=4 non-space chars, readable token, alnum >=30%, corrupt <=15%, exclude page numbers',
+      engineTree: execFileSync('git', ['rev-parse','HEAD:src'], {cwd: REPO_ROOT, encoding:'utf8'}).trim(),
       networkProfiles: NETWORK_PROFILES,
     },
     summary,

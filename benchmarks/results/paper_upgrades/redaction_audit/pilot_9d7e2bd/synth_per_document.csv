@@ -1,0 +1,49 @@
+id,docType,stratum,gtCount,detectedCount,redactedBoxCount,entTp,entFp,entFn,strictTp,strictFp,strictFn,meanVisualCoveragePct,fullyRedactedEntities,partiallyRedactedEntities,unredactedEntities,mechanismPixelIntegrityOk,crossEntityOrDuplicateEchoLeaks,externalOcrFullLeaks,externalOcrPartialLeaks,overRedactedAreaPct
+PILOT_001,Kütüphane üyeliği,S1,2,2,2,0,2,2,0,2,2,82.06,1,1,0,true,0,0,0,0.221
+PILOT_002,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,73.05,1,1,0,true,0,0,0,0.127
+PILOT_003,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,75.61,1,1,0,true,0,0,1,0
+PILOT_004,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,77.48,1,1,0,true,0,0,1,0.221
+PILOT_005,Kütüphane üyeliği,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0.126
+PILOT_006,Kütüphane üyeliği,S1,2,2,2,2,0,0,0,2,2,78.09,1,1,0,true,0,0,1,0
+PILOT_007,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,70.48,1,1,0,true,0,0,1,0.221
+PILOT_008,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,78,1,1,0,true,0,0,0,0.127
+PILOT_009,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,74.19,1,1,0,true,0,0,1,0
+PILOT_010,Kütüphane üyeliği,S1,2,2,2,1,1,1,0,2,2,82.25,1,1,0,true,0,0,0,0.221
+PILOT_011,Kütüphane üyeliği,S1,0,1,1,0,1,0,0,1,0,100,0,0,0,true,0,0,0,0.973
+PILOT_012,Kütüphane üyeliği,S1,0,0,0,0,0,0,0,0,0,100,0,0,0,true,0,0,0,0
+PILOT_013,Atölye kaydı,S1,2,1,1,0,1,2,0,1,2,49.66,1,0,1,true,0,1,0,0
+PILOT_014,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0.032
+PILOT_015,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0
+PILOT_016,Atölye kaydı,S1,2,1,1,0,1,2,0,1,2,49.66,1,0,1,true,0,1,0,0.037
+PILOT_017,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0.032
+PILOT_018,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0
+PILOT_019,Atölye kaydı,S1,2,1,1,0,1,2,0,1,2,49.66,1,0,1,true,0,1,0,0.037
+PILOT_020,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0.032
+PILOT_021,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0
+PILOT_022,Atölye kaydı,S1,2,1,1,1,0,1,0,1,2,49.66,1,0,1,true,0,1,0,0.037
+PILOT_023,Atölye kaydı,S1,0,1,1,0,1,0,0,1,0,100,0,0,0,true,0,0,0,0.973
+PILOT_024,Atölye kaydı,S1,0,0,0,0,0,0,0,0,0,100,0,0,0,true,0,0,0,0
+PILOT_025,Emanet teslimi,S1,2,2,2,0,2,2,0,2,2,75.17,1,1,0,true,0,0,1,0.037
+PILOT_026,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,77.61,1,1,0,true,0,0,1,0.032
+PILOT_027,Emanet teslimi,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0
+PILOT_028,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,77.96,1,1,0,true,0,0,1,0.037
+PILOT_029,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,71.88,1,1,0,true,0,0,1,0.032
+PILOT_030,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,78.33,1,1,0,true,0,0,0,0
+PILOT_031,Emanet teslimi,S1,2,2,2,0,2,2,0,2,2,74.28,1,1,0,true,0,0,1,0.037
+PILOT_032,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,83.34,1,1,0,true,0,0,0,0.032
+PILOT_033,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,82.17,1,1,0,true,0,0,0,0
+PILOT_034,Emanet teslimi,S1,2,2,2,1,1,1,0,2,2,72.53,1,1,0,true,0,0,1,0.037
+PILOT_035,Emanet teslimi,S1,0,1,1,0,1,0,0,1,0,100,0,0,0,true,0,0,0,0.973
+PILOT_036,Emanet teslimi,S1,0,0,0,0,0,0,0,0,0,100,0,0,0,true,0,0,0,0
+PILOT_037,Spor salonu üyeliği,S1,2,2,2,0,2,2,0,2,2,78.04,1,1,0,true,0,0,1,0.037
+PILOT_038,Spor salonu üyeliği,S1,2,1,1,1,0,1,0,1,2,50,1,0,1,true,0,1,0,0.032
+PILOT_039,Spor salonu üyeliği,S1,2,2,2,2,0,0,0,2,2,78.09,1,1,0,true,0,0,0,0
+PILOT_040,Spor salonu üyeliği,S1,2,2,2,0,2,2,0,2,2,70.36,1,1,0,true,0,0,1,0.037
+PILOT_041,Spor salonu üyeliği,S1,2,2,2,1,1,1,0,2,2,78,1,1,0,true,0,0,0,0.032
+PILOT_042,Spor salonu üyeliği,S1,2,2,2,1,1,1,0,2,2,74.19,1,1,0,true,0,0,1,0
+PILOT_043,Spor salonu üyeliği,S1,2,2,2,0,2,2,0,2,2,82.05,1,1,0,true,0,0,0,0.037
+PILOT_044,Spor salonu üyeliği,S1,2,2,2,1,1,1,0,2,2,82.02,1,1,0,true,0,0,0,0.032
+PILOT_045,Spor salonu üyeliği,S1,2,2,2,1,1,1,0,2,2,72.58,1,1,0,true,0,0,0,0
+PILOT_046,Spor salonu üyeliği,S1,2,2,2,1,1,1,0,2,2,75.17,1,1,0,true,0,0,1,0.037
+PILOT_047,Spor salonu üyeliği,S1,0,1,1,0,1,0,0,1,0,100,0,0,0,true,0,0,0,0.973
+PILOT_048,Spor salonu üyeliği,S1,0,0,0,0,0,0,0,0,0,100,0,0,0,true,0,0,0,0

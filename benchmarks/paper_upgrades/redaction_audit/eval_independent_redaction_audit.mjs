@@ -349,6 +349,33 @@ async function terminateTesseractPool(workers) {
 // =============================================================================
 // SUITE 1: SYNTH-KVKK (160 belge, 1.040 GT PII — kesin piksel kapsama + harici OCR)
 // =============================================================================
+async function recognizeWithTimeout(tessWorkers, workerIdx, imgPath, timeoutMs = 35000) {
+    const langPath = path.join(REPO_ROOT, 'public/tesseract/lang-data');
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const worker = tessWorkers[workerIdx];
+      let timer;
+      try {
+        const res = await Promise.race([
+          worker.recognize(imgPath, {}, { text: true, blocks: true }),
+          new Promise((_, rej) => {
+            timer = setTimeout(() => rej(new Error(`Tesseract worker timeout (${timeoutMs}ms)`)), timeoutMs);
+          }),
+        ]);
+        clearTimeout(timer);
+        return res.data;
+      } catch (err) {
+        clearTimeout(timer);
+        console.warn(`   [WARN] Worker ${workerIdx} yeniden başlatılıyor (${err.message})`);
+        try {
+          await worker.terminate();
+        } catch {}
+        tessWorkers[workerIdx] = await createWorker('tur', 1, { langPath, gzip: true, cacheMethod: 'none' });
+        if (attempt === 1) throw err;
+      }
+    }
+    return null;
+}
+
 async function runSynthSuite({ synthDir, synthName, workDir }) {
   console.log(`\n=== SUITE 1: ${synthName} (Bağımsız Piksel + Harici OCR Karartma Denetimi) ===`);
   const corpusPath = path.join(synthDir, 'corpus_ground_truth_full.json');
@@ -448,41 +475,14 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
 
   // 2A) Saf Tesseract.js OCR fazı (ana iş parçacığında execFileSync bloklaması olmadan + 35 sn zaman aşımı koruması)
   console.log(`   Tesseract.js havuzu başlatılıyor (${OCR_WORKERS} worker)...`);
-  const langPath = path.join(REPO_ROOT, 'public/tesseract/lang-data');
   let tessWorkers = await createTesseractPool(OCR_WORKERS);
   console.log(`   Tesseract.js havuzu hazır.`);
-
-  const recognizeWithTimeout = async (workerIdx, imgPath, timeoutMs = 35000) => {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const worker = tessWorkers[workerIdx];
-      let timer;
-      try {
-        const res = await Promise.race([
-          worker.recognize(imgPath, {}, { text: true, blocks: true }),
-          new Promise((_, rej) => {
-            timer = setTimeout(() => rej(new Error(`Tesseract worker timeout (${timeoutMs}ms)`)), timeoutMs);
-          }),
-        ]);
-        clearTimeout(timer);
-        return res.data;
-      } catch (err) {
-        clearTimeout(timer);
-        console.warn(`   [WARN] Worker ${workerIdx} yeniden başlatılıyor (${err.message})`);
-        try {
-          await worker.terminate();
-        } catch {}
-        tessWorkers[workerIdx] = await createWorker('tur', 1, { langPath, gzip: true, cacheMethod: 'none' });
-        if (attempt === 1) throw err;
-      }
-    }
-    return null;
-  };
 
   let ocrDoneCount = 0;
   let ocrDataList;
   try {
     ocrDataList = await runPool(prepared, OCR_WORKERS, async (item, _idx, workerIdx) => {
-      const data = await recognizeWithTimeout(workerIdx, item.ocrInputPng, 35000);
+      const data = await recognizeWithTimeout(tessWorkers, workerIdx, item.ocrInputPng, 35000);
       ocrDoneCount += 1;
       if (ocrDoneCount % 20 === 0 || ocrDoneCount === prepared.length) {
         console.log(`   WasmDoc OCR: ${ocrDoneCount}/${prepared.length}`);
@@ -910,8 +910,7 @@ async function runIphoneSuite({ workDir, tessWorkers }) {
       fs.copyFileSync(item.warpedPath, ocrInPath);
     }
 
-    const worker = tessWorkers[workerIdx];
-    const { data } = await worker.recognize(ocrInPath, {}, { text: true, blocks: true });
+    const data = await recognizeWithTimeout(tessWorkers, workerIdx, ocrInPath);
     const norm = normalizeTesseractBlocks(data, ocrDims.width, ocrDims.height, { filterNoise: true });
     const ocrResult = {
       pages: [

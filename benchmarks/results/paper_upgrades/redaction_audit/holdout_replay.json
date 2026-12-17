@@ -1,0 +1,32 @@
+{
+  "holdout_v2_1": {
+    "provenance": {
+      "engineCommit": "9d7e2bd06d0a3241cbb2ed7105316e1784c6a78d",
+      "engineSourceSha256": "38a6420f82497b396c3fd5f822b81e254e8dd6823231efa4302a593379dfdfce",
+      "datasetSha256": {
+        "synth": "eaa2e923c50a7ee650de1b01e57d5fa79847b6389758b17cce90aee701a356d2"
+      },
+      "protocolVersion": "1.1",
+      "benchmarkCommit": "9e5ea1fbace048e20c077371cceb846588450f8b",
+      "benchmarkSha256": "35bab9d72a0735e933e18d14cf7ae807ac41df5d52025c7783d3546c79a3b007"
+    },
+    "generatedAt": "2026-12-17T08:29:15.316Z",
+    "csvSha256": "fc1cd91ca5c508c403894516059d7e2b7d71cf3d44eda51994a0f86d5d4b29f9",
+    "allSuiteFieldsEqual": true
+  },
+  "holdout_v2": {
+    "provenance": {
+      "engineCommit": "56dfac387a6bae070868f44f401e14e3416e81dd",
+      "engineSourceSha256": "6685905ca81c0f17b46398a1ded5639ed4d1f4ec77cc8aef2c731946eb7dcdd9",
+      "datasetSha256": {
+        "synth": "eaa2e923c50a7ee650de1b01e57d5fa79847b6389758b17cce90aee701a356d2"
+      },
+      "protocolVersion": "1.1",
+      "benchmarkCommit": "c203c24f0acca9a5d3b5be7ed952ad458597b180",
+      "benchmarkSha256": "aa822b3c828a5e2a0f792f770ff219eaccb9789885919a3333786838bdc60916"
+    },
+    "generatedAt": "2026-12-17T08:30:37.484Z",
+    "csvSha256": "2ae808b4b77747bec5a66ba2eff882578ff739fb047cb538eb94cd9aa6e24beb",
+    "allSuiteFieldsEqual": true
+  }
+}

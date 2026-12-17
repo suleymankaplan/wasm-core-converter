@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   estimateCharWidthWeight,
+  evaluatePdfTextLayerQuality,
   extractPdfTextWords,
   groupWordsIntoLines,
   multiplyAffine2D,
@@ -197,5 +198,55 @@ describe('pdfTextExtractor (Hybrid Digital PDF bbox extractor)', () => {
     expect(grouped.lines[0].text).toBe('Wasm Doc');
     expect(grouped.lines[0].words).toHaveLength(2);
     expect(grouped.lines[0].words[0].bbox).toEqual({ x0: 100, y0: 40, x1: 150, y1: 62 });
+  });
+
+  it('routes broken ToUnicode CMap, page-number-only, numeric tables, and math content accurately', () => {
+    const vp = { width: 1190, height: 1684, scale: 2, transform: [2, 0, 0, -2, 0, 1684] };
+    const mk = (texts) => ({
+      items: texts.map((str, i) => ({
+        str,
+        width: Math.max(20, str.length * 7),
+        height: 12,
+        transform: [12, 0, 0, 12, 50, 740 - i * 20],
+      })),
+    });
+
+    // 1) Sağlıklı Türkçe dijital metin -> dijital çıkarım
+    const trDigital = extractPdfTextWords(mk(['T.C. Kimlik No: 19482736178', 'Adı Soyadı: Selin Karaca']), vp);
+    expect(trDigital.hasUsableTextLayer).toBe(true);
+    expect(trDigital.textLayerQuality.corruptedRatio).toBe(0);
+
+    // 2) Tamamen bozuk CMap kontrol/PUA karakterleri (3+ kelime olsa bile!) -> OCR fallback
+    const brokenControl = extractPdfTextWords(
+      mk(['\u0003\u0007\u0014', '\u0002\u000f\u0011', '\u0001\u0005\u0012', '\u0004\u0008\u0013']),
+      vp
+    );
+    expect(brokenControl.words.length).toBeGreaterThanOrEqual(3);
+    expect(brokenControl.hasUsableTextLayer).toBe(false);
+    expect(brokenControl.textLayerQuality.corruptedRatio).toBe(1);
+
+    const brokenPua = extractPdfTextWords(mk(['\uE001\uE002\uE003', '\uFFFD\uFFFD\uFFFD', '\uE010\uE011']), vp);
+    expect(brokenPua.hasUsableTextLayer).toBe(false);
+
+    // 3) Yalnızca sayfa numarası -> OCR fallback
+    expect(extractPdfTextWords(mk(['Sayfa 1 / 12']), vp).hasUsableTextLayer).toBe(false);
+    expect(extractPdfTextWords(mk(['- 24 -']), vp).hasUsableTextLayer).toBe(false);
+    expect(extractPdfTextWords(mk(['(1/2)']), vp).hasUsableTextLayer).toBe(false);
+
+    // 4) Kısa fakat geçerli dijital metin -> dijital çıkarım
+    expect(extractPdfTextWords(mk(['TCKN: 10000000146']), vp).hasUsableTextLayer).toBe(true);
+
+    // 5) Sayısal tablo -> dijital çıkarım
+    const numTable = extractPdfTextWords(mk(['100.50 | 200.75 | 301.25', '12/05/2026 | 4.500,00 TL']), vp);
+    expect(numTable.hasUsableTextLayer).toBe(true);
+
+    // 6) Matematiksel içerik -> gereksiz OCR'a düşmeme
+    const mathContent = extractPdfTextWords(mk(['f(x) = ∑ x_i + α · β ≤ 100', 'lim(n→∞) a_n = 0.001']), vp);
+    expect(mathContent.hasUsableTextLayer).toBe(true);
+
+    // Doğrudan yardımcı fonksiyon kontrolü
+    const q = evaluatePdfTextLayerQuality([{ text: '---' }, { text: '===' }, { text: ':::' }], '--- === :::');
+    expect(q.hasUsableTextLayer).toBe(false);
+    expect(q.alnumRatio).toBe(0);
   });
 });

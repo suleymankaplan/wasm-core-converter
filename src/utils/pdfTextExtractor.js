@@ -245,6 +245,47 @@ export function groupWordsIntoLines(words) {
   };
 }
 
+const CORRUPTED_CMAP_CHAR_REGEX =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/gu;
+const READABLE_ALNUM_CHAR_REGEX = /[\p{L}\p{N}]/gu;
+const PAGE_NUMBER_ONLY_REGEX =
+  /^[-–—|•.()\s]*(?:(?:sayfa|page|s\.|p\.)\s*)?\d{1,4}(?:\s*[/|-]\s*\d{1,4})?[-–—|•.()\s]*$/i;
+
+/**
+ * Dijital PDF metin katmaninin gercekten okunabilir olup olmadigini denetler.
+ * Bozuk ToUnicode CMap iceren kontrol/PUA karakterli sayfalari veya yalnizca sayfa
+ * numarasindan olusan taranmis sayfalari OCR yoluna yonlendirir; kisa gecerli metin,
+ * sayisal tablo ve matematiksel icerikte gereksiz OCR'a dusmez.
+ */
+export function evaluatePdfTextLayerQuality(words = [], fullText = '') {
+  const safeText = typeof fullText === 'string' ? fullText : '';
+  const trimmed = safeText.trim();
+  const nonSpaceChars = safeText.replace(/\s+/g, '').length;
+  const alnumChars = (safeText.match(READABLE_ALNUM_CHAR_REGEX) || []).length;
+  const corruptedChars = (safeText.match(CORRUPTED_CMAP_CHAR_REGEX) || []).length;
+  const alnumRatio = nonSpaceChars > 0 ? alnumChars / nonSpaceChars : 0;
+  const corruptedRatio = nonSpaceChars > 0 ? corruptedChars / nonSpaceChars : 0;
+  const hasReadableToken = (words || []).some((w) => /[\p{L}\p{N}]{3,}/u.test(w?.text || ''));
+  const isPageNumberOnly = trimmed.length > 0 && PAGE_NUMBER_ONLY_REGEX.test(trimmed);
+
+  const hasUsableTextLayer =
+    nonSpaceChars >= MIN_DIGITAL_TEXT_CHARS &&
+    !isPageNumberOnly &&
+    hasReadableToken &&
+    alnumRatio >= 0.3 &&
+    corruptedRatio <= 0.15;
+
+  return {
+    nonSpaceChars,
+    wordCount: Array.isArray(words) ? words.length : 0,
+    alnumRatio: Number(alnumRatio.toFixed(4)),
+    corruptedRatio: Number(corruptedRatio.toFixed(4)),
+    hasReadableToken,
+    isPageNumberOnly,
+    hasUsableTextLayer,
+  };
+}
+
 /**
  * PDF.js getTextContent() ve page.getViewport({ scale }) nesnelerinden
  * kelime bazlı piksel bbox ve tam metin çıkarır.
@@ -304,10 +345,8 @@ export function extractPdfTextWords(textContent, viewport) {
 
   const { lines, fullText } = groupWordsIntoLines(rawWords);
   const words = lines.flatMap((l) => l.words);
-  const nonSpaceChars = fullText.replace(/\s+/g, '').length;
-  const hasReadableToken = words.some((w) => /[\p{L}\d]{3,}/u.test(w.text));
-  const hasUsableTextLayer =
-    (nonSpaceChars >= MIN_DIGITAL_TEXT_CHARS && hasReadableToken) || words.length >= 3;
+  const textLayerQuality = evaluatePdfTextLayerQuality(words, fullText);
+  const { hasUsableTextLayer } = textLayerQuality;
 
   return {
     words,
@@ -317,5 +356,6 @@ export function extractPdfTextWords(textContent, viewport) {
     height: vpH,
     confidence: words.length > 0 ? 100 : 0,
     hasUsableTextLayer,
+    textLayerQuality,
   };
 }

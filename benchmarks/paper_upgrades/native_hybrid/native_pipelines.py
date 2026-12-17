@@ -189,17 +189,45 @@ def has_readable_token(words):
     return False
 
 
-def evaluate_text_layer_routing(words):
-    """Exact match to WasmDoc src/utils/pdfTextExtractor.js lines 307-310."""
+CORRUPTED_CMAP_RE = re.compile(r"[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffd\ue000-\uf8ff]")
+PAGE_NUMBER_ONLY_RE = re.compile(
+    r"^[-–—|•.()\s]*(?:(?:sayfa|page|s\.|p\.)\s*)?\d{1,4}(?:\s*[/|-]\s*\d{1,4})?[-–—|•.()\s]*$",
+    re.IGNORECASE,
+)
+
+
+def evaluate_text_layer_routing(words, rule_version=None):
+    """Exact match to WasmDoc src/utils/pdfTextExtractor.js::evaluatePdfTextLayerQuality (v2.1) or legacy v2."""
+    version = rule_version or os.environ.get("WASMDOC_ROUTING_RULE", "v2_1")
     full_text = " ".join(w["text"] for w in words)
+    trimmed = full_text.strip()
     non_space_chars = len(re.sub(r"\s+", "", full_text))
     readable = has_readable_token(words)
-    usable = (non_space_chars >= MIN_DIGITAL_TEXT_CHARS and readable) or (len(words) >= 3)
+    alnum_chars = sum(1 for ch in full_text if ch.isalnum())
+    corrupted_chars = len(CORRUPTED_CMAP_RE.findall(full_text))
+    alnum_ratio = (alnum_chars / non_space_chars) if non_space_chars > 0 else 0.0
+    corrupted_ratio = (corrupted_chars / non_space_chars) if non_space_chars > 0 else 0.0
+    is_page_num_only = bool(trimmed) and bool(PAGE_NUMBER_ONLY_RE.match(trimmed))
+
+    if version == "v2":
+        usable = (non_space_chars >= MIN_DIGITAL_TEXT_CHARS and readable) or (len(words) >= 3)
+    else:
+        usable = (
+            non_space_chars >= MIN_DIGITAL_TEXT_CHARS
+            and not is_page_num_only
+            and readable
+            and alnum_ratio >= 0.30
+            and corrupted_ratio <= 0.15
+        )
     return {
         "hasUsableTextLayer": usable,
+        "routingRuleVersion": version,
         "nonSpaceChars": non_space_chars,
         "wordCount": len(words),
+        "alnumRatio": round(alnum_ratio, 4),
+        "corruptedRatio": round(corrupted_ratio, 4),
         "hasReadableToken": readable,
+        "isPageNumberOnly": is_page_num_only,
     }
 
 

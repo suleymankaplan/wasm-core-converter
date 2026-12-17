@@ -274,4 +274,64 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
     expect(ibans).toEqual(['TR33 OOO6 1005 1978 6457 8413 26']);
     expect(tckns).toEqual(['10000000l46']);
   });
+
+  it('catches unlabeled, angle-bracket, and OCR-spaced emails with exact offsets while rejecting CamelCase domains', () => {
+    const text = [
+      'Bize kerem.yalcin&deneme.org veya kerem.yalcin©deneme.org adresinden ulaşabilirsiniz.',
+      'Gönderen: Murat Yıldırım <murat.yildirimGticaret-ornek.com.tr>',
+      'E-posta: elif. arslan©kurumsal-ornek.com',
+      'İletişim için ahmet.yilmazQornek-posta.com.tr kullanılabilir.',
+      'Web siteleri: BILGIsistemleri.com, ABCGlobal.com, OpenData.org, TeknolojiGrubu.com.tr, www.ornek.com, https://ornek.org',
+    ].join('\n');
+
+    const matches = detectPiiInText(text, { includeContextual: true });
+    const emails = matches.filter((m) => m.category === 'EMAIL');
+
+    expect(emails.map((e) => e.value)).toEqual([
+      'kerem.yalcin&deneme.org',
+      'kerem.yalcin©deneme.org',
+      'murat.yildirimGticaret-ornek.com.tr',
+      'elif. arslan©kurumsal-ornek.com',
+      'ahmet.yilmazQornek-posta.com.tr',
+    ]);
+
+    // Her eşleşmede start/end ofsetleri özgün dizgeyle birebir örtüşmeli
+    for (const em of emails) {
+      expect(text.slice(em.start, em.end)).toBe(em.value);
+    }
+
+    // CamelCase kurum/alan adları ve web URL'leri yanlış pozitif üretmemeli
+    const fpDomains = ['BILGIsistemleri.com', 'ABCGlobal.com', 'OpenData.org', 'TeknolojiGrubu.com.tr', 'www.ornek.com'];
+    for (const dom of fpDomains) {
+      expect(emails.some((e) => e.value.includes(dom))).toBe(false);
+    }
+
+    // Parçalanmış OCR token'larında tüm kutular baştan sona (.com dahil) kapsanmalı
+    const splitOcr = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 800,
+          height: 600,
+          lines: [
+            {
+              words: [
+                { text: 'E-posta:', confidence: 92, bbox: { x0: 20, y0: 50, x1: 95, y1: 74 } },
+                { text: 'elif.', confidence: 70, bbox: { x0: 100, y0: 50, x1: 140, y1: 74 } },
+                { text: 'arslan', confidence: 65, bbox: { x0: 145, y0: 50, x1: 205, y1: 74 } },
+                { text: '©', confidence: 40, bbox: { x0: 210, y0: 50, x1: 226, y1: 74 } },
+                { text: 'kurumsal-ornek', confidence: 60, bbox: { x0: 230, y0: 50, x1: 380, y1: 74 } },
+                { text: '.com', confidence: 68, bbox: { x0: 384, y0: 50, x1: 430, y1: 74 } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const res = detectPiiInOcrResult(splitOcr, { includeContextual: true });
+    const emailFinding = res.findings.find((f) => f.category === 'EMAIL');
+    expect(emailFinding).toBeTruthy();
+    expect(emailFinding.boxes).toHaveLength(1);
+    expect(emailFinding.boxes[0]).toEqual({ x0: 100, y0: 50, x1: 430, y1: 74 });
+  });
 });

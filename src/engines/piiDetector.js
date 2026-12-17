@@ -248,7 +248,7 @@ function normalizeOcrDigits(str) {
 
 function deduplicateOverlappingCandidates(candidates) {
   // Öncelik: daha yüksek güven -> deterministik checksum -> daha uzun eşleşme
-  const methodRank = { checksum: 3, regex: 2, context_ner: 1 };
+  const methodRank = { checksum: 4, regex: 3, ocr_email: 2, context_ner: 1 };
   const sorted = [...candidates].sort((a, b) => {
     const confDiff = (b.confidence || 0) - (a.confidence || 0);
     if (Math.abs(confDiff) > 0.01) return confDiff;
@@ -268,6 +268,14 @@ function deduplicateOverlappingCandidates(candidates) {
   return accepted.sort((a, b) => a.start - b.start);
 }
 
+// Bilinen e-posta üst seviye alan adları (OCR bozulmuş '@' onarımı için güvenli TLD sınırı)
+const KNOWN_EMAIL_TLD_SRC =
+  '(?:com\\.tr|org\\.tr|net\\.tr|edu\\.tr|gov\\.tr|bel\\.tr|pol\\.tr|mil\\.tr|k12\\.tr|av\\.tr|dr\\.tr|gen\\.tr|biz\\.tr|info\\.tr|co\\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)';
+
+function isUrlOrWebAddress(str) {
+  return /^(?:https?:\/\/|ftp:\/\/|www\.)/i.test(String(str || '').trim());
+}
+
 /**
  * Verilen düz metin üzerinde iki katmanlı (Deterministik Checksum + Bağlamsal Türkçe NER)
  * PII tespiti çalıştırır ve karakter konumlarıyla ([start, end)) döndürür.
@@ -279,7 +287,7 @@ export function detectPiiInText(rawText, options = {}) {
   const includeAllDates = Boolean(options.includeAllDates);
   const candidates = [];
 
-  // 1. E-POSTA ADRESİ
+  // 1. E-POSTA ADRESİ (Tier 1 — Standart deterministik '@')
   const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/g;
   let match;
   while ((match = emailRegex.exec(text)) !== null) {
@@ -421,15 +429,66 @@ export function detectPiiInText(rawText, options = {}) {
     }
   }
 
-  // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI, ADRES VE OCR-DAYANIKLI E-POSTA TESPİTİ ---
+  // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI, ADRES VE KADEMELİ OCR-DAYANIKLI E-POSTA TESPİTİ ---
   if (includeContextual) {
-    // 7b. OCR-dayanıklı bağlamsal E-posta ('@' -> '(D', 'G', 'D', '(O', 'Q', '©', '&' vb. yanlış okumaları)
-    const contextualOcrEmailRegex =
-      /(?:E[\s-]?posta(?:\s*Adresi)?|E[\s-]?mail(?:\s*Adresi)?|Mail(?:\s*Adresi)?)[ \t]*[:;-][ \t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+-]{1,40}[ \t]*(?:@|&|©|®|\([DOQ0aAoO]\)?)[ \t]*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu)|[A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+()[\]&©®@-]{3,80}\.(?:com\.tr|org\.tr|net\.tr|edu\.tr|gov\.tr|bel\.tr|pol\.tr|mil\.tr|k12\.tr|av\.tr|dr\.tr|gen\.tr|biz\.tr|info\.tr|co\.uk|com|org|net|edu|gov|io|co|tr|info|biz|me|dev|app|ai|de|uk|fr|nl|eu))(?![A-Za-z0-9-])/gi;
-    while ((match = contextualOcrEmailRegex.exec(text)) !== null) {
+    // 7a-i. Tier 2 — Yüksek özgüllüklü OCR '@' glifleri (©, ®, (D, (O, (0, (Q, (&, yapışık &)
+    // Tüm eşleşmeler özgün `text` üzerinde yapılır; start/end ofsetleri OCR boşluklarında dahi %100 korunur.
+    const ocrGlyphEmailRegex = new RegExp(
+      `(?<![A-Za-z0-9._%+-])([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]*(?:\\.[ \\t]?[A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]+)*)(?:[ \\t]*(?:©|®|\\([DOQ0aAoO&]\\)?|[a@8]\\))[ \\t]*|&)[A-Za-z0-9-]+(?:[ \\t]?\\.[ \\t]?[A-Za-z0-9-]+)*[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC}(?![A-Za-z0-9-])`,
+      'gi'
+    );
+    while ((match = ocrGlyphEmailRegex.exec(text)) !== null) {
+      const val = match[0].trim();
+      if (!val || isUrlOrWebAddress(val)) continue;
+      const localPart = (match[1] || '').trim();
+      if (localPart.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/g, '').length < 3) continue;
+      const trimLead = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'EMAIL',
+        value: val,
+        start: match.index + trimLead,
+        end: match.index + trimLead + val.length,
+        confidence: 0.91,
+        method: 'ocr_email',
+      });
+    }
+
+    // 7a-ii. Tier 3 — RFC 5322 açılı parantez '<...>' içindeki OCR bozulmuş e-postalar
+    const angleBracketEmailRegex = new RegExp(
+      `<[ \\t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+\\s()&©®@\\[\\]-]{4,90}[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC})[ \\t]*>`,
+      'gi'
+    );
+    while ((match = angleBracketEmailRegex.exec(text)) !== null) {
       const val = match[1].trim();
-      if (!val || /^(?:https?:\/\/|www\.)/i.test(val)) continue;
+      if (!val || isUrlOrWebAddress(val) || /\r|\n/.test(val)) continue;
+      const innerOffset = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'EMAIL',
+        value: val,
+        start: match.index + innerOffset,
+        end: match.index + innerOffset + val.length,
+        confidence: 0.9,
+        method: 'ocr_email',
+      });
+    }
+
+    // 7b. Tier 4 — OCR-dayanıklı bağlamsal E-posta (etiket sonrası boşluk parçalanması ve '@' glif bozulmaları dahil)
+    const contextualOcrEmailRegex = new RegExp(
+      `(?:E[ \\t-]?posta(?:[ \\t]*Adresi)?|Elektronik[ \\t]*Posta|E[ \\t-]?mail(?:[ \\t]*Adresi)?|Mail(?:[ \\t]*Adresi)?)[ \\t]*[:;-][ \\t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+\\s()&©®@\\[\\]-]{3,85}?[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
+      'gi'
+    );
+    while ((match = contextualOcrEmailRegex.exec(text)) !== null) {
+      let val = match[1].trim();
+      // Aynı satırda başka bir alan etiketi başlıyorsa veya satır atladıysa reddet
+      if (!val || /\r|\n/.test(val) || isUrlOrWebAddress(val)) continue;
+      // Etiket sonrası birden fazla normal kelime cümlesi yerine gerçek e-posta parçası (en fazla 3 boşluk) olsun
+      const spaceCount = (val.match(/[ \t]+/g) || []).length;
+      if (spaceCount > 4) continue;
+      // Başta kalan açılı parantez/tırnak gibi ayraçları temizle
+      val = val.replace(/^[<("']+/, '').replace(/[>)"',;]+$/, '').trim();
+      if (!val || isUrlOrWebAddress(val)) continue;
       const valueOffset = match[0].lastIndexOf(val);
+      if (valueOffset < 0) continue;
       addCandidate(candidates, {
         category: 'EMAIL',
         value: val,
@@ -437,6 +496,26 @@ export function detectPiiInText(rawText, options = {}) {
         end: match.index + valueOffset + val.length,
         confidence: 0.88,
         method: 'context_ner',
+      });
+    }
+
+    // 7c. Tier 5 — Etiketsiz fakat yüksek yapısal kanıtlı küçük-harf noktalı yerel kısım + [GBQDO08] OCR '@' + küçük-harf alan adı
+    // CamelCase kurum/alan adlarını ("BILGIsistemleri.com", "ABCGlobal.com", "OpenData.org", "TeknolojiGrubu.com.tr") kesin olarak reddeder.
+    const strictUnlabeledOcrEmailRegex = new RegExp(
+      `(?<![A-Za-z0-9._%+-])([a-zçğıöşü][a-z0-9çğıöşü_-]{1,22}(?:\\.[ \\t]?|_)[a-z0-9çğıöşü._-]{2,26})[ \\t]?[GBQDO08][ \\t]?([a-z][a-z0-9-]{2,32}(?:\\.[a-z0-9-]{2,20})*\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
+      'g'
+    );
+    while ((match = strictUnlabeledOcrEmailRegex.exec(text)) !== null) {
+      const val = match[0].trim();
+      if (!val || isUrlOrWebAddress(val)) continue;
+      const trimLead = match[0].indexOf(val);
+      addCandidate(candidates, {
+        category: 'EMAIL',
+        value: val,
+        start: match.index + trimLead,
+        end: match.index + trimLead + val.length,
+        confidence: 0.79,
+        method: 'ocr_email',
       });
     }
 
@@ -507,9 +586,11 @@ export function detectPiiInText(rawText, options = {}) {
       });
     }
 
-    // 8d. RFC 5322 e-posta görünen adı ("Ad Soyad <ornek@domain.com>")
-    const emailDisplayNameRegex =
-      /(?<![\p{L}])([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})[ \t]*<[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+>/gu;
+    // 8d. RFC 5322 e-posta görünen adı ("Ad Soyad <ornek@domain.com>" veya OCR bozuk '@' içeren '<...>')
+    const emailDisplayNameRegex = new RegExp(
+      `(?<![\\p{L}])([A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}(?:[ \\t]+[A-ZÇĞİÖŞÜ][a-zçğıöşü]{1,20}){1,2})[ \\t]*<[^\\n\\r>]{4,90}\\.${KNOWN_EMAIL_TLD_SRC}>`,
+      'gu'
+    );
     while ((match = emailDisplayNameRegex.exec(text)) !== null) {
       const val = match[1].trim();
       if (isLikelyOrganizationOrNonPerson(val)) continue;

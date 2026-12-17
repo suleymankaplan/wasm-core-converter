@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 5. 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Karartma İlerlemesi (Regresyon-120)</text>
+  <text x="490" y="41" text-anchor="middle" font-size="10" fill="#475569">Kişi Yayılımı çıkarıldığında metin F1 sabit (%96,45) kalırken Belge Görsel ≥%95 oranı −17,71 puan düşmekte; v2→v2.2 en büyük artışı EMAIL ve PERSON kategorilerinde sağlamaktadır</text>
+
+  <!-- Panel A Frame -->
+  <rect x="20" y="52" width="504" height="346" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="272" y="68" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(a) 12 Varyantlı PII Ablasyonu: Esnek F1 vs Belge Görsel ≥%95</text>
+  
+        
+        <text x="146" y="87" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">A0: Yalnız Regex</text>
+        <rect x="152" y="76" width="170.7" height="9" rx="2" fill="#2563eb"/>
+        <text x="326.7" y="83.5" font-size="8.2" fill="#1e40af" font-weight="600">49.6%</text>
+        <rect x="152" y="86" width="0.0" height="9" rx="2" fill="#059669"/>
+        <text x="156.0" y="93.5" font-size="8.2" fill="#065f46" font-weight="600">0.0%</text>
+      
+        
+        <text x="146" y="113" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">A1: + Checksum</text>
+        <rect x="152" y="102" width="212.1" height="9" rx="2" fill="#2563eb"/>
+        <text x="368.1" y="109.5" font-size="8.2" fill="#1e40af" font-weight="600">61.7%</text>
+        <rect x="152" y="112" width="0.0" height="9" rx="2" fill="#059669"/>
+        <text x="156.0" y="119.5" font-size="8.2" fill="#065f46" font-weight="600">0.0%</text>
+      
+        
+        <text x="146" y="139" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">A2: + Türkçe Bağlam</text>
+        <rect x="152" y="128" width="292.9" height="9" rx="2" fill="#2563eb"/>
+        <text x="448.9" y="135.5" font-size="8.2" fill="#1e40af" font-weight="600">85.2%</text>
+        <rect x="152" y="138" width="0.0" height="9" rx="2" fill="#059669"/>
+        <text x="156.0" y="145.5" font-size="8.2" fill="#065f46" font-weight="600">0.0%</text>
+      
+        
+        <text x="146" y="165" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">A3: + OCR Toleransı</text>
+        <rect x="152" y="154" width="319.1" height="9" rx="2" fill="#2563eb"/>
+        <text x="475.1" y="161.5" font-size="8.2" fill="#1e40af" font-weight="600">92.8%</text>
+        <rect x="152" y="164" width="107.5" height="9" rx="2" fill="#059669"/>
+        <text x="263.5" y="171.5" font-size="8.2" fill="#065f46" font-weight="600">31.3%</text>
+      
+        
+        <text x="146" y="191" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">A4: + Token Koruması</text>
+        <rect x="152" y="180" width="322.7" height="9" rx="2" fill="#2563eb"/>
+        <text x="478.7" y="187.5" font-size="8.2" fill="#1e40af" font-weight="600">93.8%</text>
+        <rect x="152" y="190" width="125.4" height="9" rx="2" fill="#059669"/>
+        <text x="281.4" y="197.5" font-size="8.2" fill="#065f46" font-weight="600">36.5%</text>
+      
+        <rect x="28" y="202" width="486" height="24" rx="3" fill="#ecfdf5"/>
+        <text x="146" y="217" text-anchor="end" font-size="9.2" font-weight="700" fill="#1e293b">A5: Tam v2.2</text>
+        <rect x="152" y="206" width="331.8" height="9" rx="2" fill="#2563eb"/>
+        <text x="487.8" y="213.5" font-size="8.2" fill="#1e40af" font-weight="600">96.5%</text>
+        <rect x="152" y="216" width="236.5" height="9" rx="2" fill="#059669"/>
+        <text x="392.5" y="223.5" font-size="8.2" fill="#065f46" font-weight="600">68.8%</text>
+      
+        
+        <text x="146" y="243" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">LOO: − Checksum</text>
+        <rect x="152" y="232" width="281.9" height="9" rx="2" fill="#2563eb"/>
+        <text x="437.9" y="239.5" font-size="8.2" fill="#1e40af" font-weight="600">81.9%</text>
+        <rect x="152" y="242" width="197.1" height="9" rx="2" fill="#059669"/>
+        <text x="353.1" y="249.5" font-size="8.2" fill="#065f46" font-weight="600">57.3%</text>
+      
+        
+        <text x="146" y="269" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">LOO: − Bağlam</text>
+        <rect x="152" y="258" width="216.8" height="9" rx="2" fill="#2563eb"/>
+        <text x="372.8" y="265.5" font-size="8.2" fill="#1e40af" font-weight="600">63.0%</text>
+        <rect x="152" y="268" width="0.0" height="9" rx="2" fill="#059669"/>
+        <text x="156.0" y="275.5" font-size="8.2" fill="#065f46" font-weight="600">0.0%</text>
+      
+        
+        <text x="146" y="295" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">LOO: − OCR Toleransı</text>
+        <rect x="152" y="284" width="302.8" height="9" rx="2" fill="#2563eb"/>
+        <text x="458.8" y="291.5" font-size="8.2" fill="#1e40af" font-weight="600">88.0%</text>
+        <rect x="152" y="294" width="0.0" height="9" rx="2" fill="#059669"/>
+        <text x="156.0" y="301.5" font-size="8.2" fill="#065f46" font-weight="600">0.0%</text>
+      
+        
+        <text x="146" y="321" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">LOO: − Token Koruması</text>
+        <rect x="152" y="310" width="328.3" height="9" rx="2" fill="#2563eb"/>
+        <text x="484.3" y="317.5" font-size="8.2" fill="#1e40af" font-weight="600">95.4%</text>
+        <rect x="152" y="320" width="204.3" height="9" rx="2" fill="#059669"/>
+        <text x="360.3" y="327.5" font-size="8.2" fill="#065f46" font-weight="600">59.4%</text>
+      
+        
+        <text x="146" y="347" text-anchor="end" font-size="9.2" font-weight="500" fill="#1e293b">LOO: − Geo. Adres</text>
+        <rect x="152" y="336" width="322.7" height="9" rx="2" fill="#2563eb"/>
+        <text x="478.7" y="343.5" font-size="8.2" fill="#1e40af" font-weight="600">93.8%</text>
+        <rect x="152" y="346" width="186.3" height="9" rx="2" fill="#059669"/>
+        <text x="342.3" y="353.5" font-size="8.2" fill="#065f46" font-weight="600">54.2%</text>
+      
+        <rect x="28" y="358" width="486" height="24" rx="3" fill="#fef2f2"/>
+        <text x="146" y="373" text-anchor="end" font-size="9.2" font-weight="700" fill="#1e293b">LOO: − Kişi Yayılımı</text>
+        <rect x="152" y="362" width="331.8" height="9" rx="2" fill="#2563eb"/>
+        <text x="487.8" y="369.5" font-size="8.2" fill="#1e40af" font-weight="600">96.5%</text>
+        <rect x="152" y="372" width="175.6" height="9" rx="2" fill="#059669"/>
+        <text x="331.6" y="379.5" font-size="8.2" fill="#065f46" font-weight="600">51.0%</text>
+      
+
+  <!-- Panel B Frame -->
+  <rect x="538" y="52" width="424" height="346" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="750" y="68" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(b) Kategori Bazlı Ortalama Görsel Kapsam (v2 → v2.1 → v2.2)</text>
+  
+        <text x="618" y="94" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">TCKN</text>
+        <rect x="626" y="79" width="300.3" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="87" width="300.3" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="95" width="300.3" height="7" rx="1.5" fill="#059669"/>
+        <text x="930.3" y="101.5" font-size="8.4" font-weight="700" fill="#065f46">96.9%</text>
+      
+        <text x="618" y="128" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">VKN</text>
+        <rect x="626" y="113" width="281.0" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="121" width="281.0" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="129" width="281.0" height="7" rx="1.5" fill="#059669"/>
+        <text x="911.0" y="135.5" font-size="8.4" font-weight="700" fill="#065f46">90.6%</text>
+      
+        <text x="618" y="162" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">IBAN</text>
+        <rect x="626" y="147" width="290.6" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="155" width="290.6" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="163" width="290.6" height="7" rx="1.5" fill="#059669"/>
+        <text x="920.6" y="169.5" font-size="8.4" font-weight="700" fill="#065f46">93.7%</text>
+      
+        <text x="618" y="196" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">CREDIT_CARD</text>
+        <rect x="626" y="181" width="300.3" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="189" width="300.3" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="197" width="300.3" height="7" rx="1.5" fill="#059669"/>
+        <text x="930.3" y="203.5" font-size="8.4" font-weight="700" fill="#065f46">96.9%</text>
+      
+        <text x="618" y="230" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">PHONE</text>
+        <rect x="626" y="215" width="288.7" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="223" width="288.7" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="231" width="288.7" height="7" rx="1.5" fill="#059669"/>
+        <text x="918.7" y="237.5" font-size="8.4" font-weight="700" fill="#065f46">93.1%</text>
+      
+        <text x="618" y="264" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">EMAIL</text>
+        <rect x="626" y="249" width="83.5" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="257" width="271.1" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="265" width="271.1" height="7" rx="1.5" fill="#059669"/>
+        <text x="901.1" y="271.5" font-size="8.4" font-weight="700" fill="#065f46">87.5%</text>
+      
+        <text x="618" y="298" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">BIRTH_DATE</text>
+        <rect x="626" y="283" width="303.4" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="291" width="303.4" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="299" width="303.4" height="7" rx="1.5" fill="#059669"/>
+        <text x="933.4" y="305.5" font-size="8.4" font-weight="700" fill="#065f46">97.9%</text>
+      
+        <text x="618" y="332" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">PERSON</text>
+        <rect x="626" y="317" width="140.6" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="325" width="258.0" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="333" width="284.2" height="7" rx="1.5" fill="#059669"/>
+        <text x="914.2" y="339.5" font-size="8.4" font-weight="700" fill="#065f46">91.7%</text>
+      
+        <text x="618" y="366" text-anchor="end" font-size="9.3" font-weight="600" fill="#1e293b">ADDRESS</text>
+        <rect x="626" y="351" width="210.8" height="7" rx="1.5" fill="#94a3b8"/>
+        <rect x="626" y="359" width="297.3" height="7" rx="1.5" fill="#3b82f6"/>
+        <rect x="626" y="367" width="297.3" height="7" rx="1.5" fill="#059669"/>
+        <text x="927.3" y="373.5" font-size="8.4" font-weight="700" fill="#065f46">95.9%</text>
+      
+
+  <!-- Legends -->
+  <g transform="translate(88, 408)">
+    <rect x="0" y="0" width="12" height="9" rx="2" fill="#2563eb"/>
+    <text x="17" y="8.5" font-size="9.6" fill="#0f172a">Esnek Varlık F1 (%)</text>
+    <rect x="148" y="0" width="12" height="9" rx="2" fill="#059669"/>
+    <text x="165" y="8.5" font-size="9.6" fill="#0f172a">Belge Tam Görsel ≥%95 (%)</text>
+
+    <rect x="462" y="0" width="12" height="8" rx="1.5" fill="#94a3b8"/>
+    <text x="479" y="8" font-size="9.6" fill="#0f172a">v2 (56dfac3)</text>
+    <rect x="568" y="0" width="12" height="8" rx="1.5" fill="#3b82f6"/>
+    <text x="585" y="8" font-size="9.6" fill="#0f172a">v2.1 (9d7e2bd)</text>
+    <rect x="684" y="0" width="12" height="8" rx="1.5" fill="#059669"/>
+    <text x="701" y="8" font-size="9.6" fill="#0f172a">v2.2 (c203c24)</text>
+  </g>
+</svg>

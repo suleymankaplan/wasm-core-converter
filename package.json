@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "paper:verify": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode verify",
+    "paper:reproduce": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode full"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.1",

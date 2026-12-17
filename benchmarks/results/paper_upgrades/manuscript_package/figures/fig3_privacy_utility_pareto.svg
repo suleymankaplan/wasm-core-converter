@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background:#ffffff;">
+  <text x="490" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Şekil 3. Güvenlik Payı (Padding) Gizlilik–Kullanılabilirlik Ödünleşimi ve Pareto Dizi (v2.2 c203c24)</text>
+  <text x="490" y="41" text-anchor="middle" font-size="10" fill="#475569">0 px → 3 px / v2.2 geçişi belge korumasını hızla artırırken, 8–12 px'de gereksiz alan 4×–40× patlamakta, harici OCR sızıntıları plato yapmaktadır</text>
+  
+      <rect x="28" y="52" width="450" height="296" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+      <text x="253" y="69" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(a) WasmDoc-Synth-KVKK-Regresyon (120 Belge · Harici OCR Denetimli)</text>
+
+      <line x1="86" y1="302.0" x2="456" y2="302.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="80" y="305.5" text-anchor="end" font-size="9" fill="#475569">%55</text><line x1="86" y1="246.0" x2="456" y2="246.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="80" y="249.5" text-anchor="end" font-size="9" fill="#475569">%60</text><line x1="86" y1="190.0" x2="456" y2="190.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="80" y="193.5" text-anchor="end" font-size="9" fill="#475569">%65</text><line x1="86" y1="134.0" x2="456" y2="134.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="80" y="137.5" text-anchor="end" font-size="9" fill="#475569">%70</text><line x1="86" y1="78.0" x2="456" y2="78.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="80" y="81.5" text-anchor="end" font-size="9" fill="#475569">%75</text>
+      <line x1="86.0" y1="78" x2="86.0" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="86.0" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.0</text><line x1="153.3" y1="78" x2="153.3" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="153.3" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.2</text><line x1="220.5" y1="78" x2="220.5" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="220.5" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.4</text><line x1="287.8" y1="78" x2="287.8" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="287.8" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.6</text><line x1="355.1" y1="78" x2="355.1" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="355.1" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.8</text><line x1="422.4" y1="78" x2="422.4" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="422.4" y="316" text-anchor="middle" font-size="9" fill="#475569">%1.0</text>
+      <rect x="86" y="78" width="370" height="224" fill="none" stroke="#94a3b8" stroke-width="1"/>
+
+      <polyline points="148.1,218.0 152.4,171.3 162.5,148.0 175.1,148.0 271.2,148.0 421.1,124.7" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <polyline points="155.2,171.3 163.5,148.0 173.2,148.0 184.8,148.0 217.3,148.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5,3"/>
+
+      <circle cx="148.1" cy="218.0" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="156.1" y="230.0" text-anchor="start" font-size="8.5" font-weight="600" fill="#1e40af">0px (26 sız.)</text><circle cx="152.4" cy="171.3" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="162.4" y="183.3" text-anchor="start" font-size="8.5" font-weight="600" fill="#1e40af">1px</text><circle cx="162.5" cy="148.0" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="156.5" y="139.0" text-anchor="end" font-size="8.5" font-weight="600" fill="#1e40af">3px (26 sız.)</text><circle cx="175.1" cy="148.0" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="183.1" y="139.0" text-anchor="start" font-size="8.5" font-weight="600" fill="#1e40af">5px</text><circle cx="271.2" cy="148.0" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="271.2" y="139.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e40af">8px (22 sız.)</text><circle cx="421.1" cy="124.7" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="415.1" y="115.7" text-anchor="end" font-size="8.5" font-weight="600" fill="#1e40af">12px (25 sız.)</text>
+      <rect x="152.0" y="168.1" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="160.3" y="144.8" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="170.0" y="144.8" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="181.6" y="144.8" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="214.2" y="144.8" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+
+      <!-- v2.2 Default Pareto Knee Highlight -->
+      <circle cx="164.5" cy="148.0" r="7.5" fill="none" stroke="#dc2626" stroke-width="2"/>
+      <circle cx="164.5" cy="148.0" r="3.5" fill="#dc2626"/>
+      <line x1="170.5" y1="154.0" x2="206.5" y2="182.0" stroke="#dc2626" stroke-width="1.2"/>
+      <rect x="206.5" y="170.0" width="154" height="34" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+      <text x="283.5" y="184.0" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan (Pareto Dizi)</text>
+      <text x="283.5" y="197.0" text-anchor="middle" font-size="8.5" fill="#7f1d1d">Belge ≥%95: %68.75 · Alan: %0.233</text>
+
+      <text x="271" y="332" text-anchor="middle" font-size="9.3" fill="#334155">Gereksiz Karartılan Sayfa Alanı (margin = 6 px, %)</text>
+      <text x="44" y="190" text-anchor="middle" font-size="9.3" fill="#334155" transform="rotate(-90 44 190)">Belge Tam Görsel Başarısı (≥%95)</text>
+    
+
+      <rect x="502" y="52" width="450" height="296" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+      <text x="727" y="69" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">(b) WasmDoc-Synth-KVKK-160 (160 Belge)</text>
+
+      <line x1="560" y1="302.0" x2="930" y2="302.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="305.5" text-anchor="end" font-size="9" fill="#475569">%50</text><line x1="560" y1="264.7" x2="930" y2="264.7" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="268.2" text-anchor="end" font-size="9" fill="#475569">%55</text><line x1="560" y1="227.3" x2="930" y2="227.3" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="230.8" text-anchor="end" font-size="9" fill="#475569">%60</text><line x1="560" y1="190.0" x2="930" y2="190.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="193.5" text-anchor="end" font-size="9" fill="#475569">%65</text><line x1="560" y1="152.7" x2="930" y2="152.7" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="156.2" text-anchor="end" font-size="9" fill="#475569">%70</text><line x1="560" y1="115.3" x2="930" y2="115.3" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="118.8" text-anchor="end" font-size="9" fill="#475569">%75</text><line x1="560" y1="78.0" x2="930" y2="78.0" stroke="#e2e8f0" stroke-width="0.9"/>
+                  <text x="554" y="81.5" text-anchor="end" font-size="9" fill="#475569">%80</text>
+      <line x1="560.0" y1="78" x2="560.0" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="560.0" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.0</text><line x1="642.2" y1="78" x2="642.2" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="642.2" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.2</text><line x1="724.4" y1="78" x2="724.4" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="724.4" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.4</text><line x1="806.7" y1="78" x2="806.7" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="806.7" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.6</text><line x1="888.9" y1="78" x2="888.9" y2="302" stroke="#f1f5f9" stroke-width="0.9"/>
+                  <text x="888.9" y="316" text-anchor="middle" font-size="9" fill="#475569">%0.8</text>
+      <rect x="560" y="78" width="370" height="224" fill="none" stroke="#94a3b8" stroke-width="1"/>
+
+      <polyline points="563.7,274.0 564.4,152.7 567.3,143.3 573.9,143.3 689.2,129.3 896.9,124.7" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <polyline points="565.4,152.7 569.3,143.3 575.2,143.3 584.5,143.3 632.1,138.6" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5,3"/>
+
+      <circle cx="563.7" cy="274.0" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="571.7" y="286.0" text-anchor="start" font-size="8.5" font-weight="600" fill="#1e40af">0px</text><circle cx="564.4" cy="152.7" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="574.4" y="164.7" text-anchor="start" font-size="8.5" font-weight="600" fill="#1e40af">1px</text><circle cx="567.3" cy="143.3" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="561.3" y="134.3" text-anchor="end" font-size="8.5" font-weight="600" fill="#1e40af">3px</text><circle cx="573.9" cy="143.3" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="581.9" y="134.3" text-anchor="start" font-size="8.5" font-weight="600" fill="#1e40af">5px</text><circle cx="689.2" cy="129.3" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="689.2" y="120.3" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e40af">8px</text><circle cx="896.9" cy="124.7" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+                  <text x="890.9" y="115.7" text-anchor="end" font-size="8.5" font-weight="600" fill="#1e40af">12px</text>
+      <rect x="562.2" y="149.5" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="566.0" y="140.1" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="572.0" y="140.1" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="581.3" y="140.1" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/><rect x="628.9" y="135.4" width="6.4" height="6.4" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+
+      <!-- v2.2 Default Pareto Knee Highlight -->
+      <circle cx="568.4" cy="143.3" r="7.5" fill="none" stroke="#dc2626" stroke-width="2"/>
+      <circle cx="568.4" cy="143.3" r="3.5" fill="#dc2626"/>
+      <line x1="574.4" y1="149.3" x2="610.4" y2="177.3" stroke="#dc2626" stroke-width="1.2"/>
+      <rect x="610.4" y="165.3" width="154" height="34" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+      <text x="687.4" y="179.3" text-anchor="middle" font-size="9" font-weight="700" fill="#991b1b">v2.2 Varsayılan (Pareto Dizi)</text>
+      <text x="687.4" y="192.3" text-anchor="middle" font-size="8.5" fill="#7f1d1d">Belge ≥%95: %71.25 · Alan: %0.020</text>
+
+      <text x="745" y="332" text-anchor="middle" font-size="9.3" fill="#334155">Gereksiz Karartılan Sayfa Alanı (margin = 6 px, %)</text>
+      <text x="518" y="190" text-anchor="middle" font-size="9.3" fill="#334155" transform="rotate(-90 518 190)">Belge Tam Görsel Başarısı (≥%95)</text>
+    
+  <g transform="translate(210, 366)">
+    <circle cx="8" cy="5" r="4" fill="#2563eb"/>
+    <text x="18" y="9" font-size="10" fill="#0f172a">Sabit Piksel (0, 1, 3, 5, 8, 12 px)</text>
+    <rect x="215" y="1.5" width="7" height="7" fill="#7c3aed"/>
+    <text x="228" y="9" font-size="10" fill="#0f172a">Yüksekliğe Oransal (%5–%30 H)</text>
+    <circle cx="420" cy="5" r="5" fill="#dc2626"/>
+    <text x="430" y="9" font-size="10" fill="#0f172a">v2.2 Varsayılan Adaptif Pay</text>
+  </g>
+</svg>

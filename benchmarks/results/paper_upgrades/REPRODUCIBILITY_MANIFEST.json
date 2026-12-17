@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-17T10:26:15.756Z",
+  "mode": "verify",
+  "gitCommit": "51185be",
+  "nodeVersion": "v25.9.0",
+  "srcFreeze": {
+    "expected": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+    "actual": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+    "clean": true
+  },
+  "unitTests": {
+    "passedCount": 133
+  },
+  "invariantChecks": [
+    {
+      "name": "WP4 PII Ablation Parite",
+      "pass": true,
+      "detail": "mismatches=0/350"
+    },
+    {
+      "name": "WP5 Mürekkep Ağırlıklı Kapsam Parite",
+      "pass": true,
+      "detail": "inkParityVerified=true"
+    },
+    {
+      "name": "WP6 Geometri & OCR Ablasyon Parite",
+      "pass": true,
+      "detail": "corner=0, ocr=0, checks=12"
+    },
+    {
+      "name": "WP7–WP8 Crossover & Örneklem-Dışı Analitik Model",
+      "pass": true,
+      "detail": "CORS_OPTIONS=0, outOfSampleM1Mape=1.41%"
+    },
+    {
+      "name": "v2.1 Native Hybrid PDF Yönlendirme Paritesi",
+      "pass": true,
+      "detail": "allPdfRoutingExactMatch=true"
+    },
+    {
+      "name": "v2/v2.1/v2.2 Redaction Audit Tutarlılık Betiği",
+      "pass": true,
+      "detail": "verify_comparison.py exit=0"
+    }
+  ],
+  "artifactCount": 23,
+  "artifacts": {
+    "benchmarks/paper_upgrades/PROTOCOL_FREEZE.json": {
+      "bytes": 5578,
+      "sha256": "3b776a14a472398a5d4a2e35aa5695b46c67716ff4c2bfb7c2a858090a9c2a55"
+    },
+    "benchmarks/paper_upgrades/PROTOCOL_FREEZE.md": {
+      "bytes": 6013,
+      "sha256": "7a20279477f27e38f1e56b0d94ac61d99bcd2a17926e5d8310600dec77927b9f"
+    },
+    "benchmarks/paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md": {
+      "bytes": 4979,
+      "sha256": "e82dd39e04421b43447e6b82430abbe7108b8899e1f48b3470a0108a8038db23"
+    },
+    "benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_per_document.csv": {
+      "bytes": 493337,
+      "sha256": "f81fc35206ecef17d79f46092cc5cf8090c8aefb5df8452f9866f7c33256df1c"
+    },
+    "benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_summary.csv": {
+      "bytes": 7077,
+      "sha256": "8ce97faff51474a067909decba0b381d2d428f5ed8bf047bbf6ec95955ca7923"
+    },
+    "benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_results.json": {
+      "bytes": 199518,
+      "sha256": "9da9aad7ac083d5f4e810e08827e624e70d2d67e5aef03f1fe583a3bdd87a76f"
+    },
+    "benchmarks/results/paper_upgrades/privacy_utility_sensitivity/padding_sweep_summary.csv": {
+      "bytes": 5517,
+      "sha256": "ca38fd3f3504001467a04325e997bef41a58c5564e0e1f241d62fbb149da4dd0"
+    },
+    "benchmarks/results/paper_upgrades/privacy_utility_sensitivity/threshold_sensitivity_summary.csv": {
+      "bytes": 3976,
+      "sha256": "cb718abc1511125d5b7740f7adb29a749fee8567e4d392e93294a92d8e3ffee9"
+    },
+    "benchmarks/results/paper_upgrades/privacy_utility_sensitivity/privacy_utility_sensitivity_results.json": {
+      "bytes": 68700,
+      "sha256": "ffea76e68e209d5f75f8adc8eb3593cfba668d660550da9fb42a6cfb4def91bd"
+    },
+    "benchmarks/results/paper_upgrades/ablation/corner_ablation_per_document.csv": {
+      "bytes": 167131,
+      "sha256": "25efa2365dca2140f5262c60cced737c42c118936dc8670caa1f054298f687bd"
+    },
+    "benchmarks/results/paper_upgrades/ablation/ocr_ablation_per_document.csv": {
+      "bytes": 64923,
+      "sha256": "c31a02f2e81e6e7a2d3ea8ced7a30ecc55ca2b83f538c64ad5e8469469b25a8e"
+    },
+    "benchmarks/results/paper_upgrades/ablation/paired_bootstrap_results.json": {
+      "bytes": 71020,
+      "sha256": "093e1c561b95ec7cfdacca653524c1f377a432e3a84e74ebfb7c6c8cfc12f950"
+    },
+    "benchmarks/results/paper_upgrades/ablation/mcnemar_results.json": {
+      "bytes": 30306,
+      "sha256": "eaf00e682eb65165eb648cf3f738285690b01b66d605f659b821668df574d294"
+    },
+    "benchmarks/results/paper_upgrades/network_crossover/crossover_raw_runs.csv": {
+      "bytes": 63488,
+      "sha256": "b71ae79fdb2cb81df6e99d12654f8f9fe3ba3fd4fd951719b6c77451b4c4c17f"
+    },
+    "benchmarks/results/paper_upgrades/network_crossover/crossover_model_validation.csv": {
+      "bytes": 1417,
+      "sha256": "b42c2cfbab5c16d7973418800a104dcde31ba9bb941e928637d8dd0ba63f9530"
+    },
+    "benchmarks/results/paper_upgrades/network_crossover/crossover_results.json": {
+      "bytes": 123956,
+      "sha256": "c3d4bf40947e17c1f1d7b2189a1203ad8820313c2f21343700cfb327aabeddaa"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/MANUSCRIPT_EVIDENCE_PACKAGE.md": {
+      "bytes": 23484,
+      "sha256": "ced5bda7c42332eeeefba71e32fcfbb9366173fc5efde443ffeae085e92e100c"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/WasmDoc_Bilimsel_Makale_Deney_Paketi.pdf": {
+      "bytes": 1755263,
+      "sha256": "b9ac664c7b7345d8899dd9485dd5772dc3fcccadf74565f5e2c70f74bc7de7e5"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/figures/fig1_system_architecture.svg": {
+      "bytes": 8749,
+      "sha256": "d9c6fcb0a2bb2d97007264212abe6f4f877a0bbf0429ca9b4e99858543709bec"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/figures/fig2_bandwidth_crossover.svg": {
+      "bytes": 21608,
+      "sha256": "f69428276762e020235ba2687730e8edde036001d2537d3a63cce921a942c3e4"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/figures/fig3_privacy_utility_pareto.svg": {
+      "bytes": 12370,
+      "sha256": "540c19a4aef82d92dd2c2d84a79ef2c95fb2123878925be68e2b5bbc4789b5aa"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/figures/fig4_threshold_sensitivity.svg": {
+      "bytes": 16776,
+      "sha256": "da52fa8e224e0e5f3ce25e8d866177535dd2e5a169d89b4052513a556b599894"
+    },
+    "benchmarks/results/paper_upgrades/manuscript_package/figures/fig5_pii_ablation_and_categories.svg": {
+      "bytes": 12295,
+      "sha256": "d4cee6f623ddacf194f6321e3767e11001a9a89d819c2857287b283aa91620fe"
+    }
+  }
+}

@@ -1,0 +1,199 @@
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '../..');
+const RESULTS_ROOT = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades');
+
+function parseMode(argv) {
+  let mode = 'verify';
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--mode' && argv[i + 1]) mode = argv[++i];
+  }
+  if (!['verify', 'fast-recompute', 'full'].includes(mode)) {
+    throw new Error(`Geçersiz --mode '${mode}'. Beklenen: verify | fast-recompute | full`);
+  }
+  return mode;
+}
+
+function runNodeScript(relScript, extraArgs = []) {
+  console.log(`\n▶ Çalıştırılıyor: ${relScript} ${extraArgs.join(' ')}`);
+  execFileSync(
+    process.execPath,
+    ['--import', './benchmarks/step1/esm_loader.mjs', relScript, ...extraArgs],
+    { cwd: REPO_ROOT, stdio: 'inherit' }
+  );
+}
+
+function sha256File(absPath) {
+  const h = createHash('sha256');
+  h.update(fs.readFileSync(absPath));
+  return h.digest('hex');
+}
+
+function readJson(relPath) {
+  return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
+}
+
+function verifyFrozenSrc() {
+  const freeze = readJson('benchmarks/paper_upgrades/PROTOCOL_FREEZE.json');
+  const expected = freeze.engines['v2.2'].srcTreeSha;
+  const actual = execFileSync('git', ['rev-parse', 'HEAD:src'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  const dirtySrc = execFileSync('git', ['status', '--porcelain', '--', 'src/'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+  }).trim();
+  if (actual !== expected || dirtySrc) {
+    throw new Error(`Dondurulmuş src/ doğrulaması başarısız! expected=${expected}, actual=${actual}, dirty='${dirtySrc}'`);
+  }
+  return { expected, actual, clean: true };
+}
+
+function runUnitTests() {
+  console.log('\n▶ Birim testleri çalıştırılıyor (vitest run)...');
+  const out = execFileSync('npx', ['vitest', 'run'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  const m = out.match(/Tests\s+(\d+)\s+passed/);
+  const passedCount = m ? Number(m[1]) : null;
+  console.log(`  ✔ Birim testleri geçti (${passedCount ?? '?'} test).`);
+  return { passedCount };
+}
+
+function verifyArtifactInvariants() {
+  const checks = [];
+  const assertCheck = (name, ok, detail) => {
+    checks.push({ name, pass: Boolean(ok), detail });
+    console.log(`  [${ok ? 'PASS' : 'FAIL'}] ${name}: ${detail}`);
+    if (!ok) throw new Error(`Bütünlük denetimi başarısız: ${name} (${detail})`);
+  };
+
+  const piiAbl = readJson('benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_results.json');
+  assertCheck('WP4 PII Ablation Parite', piiAbl.parityMismatchesVsFrozenSrc === 0, `mismatches=${piiAbl.parityMismatchesVsFrozenSrc}/350`);
+
+  const wp5 = readJson('benchmarks/results/paper_upgrades/privacy_utility_sensitivity/privacy_utility_sensitivity_results.json');
+  assertCheck('WP5 Mürekkep Ağırlıklı Kapsam Parite', wp5.inkParityVerified === true, `inkParityVerified=${wp5.inkParityVerified}`);
+
+  const abl = readJson('benchmarks/results/paper_upgrades/ablation/ablation_results.json');
+  assertCheck(
+    'WP6 Geometri & OCR Ablasyon Parite',
+    abl.baselineVerification?.allPassed === true &&
+      abl.baselineVerification?.srcParityMismatchesCorner === 0 &&
+      abl.baselineVerification?.srcParityMismatchesOcr === 0,
+    `corner=${abl.baselineVerification?.srcParityMismatchesCorner}, ocr=${abl.baselineVerification?.srcParityMismatchesOcr}, checks=${abl.baselineVerification?.checks?.length}`
+  );
+
+  const cross = readJson('benchmarks/results/paper_upgrades/network_crossover/crossover_results.json');
+  const valMape = cross.analyticalCalibration?.validationOutOfSampleMeanMapePct?.m1_calibrated;
+  assertCheck(
+    'WP7–WP8 Crossover & Örneklem-Dışı Analitik Model',
+    cross.protocol?.corsPreflightOptionsCount === 0 && typeof valMape === 'number' && valMape < 3.0,
+    `CORS_OPTIONS=${cross.protocol?.corsPreflightOptionsCount}, outOfSampleM1Mape=${valMape}%`
+  );
+
+  const nat = readJson('benchmarks/results/paper_upgrades/native_hybrid_v2_1/native_hybrid_results.json');
+  assertCheck('v2.1 Native Hybrid PDF Yönlendirme Paritesi', nat.summary?.allPdfRoutingExactMatch === true, `allPdfRoutingExactMatch=${nat.summary?.allPdfRoutingExactMatch}`);
+
+  const verifyPy = path.join(REPO_ROOT, 'benchmarks/paper_upgrades/redaction_audit/verify_comparison.py');
+  if (fs.existsSync(verifyPy)) {
+    execFileSync('python3', [verifyPy], { cwd: REPO_ROOT, stdio: 'pipe' });
+    assertCheck('v2/v2.1/v2.2 Redaction Audit Tutarlılık Betiği', true, 'verify_comparison.py exit=0');
+  }
+
+  return checks;
+}
+
+function buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode) {
+  const trackedRelPaths = [
+    'benchmarks/paper_upgrades/PROTOCOL_FREEZE.json',
+    'benchmarks/paper_upgrades/PROTOCOL_FREEZE.md',
+    'benchmarks/paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md',
+    'benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_per_document.csv',
+    'benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_summary.csv',
+    'benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_results.json',
+    'benchmarks/results/paper_upgrades/privacy_utility_sensitivity/padding_sweep_summary.csv',
+    'benchmarks/results/paper_upgrades/privacy_utility_sensitivity/threshold_sensitivity_summary.csv',
+    'benchmarks/results/paper_upgrades/privacy_utility_sensitivity/privacy_utility_sensitivity_results.json',
+    'benchmarks/results/paper_upgrades/ablation/corner_ablation_per_document.csv',
+    'benchmarks/results/paper_upgrades/ablation/ocr_ablation_per_document.csv',
+    'benchmarks/results/paper_upgrades/ablation/paired_bootstrap_results.json',
+    'benchmarks/results/paper_upgrades/ablation/mcnemar_results.json',
+    'benchmarks/results/paper_upgrades/network_crossover/crossover_raw_runs.csv',
+    'benchmarks/results/paper_upgrades/network_crossover/crossover_model_validation.csv',
+    'benchmarks/results/paper_upgrades/network_crossover/crossover_results.json',
+    'benchmarks/results/paper_upgrades/manuscript_package/MANUSCRIPT_EVIDENCE_PACKAGE.md',
+    'benchmarks/results/paper_upgrades/manuscript_package/WasmDoc_Bilimsel_Makale_Deney_Paketi.pdf',
+    'benchmarks/results/paper_upgrades/manuscript_package/figures/fig1_system_architecture.svg',
+    'benchmarks/results/paper_upgrades/manuscript_package/figures/fig2_bandwidth_crossover.svg',
+    'benchmarks/results/paper_upgrades/manuscript_package/figures/fig3_privacy_utility_pareto.svg',
+    'benchmarks/results/paper_upgrades/manuscript_package/figures/fig4_threshold_sensitivity.svg',
+    'benchmarks/results/paper_upgrades/manuscript_package/figures/fig5_pii_ablation_and_categories.svg',
+  ];
+
+  const artifacts = {};
+  for (const rel of trackedRelPaths) {
+    const abs = path.join(REPO_ROOT, rel);
+    if (!fs.existsSync(abs)) {
+      throw new Error(`Beklenen makale çıktısı eksik: ${rel}`);
+    }
+    artifacts[rel] = {
+      bytes: fs.statSync(abs).size,
+      sha256: sha256File(abs),
+    };
+  }
+
+  const gitCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  const manifest = {
+    generatedAt: new Date().toISOString(),
+    mode,
+    gitCommit,
+    nodeVersion: process.version,
+    srcFreeze: freezeCheck,
+    unitTests: testCheck,
+    invariantChecks,
+    artifactCount: Object.keys(artifacts).length,
+    artifacts,
+  };
+
+  const outPath = path.join(RESULTS_ROOT, 'REPRODUCIBILITY_MANIFEST.json');
+  fs.writeFileSync(outPath, JSON.stringify(manifest, null, 2), 'utf8');
+  console.log(`\n✔ Tekrarlanabilirlik manifesti yazıldı (${manifest.artifactCount} dosya SHA-256): ${outPath}`);
+}
+
+function main() {
+  const mode = parseMode(process.argv.slice(2));
+  console.log(`=== WasmDoc WP10 Tek Komutla Tekrarlanabilirlik Paketi (mode=${mode}) ===`);
+
+  const freezeCheck = verifyFrozenSrc();
+  console.log(`✔ Dondurulmuş src/ doğrulandı (v2.2 tree=${freezeCheck.actual.slice(0, 12)})`);
+
+  const testCheck = runUnitTests();
+
+  if (mode === 'full') {
+    runNodeScript('benchmarks/paper_upgrades/pii_ablation/cache_raw_ocr.mjs');
+    runNodeScript('benchmarks/paper_upgrades/pii_ablation/run_pii_ablation.mjs');
+    runNodeScript('benchmarks/paper_upgrades/redaction_audit/eval_privacy_utility_and_sensitivity.mjs');
+    runNodeScript('benchmarks/paper_upgrades/ablation/run_ablation_study.mjs');
+    runNodeScript('benchmarks/paper_upgrades/network_crossover/eval_bandwidth_crossover.mjs');
+  } else if (mode === 'fast-recompute') {
+    if (fs.existsSync('/tmp/wasmdoc_raw_ocr_cache/cache_manifest.json')) {
+      runNodeScript('benchmarks/paper_upgrades/pii_ablation/run_pii_ablation.mjs');
+    } else {
+      console.log('ℹ /tmp/wasmdoc_raw_ocr_cache bulunamadı; mevcut ham CSV/JSON çıktıları korunarak deterministik istatistik + şekil + PDF yeniden derleniyor.');
+    }
+  }
+
+  // Her modda deterministik istatistik, 5 vektorel sekil ve birlesik makale PDF'ini yeniden derle
+  runNodeScript('benchmarks/paper_upgrades/ablation/compute_geometry_ocr_stats.mjs');
+  runNodeScript('benchmarks/paper_upgrades/manuscript/generate_paper_figures.mjs');
+  runNodeScript('benchmarks/paper_upgrades/manuscript/build_manuscript_package.mjs');
+
+  console.log('\n▶ Makale çıktı bütünlüğü ve parite denetimleri:');
+  const invariantChecks = verifyArtifactInvariants();
+  buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode);
+  console.log('\n=== WP10 DOĞRULAMA BAŞARILI ===');
+}
+
+main();

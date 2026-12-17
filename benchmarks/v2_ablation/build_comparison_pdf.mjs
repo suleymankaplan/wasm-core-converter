@@ -707,7 +707,7 @@ const html = `<!doctype html>
       ${litMidvRowsHtml}
     </tbody>
   </table>
-  <p class="footnote">*Protokol farkı: Literatür değerleri (<code>arXiv:2008.02615</code> Tablo II &amp; <code>arXiv:2106.09987</code> Tablo 2) tam MIDV-500 bölmelerinde (15.000 / 11.965 / 9.791) doğrultulmuş şablon <code>IoU_gt</code> veya önplan+arkaplan <code>MeanIoU</code> ile; bu çalışmadaki Yalın OpenCV ve WasmDoc v2 ise 60 karelik doğrulama alt kümesinde (44 tam kadraj) doğrudan görüntü-uzayı maske IoU ile ölçülmüştür. WasmDoc v2 alan-dışı ön-eğitimli CNN'leri (<code>OctHU-PageScan</code>, <code>CS-NUST-2</code>) sıfır ağırlıkla geçerken; Tropin vd. (2021) yerel C++ Hough yaklaşımları önceden bilinen kimlik en-boy oranını (<code>r</code>), <code>HoughEncoder</code> (U-Net'ten ~100× az parametre) ise MIDV-500 içi eğitimi kullanır.</p>
+  <p class="footnote">*Protokol farkı: Literatür değerleri (<code>arXiv:2008.02615</code> Tablo II &amp; <code>arXiv:2106.09987</code> Tablo 2) tam MIDV-500 bölmelerinde (15.000 / 11.965 / 9.791) doğrultulmuş şablon <code>IoU_gt</code> veya önplan+arkaplan <code>MeanIoU</code> ile; bu çalışmadaki Yalın OpenCV ve WasmDoc v2 ise 60 karelik doğrulama alt kümesinde (44 tam kadraj) doğrudan görüntü-uzayı maske IoU ile ölçülmüştür. Farklı alt küme ve metrik tanımları nedeniyle bu tablo birebir üstünlük iddiası değil, yöntem sınıfları (eğitimsiz klasik, alan-dışı ön-eğitimli CNN, bilinen en-boy oranlı yerel C++ Hough ve alan-içi eğitimli hafif CNN) arası konumlandırma referansıdır.</p>
 </div>
 
 <!-- TABLO 2 -->
@@ -754,7 +754,7 @@ const html = `<!doctype html>
         <td>9/15 oto hibrit · Medyan BoW-F1 %100 (Ort. %83.82)</td>
       </tr>
       <tr>
-        <td><strong>PII — Türkçe KVKK</strong> (22 gerçek foto, 122 varlık)</td>
+        <td><strong>PII — Türkçe PII (Sentetik içerikli 22 iPhone 13 fotosu, 11 temel belge, 122 varlık)</strong></td>
         <td>Microsoft Presidio ${esc(pr.environment.presidioAnalyzerVersion)} (aynı OCR girdisi): Varsayılan / TR Regex / TR Regex+Checksum</td>
         <td>Varsayılan: F1 %${f2(prDefAll.f1Pct)} (KVKK: %${f2(prDefMap.f1Pct)})<br/>TR Regex: F1 %${f2(prTrRegex.f1Pct)} (${prTrRegex.fp} FP)<br/>TR+Checksum: F1 %${f2(prTrCheck.f1Pct)} (${f2(prTrCheck.meanLatencyMs)} ms)</td>
         <td class="best">P %${f2(prWasm.precisionPct)} (0 FP) · R %${f2(prWasm.recallPct)} · F1 %${f2(prWasm.f1Pct)} (${prWasm.tp}/${pr.dataset.totalGtPiiEntities}) · ${f4(prWasm.meanLatencyMs)} ms (${f1(pr.architecturalComparison.wasmdocV2.latencySpeedupVsPresidioTrChecksum)}×)</td>
@@ -776,7 +776,7 @@ const html = `<!doctype html>
   <div><h1>WasmDoc v2 — Adli Denetim, Ayrıştırılmış Mimari Performans ve Güven Aralığı</h1></div>
   <div class="meta">
     ExifTool/qpdf/Tesseract · Native Hibrit (pdftotext) · Sayfa 2 / 6<br/>
-    43/43 Adli Denetim · N=5 Medyanlar &amp; Student-t %95 GA
+    43/43 Yapısal/Üstveri Denetimi · N=5 Medyanlar &amp; Student-t %95 GA
   </div>
 </div>
 
@@ -829,16 +829,16 @@ const html = `<!doctype html>
       </tr>
       <tr>
         <td>Gerçek Telefonlar (5 iPhone 13 + 2 DocScanner)</td>
-        <td>Tarama + PII Redaksiyon</td>
+        <td>Üstveri Temizliği + Tespit Edilen Kutu Kontrolü</td>
         <td class="center">7</td>
         <td>iPhone 13: 56–59 EXIF · 20 GPS · 71 MakerNote/MPO</td>
-        <td>0 EXIF · 0 GPS · 0 MakerNote · Harici Tesseract 5.5.5: 0 PII sızıntısı</td>
+        <td>0 EXIF · 0 GPS · 0 MakerNote · Tespit edilen kutularda 0 sızıntı*</td>
         <td class="center"><span class="badge-pass">${step3v2.summary.realImagesPass}</span></td>
       </tr>
       <tr class="total-row">
-        <td colspan="2">Toplam Bağımsız Adli Denetim</td>
+        <td colspan="2">Toplam Yapısal &amp; Üstveri Denetimi</td>
         <td class="center">${step3v2.summary.totalCases}</td>
-        <td colspan="2">Tüm gerçek PDF ve kamera vakalarında 0 üstveri / 0 yetim nesne / 0 görsel PII sızıntısı</td>
+        <td colspan="2">43 yapısal/üstveri vakasında 0 artık etiket ve 0 yetim nesne (*bağımsız GT PII karartma denetimi için bkz. v2.1/v2.2 raporu)</td>
         <td class="center">${step3v2.summary.passedCases}/${step3v2.summary.totalCases} (%${step3v2.summary.passRatePct})</td>
       </tr>
     </tbody>
@@ -856,7 +856,7 @@ const html = `<!doctype html>
         <th class="num">Nat. Saf Raster</th>
         <th class="num">Nat. Hibrit</th>
         <th class="num">WasmDoc (0 B)</th>
-        <th class="num">Saf Wasm Yükü*</th>
+        <th class="num">Uçtan Uca Oran*</th>
         <th class="num">Yönlend. Kazancı*</th>
         <th class="num">HTTP Hib. Fiber</th>
         <th class="num">HTTP Hib. Fast4G</th>
@@ -874,7 +874,7 @@ const html = `<!doctype html>
         <td class="num">${f1(nhGrpAll.wasmdocTotalMedianMs.median)}</td>
         <td class="num">${f2(nhGrpAll.pureWasmOverheadGeomeanX)}×</td>
         <td class="num">${f2(nhGrpAll.routingGainGeomeanX)}×</td>
-        <td class="num">4/8 önde</td>
+        <td class="num">5/8 (4 net, 1 ±%1)</td>
         <td class="num best">7/8 önde</td>
         <td class="num best">6/6 önde</td>
         <td class="center">0 B yükleme</td>
@@ -892,7 +892,7 @@ const html = `<!doctype html>
       </tr>
     </tbody>
   </table>
-  <p class="footnote">*Saf Wasm Yükü = <code>WasmDoc Hibrit / Native Hibrit</code> (aynı yönlendirme kriteri; tüm 4 PDF geomean: ${f2(nhGrpAllPdf.pureWasmOverheadGeomeanX)}×). Yönlendirme Kazancı = <code>Native Saf Raster+OCR / Native Hibrit</code> (aynı C++ araç zinciri, kayıpsız PPM 144 DPI ile önceki PNG sıkıştırma darboğazı giderilmiş). Sağlıklı Unicode dijital sayfalarda (<code>doclaynet_01</code> s.1 ve <code>rg_18</code> s.1) <code>pdftotext</code> vs <code>PDF.js</code> BoW-F1 = <strong>%100.00</strong>. HTTP Native Hibrit sunucu 8 dosya için <strong>${fmtBytes(nh.summary.totalBytesUploadedByHttpPerRun)}</strong> ham veri yüklerken WasmDoc <strong>0 B</strong> yükler.</p>
+  <p class="footnote">*Uçtan Uca Oran = <code>WasmDoc Hibrit / Native Hibrit</code> (iki farklı uygulama yığınının aynı yönlendirme eşiğindeki uçtan uca süre oranı; tüm 4 PDF geomean: ${f2(nhGrpAllPdf.pureWasmOverheadGeomeanX)}×). Yönlendirme Kazancı = <code>Native Saf Raster+OCR / Native Hibrit</code> (aynı C++ araç zinciri, kayıpsız PPM 144 DPI). Sağlıklı Unicode dijital sayfalarda (<code>doclaynet_01</code> s.1 ve <code>rg_18</code> s.1) <code>pdftotext</code> vs <code>PDF.js</code> BoW-F1 = <strong>%100.00</strong>. HTTP Native Hibrit sunucu 8 dosya için <strong>${fmtBytes(nh.summary.totalBytesUploadedByHttpPerRun)}</strong> ham veri yüklerken WasmDoc <strong>0 B</strong> yükler. (v2.1 CMap-düzeltilmiş güncel performans ölçümleri için bkz. <code>WasmDoc_v2_1_v2_2_Deney_Raporu.pdf</code>.)</p>
 </div>
 
 <!-- TABLO 5 -->

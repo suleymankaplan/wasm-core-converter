@@ -1,4 +1,6 @@
-# WasmDoc v2 — Karşılaştırmalı Analiz Ek Raporu
+# WasmDoc v2 (`56dfac3`) — Karşılaştırmalı Analiz Ek Raporu (Arşiv ve Güncel Protokol Notlu)
+
+> **Sürüm Ayrımı ve Güncel Referans Notu:** Bu ek rapor temel olarak dondurulmuş **WasmDoc v2 (`56dfac3`)** sürümünün ablasyon, mimari performans, Presidio, RAM stres, sentetik doğrulama, MIDV-500 konumlandırma ve çoklu cihaz ölçümlerini arşivler. **v2.1 (`9d7e2bd`) ve v2.2 (`c203c24`)** sürümlerine ait bağımsız GT görsel karartma denetimleri, görülmemiş `Holdout-120` / `Regresyon-120` / `Pilot-48` sonuçları ve CMap-düzeltilmiş `v2.1` yerel/tarayıcı performans ölçümleri ayrı olarak [`redaction_audit/V2_VS_V2_1_REPORT.md`](redaction_audit/V2_VS_V2_1_REPORT.md) ve [`WasmDoc_v2_1_v2_2_Deney_Raporu.pdf`](WasmDoc_v2_1_v2_2_Deney_Raporu.pdf) belgelerinde raporlanır; farklı sürümlerin doğruluk ve süre sonuçları aynı satırda birleştirilmez.
 
 **Test Donanımı ve Ortamı:** `darwin arm64 (Apple M2, 8 GB RAM)` · Node `v25.9.0` · Poppler `pdftotext version 26.12.0` · Tesseract `tesseract 5.5.5` · Headless Chrome CDP (COOP/COEP izole, `crossOriginIsolated: true`)
 **Kapsam:** Bu rapor, WasmDoc v2 gerçek veri kıyaslamalarını tamamlayan 8 doğrulanmış teknik incelemeyi bir araya getirir. Tüm sayısal değerler doğrudan ilgili JSON çıktı dosyalarından üretilmiştir; harici ağ veri çıkışı tüm WasmDoc oturumlarında **0 bayt**tır.
@@ -59,9 +61,9 @@ Tüm varyantlar her görselde birebir aynı ham Tesseract.wasm blok çıktısı 
 
 ### 2.1 İki Etkili Ayrıştırma ve Ağ Profilleri (N=5 Medyanlar, ms)
 
-$$\frac{T_{\text{WasmDoc Hibrit}}}{T_{\text{Native Saf Raster+OCR}}} = \frac{T_{\text{WasmDoc Hibrit}} / T_{\text{Native Hibrit}}}{T_{\text{Native Saf Raster+OCR}} / T_{\text{Native Hibrit}}} = \frac{\text{Saf Wasm Yükü}}{\text{Mimari Yönlendirme Kazancı}}$$
+$$\frac{T_{\text{WasmDoc Hibrit}}}{T_{\text{Native Saf Raster+OCR}}} = \frac{T_{\text{WasmDoc Hibrit}} / T_{\text{Native Hibrit}}}{T_{\text{Native Saf Raster+OCR}} / T_{\text{Native Hibrit}}} = \frac{\text{Uçtan Uca Uygulama Süre Oranı}}{\text{Mimari Yönlendirme Kazancı}}$$
 
-| Gerçek İş Yükü | Boyut | Native Saf Raster+OCR (ms) | Native Hibrit (ms) | WasmDoc Hibrit (ms, 0 B) | Saf Wasm Yükü (Wasm/NatHib) | Yönlendirme Kazancı (Raster/NatHib) | HTTP NatHib Fiber/Wi-Fi | HTTP NatHib Fast 4G | HTTP NatHib Slow 4G |
+| Gerçek İş Yükü | Boyut | Native Saf Raster+OCR (ms) | Native Hibrit (ms) | WasmDoc Hibrit (ms, 0 B) | Uçtan Uca Oran (Wasm/NatHib)* | Yönlendirme Kazancı (Raster/NatHib) | HTTP NatHib Fiber/Wi-Fi | HTTP NatHib Fast 4G | HTTP NatHib Slow 4G |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `P01_normal` (iPhone 13) | 4343.3 KB | 567.4 | 567.4 | 1547.7 | **2.73×** | **1.00×** | 2960.4 (1.91×) | 9320.8 (6.02×) | 56718.2 (36.65×) |
 | `P02_egik` (iPhone 13) | 3980.6 KB | 659.6 | 659.6 | 2264.4 | **3.43×** | **1.00×** | 2999.8 (1.32×) | 9435.0 (4.17×) | — |
@@ -69,14 +71,14 @@ $$\frac{T_{\text{WasmDoc Hibrit}}}{T_{\text{Native Saf Raster+OCR}}} = \frac{T_{
 | `docscan_17` (DocScanner A4) | 132.9 KB | 381.4 | 381.4 | 1347.5 | **3.53×** | **1.00×** | 900.6 (0.67×) | 1604.3 (1.19×) | 7009.3 (5.20×) |
 | `doclaynet_01` (Dijital PDF, 1s) | 66.3 KB | 663.1 | 172.2 | 132.6 | **0.77×** | **3.85×** | 440.7 (3.32×) | 592.9 (4.47×) | 2103.8 (15.87×) |
 | `doclaynet_02` (Taranmış PDF, 1s) | 127.7 KB | 427.8 | 440.1 | 703.4 | **1.60×** | **0.97×** | 690.1 (0.98×) | 930.4 (1.32×) | 2876.5 (4.09×) |
-| `rg_05` (Resmî Gazete, 3s) | 189.3 KB | 1123.1 | 497.6 | 918.4 | **1.85×** | **2.26×** | 921.6 (1.00×) | 1378.7 (1.50×) | 4027.2 (4.39×) |
+| `rg_05` (Resmî Gazete, 3s) | 189.3 KB | 1123.1 | 497.6 | 918.4 | **1.85×** | **2.26×** | 921.6 (1.00×, −3.2 ms) | 1378.7 (1.50×) | 4027.2 (4.39×) |
 | `rg_18` (Resmî Gazete, 2s) | 1067.1 KB | 667.7 | 410.3 | 4960.1 | **12.09×** | **1.63×** | 1069.2 (0.22×) | 2451.1 (0.49×) | 13189.9 (2.66×) |
-| **Tüm 8 İş Yükü (Geomean)** | **14.20 MB** | Med: 628.5 | Med: 468.9 | Med: 1447.6 | **2.69×** | **1.39×** | 4/8 WasmDoc önde | **7/8 WasmDoc önde** | **6/6 WasmDoc önde** |
+| **Tüm 8 İş Yükü (Geomean)** | **14.20 MB** | Med: 628.5 | Med: 468.9 | Med: 1447.6 | **2.69×** | **1.39×** | 5/8 sayısal (4/8 net, 1 beraberlik ±%1) | **7/8 WasmDoc önde** | **6/6 WasmDoc önde** |
 | **4 Görsel / 3 iPhone 13 (Geomean)** | — | Med: 582.3 | Med: 582.3 | Med: 1670.3 | **3.16×** / **3.04×** | **1.00×** | 3/3 iPhone önde | 4/4 görsel önde | 2/2 ölçülen önde |
-| **Dijital Sayfalı 3 PDF / Tüm 4 PDF (Geomean)** | — | Med: 667.7 / 665.4 | Med: 410.3 / 425.2 | Med: 918.4 / 810.9 | **2.58×** / **2.29×** | **2.42×** (Çık: **5.32×**) / **1.93×** | 2/4 PDF önde | 3/4 PDF önde | 4/4 PDF önde |
+| **Dijital Sayfalı 3 PDF / Tüm 4 PDF (Geomean)** | — | Med: 667.7 / 665.4 | Med: 410.3 / 425.2 | Med: 918.4 / 810.9 | **2.58×** / **2.29×** | **2.42×** (Çık: **5.32×**) / **1.93×** | 2/4 PDF sayısal (1 net, 1 beraberlik) | 3/4 PDF önde | 4/4 PDF önde |
 
 **Temel Ayrıştırma Bulguları:**
-- **Saf Wasm Hesaplama Yükü:** Aynı hibrit yönlendirme altında tüm 8 gerçek iş yükünde geometrik ortalama **2.69×** (4 görselde **3.16×**, 4 PDF'te **2.29×**) olarak ölçülmüştür. Saf dijital PDF'te (`doclaynet_01`) çıkarım aşamasında yerel `pdftotext` (23.1 ms), PDF.js'ten (50.1 ms) **2.17×** hızlıyken, süreç-içi Canvas JPEG redaksiyonu disk PPM+PIL yazımını dengelediği için uçtan uca süre **132.6 ms vs 172.2 ms (0.77×)** çıkmıştır.
+- **Uçtan Uca Uygulama Süre Oranı (`WasmDoc Hibrit / Native Hibrit`, v2):** İki farklı uygulama yığını (tarayıcıda PDF.js/OpenCV.js/Tesseract.js/Canvas vs yerelde Poppler/Tesseract/Python) aynı yönlendirme eşiği altında karşılaştırıldığında tüm 8 iş yükünde geometrik ortalama oran **2.69×** (4 görselde **3.16×**, 4 PDF'te **2.29×**) olarak ölçülmüştür; bu değer saf WebAssembly derleme maliyetini değil uçtan uca tarayıcı/yerel uygulama oranını ifade eder. Saf dijital PDF'te (`doclaynet_01`) çıkarım aşamasında yerel `pdftotext` (23.1 ms), PDF.js'ten (50.1 ms) **2.17×** hızlıyken, süreç-içi Canvas JPEG redaksiyonu disk PPM+PIL yazımını dengelediği için uçtan uca süre **132.6 ms vs 172.2 ms (0.77×)** çıkmıştır. *(Not: `v2.1` CMap yönlendirme düzeltmesi sonrası `rg_05`'in tüm 3 sayfası her iki motorda da OCR'a yönlenmiş ve 4/4 PDF yönlendirme eşitliği sağlanmıştır; bkz. `native_hybrid_v2_1/`.)*
 - **Mimari Yönlendirme Kazancı:** Aynı yerel C++ zincirinde hibrit yönlendirme saf dijital PDF'te uçtan uca **3.85×** (yalnızca metin çıkarımda **28.11×**), dijital sayfa içeren 3 PDF'te geometrik ortalama **2.42×** (çıkarımda **5.32×**) kazanç sağlamış; saf taranmış PDF'te (`doclaynet_02`) yönlendirme kontrolü yalnızca **20.2 ms** ek maliyet (`0.97×`) getirmiştir.
 - **HTTP Native Hibrit Sunucu Karşısında Sıfır-Yükleme Üstünlüğü:** Sunucu Native Hibrit ile hızlandırılsa dahi WasmDoc; Fast 4G'de **7/8** iş yükünde (`1.19×–6.02×`), Slow 4G'de **6/6** iş yükünde (`2.66×–36.65×`) ve Fiber/Wi-Fi'da tüm iPhone 13 fotoğrafları ile saf dijital PDF'te (`1.32×–3.32×`) önde kalarak **0 B** veri yükler (HTTP: `14.20 MB`).
 
@@ -97,7 +99,7 @@ $$\frac{T_{\text{WasmDoc Hibrit}}}{T_{\text{Native Saf Raster+OCR}}} = \frac{T_{
 ## Bölüm 3: Adil Presidio + Türkçe Regex Kıyaslaması ve Kök Neden Hata Analizi
 
 **Kaynak veriler:** `benchmarks/results/paper_upgrades/presidio_error/presidio_tr_comparison.json`, `error_analysis.json`
-**Ortam:** `presidio-analyzer 2.2.366`, `spacy 3.8.21`, `en_core_web_lg==3.8.0` (~400.7 MB; soğuk başlatma 764.6 ms). Tüm 6 yapılandırma **birebir aynı 22 gerçek iPhone 13 OCR çıktısı** (18 pozitif + 4 sıfır-PII negatif kontrol, 122 PII varlığı) üzerinde değerlendirilmiştir.
+**Ortam:** `presidio-analyzer 2.2.366`, `spacy 3.8.21`, `en_core_web_lg==3.8.0` (~400.7 MB; soğuk başlatma 764.6 ms). Tüm 6 yapılandırma **sentetik içerikli 22 gerçek iPhone 13 fotoğrafının birebir aynı OCR çıktısı** (11 temel belge × 2 çekim: 9 pozitif + 2 negatif temel belge, 122 PII varlığı) üzerinde değerlendirilmiştir. *(Not: Esnek varlık eşlemesine ek olarak aynı sette katı metinsel F1 ve bağımsız GT görsel karartma denetimi `redaction_audit/V2_VS_V2_1_REPORT.md` dosyasında ayrı raporlanır.)*
 
 ### 3.1 Adil Microsoft Presidio vs WasmDoc v2 Karşılaştırması
 
@@ -139,7 +141,7 @@ WasmDoc v2, FUNSD 50 setinde **48/50** düz taramayı doğrudan tanıyarak (Ort.
 | `87137840.png` | 767x1000 | `fallback` | 0.81 / 0.81 | 0.7522 / 0.2511 / 0.8475 / 0.9672 | %24.1 / %57.0 / %8.2 / %2.1 | Hayır |
 | `87594142_87594144.png` | 774x1000 | `fallback` | 0.81 / 0.81 | 0.4286 / 0.4220 / 0.9401 / 0.8395 | %37.8 / %48.2 / %1.6 / %12.9 | Hayır |
 
-*(Bağımsız adli denetim çapraz kontrolü `step3_real_v2`: **43/43 (%100)** geçiş; 0 hassas etiket, 0 harici OCR PII sızıntısı.)*
+*(Yapısal ve üstveri adli denetimi `step3_real_v2`: **43/43 (%100)** geçiş — 18 PDF rewrite, 18 PDF flatten, 2 DocScanner üstveri temizliği ve 5 iPhone fotoğrafında tespit edilen kutuların mekanizma denetimi; bağımsız GT etiketli eksiksiz PII karartma denetimi ise ayrı olarak `redaction_audit/V2_VS_V2_1_REPORT.md` raporunda sunulur.)*
 
 ---
 
@@ -147,9 +149,9 @@ WasmDoc v2, FUNSD 50 setinde **48/50** düz taramayı doğrudan tanıyarak (Ort.
 
 **Kaynak veriler:** `benchmarks/results/paper_upgrades/presidio_error/competitor_matrix.json`, `competitor_matrix.md` (Doğrulama tarihi: 2026-12-16)
 
-| Araç / Platform | Çalışma Modeli | 0-Yükleme | Çevrimdışı PWA | Adli Metadata / Yapısal PDF | Yerel Tarayıcı OCR (TR) | TR KVKK PII & Kalıcı Karartma | Lisans / Fiyatlandırma |
+| Araç / Platform | Çalışma Modeli | 0-Yükleme | Çevrimdışı PWA | Adli Metadata / Yapısal PDF | Yerel Tarayıcı OCR (TR) | Türkçe PII Tespiti & Kalıcı Karartma | Lisans / Fiyatlandırma |
 |---|---|---|---|---|---|---|---|
-| **WasmDoc (v2 — Bu Çalışma)** | Tarayıcı Wasm/JS | **Evet (0 B)** | **Evet** | **Evet** (Rewrite+Flatten, XMP/%%EOF/ObjStm + EXIF) | **Evet** (Tesseract.wasm TR + OpenCV) | **Evet** (Otomatik KVKK checksum+bağlam + kalıcı) | Açık kaynak / Ücretsiz ($0) |
+| **WasmDoc (v2 — Bu Çalışma)** | Tarayıcı Wasm/JS | **Evet (0 B)** | **Evet** | **Evet** (Rewrite+Flatten, XMP/%%EOF/ObjStm + EXIF) | **Evet** (Tesseract.wasm TR + OpenCV) | **Evet** (Türkçe checksum+bağlam + insan onaylı kalıcı karartma) | Açık kaynak / Ücretsiz ($0) |
 | Stirling-PDF | Öz-barındırılan Sunucu (Docker/Java) | Kısmi (Yerel sunucuya HTTP) | Hayır | Evet (Metadata silme + Sanitize) | Hayır (Sunucu OCRmyPDF) | Kısmi (Manuel / kullanıcı regex; TR KVKK yok) | Open-Core (Çekirdek ücretsiz; kurumsal ücretli) |
 | PDF24 (Web / Creator) | Bulut (Web) / Windows Masaüstü | Web: Hayır (DE); Masaüstü: Evet (Win) | Hayır (Yalnızca Win) | Kısmi (Standart metadata silme) | Hayır (Web: sunucu; Win yerel) | Kısmi (Manuel raster; otomatik KVKK yok) | Ücretsiz (Reklam destekli, kapalı kaynak) |
 | iLovePDF (Web) | Bulut SaaS (AET) | Hayır (Bulut yükleme; 2s silme) | Hayır | Sınırlı | Hayır (Bulut OCR; Premium) | Kısmi (Bulut karartma; TR KVKK yok) | Freemium (Premium ~$9/ay; ~$60/yıl) |
@@ -238,8 +240,8 @@ WasmDoc v2, FUNSD 50 setinde **48/50** düz taramayı doğrudan tanıyarak (Ort.
 | Fatura (`fatura`) | 40 | 280 | 233 | 0 | 47 | %100.00 | %83.21 | **%90.84** | %0.0000 | %11.66 | %18.52 |
 
 **Temel Sentetik Doğrulama Bulguları:**
-1. **%100.00 Tuzak Reddi:** 1.000 geçersiz sağlama toplamlı / tuzak öğenin hiçbiri yanlış pozitif üretmemiş (**0/1.000**); 19.107 PII-dışı token üzerinden aşırı redaksiyon oranı **%0.0157** (yalnızca 3 parçalı OCR FP) düzeyinde kalmıştır.
-2. **Perspektif + Aydınlatma Etkisi (S3 vs S2):** S3'te OpenCV v2 40/40 belgede **0.9924** ortalama IoU (%100 Pass@90) elde edip `scan_color` normalizasyonuyla **%97.23 F1**'e ulaşırken, aydınlatma normalizasyonu uygulanmadan OCR'a giren gölgeli S2'de CER **%24.23** ve F1 **%85.78** olmuştur.
+1. **İncelenen Negatif Tuzaklarda Gözlenen Reddetme:** 1.000 geçersiz sağlama toplamlı / tuzak öğenin hiçbiri bu kümede yanlış pozitif üretmemiş (**0/1.000**); 19.107 PII-dışı token üzerinden aşırı redaksiyon oranı **%0.0157** (3 parçalı OCR FP) düzeyinde kalmıştır. *(Bu sonuç incelenen tuzaklarla sınırlıdır; tüm belgeler için mutlak sıfır FP garantisi vermez.)*
+2. **Perspektif + Aydınlatma Koşul Karşılaştırması (S3 vs S2):** S3'te OpenCV v2 40/40 belgede **0.9924** ortalama IoU (%100 Pass@90) elde edip `scan_color` sonrası **%97.23 F1**'e ulaşırken, doğrudan OCR'a verilen gölgeli S2'de CER **%24.23** ve F1 **%85.78** olmuştur. *(Not: S2 ve S3 farklı bozulma koşulları içerdiğinden bu fark tek başına `scan_color` nedenselliğini kanıtlamaz; gelecek çalışmada aynı S2 görüntüleri üzerinde kontrollü `scan_color` ablasyonu önerilir.)*
 3. **E-posta `@` Glif Darboğazının Doğrulanması:** `EMAIL` dışındaki 8 kategoride (920 PII) **%96.57 Varlık F1** (P=%99.88, R=%93.48) yakalanırken, tek başına `EMAIL` tüm kaçırılan varlıkların **%53.1**'ini (`68/128` FN) oluşturmuş ve 22 gerçek iPhone 13 fotoğrafındaki kök neden analiziyle birebir örtüşmüştür.
 
 ---
@@ -263,7 +265,7 @@ WasmDoc v2, FUNSD 50 setinde **48/50** düz taramayı doğrudan tanıyarak (Ort.
 | Chiron vd. (ICPR 2021, üst sınır) | İçerik/şablon eşlemeli | Belge iç yapı şablonları | Kimlik iç şablon bilgisi | Sunucu / yerel eşleme | Alan ≥%90 (13.586) · IoU≥0.90 | — | IoU≥0.90: %97.00 | İçerik-bağımlı üst sınır |
 
 **Konumlandırma Bulguları:**
-1. **Alan-Dışı Sıfır-Atış CNN'lere Karşı Dayanıklılık:** Farklı veri setlerinde eğitilmiş hafif derin öğrenme modelleri MIDV-500'de alan kaymasıyla ciddi düşüş yaşarken (`OctHU-PageScan` 0.319–0.403, `CS-NUST-2` 0.626–0.739), sıfır ağırlıklı ve sıfır eğitimli WasmDoc v2 60 karelik doğrulama alt kümesinde `0.7567` (44 tam kadrajda `0.8146`, medyan `0.9157`) elde etmektedir.
+1. **Farklı Protokoller Altında Literatür Konumlandırması:** Yukarıdaki tablo, doğrudan bir üstünlük yarışı değil, farklı değerlendirme protokolleri ve kapsamlar altında yöntem sınıflarını konumlandırmak için verilmiştir. Alan-dışı ön-eğitimli hafif CNN'ler (`OctHU-PageScan` 0.319–0.403, `CS-NUST-2` 0.626–0.739) tam 15.000 karelik MIDV-500 üzerinde $\text{IoU}_{gt}$ ile ölçülürken, sıfır ağırlıklı WasmDoc v2 60 karelik doğrulama alt kümesinde görüntü-uzayı maske IoU ile `0.7567` (44 tam kadrajda `0.8146`, medyan `0.9157`) elde etmektedir; bu iki grup doğrudan eşdeğer protokol karşılaştırması sayılmaz.
 2. **Tropin vd. (2021) ile Mimari Fark:** Tropin vd. (2021) yerel C++ Hough yaklaşımları (`0.8700–0.9056` tam / `0.9720–0.9830` 4 köşe) kimlik kartının **önceden bilinen en-boy oranını** ($r$) ve 3 görünür kenardan 4. kenar projektif tamamlamasını kullanır. WasmDoc ise A4 sözleşme, termal fiş, düz tarama ve kimlik kartı gibi belirsiz en-boy oranlı genel belgeleri tek bir en-boy-oranından bağımsız tarayıcı OpenCV.wasm hattında işler.
 3. **Alan-İçi Eğitimli Hafif CNN ve İçerik Üst Sınırı:** `HoughEncoder` (MIDV-500 eğitimli, U-Net'ten ~100× az parametreli; MeanIoU `0.9600`) ve `Chiron vd.` (kimlik iç şablon eşlemesi; IoU≥0.90 `%97.00`), WasmDoc'un sıfır-ağırlık/sıfır-eğitim tasarımının takas ettiği doğruluk tavanını net biçimde tanımlamaktadır.
 

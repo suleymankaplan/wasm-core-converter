@@ -1679,7 +1679,7 @@ function provenance(args) {
   const sha = bytes => createHash('sha256').update(bytes).digest('hex');
   const digest = (root, files) => sha(JSON.stringify(files.sort().map(f => [f,sha(fs.readFileSync(path.join(root,f)))])));
   const commit = git('rev-parse', '--verify', (process.env.WASMDOC_ENGINE || 'HEAD')+'^{commit}');
-  const files = fs.readdirSync(engine,{recursive:true}).filter(f=>fs.statSync(path.join(engine,f)).isFile());
+  const files = fs.readdirSync(engine,{recursive:true}).filter(f=>path.basename(f) !== '.DS_Store' && fs.statSync(path.join(engine,f)).isFile());
   const expected = git('ls-tree','-r',commit+':src').split('\n');
   const blobs = new Map(expected.map(row=>{const [meta,name]=row.split('\t');return [name,meta.split(' ')[2]];}));
   if (files.length !== blobs.size || files.some(f=>{

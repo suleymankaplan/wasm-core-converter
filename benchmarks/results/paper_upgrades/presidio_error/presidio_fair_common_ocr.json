@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-17T10:42:58.254Z",
-  "gitCommit": "87b618c",
+  "generatedAt": "2026-12-17T11:18:23.595Z",
+  "gitCommit": "8b8e9e0",
   "frozenCommits": {
     "v2": "56dfac3",
     "v2_2": "c203c24"
   },
   "bootstrap": {
-    "iterations": 5000,
+    "iterations": 20000,
     "seed": 20261217,
     "clusterUnit": "baseDocId (11 temel belge)"
   },
@@ -18,6 +18,68 @@
       "positivePhotos": 18,
       "negativePhotos": 4,
       "totalGtEntities": 122,
+      "v22TextOnlyParity": {
+        "textOnlyEntity": {
+          "gt": 122,
+          "tp": 119,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 97.54,
+          "f1Pct": 98.76,
+          "f1Ci95": [
+            97.05,
+            100
+          ]
+        },
+        "matchesWithGeometry": true
+      },
+      "pairedDiffs": {
+        "v22_minus_presidio_tr_checksum": {
+          "entityF1": {
+            "f1A": 98.76,
+            "f1B": 77.39,
+            "deltaPctPt": 21.37,
+            "ci95": [
+              15.17,
+              29.6
+            ],
+            "includesZero": false
+          },
+          "strictF1": {
+            "f1A": 82.16,
+            "f1B": 77.39,
+            "deltaPctPt": 4.77,
+            "ci95": [
+              -1.51,
+              12.99
+            ],
+            "includesZero": true
+          }
+        },
+        "v22_minus_v2": {
+          "entityF1": {
+            "f1A": 98.76,
+            "f1B": 95.73,
+            "deltaPctPt": 3.03,
+            "ci95": [
+              0.78,
+              5.87
+            ],
+            "includesZero": false
+          },
+          "strictF1": {
+            "f1A": 82.16,
+            "f1B": 82.91,
+            "deltaPctPt": -0.75,
+            "ci95": [
+              -3.68,
+              2.26
+            ],
+            "includesZero": true
+          }
+        }
+      },
       "systems": [
         {
           "id": "presidio_default_all",
@@ -33,8 +95,8 @@
             "recallPct": 27.05,
             "f1Pct": 10.61,
             "f1Ci95": [
-              5.72,
-              16.11
+              5.71,
+              16.05
             ]
           },
           "strictLevel": {
@@ -46,8 +108,8 @@
             "recallPct": 25.41,
             "f1Pct": 9.97,
             "f1Ci95": [
-              4.76,
-              15.67
+              4.8,
+              15.72
             ]
           },
           "negativeControl": {
@@ -55,7 +117,7 @@
             "docsWithFp": 4,
             "totalFp": 124
           },
-          "meanLatencyMs": 15.8451,
+          "meanLatencyMs": 15.3838,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -67,7 +129,7 @@
               "strictTp": 4,
               "strictFp": 24,
               "strictFn": 5,
-              "latencyMs": 20.713
+              "latencyMs": 19.679
             },
             {
               "id": "P01_normal",
@@ -79,7 +141,7 @@
               "strictTp": 4,
               "strictFp": 25,
               "strictFn": 5,
-              "latencyMs": 21.695
+              "latencyMs": 19.148
             },
             {
               "id": "P02_egik",
@@ -91,7 +153,7 @@
               "strictTp": 0,
               "strictFp": 27,
               "strictFn": 5,
-              "latencyMs": 21.77
+              "latencyMs": 18.178
             },
             {
               "id": "P02_kirisik",
@@ -103,7 +165,7 @@
               "strictTp": 0,
               "strictFp": 26,
               "strictFn": 5,
-              "latencyMs": 17.493
+              "latencyMs": 17.562
             },
             {
               "id": "P03_daginik",
@@ -115,7 +177,7 @@
               "strictTp": 2,
               "strictFp": 19,
               "strictFn": 6,
-              "latencyMs": 23.345
+              "latencyMs": 22.975
             },
             {
               "id": "P03_normal",
@@ -127,7 +189,7 @@
               "strictTp": 2,
               "strictFp": 13,
               "strictFn": 6,
-              "latencyMs": 14.251
+              "latencyMs": 14.389
             },
             {
               "id": "P04_egik",
@@ -139,7 +201,7 @@
               "strictTp": 3,
               "strictFp": 25,
               "strictFn": 4,
-              "latencyMs": 18.074
+              "latencyMs": 17.187
             },
             {
               "id": "P04_golge",
@@ -151,7 +213,7 @@
               "strictTp": 3,
               "strictFp": 27,
               "strictFn": 4,
-              "latencyMs": 16.52
+              "latencyMs": 17.108
             },
             {
               "id": "P05_kirisik",
@@ -163,7 +225,7 @@
               "strictTp": 0,
               "strictFp": 22,
               "strictFn": 10,
-              "latencyMs": 16.607
+              "latencyMs": 16.224
             },
             {
               "id": "P05_normal",
@@ -175,7 +237,7 @@
               "strictTp": 1,
               "strictFp": 18,
               "strictFn": 9,
-              "latencyMs": 15.062
+              "latencyMs": 15.085
             },
             {
               "id": "P06_daginik",
@@ -187,7 +249,7 @@
               "strictTp": 1,
               "strictFp": 20,
               "strictFn": 5,
-              "latencyMs": 14.971
+              "latencyMs": 14.119
             },
             {
               "id": "P06_egik",
@@ -199,7 +261,7 @@
               "strictTp": 1,
               "strictFp": 15,
               "strictFn": 5,
-              "latencyMs": 10.441
+              "latencyMs": 10.325
             },
             {
               "id": "P07_golge",
@@ -211,7 +273,7 @@
               "strictTp": 1,
               "strictFp": 28,
               "strictFn": 5,
-              "latencyMs": 18.599
+              "latencyMs": 18.037
             },
             {
               "id": "P07_normal",
@@ -223,7 +285,7 @@
               "strictTp": 1,
               "strictFp": 28,
               "strictFn": 5,
-              "latencyMs": 16.648
+              "latencyMs": 16.882
             },
             {
               "id": "P08_egik",
@@ -235,7 +297,7 @@
               "strictTp": 0,
               "strictFp": 28,
               "strictFn": 0,
-              "latencyMs": 17.87
+              "latencyMs": 16.559
             },
             {
               "id": "P08_kirisik",
@@ -247,7 +309,7 @@
               "strictTp": 0,
               "strictFp": 26,
               "strictFn": 0,
-              "latencyMs": 15.669
+              "latencyMs": 15.758
             },
             {
               "id": "P09_daginik",
@@ -259,7 +321,7 @@
               "strictTp": 0,
               "strictFp": 34,
               "strictFn": 0,
-              "latencyMs": 19.021
+              "latencyMs": 19.325
             },
             {
               "id": "P09_normal",
@@ -271,7 +333,7 @@
               "strictTp": 0,
               "strictFp": 36,
               "strictFn": 0,
-              "latencyMs": 19.557
+              "latencyMs": 19.934
             },
             {
               "id": "P10A_elde",
@@ -283,7 +345,7 @@
               "strictTp": 2,
               "strictFp": 7,
               "strictFn": 3,
-              "latencyMs": 7.636
+              "latencyMs": 7.541
             },
             {
               "id": "P10A_normal",
@@ -295,7 +357,7 @@
               "strictTp": 2,
               "strictFp": 7,
               "strictFn": 3,
-              "latencyMs": 7.545
+              "latencyMs": 7.514
             },
             {
               "id": "P10B_egik",
@@ -307,7 +369,7 @@
               "strictTp": 2,
               "strictFp": 7,
               "strictFn": 3,
-              "latencyMs": 7.786
+              "latencyMs": 7.645
             },
             {
               "id": "P10B_elde",
@@ -319,7 +381,7 @@
               "strictTp": 2,
               "strictFp": 7,
               "strictFn": 3,
-              "latencyMs": 7.32
+              "latencyMs": 7.27
             }
           ]
         },
@@ -337,8 +399,8 @@
             "recallPct": 27.05,
             "f1Pct": 14.25,
             "f1Ci95": [
-              7.84,
-              21.51
+              7.83,
+              21.4
             ]
           },
           "strictLevel": {
@@ -350,8 +412,8 @@
             "recallPct": 25.41,
             "f1Pct": 13.39,
             "f1Ci95": [
-              6.46,
-              21.14
+              6.54,
+              21.08
             ]
           },
           "negativeControl": {
@@ -359,7 +421,7 @@
             "docsWithFp": 4,
             "totalFp": 75
           },
-          "meanLatencyMs": 13.7305,
+          "meanLatencyMs": 13.4347,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -371,7 +433,7 @@
               "strictTp": 4,
               "strictFp": 13,
               "strictFn": 5,
-              "latencyMs": 17.545
+              "latencyMs": 17.036
             },
             {
               "id": "P01_normal",
@@ -383,7 +445,7 @@
               "strictTp": 4,
               "strictFp": 15,
               "strictFn": 5,
-              "latencyMs": 18.188
+              "latencyMs": 16.208
             },
             {
               "id": "P02_egik",
@@ -395,7 +457,7 @@
               "strictTp": 0,
               "strictFp": 21,
               "strictFn": 5,
-              "latencyMs": 16.383
+              "latencyMs": 14.953
             },
             {
               "id": "P02_kirisik",
@@ -407,7 +469,7 @@
               "strictTp": 0,
               "strictFp": 20,
               "strictFn": 5,
-              "latencyMs": 15.952
+              "latencyMs": 15.911
             },
             {
               "id": "P03_daginik",
@@ -419,7 +481,7 @@
               "strictTp": 2,
               "strictFp": 16,
               "strictFn": 6,
-              "latencyMs": 19.469
+              "latencyMs": 19.178
             },
             {
               "id": "P03_normal",
@@ -431,7 +493,7 @@
               "strictTp": 2,
               "strictFp": 10,
               "strictFn": 6,
-              "latencyMs": 13.284
+              "latencyMs": 13.305
             },
             {
               "id": "P04_egik",
@@ -443,7 +505,7 @@
               "strictTp": 3,
               "strictFp": 12,
               "strictFn": 4,
-              "latencyMs": 15.241
+              "latencyMs": 14.98
             },
             {
               "id": "P04_golge",
@@ -455,7 +517,7 @@
               "strictTp": 3,
               "strictFp": 13,
               "strictFn": 4,
-              "latencyMs": 15.536
+              "latencyMs": 15.365
             },
             {
               "id": "P05_kirisik",
@@ -467,7 +529,7 @@
               "strictTp": 0,
               "strictFp": 16,
               "strictFn": 10,
-              "latencyMs": 14.079
+              "latencyMs": 13.876
             },
             {
               "id": "P05_normal",
@@ -479,7 +541,7 @@
               "strictTp": 1,
               "strictFp": 12,
               "strictFn": 9,
-              "latencyMs": 14.167
+              "latencyMs": 13.65
             },
             {
               "id": "P06_daginik",
@@ -491,7 +553,7 @@
               "strictTp": 1,
               "strictFp": 17,
               "strictFn": 5,
-              "latencyMs": 12.012
+              "latencyMs": 11.342
             },
             {
               "id": "P06_egik",
@@ -503,7 +565,7 @@
               "strictTp": 1,
               "strictFp": 13,
               "strictFn": 5,
-              "latencyMs": 9.927
+              "latencyMs": 9.303
             },
             {
               "id": "P07_golge",
@@ -515,7 +577,7 @@
               "strictTp": 1,
               "strictFp": 19,
               "strictFn": 5,
-              "latencyMs": 16.334
+              "latencyMs": 15.961
             },
             {
               "id": "P07_normal",
@@ -527,7 +589,7 @@
               "strictTp": 1,
               "strictFp": 18,
               "strictFn": 5,
-              "latencyMs": 15.513
+              "latencyMs": 15.553
             },
             {
               "id": "P08_egik",
@@ -539,7 +601,7 @@
               "strictTp": 0,
               "strictFp": 13,
               "strictFn": 0,
-              "latencyMs": 13.647
+              "latencyMs": 14.066
             },
             {
               "id": "P08_kirisik",
@@ -551,7 +613,7 @@
               "strictTp": 0,
               "strictFp": 12,
               "strictFn": 0,
-              "latencyMs": 14.324
+              "latencyMs": 14.151
             },
             {
               "id": "P09_daginik",
@@ -563,7 +625,7 @@
               "strictTp": 0,
               "strictFp": 24,
               "strictFn": 0,
-              "latencyMs": 16.253
+              "latencyMs": 16.325
             },
             {
               "id": "P09_normal",
@@ -575,7 +637,7 @@
               "strictTp": 0,
               "strictFp": 26,
               "strictFn": 0,
-              "latencyMs": 17.497
+              "latencyMs": 17.664
             },
             {
               "id": "P10A_elde",
@@ -587,7 +649,7 @@
               "strictTp": 2,
               "strictFp": 6,
               "strictFn": 3,
-              "latencyMs": 6.687
+              "latencyMs": 6.503
             },
             {
               "id": "P10A_normal",
@@ -599,7 +661,7 @@
               "strictTp": 2,
               "strictFp": 6,
               "strictFn": 3,
-              "latencyMs": 6.661
+              "latencyMs": 6.866
             },
             {
               "id": "P10B_egik",
@@ -611,7 +673,7 @@
               "strictTp": 2,
               "strictFp": 4,
               "strictFn": 3,
-              "latencyMs": 6.845
+              "latencyMs": 6.922
             },
             {
               "id": "P10B_elde",
@@ -623,7 +685,7 @@
               "strictTp": 2,
               "strictFp": 4,
               "strictFn": 3,
-              "latencyMs": 6.526
+              "latencyMs": 6.446
             }
           ]
         },
@@ -642,7 +704,7 @@
             "f1Pct": 40.91,
             "f1Ci95": [
               27.73,
-              52.03
+              52.13
             ]
           },
           "strictLevel": {
@@ -654,8 +716,8 @@
             "recallPct": 64.75,
             "f1Pct": 39.9,
             "f1Ci95": [
-              26.42,
-              51.46
+              26.36,
+              51.55
             ]
           },
           "negativeControl": {
@@ -663,7 +725,7 @@
             "docsWithFp": 4,
             "totalFp": 62
           },
-          "meanLatencyMs": 10.6823,
+          "meanLatencyMs": 10.7939,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -675,7 +737,7 @@
               "strictTp": 7,
               "strictFp": 6,
               "strictFn": 2,
-              "latencyMs": 12.502
+              "latencyMs": 12.709
             },
             {
               "id": "P01_normal",
@@ -687,7 +749,7 @@
               "strictTp": 7,
               "strictFp": 7,
               "strictFn": 2,
-              "latencyMs": 12.479
+              "latencyMs": 12.607
             },
             {
               "id": "P02_egik",
@@ -699,7 +761,7 @@
               "strictTp": 2,
               "strictFp": 11,
               "strictFn": 3,
-              "latencyMs": 13.203
+              "latencyMs": 13.397
             },
             {
               "id": "P02_kirisik",
@@ -711,7 +773,7 @@
               "strictTp": 2,
               "strictFp": 10,
               "strictFn": 3,
-              "latencyMs": 12.414
+              "latencyMs": 12.617
             },
             {
               "id": "P03_daginik",
@@ -723,7 +785,7 @@
               "strictTp": 4,
               "strictFp": 10,
               "strictFn": 4,
-              "latencyMs": 11.936
+              "latencyMs": 12.141
             },
             {
               "id": "P03_normal",
@@ -735,7 +797,7 @@
               "strictTp": 4,
               "strictFp": 8,
               "strictFn": 4,
-              "latencyMs": 8.81
+              "latencyMs": 8.751
             },
             {
               "id": "P04_egik",
@@ -747,7 +809,7 @@
               "strictTp": 5,
               "strictFp": 7,
               "strictFn": 2,
-              "latencyMs": 12.976
+              "latencyMs": 13.068
             },
             {
               "id": "P04_golge",
@@ -759,7 +821,7 @@
               "strictTp": 5,
               "strictFp": 7,
               "strictFn": 2,
-              "latencyMs": 12.495
+              "latencyMs": 12.636
             },
             {
               "id": "P05_kirisik",
@@ -771,7 +833,7 @@
               "strictTp": 6,
               "strictFp": 10,
               "strictFn": 4,
-              "latencyMs": 11.82
+              "latencyMs": 11.754
             },
             {
               "id": "P05_normal",
@@ -783,7 +845,7 @@
               "strictTp": 7,
               "strictFp": 8,
               "strictFn": 3,
-              "latencyMs": 10.971
+              "latencyMs": 11.322
             },
             {
               "id": "P06_daginik",
@@ -795,7 +857,7 @@
               "strictTp": 5,
               "strictFp": 9,
               "strictFn": 1,
-              "latencyMs": 9.811
+              "latencyMs": 9.665
             },
             {
               "id": "P06_egik",
@@ -807,7 +869,7 @@
               "strictTp": 5,
               "strictFp": 6,
               "strictFn": 1,
-              "latencyMs": 7.777
+              "latencyMs": 8.169
             },
             {
               "id": "P07_golge",
@@ -819,7 +881,7 @@
               "strictTp": 3,
               "strictFp": 12,
               "strictFn": 3,
-              "latencyMs": 12.997
+              "latencyMs": 12.971
             },
             {
               "id": "P07_normal",
@@ -831,7 +893,7 @@
               "strictTp": 3,
               "strictFp": 12,
               "strictFn": 3,
-              "latencyMs": 11.861
+              "latencyMs": 12.035
             },
             {
               "id": "P08_egik",
@@ -843,7 +905,7 @@
               "strictTp": 0,
               "strictFp": 12,
               "strictFn": 0,
-              "latencyMs": 14.013
+              "latencyMs": 14.168
             },
             {
               "id": "P08_kirisik",
@@ -855,7 +917,7 @@
               "strictTp": 0,
               "strictFp": 10,
               "strictFn": 0,
-              "latencyMs": 13.372
+              "latencyMs": 13.571
             },
             {
               "id": "P09_daginik",
@@ -867,7 +929,7 @@
               "strictTp": 0,
               "strictFp": 19,
               "strictFn": 0,
-              "latencyMs": 12.77
+              "latencyMs": 12.632
             },
             {
               "id": "P09_normal",
@@ -879,7 +941,7 @@
               "strictTp": 0,
               "strictFp": 21,
               "strictFn": 0,
-              "latencyMs": 12.815
+              "latencyMs": 12.131
             },
             {
               "id": "P10A_elde",
@@ -891,7 +953,7 @@
               "strictTp": 4,
               "strictFp": 3,
               "strictFn": 1,
-              "latencyMs": 5.031
+              "latencyMs": 5.676
             },
             {
               "id": "P10A_normal",
@@ -903,7 +965,7 @@
               "strictTp": 4,
               "strictFp": 3,
               "strictFn": 1,
-              "latencyMs": 4.97
+              "latencyMs": 4.994
             },
             {
               "id": "P10B_egik",
@@ -915,7 +977,7 @@
               "strictTp": 3,
               "strictFp": 2,
               "strictFn": 2,
-              "latencyMs": 5
+              "latencyMs": 5.299
             },
             {
               "id": "P10B_elde",
@@ -927,7 +989,7 @@
               "strictTp": 3,
               "strictFp": 2,
               "strictFn": 2,
-              "latencyMs": 4.987
+              "latencyMs": 5.152
             }
           ]
         },
@@ -945,8 +1007,8 @@
             "recallPct": 63.11,
             "f1Pct": 72.99,
             "f1Ci95": [
-              64,
-              80.42
+              63.91,
+              80.4
             ]
           },
           "strictLevel": {
@@ -958,8 +1020,8 @@
             "recallPct": 63.11,
             "f1Pct": 72.99,
             "f1Ci95": [
-              64,
-              80.42
+              63.91,
+              80.4
             ]
           },
           "negativeControl": {
@@ -967,7 +1029,7 @@
             "docsWithFp": 2,
             "totalFp": 5
           },
-          "meanLatencyMs": 10.2669,
+          "meanLatencyMs": 10.1918,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -979,7 +1041,7 @@
               "strictTp": 7,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 12.394
+              "latencyMs": 12.414
             },
             {
               "id": "P01_normal",
@@ -991,7 +1053,7 @@
               "strictTp": 7,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 12.187
+              "latencyMs": 12.425
             },
             {
               "id": "P02_egik",
@@ -1003,7 +1065,7 @@
               "strictTp": 2,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 11.811
+              "latencyMs": 11.902
             },
             {
               "id": "P02_kirisik",
@@ -1015,7 +1077,7 @@
               "strictTp": 2,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 12.206
+              "latencyMs": 12.217
             },
             {
               "id": "P03_daginik",
@@ -1027,7 +1089,7 @@
               "strictTp": 5,
               "strictFp": 2,
               "strictFn": 3,
-              "latencyMs": 10.723
+              "latencyMs": 11.018
             },
             {
               "id": "P03_normal",
@@ -1039,7 +1101,7 @@
               "strictTp": 5,
               "strictFp": 2,
               "strictFn": 3,
-              "latencyMs": 8.708
+              "latencyMs": 8.487
             },
             {
               "id": "P04_egik",
@@ -1051,7 +1113,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 4,
-              "latencyMs": 11.498
+              "latencyMs": 11.942
             },
             {
               "id": "P04_golge",
@@ -1063,7 +1125,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 4,
-              "latencyMs": 12.151
+              "latencyMs": 12.244
             },
             {
               "id": "P05_kirisik",
@@ -1075,7 +1137,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 4,
-              "latencyMs": 10.63
+              "latencyMs": 11.03
             },
             {
               "id": "P05_normal",
@@ -1087,7 +1149,7 @@
               "strictTp": 7,
               "strictFp": 1,
               "strictFn": 3,
-              "latencyMs": 10.742
+              "latencyMs": 10.789
             },
             {
               "id": "P06_daginik",
@@ -1099,7 +1161,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 8.949
+              "latencyMs": 9.328
             },
             {
               "id": "P06_egik",
@@ -1111,7 +1173,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 7.757
+              "latencyMs": 7.766
             },
             {
               "id": "P07_golge",
@@ -1123,7 +1185,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 11.627
+              "latencyMs": 12.283
             },
             {
               "id": "P07_normal",
@@ -1135,7 +1197,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 15.103
+              "latencyMs": 11.765
             },
             {
               "id": "P08_egik",
@@ -1147,7 +1209,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 12.856
+              "latencyMs": 12.696
             },
             {
               "id": "P08_kirisik",
@@ -1159,7 +1221,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 12.75
+              "latencyMs": 12.833
             },
             {
               "id": "P09_daginik",
@@ -1171,7 +1233,7 @@
               "strictTp": 0,
               "strictFp": 2,
               "strictFn": 0,
-              "latencyMs": 11.423
+              "latencyMs": 11.801
             },
             {
               "id": "P09_normal",
@@ -1183,7 +1245,7 @@
               "strictTp": 0,
               "strictFp": 3,
               "strictFn": 0,
-              "latencyMs": 12.877
+              "latencyMs": 12.163
             },
             {
               "id": "P10A_elde",
@@ -1195,7 +1257,7 @@
               "strictTp": 4,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 5.055
+              "latencyMs": 4.544
             },
             {
               "id": "P10A_normal",
@@ -1207,7 +1269,7 @@
               "strictTp": 4,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 4.856
+              "latencyMs": 4.74
             },
             {
               "id": "P10B_egik",
@@ -1219,7 +1281,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 4.819
+              "latencyMs": 5.077
             },
             {
               "id": "P10B_elde",
@@ -1231,7 +1293,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 4.75
+              "latencyMs": 4.756
             }
           ]
         },
@@ -1249,8 +1311,8 @@
             "recallPct": 63.11,
             "f1Pct": 77.39,
             "f1Ci95": [
-              69.68,
-              83.87
+              69.57,
+              83.74
             ]
           },
           "strictLevel": {
@@ -1262,8 +1324,8 @@
             "recallPct": 63.11,
             "f1Pct": 77.39,
             "f1Ci95": [
-              69.68,
-              83.87
+              69.57,
+              83.74
             ]
           },
           "negativeControl": {
@@ -1271,7 +1333,7 @@
             "docsWithFp": 0,
             "totalFp": 0
           },
-          "meanLatencyMs": 10.5995,
+          "meanLatencyMs": 10.4881,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -1283,7 +1345,7 @@
               "strictTp": 7,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 12.566
+              "latencyMs": 12.288
             },
             {
               "id": "P01_normal",
@@ -1295,7 +1357,7 @@
               "strictTp": 7,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 12.406
+              "latencyMs": 11.994
             },
             {
               "id": "P02_egik",
@@ -1307,7 +1369,7 @@
               "strictTp": 2,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 13.632
+              "latencyMs": 12.995
             },
             {
               "id": "P02_kirisik",
@@ -1319,7 +1381,7 @@
               "strictTp": 2,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 11.902
+              "latencyMs": 12.154
             },
             {
               "id": "P03_daginik",
@@ -1331,7 +1393,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 12.019
+              "latencyMs": 11.774
             },
             {
               "id": "P03_normal",
@@ -1343,7 +1405,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 8.98
+              "latencyMs": 8.667
             },
             {
               "id": "P04_egik",
@@ -1355,7 +1417,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 4,
-              "latencyMs": 13.198
+              "latencyMs": 12.907
             },
             {
               "id": "P04_golge",
@@ -1367,7 +1429,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 4,
-              "latencyMs": 12.18
+              "latencyMs": 12.024
             },
             {
               "id": "P05_kirisik",
@@ -1379,7 +1441,7 @@
               "strictTp": 6,
               "strictFp": 0,
               "strictFn": 4,
-              "latencyMs": 11.442
+              "latencyMs": 11.143
             },
             {
               "id": "P05_normal",
@@ -1391,7 +1453,7 @@
               "strictTp": 7,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 10.658
+              "latencyMs": 10.719
             },
             {
               "id": "P06_daginik",
@@ -1403,7 +1465,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 9.782
+              "latencyMs": 9.309
             },
             {
               "id": "P06_egik",
@@ -1415,7 +1477,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 7.867
+              "latencyMs": 8.298
             },
             {
               "id": "P07_golge",
@@ -1427,7 +1489,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 12.86
+              "latencyMs": 12.992
             },
             {
               "id": "P07_normal",
@@ -1439,7 +1501,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 3,
-              "latencyMs": 11.665
+              "latencyMs": 11.881
             },
             {
               "id": "P08_egik",
@@ -1451,7 +1513,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 13.991
+              "latencyMs": 13.649
             },
             {
               "id": "P08_kirisik",
@@ -1463,7 +1525,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 12.809
+              "latencyMs": 12.941
             },
             {
               "id": "P09_daginik",
@@ -1475,7 +1537,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 12.255
+              "latencyMs": 12.78
             },
             {
               "id": "P09_normal",
@@ -1487,7 +1549,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 12.994
+              "latencyMs": 11.736
             },
             {
               "id": "P10A_elde",
@@ -1499,7 +1561,7 @@
               "strictTp": 4,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 5.118
+              "latencyMs": 5.379
             },
             {
               "id": "P10A_normal",
@@ -1511,7 +1573,7 @@
               "strictTp": 4,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 5.036
+              "latencyMs": 4.911
             },
             {
               "id": "P10B_egik",
@@ -1523,7 +1585,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 4.97
+              "latencyMs": 5.103
             },
             {
               "id": "P10B_elde",
@@ -1535,7 +1597,7 @@
               "strictTp": 3,
               "strictFp": 0,
               "strictFn": 2,
-              "latencyMs": 4.86
+              "latencyMs": 5.094
             }
           ]
         },
@@ -1554,7 +1616,7 @@
             "f1Pct": 95.73,
             "f1Ci95": [
               91.95,
-              98.99
+              99.03
             ]
           },
           "strictLevel": {
@@ -1566,8 +1628,8 @@
             "recallPct": 79.51,
             "f1Pct": 82.91,
             "f1Ci95": [
-              78.76,
-              86.79
+              78.79,
+              86.82
             ]
           },
           "negativeControl": {
@@ -1575,7 +1637,7 @@
             "docsWithFp": 0,
             "totalFp": 0
           },
-          "meanLatencyMs": 1.1404,
+          "meanLatencyMs": 1.1369,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -1587,7 +1649,7 @@
               "strictTp": 8,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 16.3851
+              "latencyMs": 16.2221
             },
             {
               "id": "P01_normal",
@@ -1599,7 +1661,7 @@
               "strictTp": 8,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 4.479
+              "latencyMs": 4.4021
             },
             {
               "id": "P02_egik",
@@ -1611,7 +1673,7 @@
               "strictTp": 4,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 0.285
+              "latencyMs": 0.3725
             },
             {
               "id": "P02_kirisik",
@@ -1623,7 +1685,7 @@
               "strictTp": 4,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 0.2009
+              "latencyMs": 0.2291
             },
             {
               "id": "P03_daginik",
@@ -1635,7 +1697,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 3,
-              "latencyMs": 0.1832
+              "latencyMs": 0.1862
             },
             {
               "id": "P03_normal",
@@ -1647,7 +1709,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 3,
-              "latencyMs": 0.1633
+              "latencyMs": 0.1595
             },
             {
               "id": "P04_egik",
@@ -1659,7 +1721,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 1.4454
+              "latencyMs": 1.5019
             },
             {
               "id": "P04_golge",
@@ -1671,7 +1733,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.2439
+              "latencyMs": 0.2482
             },
             {
               "id": "P05_kirisik",
@@ -1683,7 +1745,7 @@
               "strictTp": 7,
               "strictFp": 2,
               "strictFn": 3,
-              "latencyMs": 0.3562
+              "latencyMs": 0.3494
             },
             {
               "id": "P05_normal",
@@ -1695,7 +1757,7 @@
               "strictTp": 8,
               "strictFp": 1,
               "strictFn": 2,
-              "latencyMs": 0.1462
+              "latencyMs": 0.1426
             },
             {
               "id": "P06_daginik",
@@ -1707,7 +1769,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.1189
+              "latencyMs": 0.1165
             },
             {
               "id": "P06_egik",
@@ -1719,7 +1781,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.089
+              "latencyMs": 0.0858
             },
             {
               "id": "P07_golge",
@@ -1731,2145 +1793,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 0.1513
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 5,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 0.137
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.1228
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.1208
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.1208
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.141
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.0659
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.0453
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.0459
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.042
-            }
-          ]
-        },
-        {
-          "id": "wasmdoc_v2_2_pii",
-          "label": "WasmDoc v2.2 PII Motoru (c203c24)",
-          "runtime": "Tarayıcı Wasm/JS (0 B Yükleme)",
-          "zeroUpload": true,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 119,
-            "fp": 0,
-            "fn": 3,
-            "precisionPct": 100,
-            "recallPct": 97.54,
-            "f1Pct": 98.76,
-            "f1Ci95": [
-              97.06,
-              100
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 99,
-            "fp": 20,
-            "fn": 23,
-            "precisionPct": 83.19,
-            "recallPct": 81.15,
-            "f1Pct": 82.16,
-            "f1Ci95": [
-              79.45,
-              85
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 0,
-            "totalFp": 0
-          },
-          "meanLatencyMs": 1.2017,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 9,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 8,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 7.4865
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 9,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 8,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 1.8389
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 1.7355
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.2492
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 7,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 2,
-              "latencyMs": 1.5252
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 7,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 2,
-              "latencyMs": 0.2439
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 7,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 2.8784
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 7,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.2294
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 9,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 7,
-              "strictFp": 2,
-              "strictFn": 3,
-              "latencyMs": 1.7284
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 10,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 8,
-              "strictFp": 2,
-              "strictFn": 2,
-              "latencyMs": 1.5338
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 6,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 1.4443
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 6,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.1344
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 6,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 1.527
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 6,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.2202
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.1719
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.2066
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.2145
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 0.1349
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 1.4314
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.0848
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 1.3443
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 5,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 4,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.0734
-            }
-          ]
-        }
-      ]
-    },
-    "common_ocr_v2": {
-      "label": "Ortak Dondurulmuş OCR Girdisi — WasmDoc v2 (56dfac3, Token Korumasız)",
-      "sharedOcrCorpusSha256": "eaada779752aaca1ca5346f60b859c9d2700cd369da88a92ffe211e73d022cfc",
-      "totalPhotos": 22,
-      "positivePhotos": 18,
-      "negativePhotos": 4,
-      "totalGtEntities": 122,
-      "systems": [
-        {
-          "id": "presidio_default_all",
-          "label": "Presidio Default (Tüm Yerleşik)",
-          "runtime": "Python Sunucu + spaCy (~401 MB)",
-          "zeroUpload": false,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 33,
-            "fp": 466,
-            "fn": 89,
-            "precisionPct": 6.61,
-            "recallPct": 27.05,
-            "f1Pct": 10.63,
-            "f1Ci95": [
-              5.73,
-              16.11
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 31,
-            "fp": 468,
-            "fn": 91,
-            "precisionPct": 6.21,
-            "recallPct": 25.41,
-            "f1Pct": 9.98,
-            "f1Ci95": [
-              4.77,
-              15.7
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 4,
-            "totalFp": 124
-          },
-          "meanLatencyMs": 15.2262,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 4,
-              "fp": 24,
-              "fn": 5,
-              "strictTp": 4,
-              "strictFp": 24,
-              "strictFn": 5,
-              "latencyMs": 19.078
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 4,
-              "fp": 25,
-              "fn": 5,
-              "strictTp": 4,
-              "strictFp": 25,
-              "strictFn": 5,
-              "latencyMs": 18.941
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 1,
-              "fp": 26,
-              "fn": 4,
-              "strictTp": 0,
-              "strictFp": 27,
-              "strictFn": 5,
-              "latencyMs": 18.104
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 1,
-              "fp": 25,
-              "fn": 4,
-              "strictTp": 0,
-              "strictFp": 26,
-              "strictFn": 5,
-              "latencyMs": 16.993
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 2,
-              "fp": 19,
-              "fn": 6,
-              "strictTp": 2,
-              "strictFp": 19,
-              "strictFn": 6,
-              "latencyMs": 22.101
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 2,
-              "fp": 13,
-              "fn": 6,
-              "strictTp": 2,
-              "strictFp": 13,
-              "strictFn": 6,
-              "latencyMs": 14.341
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 25,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 25,
-              "strictFn": 4,
-              "latencyMs": 17.142
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 27,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 27,
-              "strictFn": 4,
-              "latencyMs": 17.117
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 0,
-              "fp": 22,
-              "fn": 10,
-              "strictTp": 0,
-              "strictFp": 22,
-              "strictFn": 10,
-              "latencyMs": 16.506
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 1,
-              "fp": 18,
-              "fn": 9,
-              "strictTp": 1,
-              "strictFp": 18,
-              "strictFn": 9,
-              "latencyMs": 15.785
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 1,
-              "fp": 19,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 19,
-              "strictFn": 5,
-              "latencyMs": 13.863
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 1,
-              "fp": 15,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 15,
-              "strictFn": 5,
-              "latencyMs": 10.389
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 1,
-              "fp": 28,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 28,
-              "strictFn": 5,
-              "latencyMs": 17.714
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 1,
-              "fp": 28,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 28,
-              "strictFn": 5,
-              "latencyMs": 17.189
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 28,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 28,
-              "strictFn": 0,
-              "latencyMs": 15.787
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 26,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 26,
-              "strictFn": 0,
-              "latencyMs": 15.894
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 34,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 34,
-              "strictFn": 0,
-              "latencyMs": 18.855
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 36,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 36,
-              "strictFn": 0,
-              "latencyMs": 19.764
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 2,
-              "fp": 7,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 7,
-              "strictFn": 3,
-              "latencyMs": 7.72
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 2,
-              "fp": 7,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 7,
-              "strictFn": 3,
-              "latencyMs": 7.215
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 2,
-              "fp": 7,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 7,
-              "strictFn": 3,
-              "latencyMs": 7.344
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 2,
-              "fp": 7,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 7,
-              "strictFn": 3,
-              "latencyMs": 7.134
-            }
-          ]
-        },
-        {
-          "id": "presidio_default_kvkk",
-          "label": "Presidio Default (Yalnız KVKK Eşleşen)",
-          "runtime": "Python Sunucu + spaCy (~401 MB)",
-          "zeroUpload": false,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 33,
-            "fp": 308,
-            "fn": 89,
-            "precisionPct": 9.68,
-            "recallPct": 27.05,
-            "f1Pct": 14.25,
-            "f1Ci95": [
-              7.84,
-              21.51
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 31,
-            "fp": 310,
-            "fn": 91,
-            "precisionPct": 9.09,
-            "recallPct": 25.41,
-            "f1Pct": 13.39,
-            "f1Ci95": [
-              6.46,
-              21.14
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 4,
-            "totalFp": 75
-          },
-          "meanLatencyMs": 13.5682,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 4,
-              "fp": 13,
-              "fn": 5,
-              "strictTp": 4,
-              "strictFp": 13,
-              "strictFn": 5,
-              "latencyMs": 17.068
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 4,
-              "fp": 15,
-              "fn": 5,
-              "strictTp": 4,
-              "strictFp": 15,
-              "strictFn": 5,
-              "latencyMs": 16.62
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 1,
-              "fp": 20,
-              "fn": 4,
-              "strictTp": 0,
-              "strictFp": 21,
-              "strictFn": 5,
-              "latencyMs": 15.172
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 1,
-              "fp": 19,
-              "fn": 4,
-              "strictTp": 0,
-              "strictFp": 20,
-              "strictFn": 5,
-              "latencyMs": 15.615
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 2,
-              "fp": 16,
-              "fn": 6,
-              "strictTp": 2,
-              "strictFp": 16,
-              "strictFn": 6,
-              "latencyMs": 19.018
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 2,
-              "fp": 10,
-              "fn": 6,
-              "strictTp": 2,
-              "strictFp": 10,
-              "strictFn": 6,
-              "latencyMs": 13.232
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 12,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 12,
-              "strictFn": 4,
-              "latencyMs": 15.242
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 13,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 13,
-              "strictFn": 4,
-              "latencyMs": 15.252
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 0,
-              "fp": 16,
-              "fn": 10,
-              "strictTp": 0,
-              "strictFp": 16,
-              "strictFn": 10,
-              "latencyMs": 14.263
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 1,
-              "fp": 12,
-              "fn": 9,
-              "strictTp": 1,
-              "strictFp": 12,
-              "strictFn": 9,
-              "latencyMs": 14.042
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 1,
-              "fp": 17,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 17,
-              "strictFn": 5,
-              "latencyMs": 11.819
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 1,
-              "fp": 13,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 13,
-              "strictFn": 5,
-              "latencyMs": 9.739
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 1,
-              "fp": 19,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 19,
-              "strictFn": 5,
-              "latencyMs": 15.953
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 1,
-              "fp": 18,
-              "fn": 5,
-              "strictTp": 1,
-              "strictFp": 18,
-              "strictFn": 5,
-              "latencyMs": 15.544
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 13,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 13,
-              "strictFn": 0,
-              "latencyMs": 14.181
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 12,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 12,
-              "strictFn": 0,
-              "latencyMs": 14.46
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 24,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 24,
-              "strictFn": 0,
-              "latencyMs": 16.496
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 26,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 26,
-              "strictFn": 0,
-              "latencyMs": 18.106
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 2,
-              "fp": 6,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 6,
-              "strictFn": 3,
-              "latencyMs": 6.681
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 2,
-              "fp": 6,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 6,
-              "strictFn": 3,
-              "latencyMs": 6.563
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 2,
-              "fp": 4,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 4,
-              "strictFn": 3,
-              "latencyMs": 6.732
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 2,
-              "fp": 4,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 4,
-              "strictFn": 3,
-              "latencyMs": 6.703
-            }
-          ]
-        },
-        {
-          "id": "presidio_tr_regex_spacy",
-          "label": "Presidio + TR Regex + spaCy NER",
-          "runtime": "Python Sunucu + spaCy (~401 MB)",
-          "zeroUpload": false,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 81,
-            "fp": 193,
-            "fn": 41,
-            "precisionPct": 29.56,
-            "recallPct": 66.39,
-            "f1Pct": 40.91,
-            "f1Ci95": [
-              27.73,
-              52.03
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 79,
-            "fp": 195,
-            "fn": 43,
-            "precisionPct": 28.83,
-            "recallPct": 64.75,
-            "f1Pct": 39.9,
-            "f1Ci95": [
-              26.42,
-              51.46
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 4,
-            "totalFp": 62
-          },
-          "meanLatencyMs": 11.1798,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 7,
-              "fp": 6,
-              "fn": 2,
-              "strictTp": 7,
-              "strictFp": 6,
-              "strictFn": 2,
-              "latencyMs": 12.676
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 7,
-              "fp": 7,
-              "fn": 2,
-              "strictTp": 7,
-              "strictFp": 7,
-              "strictFn": 2,
-              "latencyMs": 12.863
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 3,
-              "fp": 10,
-              "fn": 2,
-              "strictTp": 2,
-              "strictFp": 11,
-              "strictFn": 3,
-              "latencyMs": 14.478
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 3,
-              "fp": 9,
-              "fn": 2,
-              "strictTp": 2,
-              "strictFp": 10,
-              "strictFn": 3,
-              "latencyMs": 12.187
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 4,
-              "fp": 10,
-              "fn": 4,
-              "strictTp": 4,
-              "strictFp": 10,
-              "strictFn": 4,
-              "latencyMs": 12.622
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 4,
-              "fp": 8,
-              "fn": 4,
-              "strictTp": 4,
-              "strictFp": 8,
-              "strictFn": 4,
-              "latencyMs": 9.41
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 5,
-              "fp": 7,
-              "fn": 2,
-              "strictTp": 5,
-              "strictFp": 7,
-              "strictFn": 2,
-              "latencyMs": 17.539
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 5,
-              "fp": 7,
-              "fn": 2,
-              "strictTp": 5,
-              "strictFp": 7,
-              "strictFn": 2,
-              "latencyMs": 12.695
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 6,
-              "fp": 10,
-              "fn": 4,
-              "strictTp": 6,
-              "strictFp": 10,
-              "strictFn": 4,
-              "latencyMs": 11.77
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 7,
-              "fp": 8,
-              "fn": 3,
-              "strictTp": 7,
-              "strictFp": 8,
-              "strictFn": 3,
-              "latencyMs": 11.189
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 9,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 9,
-              "strictFn": 1,
-              "latencyMs": 10.139
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 6,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 6,
-              "strictFn": 1,
-              "latencyMs": 7.746
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 3,
-              "fp": 12,
-              "fn": 3,
-              "strictTp": 3,
-              "strictFp": 12,
-              "strictFn": 3,
-              "latencyMs": 13.549
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 3,
-              "fp": 12,
-              "fn": 3,
-              "strictTp": 3,
-              "strictFp": 12,
-              "strictFn": 3,
-              "latencyMs": 12.258
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 12,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 12,
-              "strictFn": 0,
-              "latencyMs": 15
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 10,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 10,
-              "strictFn": 0,
-              "latencyMs": 13.605
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 19,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 19,
-              "strictFn": 0,
-              "latencyMs": 13.341
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 21,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 21,
-              "strictFn": 0,
-              "latencyMs": 12.495
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 4,
-              "fp": 3,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 3,
-              "strictFn": 1,
-              "latencyMs": 5.024
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 4,
-              "fp": 3,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 3,
-              "strictFn": 1,
-              "latencyMs": 4.935
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 3,
-              "fp": 2,
-              "fn": 2,
-              "strictTp": 3,
-              "strictFp": 2,
-              "strictFn": 2,
-              "latencyMs": 5.473
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 3,
-              "fp": 2,
-              "fn": 2,
-              "strictTp": 3,
-              "strictFp": 2,
-              "strictFn": 2,
-              "latencyMs": 4.962
-            }
-          ]
-        },
-        {
-          "id": "presidio_tr_regex_only",
-          "label": "Presidio + Yalnız TR Regex (Checksum Yok)",
-          "runtime": "Python Sunucu + spaCy (~401 MB)",
-          "zeroUpload": false,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 77,
-            "fp": 12,
-            "fn": 45,
-            "precisionPct": 86.52,
-            "recallPct": 63.11,
-            "f1Pct": 72.99,
-            "f1Ci95": [
-              64,
-              80.42
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 77,
-            "fp": 12,
-            "fn": 45,
-            "precisionPct": 86.52,
-            "recallPct": 63.11,
-            "f1Pct": 72.99,
-            "f1Ci95": [
-              64,
-              80.42
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 2,
-            "totalFp": 5
-          },
-          "meanLatencyMs": 10.2194,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 7,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 7,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 12.122
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 7,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 7,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 12.455
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 2,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 12.166
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 2,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 12.005
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 5,
-              "fp": 2,
-              "fn": 3,
-              "strictTp": 5,
-              "strictFp": 2,
-              "strictFn": 3,
-              "latencyMs": 10.809
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 5,
-              "fp": 2,
-              "fn": 3,
-              "strictTp": 5,
-              "strictFp": 2,
-              "strictFn": 3,
-              "latencyMs": 8.815
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 0,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 4,
-              "latencyMs": 11.796
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 0,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 4,
-              "latencyMs": 12.197
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 6,
-              "fp": 1,
-              "fn": 4,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 4,
-              "latencyMs": 11.14
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 7,
-              "fp": 1,
-              "fn": 3,
-              "strictTp": 7,
-              "strictFp": 1,
-              "strictFn": 3,
-              "latencyMs": 11.117
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 1,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 8.67
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 7.896
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 3,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 11.745
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 3,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 11.766
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 13.354
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 13.009
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 2,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 2,
-              "strictFn": 0,
-              "latencyMs": 11.398
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 3,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 3,
-              "strictFn": 0,
-              "latencyMs": 12.387
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 4,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 4.77
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 4,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 5.428
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 3,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 4.946
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 3,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 4.836
-            }
-          ]
-        },
-        {
-          "id": "presidio_tr_regex_checksum",
-          "label": "Presidio + TR Regex + Checksum (OCR Tol. Yok)",
-          "runtime": "Python Sunucu + spaCy (~401 MB)",
-          "zeroUpload": false,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 77,
-            "fp": 0,
-            "fn": 45,
-            "precisionPct": 100,
-            "recallPct": 63.11,
-            "f1Pct": 77.39,
-            "f1Ci95": [
-              69.68,
-              83.87
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 77,
-            "fp": 0,
-            "fn": 45,
-            "precisionPct": 100,
-            "recallPct": 63.11,
-            "f1Pct": 77.39,
-            "f1Ci95": [
-              69.68,
-              83.87
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 0,
-            "totalFp": 0
-          },
-          "meanLatencyMs": 10.7161,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 7,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 7,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 12.758
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 7,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 7,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 12.41
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 2,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 13.39
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 2,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 2,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 12.555
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 5,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 12.235
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 5,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 8.725
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 0,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 4,
-              "latencyMs": 12.795
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 3,
-              "fp": 0,
-              "fn": 4,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 4,
-              "latencyMs": 12.801
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 6,
-              "fp": 0,
-              "fn": 4,
-              "strictTp": 6,
-              "strictFp": 0,
-              "strictFn": 4,
-              "latencyMs": 11.942
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 7,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 7,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 10.869
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 9.805
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 7.911
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 3,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 13.478
-            },
-            {
-              "id": "P07_normal",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 3,
-              "fp": 0,
-              "fn": 3,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 3,
-              "latencyMs": 11.885
-            },
-            {
-              "id": "P08_egik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 14.104
-            },
-            {
-              "id": "P08_kirisik",
-              "baseDocId": "P08",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 12.974
-            },
-            {
-              "id": "P09_daginik",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 12.981
-            },
-            {
-              "id": "P09_normal",
-              "baseDocId": "P09",
-              "gt": 0,
-              "tp": 0,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 0,
-              "strictFp": 0,
-              "strictFn": 0,
-              "latencyMs": 11.956
-            },
-            {
-              "id": "P10A_elde",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 4,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 5.028
-            },
-            {
-              "id": "P10A_normal",
-              "baseDocId": "P10A",
-              "gt": 5,
-              "tp": 4,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 5.105
-            },
-            {
-              "id": "P10B_egik",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 3,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 5.115
-            },
-            {
-              "id": "P10B_elde",
-              "baseDocId": "P10B",
-              "gt": 5,
-              "tp": 3,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 3,
-              "strictFp": 0,
-              "strictFn": 2,
-              "latencyMs": 4.933
-            }
-          ]
-        },
-        {
-          "id": "wasmdoc_v2_pii",
-          "label": "WasmDoc v2 PII Motoru (56dfac3)",
-          "runtime": "Tarayıcı Wasm/JS (0 B Yükleme)",
-          "zeroUpload": true,
-          "entityLevel": {
-            "gt": 122,
-            "tp": 111,
-            "fp": 0,
-            "fn": 11,
-            "precisionPct": 100,
-            "recallPct": 90.98,
-            "f1Pct": 95.28,
-            "f1Ci95": [
-              91.61,
-              98.41
-            ]
-          },
-          "strictLevel": {
-            "gt": 122,
-            "tp": 97,
-            "fp": 14,
-            "fn": 25,
-            "precisionPct": 87.39,
-            "recallPct": 79.51,
-            "f1Pct": 83.26,
-            "f1Ci95": [
-              78.99,
-              87.18
-            ]
-          },
-          "negativeControl": {
-            "docs": 4,
-            "docsWithFp": 0,
-            "totalFp": 0
-          },
-          "meanLatencyMs": 0.1223,
-          "perDoc": [
-            {
-              "id": "P01_golge",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 9,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 8,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.2699
-            },
-            {
-              "id": "P01_normal",
-              "baseDocId": "P01",
-              "gt": 9,
-              "tp": 9,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 8,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.1665
-            },
-            {
-              "id": "P02_egik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 4,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 0.1649
-            },
-            {
-              "id": "P02_kirisik",
-              "baseDocId": "P02",
-              "gt": 5,
-              "tp": 4,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 4,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 0.1238
-            },
-            {
-              "id": "P03_daginik",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 6,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 3,
-              "latencyMs": 0.1346
-            },
-            {
-              "id": "P03_normal",
-              "baseDocId": "P03",
-              "gt": 8,
-              "tp": 6,
-              "fp": 0,
-              "fn": 2,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 3,
-              "latencyMs": 0.0967
-            },
-            {
-              "id": "P04_egik",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 7,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.1397
-            },
-            {
-              "id": "P04_golge",
-              "baseDocId": "P04",
-              "gt": 7,
-              "tp": 7,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 6,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.1269
-            },
-            {
-              "id": "P05_kirisik",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 9,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 7,
-              "strictFp": 2,
-              "strictFn": 3,
-              "latencyMs": 0.1221
-            },
-            {
-              "id": "P05_normal",
-              "baseDocId": "P05",
-              "gt": 10,
-              "tp": 9,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 8,
-              "strictFp": 1,
-              "strictFn": 2,
-              "latencyMs": 0.141
-            },
-            {
-              "id": "P06_daginik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 5,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 0.1042
-            },
-            {
-              "id": "P06_egik",
-              "baseDocId": "P06",
-              "gt": 6,
-              "tp": 6,
-              "fp": 0,
-              "fn": 0,
-              "strictTp": 5,
-              "strictFp": 1,
-              "strictFn": 1,
-              "latencyMs": 0.0987
-            },
-            {
-              "id": "P07_golge",
-              "baseDocId": "P07",
-              "gt": 6,
-              "tp": 5,
-              "fp": 0,
-              "fn": 1,
-              "strictTp": 5,
-              "strictFp": 0,
-              "strictFn": 1,
-              "latencyMs": 0.1709
+              "latencyMs": 0.149
             },
             {
               "id": "P07_normal",
@@ -3893,7 +1817,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.1306
+              "latencyMs": 0.141
             },
             {
               "id": "P08_kirisik",
@@ -3905,7 +1829,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.1115
+              "latencyMs": 0.12
             },
             {
               "id": "P09_daginik",
@@ -3917,7 +1841,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.123
+              "latencyMs": 0.1197
             },
             {
               "id": "P09_normal",
@@ -3929,7 +1853,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.1291
+              "latencyMs": 0.1362
             },
             {
               "id": "P10A_elde",
@@ -3941,7 +1865,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.0594
+              "latencyMs": 0.0633
             },
             {
               "id": "P10A_normal",
@@ -3953,7 +1877,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.045
+              "latencyMs": 0.0466
             },
             {
               "id": "P10B_egik",
@@ -3965,7 +1889,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.0473
+              "latencyMs": 0.0461
             },
             {
               "id": "P10B_elde",
@@ -3977,7 +1901,2207 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.052
+              "latencyMs": 0.04
+            }
+          ]
+        },
+        {
+          "id": "wasmdoc_v2_2_pii",
+          "label": "WasmDoc v2.2 PII Motoru (c203c24)",
+          "runtime": "Tarayıcı Wasm/JS (0 B Yükleme)",
+          "zeroUpload": true,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 119,
+            "fp": 0,
+            "fn": 3,
+            "precisionPct": 100,
+            "recallPct": 97.54,
+            "f1Pct": 98.76,
+            "f1Ci95": [
+              97.05,
+              100
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 99,
+            "fp": 20,
+            "fn": 23,
+            "precisionPct": 83.19,
+            "recallPct": 81.15,
+            "f1Pct": 82.16,
+            "f1Ci95": [
+              79.48,
+              85
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 0,
+            "totalFp": 0
+          },
+          "meanLatencyMs": 1.2158,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 8,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 7.7369
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 8,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 1.842
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 1.7169
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.2518
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 2,
+              "latencyMs": 1.5125
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 2,
+              "latencyMs": 0.241
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 2.9056
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.2336
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 7,
+              "strictFp": 2,
+              "strictFn": 3,
+              "latencyMs": 1.7445
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 8,
+              "strictFp": 2,
+              "strictFn": 2,
+              "latencyMs": 1.5244
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 1.5999
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.1545
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 1.5547
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.2195
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1633
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1542
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1702
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1419
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 1.404
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.0777
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 1.3292
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.0689
+            }
+          ]
+        }
+      ]
+    },
+    "common_ocr_v2": {
+      "label": "Ortak Dondurulmuş OCR Girdisi — WasmDoc v2 (56dfac3, Token Korumasız)",
+      "sharedOcrCorpusSha256": "eaada779752aaca1ca5346f60b859c9d2700cd369da88a92ffe211e73d022cfc",
+      "totalPhotos": 22,
+      "positivePhotos": 18,
+      "negativePhotos": 4,
+      "totalGtEntities": 122,
+      "v22TextOnlyParity": {
+        "textOnlyEntity": {
+          "gt": 122,
+          "tp": 118,
+          "fp": 0,
+          "fn": 4,
+          "precisionPct": 100,
+          "recallPct": 96.72,
+          "f1Pct": 98.33,
+          "f1Ci95": [
+            96.59,
+            100
+          ]
+        },
+        "matchesWithGeometry": true
+      },
+      "pairedDiffs": {
+        "v22_minus_presidio_tr_checksum": {
+          "entityF1": {
+            "f1A": 98.33,
+            "f1B": 77.39,
+            "deltaPctPt": 20.94,
+            "ci95": [
+              14.23,
+              29.44
+            ],
+            "includesZero": false
+          },
+          "strictF1": {
+            "f1A": 82.5,
+            "f1B": 77.39,
+            "deltaPctPt": 5.11,
+            "ci95": [
+              -0.81,
+              13.06
+            ],
+            "includesZero": true
+          }
+        },
+        "v22_minus_v2": {
+          "entityF1": {
+            "f1A": 98.33,
+            "f1B": 95.28,
+            "deltaPctPt": 3.05,
+            "ci95": [
+              0.79,
+              5.87
+            ],
+            "includesZero": false
+          },
+          "strictF1": {
+            "f1A": 82.5,
+            "f1B": 83.26,
+            "deltaPctPt": -0.76,
+            "ci95": [
+              -3.7,
+              2.26
+            ],
+            "includesZero": true
+          }
+        }
+      },
+      "systems": [
+        {
+          "id": "presidio_default_all",
+          "label": "Presidio Default (Tüm Yerleşik)",
+          "runtime": "Python Sunucu + spaCy (~401 MB)",
+          "zeroUpload": false,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 33,
+            "fp": 466,
+            "fn": 89,
+            "precisionPct": 6.61,
+            "recallPct": 27.05,
+            "f1Pct": 10.63,
+            "f1Ci95": [
+              5.72,
+              16.07
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 31,
+            "fp": 468,
+            "fn": 91,
+            "precisionPct": 6.21,
+            "recallPct": 25.41,
+            "f1Pct": 9.98,
+            "f1Ci95": [
+              4.81,
+              15.74
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 4,
+            "totalFp": 124
+          },
+          "meanLatencyMs": 15.1263,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 4,
+              "fp": 24,
+              "fn": 5,
+              "strictTp": 4,
+              "strictFp": 24,
+              "strictFn": 5,
+              "latencyMs": 19.006
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 4,
+              "fp": 25,
+              "fn": 5,
+              "strictTp": 4,
+              "strictFp": 25,
+              "strictFn": 5,
+              "latencyMs": 19.088
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 1,
+              "fp": 26,
+              "fn": 4,
+              "strictTp": 0,
+              "strictFp": 27,
+              "strictFn": 5,
+              "latencyMs": 17.972
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 1,
+              "fp": 25,
+              "fn": 4,
+              "strictTp": 0,
+              "strictFp": 26,
+              "strictFn": 5,
+              "latencyMs": 17.066
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 2,
+              "fp": 19,
+              "fn": 6,
+              "strictTp": 2,
+              "strictFp": 19,
+              "strictFn": 6,
+              "latencyMs": 21.913
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 2,
+              "fp": 13,
+              "fn": 6,
+              "strictTp": 2,
+              "strictFp": 13,
+              "strictFn": 6,
+              "latencyMs": 13.893
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 25,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 25,
+              "strictFn": 4,
+              "latencyMs": 16.704
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 27,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 27,
+              "strictFn": 4,
+              "latencyMs": 17.067
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 0,
+              "fp": 22,
+              "fn": 10,
+              "strictTp": 0,
+              "strictFp": 22,
+              "strictFn": 10,
+              "latencyMs": 15.532
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 1,
+              "fp": 18,
+              "fn": 9,
+              "strictTp": 1,
+              "strictFp": 18,
+              "strictFn": 9,
+              "latencyMs": 15.028
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 1,
+              "fp": 19,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 19,
+              "strictFn": 5,
+              "latencyMs": 14.003
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 1,
+              "fp": 15,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 15,
+              "strictFn": 5,
+              "latencyMs": 11.382
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 1,
+              "fp": 28,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 28,
+              "strictFn": 5,
+              "latencyMs": 18.48
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 1,
+              "fp": 28,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 28,
+              "strictFn": 5,
+              "latencyMs": 16.923
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 28,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 28,
+              "strictFn": 0,
+              "latencyMs": 16.063
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 26,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 26,
+              "strictFn": 0,
+              "latencyMs": 15.107
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 34,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 34,
+              "strictFn": 0,
+              "latencyMs": 18.497
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 36,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 36,
+              "strictFn": 0,
+              "latencyMs": 19.699
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 2,
+              "fp": 7,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 7,
+              "strictFn": 3,
+              "latencyMs": 7.345
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 2,
+              "fp": 7,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 7,
+              "strictFn": 3,
+              "latencyMs": 7.578
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 2,
+              "fp": 7,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 7,
+              "strictFn": 3,
+              "latencyMs": 7.318
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 2,
+              "fp": 7,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 7,
+              "strictFn": 3,
+              "latencyMs": 7.115
+            }
+          ]
+        },
+        {
+          "id": "presidio_default_kvkk",
+          "label": "Presidio Default (Yalnız KVKK Eşleşen)",
+          "runtime": "Python Sunucu + spaCy (~401 MB)",
+          "zeroUpload": false,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 33,
+            "fp": 308,
+            "fn": 89,
+            "precisionPct": 9.68,
+            "recallPct": 27.05,
+            "f1Pct": 14.25,
+            "f1Ci95": [
+              7.83,
+              21.4
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 31,
+            "fp": 310,
+            "fn": 91,
+            "precisionPct": 9.09,
+            "recallPct": 25.41,
+            "f1Pct": 13.39,
+            "f1Ci95": [
+              6.54,
+              21.08
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 4,
+            "totalFp": 75
+          },
+          "meanLatencyMs": 13.668,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 4,
+              "fp": 13,
+              "fn": 5,
+              "strictTp": 4,
+              "strictFp": 13,
+              "strictFn": 5,
+              "latencyMs": 17.106
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 4,
+              "fp": 15,
+              "fn": 5,
+              "strictTp": 4,
+              "strictFp": 15,
+              "strictFn": 5,
+              "latencyMs": 16.875
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 1,
+              "fp": 20,
+              "fn": 4,
+              "strictTp": 0,
+              "strictFp": 21,
+              "strictFn": 5,
+              "latencyMs": 15.805
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 1,
+              "fp": 19,
+              "fn": 4,
+              "strictTp": 0,
+              "strictFp": 20,
+              "strictFn": 5,
+              "latencyMs": 15.977
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 2,
+              "fp": 16,
+              "fn": 6,
+              "strictTp": 2,
+              "strictFp": 16,
+              "strictFn": 6,
+              "latencyMs": 19.246
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 2,
+              "fp": 10,
+              "fn": 6,
+              "strictTp": 2,
+              "strictFp": 10,
+              "strictFn": 6,
+              "latencyMs": 13.79
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 12,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 12,
+              "strictFn": 4,
+              "latencyMs": 15.844
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 13,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 13,
+              "strictFn": 4,
+              "latencyMs": 15.763
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 0,
+              "fp": 16,
+              "fn": 10,
+              "strictTp": 0,
+              "strictFp": 16,
+              "strictFn": 10,
+              "latencyMs": 14.442
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 1,
+              "fp": 12,
+              "fn": 9,
+              "strictTp": 1,
+              "strictFp": 12,
+              "strictFn": 9,
+              "latencyMs": 13.714
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 1,
+              "fp": 17,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 17,
+              "strictFn": 5,
+              "latencyMs": 11.69
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 1,
+              "fp": 13,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 13,
+              "strictFn": 5,
+              "latencyMs": 9.691
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 1,
+              "fp": 19,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 19,
+              "strictFn": 5,
+              "latencyMs": 16.069
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 1,
+              "fp": 18,
+              "fn": 5,
+              "strictTp": 1,
+              "strictFp": 18,
+              "strictFn": 5,
+              "latencyMs": 15.449
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 13,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 13,
+              "strictFn": 0,
+              "latencyMs": 13.818
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 12,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 12,
+              "strictFn": 0,
+              "latencyMs": 14.258
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 24,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 24,
+              "strictFn": 0,
+              "latencyMs": 16.374
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 26,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 26,
+              "strictFn": 0,
+              "latencyMs": 18.161
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 2,
+              "fp": 6,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 6,
+              "strictFn": 3,
+              "latencyMs": 6.736
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 2,
+              "fp": 6,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 6,
+              "strictFn": 3,
+              "latencyMs": 6.577
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 2,
+              "fp": 4,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 4,
+              "strictFn": 3,
+              "latencyMs": 6.761
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 2,
+              "fp": 4,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 4,
+              "strictFn": 3,
+              "latencyMs": 6.55
+            }
+          ]
+        },
+        {
+          "id": "presidio_tr_regex_spacy",
+          "label": "Presidio + TR Regex + spaCy NER",
+          "runtime": "Python Sunucu + spaCy (~401 MB)",
+          "zeroUpload": false,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 81,
+            "fp": 193,
+            "fn": 41,
+            "precisionPct": 29.56,
+            "recallPct": 66.39,
+            "f1Pct": 40.91,
+            "f1Ci95": [
+              27.73,
+              52.13
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 79,
+            "fp": 195,
+            "fn": 43,
+            "precisionPct": 28.83,
+            "recallPct": 64.75,
+            "f1Pct": 39.9,
+            "f1Ci95": [
+              26.36,
+              51.55
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 4,
+            "totalFp": 62
+          },
+          "meanLatencyMs": 11.0156,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 7,
+              "fp": 6,
+              "fn": 2,
+              "strictTp": 7,
+              "strictFp": 6,
+              "strictFn": 2,
+              "latencyMs": 12.91
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 7,
+              "fp": 7,
+              "fn": 2,
+              "strictTp": 7,
+              "strictFp": 7,
+              "strictFn": 2,
+              "latencyMs": 12.84
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 3,
+              "fp": 10,
+              "fn": 2,
+              "strictTp": 2,
+              "strictFp": 11,
+              "strictFn": 3,
+              "latencyMs": 13.983
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 3,
+              "fp": 9,
+              "fn": 2,
+              "strictTp": 2,
+              "strictFp": 10,
+              "strictFn": 3,
+              "latencyMs": 12.446
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 4,
+              "fp": 10,
+              "fn": 4,
+              "strictTp": 4,
+              "strictFp": 10,
+              "strictFn": 4,
+              "latencyMs": 12.469
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 4,
+              "fp": 8,
+              "fn": 4,
+              "strictTp": 4,
+              "strictFp": 8,
+              "strictFn": 4,
+              "latencyMs": 8.924
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 5,
+              "fp": 7,
+              "fn": 2,
+              "strictTp": 5,
+              "strictFp": 7,
+              "strictFn": 2,
+              "latencyMs": 13.321
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 5,
+              "fp": 7,
+              "fn": 2,
+              "strictTp": 5,
+              "strictFp": 7,
+              "strictFn": 2,
+              "latencyMs": 12.394
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 6,
+              "fp": 10,
+              "fn": 4,
+              "strictTp": 6,
+              "strictFp": 10,
+              "strictFn": 4,
+              "latencyMs": 11.777
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 7,
+              "fp": 8,
+              "fn": 3,
+              "strictTp": 7,
+              "strictFp": 8,
+              "strictFn": 3,
+              "latencyMs": 11.338
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 9,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 9,
+              "strictFn": 1,
+              "latencyMs": 9.961
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 6,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 6,
+              "strictFn": 1,
+              "latencyMs": 8.245
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 3,
+              "fp": 12,
+              "fn": 3,
+              "strictTp": 3,
+              "strictFp": 12,
+              "strictFn": 3,
+              "latencyMs": 13.402
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 3,
+              "fp": 12,
+              "fn": 3,
+              "strictTp": 3,
+              "strictFp": 12,
+              "strictFn": 3,
+              "latencyMs": 13.653
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 12,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 12,
+              "strictFn": 0,
+              "latencyMs": 14.514
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 10,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 10,
+              "strictFn": 0,
+              "latencyMs": 13.742
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 19,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 19,
+              "strictFn": 0,
+              "latencyMs": 13.321
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 21,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 21,
+              "strictFn": 0,
+              "latencyMs": 12.747
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 4,
+              "fp": 3,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 3,
+              "strictFn": 1,
+              "latencyMs": 5.155
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 4,
+              "fp": 3,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 3,
+              "strictFn": 1,
+              "latencyMs": 4.924
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 3,
+              "fp": 2,
+              "fn": 2,
+              "strictTp": 3,
+              "strictFp": 2,
+              "strictFn": 2,
+              "latencyMs": 5.241
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 3,
+              "fp": 2,
+              "fn": 2,
+              "strictTp": 3,
+              "strictFp": 2,
+              "strictFn": 2,
+              "latencyMs": 5.036
+            }
+          ]
+        },
+        {
+          "id": "presidio_tr_regex_only",
+          "label": "Presidio + Yalnız TR Regex (Checksum Yok)",
+          "runtime": "Python Sunucu + spaCy (~401 MB)",
+          "zeroUpload": false,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 77,
+            "fp": 12,
+            "fn": 45,
+            "precisionPct": 86.52,
+            "recallPct": 63.11,
+            "f1Pct": 72.99,
+            "f1Ci95": [
+              63.91,
+              80.4
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 77,
+            "fp": 12,
+            "fn": 45,
+            "precisionPct": 86.52,
+            "recallPct": 63.11,
+            "f1Pct": 72.99,
+            "f1Ci95": [
+              63.91,
+              80.4
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 2,
+            "totalFp": 5
+          },
+          "meanLatencyMs": 10.1811,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 7,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 12.223
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 7,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 12.067
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 2,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 12.057
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 2,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 12.169
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 5,
+              "fp": 2,
+              "fn": 3,
+              "strictTp": 5,
+              "strictFp": 2,
+              "strictFn": 3,
+              "latencyMs": 11.367
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 5,
+              "fp": 2,
+              "fn": 3,
+              "strictTp": 5,
+              "strictFp": 2,
+              "strictFn": 3,
+              "latencyMs": 8.673
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 0,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 4,
+              "latencyMs": 11.659
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 0,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 4,
+              "latencyMs": 12.26
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 6,
+              "fp": 1,
+              "fn": 4,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 4,
+              "latencyMs": 11.044
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 7,
+              "fp": 1,
+              "fn": 3,
+              "strictTp": 7,
+              "strictFp": 1,
+              "strictFn": 3,
+              "latencyMs": 10.737
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 9.214
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 7.841
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 3,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 11.997
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 3,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 11.482
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 12.81
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 13.004
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 2,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 2,
+              "strictFn": 0,
+              "latencyMs": 11.803
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 3,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 3,
+              "strictFn": 0,
+              "latencyMs": 12.209
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 4.57
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 4.744
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 5.256
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 4.798
+            }
+          ]
+        },
+        {
+          "id": "presidio_tr_regex_checksum",
+          "label": "Presidio + TR Regex + Checksum (OCR Tol. Yok)",
+          "runtime": "Python Sunucu + spaCy (~401 MB)",
+          "zeroUpload": false,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 77,
+            "fp": 0,
+            "fn": 45,
+            "precisionPct": 100,
+            "recallPct": 63.11,
+            "f1Pct": 77.39,
+            "f1Ci95": [
+              69.57,
+              83.74
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 77,
+            "fp": 0,
+            "fn": 45,
+            "precisionPct": 100,
+            "recallPct": 63.11,
+            "f1Pct": 77.39,
+            "f1Ci95": [
+              69.57,
+              83.74
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 0,
+            "totalFp": 0
+          },
+          "meanLatencyMs": 10.6852,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 7,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 12.769
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 7,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 12.392
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 2,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 13.309
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 2,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 2,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 12.224
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 5,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 12.008
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 5,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 8.749
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 0,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 4,
+              "latencyMs": 12.968
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 3,
+              "fp": 0,
+              "fn": 4,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 4,
+              "latencyMs": 12.584
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 6,
+              "fp": 0,
+              "fn": 4,
+              "strictTp": 6,
+              "strictFp": 0,
+              "strictFn": 4,
+              "latencyMs": 11.422
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 7,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 7,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 10.857
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 9.596
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 7.74
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 3,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 12.991
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 3,
+              "fp": 0,
+              "fn": 3,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 3,
+              "latencyMs": 11.705
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 13.864
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 14.428
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 13.112
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 12.108
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 5.01
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 5.005
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 5.361
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 3,
+              "strictFp": 0,
+              "strictFn": 2,
+              "latencyMs": 4.872
+            }
+          ]
+        },
+        {
+          "id": "wasmdoc_v2_pii",
+          "label": "WasmDoc v2 PII Motoru (56dfac3)",
+          "runtime": "Tarayıcı Wasm/JS (0 B Yükleme)",
+          "zeroUpload": true,
+          "entityLevel": {
+            "gt": 122,
+            "tp": 111,
+            "fp": 0,
+            "fn": 11,
+            "precisionPct": 100,
+            "recallPct": 90.98,
+            "f1Pct": 95.28,
+            "f1Ci95": [
+              91.67,
+              98.44
+            ]
+          },
+          "strictLevel": {
+            "gt": 122,
+            "tp": 97,
+            "fp": 14,
+            "fn": 25,
+            "precisionPct": 87.39,
+            "recallPct": 79.51,
+            "f1Pct": 83.26,
+            "f1Ci95": [
+              79,
+              87.23
+            ]
+          },
+          "negativeControl": {
+            "docs": 4,
+            "docsWithFp": 0,
+            "totalFp": 0
+          },
+          "meanLatencyMs": 0.1252,
+          "perDoc": [
+            {
+              "id": "P01_golge",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 8,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.2474
+            },
+            {
+              "id": "P01_normal",
+              "baseDocId": "P01",
+              "gt": 9,
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 8,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.1734
+            },
+            {
+              "id": "P02_egik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 0.1759
+            },
+            {
+              "id": "P02_kirisik",
+              "baseDocId": "P02",
+              "gt": 5,
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 4,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 0.1382
+            },
+            {
+              "id": "P03_daginik",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 3,
+              "latencyMs": 0.1475
+            },
+            {
+              "id": "P03_normal",
+              "baseDocId": "P03",
+              "gt": 8,
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 3,
+              "latencyMs": 0.1065
+            },
+            {
+              "id": "P04_egik",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.1545
+            },
+            {
+              "id": "P04_golge",
+              "baseDocId": "P04",
+              "gt": 7,
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 6,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.1387
+            },
+            {
+              "id": "P05_kirisik",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 7,
+              "strictFp": 2,
+              "strictFn": 3,
+              "latencyMs": 0.1378
+            },
+            {
+              "id": "P05_normal",
+              "baseDocId": "P05",
+              "gt": 10,
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 8,
+              "strictFp": 1,
+              "strictFn": 2,
+              "latencyMs": 0.131
+            },
+            {
+              "id": "P06_daginik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 0.1077
+            },
+            {
+              "id": "P06_egik",
+              "baseDocId": "P06",
+              "gt": 6,
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 5,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.1013
+            },
+            {
+              "id": "P07_golge",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 0.1658
+            },
+            {
+              "id": "P07_normal",
+              "baseDocId": "P07",
+              "gt": 6,
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "strictTp": 5,
+              "strictFp": 0,
+              "strictFn": 1,
+              "latencyMs": 0.1338
+            },
+            {
+              "id": "P08_egik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1225
+            },
+            {
+              "id": "P08_kirisik",
+              "baseDocId": "P08",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1285
+            },
+            {
+              "id": "P09_daginik",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.121
+            },
+            {
+              "id": "P09_normal",
+              "baseDocId": "P09",
+              "gt": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 0,
+              "strictFp": 0,
+              "strictFn": 0,
+              "latencyMs": 0.1205
+            },
+            {
+              "id": "P10A_elde",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.0583
+            },
+            {
+              "id": "P10A_normal",
+              "baseDocId": "P10A",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.0485
+            },
+            {
+              "id": "P10B_egik",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.0498
+            },
+            {
+              "id": "P10B_elde",
+              "baseDocId": "P10B",
+              "gt": 5,
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "strictTp": 4,
+              "strictFp": 1,
+              "strictFn": 1,
+              "latencyMs": 0.0455
             }
           ]
         },
@@ -3995,7 +4119,7 @@
             "recallPct": 96.72,
             "f1Pct": 98.33,
             "f1Ci95": [
-              96.58,
+              96.59,
               100
             ]
           },
@@ -4008,8 +4132,8 @@
             "recallPct": 81.15,
             "f1Pct": 82.5,
             "f1Ci95": [
-              79.63,
-              85.41
+              79.64,
+              85.43
             ]
           },
           "negativeControl": {
@@ -4017,7 +4141,7 @@
             "docsWithFp": 0,
             "totalFp": 0
           },
-          "meanLatencyMs": 0.1769,
+          "meanLatencyMs": 0.1677,
           "perDoc": [
             {
               "id": "P01_golge",
@@ -4029,7 +4153,7 @@
               "strictTp": 8,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.2829
+              "latencyMs": 0.3202
             },
             {
               "id": "P01_normal",
@@ -4041,7 +4165,7 @@
               "strictTp": 8,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.207
+              "latencyMs": 0.22
             },
             {
               "id": "P02_egik",
@@ -4053,7 +4177,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.227
+              "latencyMs": 0.2257
             },
             {
               "id": "P02_kirisik",
@@ -4065,7 +4189,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.1826
+              "latencyMs": 0.1945
             },
             {
               "id": "P03_daginik",
@@ -4077,7 +4201,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 2,
-              "latencyMs": 0.1859
+              "latencyMs": 0.1917
             },
             {
               "id": "P03_normal",
@@ -4089,7 +4213,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 2,
-              "latencyMs": 0.1437
+              "latencyMs": 0.1578
             },
             {
               "id": "P04_egik",
@@ -4101,7 +4225,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.2105
+              "latencyMs": 0.2073
             },
             {
               "id": "P04_golge",
@@ -4113,7 +4237,7 @@
               "strictTp": 6,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.1946
+              "latencyMs": 0.1868
             },
             {
               "id": "P05_kirisik",
@@ -4125,7 +4249,7 @@
               "strictTp": 7,
               "strictFp": 2,
               "strictFn": 3,
-              "latencyMs": 0.3053
+              "latencyMs": 0.1891
             },
             {
               "id": "P05_normal",
@@ -4137,7 +4261,7 @@
               "strictTp": 8,
               "strictFp": 2,
               "strictFn": 2,
-              "latencyMs": 0.2719
+              "latencyMs": 0.2089
             },
             {
               "id": "P06_daginik",
@@ -4149,7 +4273,7 @@
               "strictTp": 5,
               "strictFp": 0,
               "strictFn": 1,
-              "latencyMs": 0.1661
+              "latencyMs": 0.1755
             },
             {
               "id": "P06_egik",
@@ -4161,7 +4285,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.1499
+              "latencyMs": 0.1337
             },
             {
               "id": "P07_golge",
@@ -4173,7 +4297,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.2681
+              "latencyMs": 0.2223
             },
             {
               "id": "P07_normal",
@@ -4185,7 +4309,7 @@
               "strictTp": 5,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.2149
+              "latencyMs": 0.1964
             },
             {
               "id": "P08_egik",
@@ -4197,7 +4321,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.1759
+              "latencyMs": 0.155
             },
             {
               "id": "P08_kirisik",
@@ -4209,7 +4333,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.1459
+              "latencyMs": 0.1497
             },
             {
               "id": "P09_daginik",
@@ -4221,7 +4345,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.138
+              "latencyMs": 0.1473
             },
             {
               "id": "P09_normal",
@@ -4233,7 +4357,7 @@
               "strictTp": 0,
               "strictFp": 0,
               "strictFn": 0,
-              "latencyMs": 0.1435
+              "latencyMs": 0.1436
             },
             {
               "id": "P10A_elde",
@@ -4245,7 +4369,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.0764
+              "latencyMs": 0.07
             },
             {
               "id": "P10A_normal",
@@ -4257,7 +4381,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.0681
+              "latencyMs": 0.0649
             },
             {
               "id": "P10B_egik",
@@ -4269,7 +4393,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.0723
+              "latencyMs": 0.068
             },
             {
               "id": "P10B_elde",
@@ -4281,7 +4405,7 @@
               "strictTp": 4,
               "strictFp": 1,
               "strictFn": 1,
-              "latencyMs": 0.0615
+              "latencyMs": 0.0605
             }
           ]
         }
@@ -4298,8 +4422,8 @@
       "recallPct": 90.98,
       "f1Pct": 95.28,
       "f1Ci95": [
-        91.61,
-        98.41
+        91.67,
+        98.44
       ]
     },
     "v2_ocr_plus_v22_pii": {
@@ -4311,7 +4435,7 @@
       "recallPct": 96.72,
       "f1Pct": 98.33,
       "f1Ci95": [
-        96.58,
+        96.59,
         100
       ]
     },
@@ -4325,7 +4449,7 @@
       "f1Pct": 95.73,
       "f1Ci95": [
         91.95,
-        98.99
+        99.03
       ]
     },
     "v22_ocr_plus_v22_pii": {
@@ -4337,7 +4461,7 @@
       "recallPct": 97.54,
       "f1Pct": 98.76,
       "f1Ci95": [
-        97.06,
+        97.05,
         100
       ]
     },
@@ -4350,8 +4474,8 @@
       "recallPct": 63.11,
       "f1Pct": 77.39,
       "f1Ci95": [
-        69.68,
-        83.87
+        69.57,
+        83.74
       ]
     },
     "v22_ocr_presidio_tr_checksum": {
@@ -4363,8 +4487,8 @@
       "recallPct": 63.11,
       "f1Pct": 77.39,
       "f1Ci95": [
-        69.68,
-        83.87
+        69.57,
+        83.74
       ]
     },
     "differingPhotosBetweenV2AndV22Ocr": 3

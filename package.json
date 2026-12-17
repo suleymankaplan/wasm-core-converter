@@ -10,6 +10,7 @@
     "test": "vitest run",
     "preview": "vite preview",
     "paper:verify": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode verify",
+    "paper:recompute": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode fast-recompute",
     "paper:reproduce": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode full"
   },
   "dependencies": {

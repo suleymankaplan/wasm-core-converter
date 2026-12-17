@@ -1,15 +1,15 @@
 track,sharedOcrSha256,systemId,label,zeroUpload,tp,fp,fn,precisionPct,recallPct,entityF1Pct,entityF1CiLow,entityF1CiHigh,strictF1Pct,negCtrlFp,meanLatencyMs
-common_ocr_v2_2,5ac1060a45040c44,presidio_default_all,Presidio Default (Tüm Yerleşik),false,33,467,89,6.6,27.05,10.61,5.72,16.11,9.97,124,15.8451
-common_ocr_v2_2,5ac1060a45040c44,presidio_default_kvkk,Presidio Default (Yalnız KVKK Eşleşen),false,33,308,89,9.68,27.05,14.25,7.84,21.51,13.39,75,13.7305
-common_ocr_v2_2,5ac1060a45040c44,presidio_tr_regex_spacy,Presidio + TR Regex + spaCy NER,false,81,193,41,29.56,66.39,40.91,27.73,52.03,39.9,62,10.6823
-common_ocr_v2_2,5ac1060a45040c44,presidio_tr_regex_only,Presidio + Yalnız TR Regex (Checksum Yok),false,77,12,45,86.52,63.11,72.99,64,80.42,72.99,5,10.2669
-common_ocr_v2_2,5ac1060a45040c44,presidio_tr_regex_checksum,Presidio + TR Regex + Checksum (OCR Tol. Yok),false,77,0,45,100,63.11,77.39,69.68,83.87,77.39,0,10.5995
-common_ocr_v2_2,5ac1060a45040c44,wasmdoc_v2_pii,WasmDoc v2 PII Motoru (56dfac3),true,112,0,10,100,91.8,95.73,91.95,98.99,82.91,0,1.1404
-common_ocr_v2_2,5ac1060a45040c44,wasmdoc_v2_2_pii,WasmDoc v2.2 PII Motoru (c203c24),true,119,0,3,100,97.54,98.76,97.06,100,82.16,0,1.2017
-common_ocr_v2,eaada779752aaca1,presidio_default_all,Presidio Default (Tüm Yerleşik),false,33,466,89,6.61,27.05,10.63,5.73,16.11,9.98,124,15.2262
-common_ocr_v2,eaada779752aaca1,presidio_default_kvkk,Presidio Default (Yalnız KVKK Eşleşen),false,33,308,89,9.68,27.05,14.25,7.84,21.51,13.39,75,13.5682
-common_ocr_v2,eaada779752aaca1,presidio_tr_regex_spacy,Presidio + TR Regex + spaCy NER,false,81,193,41,29.56,66.39,40.91,27.73,52.03,39.9,62,11.1798
-common_ocr_v2,eaada779752aaca1,presidio_tr_regex_only,Presidio + Yalnız TR Regex (Checksum Yok),false,77,12,45,86.52,63.11,72.99,64,80.42,72.99,5,10.2194
-common_ocr_v2,eaada779752aaca1,presidio_tr_regex_checksum,Presidio + TR Regex + Checksum (OCR Tol. Yok),false,77,0,45,100,63.11,77.39,69.68,83.87,77.39,0,10.7161
-common_ocr_v2,eaada779752aaca1,wasmdoc_v2_pii,WasmDoc v2 PII Motoru (56dfac3),true,111,0,11,100,90.98,95.28,91.61,98.41,83.26,0,0.1223
-common_ocr_v2,eaada779752aaca1,wasmdoc_v2_2_pii,WasmDoc v2.2 PII Motoru (c203c24),true,118,0,4,100,96.72,98.33,96.58,100,82.5,0,0.1769
+common_ocr_v2_2,5ac1060a45040c44,presidio_default_all,Presidio Default (Tüm Yerleşik),false,33,467,89,6.6,27.05,10.61,5.71,16.05,9.97,124,15.3838
+common_ocr_v2_2,5ac1060a45040c44,presidio_default_kvkk,Presidio Default (Yalnız KVKK Eşleşen),false,33,308,89,9.68,27.05,14.25,7.83,21.4,13.39,75,13.4347
+common_ocr_v2_2,5ac1060a45040c44,presidio_tr_regex_spacy,Presidio + TR Regex + spaCy NER,false,81,193,41,29.56,66.39,40.91,27.73,52.13,39.9,62,10.7939
+common_ocr_v2_2,5ac1060a45040c44,presidio_tr_regex_only,Presidio + Yalnız TR Regex (Checksum Yok),false,77,12,45,86.52,63.11,72.99,63.91,80.4,72.99,5,10.1918
+common_ocr_v2_2,5ac1060a45040c44,presidio_tr_regex_checksum,Presidio + TR Regex + Checksum (OCR Tol. Yok),false,77,0,45,100,63.11,77.39,69.57,83.74,77.39,0,10.4881
+common_ocr_v2_2,5ac1060a45040c44,wasmdoc_v2_pii,WasmDoc v2 PII Motoru (56dfac3),true,112,0,10,100,91.8,95.73,91.95,99.03,82.91,0,1.1369
+common_ocr_v2_2,5ac1060a45040c44,wasmdoc_v2_2_pii,WasmDoc v2.2 PII Motoru (c203c24),true,119,0,3,100,97.54,98.76,97.05,100,82.16,0,1.2158
+common_ocr_v2,eaada779752aaca1,presidio_default_all,Presidio Default (Tüm Yerleşik),false,33,466,89,6.61,27.05,10.63,5.72,16.07,9.98,124,15.1263
+common_ocr_v2,eaada779752aaca1,presidio_default_kvkk,Presidio Default (Yalnız KVKK Eşleşen),false,33,308,89,9.68,27.05,14.25,7.83,21.4,13.39,75,13.668
+common_ocr_v2,eaada779752aaca1,presidio_tr_regex_spacy,Presidio + TR Regex + spaCy NER,false,81,193,41,29.56,66.39,40.91,27.73,52.13,39.9,62,11.0156
+common_ocr_v2,eaada779752aaca1,presidio_tr_regex_only,Presidio + Yalnız TR Regex (Checksum Yok),false,77,12,45,86.52,63.11,72.99,63.91,80.4,72.99,5,10.1811
+common_ocr_v2,eaada779752aaca1,presidio_tr_regex_checksum,Presidio + TR Regex + Checksum (OCR Tol. Yok),false,77,0,45,100,63.11,77.39,69.57,83.74,77.39,0,10.6852
+common_ocr_v2,eaada779752aaca1,wasmdoc_v2_pii,WasmDoc v2 PII Motoru (56dfac3),true,111,0,11,100,90.98,95.28,91.67,98.44,83.26,0,0.1252
+common_ocr_v2,eaada779752aaca1,wasmdoc_v2_2_pii,WasmDoc v2.2 PII Motoru (c203c24),true,118,0,4,100,96.72,98.33,96.59,100,82.5,0,0.1677

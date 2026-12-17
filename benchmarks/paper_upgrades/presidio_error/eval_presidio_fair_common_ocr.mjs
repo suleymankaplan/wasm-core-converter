@@ -9,10 +9,12 @@ import { REPO_ROOT, ensureDir, getGitCommitHash, writeCsv } from '../../step1/co
 import { calcPrf, deduplicatePredictions, evaluateEntityLevelPii } from '../redaction_audit/audit_metrics.mjs';
 
 const CACHE_PATH = process.env.WASMDOC_IPHONE_CACHE || '/tmp/wasmdoc_raw_ocr_cache/iphone22.json';
-const PRESIDIO_PY = '/tmp/wasmdoc_presidio_venv/bin/python';
+const PRESIDIO_PY =
+  process.env.WASMDOC_PRESIDIO_PY ||
+  (fs.existsSync('/tmp/wasmdoc_presidio_venv/bin/python') ? '/tmp/wasmdoc_presidio_venv/bin/python' : 'python3');
 const PRESIDIO_SCRIPT_DIR = path.join(REPO_ROOT, 'benchmarks/paper_upgrades/presidio_error');
 const OUT_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/presidio_error');
-const BOOTSTRAP_B = 5000;
+const BOOTSTRAP_B = 20000;
 const SEED = 20261217;
 
 function sha256Text(str) {
@@ -58,6 +60,53 @@ function clusteredBootstrapF1(perDocRows) {
   }
   f1s.sort();
   return [Number(quantileSorted(f1s, 0.025).toFixed(2)), Number(quantileSorted(f1s, 0.975).toFixed(2))];
+}
+
+function pairedClusteredBootstrapDiff(perDocA, perDocB, tpKey, fpKey, fnKey) {
+  const mapA = new Map();
+  const mapB = new Map();
+  for (const r of perDocA) {
+    if (!mapA.has(r.baseDocId)) mapA.set(r.baseDocId, []);
+    mapA.get(r.baseDocId).push(r);
+  }
+  for (const r of perDocB) {
+    if (!mapB.has(r.baseDocId)) mapB.set(r.baseDocId, []);
+    mapB.get(r.baseDocId).push(r);
+  }
+  const keys = Array.from(mapA.keys()).filter((k) => mapB.has(k));
+  const k = keys.length;
+  const clA = keys.map((key) => mapA.get(key));
+  const clB = keys.map((key) => mapB.get(key));
+
+  const calc = (rows) => {
+    let tp = 0, fp = 0, fn = 0;
+    for (const r of rows) { tp += r[tpKey]; fp += r[fpKey]; fn += r[fnKey]; }
+    return calcPrf(tp, fp, fn).f1Pct;
+  };
+  const obsA = calc(perDocA);
+  const obsB = calc(perDocB);
+  const obsDelta = Number((obsA - obsB).toFixed(2));
+
+  const rng = createRng(SEED);
+  const deltas = new Float64Array(BOOTSTRAP_B);
+  for (let b = 0; b < BOOTSTRAP_B; b += 1) {
+    let tpA = 0, fpA = 0, fnA = 0;
+    let tpB = 0, fpB = 0, fnB = 0;
+    for (let i = 0; i < k; i += 1) {
+      const idx = Math.floor(rng() * k);
+      for (const r of clA[idx]) { tpA += r[tpKey]; fpA += r[fpKey]; fnA += r[fnKey]; }
+      for (const r of clB[idx]) { tpB += r[tpKey]; fpB += r[fpKey]; fnB += r[fnKey]; }
+    }
+    deltas[b] = calcPrf(tpA, fpA, fnA).f1Pct - calcPrf(tpB, fpB, fnB).f1Pct;
+  }
+  deltas.sort();
+  return {
+    f1A: obsA,
+    f1B: obsB,
+    deltaPctPt: obsDelta,
+    ci95: [Number(quantileSorted(deltas, 0.025).toFixed(2)), Number(quantileSorted(deltas, 0.975).toFixed(2))],
+    includesZero: quantileSorted(deltas, 0.025) <= 0 && quantileSorted(deltas, 0.975) >= 0,
+  };
 }
 
 function extractFrozenSrc(commit, destDir) {
@@ -294,6 +343,35 @@ async function main() {
         });
       }
 
+      // Yalnizca OCR metni (geometri olmadan) esitlik kontrolu (v2.2)
+      const textOnlyPredMap = new Map();
+      const textOnlyLatMap = new Map();
+      for (const item of prepared) {
+        const t0 = performance.now();
+        const findings = piiV22.detectPiiInText(item.ocrText, { includeContextual: true }) || [];
+        textOnlyLatMap.set(item.doc.id, Number((performance.now() - t0).toFixed(4)));
+        textOnlyPredMap.set(
+          item.doc.id,
+          findings.map((f) => ({ category: f.category, value: f.value }))
+        );
+      }
+      const textOnlyScored = scoreSystemPreds(docs, textOnlyPredMap, textOnlyLatMap, evaluatePiiDetection);
+
+      // Eslestirilmis F1 farki %95 GA (v2.2 vs Presidio TR+Checksum ve v2.2 vs v2)
+      const sysV22 = systems.find((s) => s.id === 'wasmdoc_v2_2_pii');
+      const sysV2 = systems.find((s) => s.id === 'wasmdoc_v2_pii');
+      const sysPresChk = systems.find((s) => s.id === 'presidio_tr_regex_checksum');
+      const pairedDiffs = {
+        v22_minus_presidio_tr_checksum: {
+          entityF1: pairedClusteredBootstrapDiff(sysV22.perDoc, sysPresChk.perDoc, 'tp', 'fp', 'fn'),
+          strictF1: pairedClusteredBootstrapDiff(sysV22.perDoc, sysPresChk.perDoc, 'strictTp', 'strictFp', 'strictFn'),
+        },
+        v22_minus_v2: {
+          entityF1: pairedClusteredBootstrapDiff(sysV22.perDoc, sysV2.perDoc, 'tp', 'fp', 'fn'),
+          strictF1: pairedClusteredBootstrapDiff(sysV22.perDoc, sysV2.perDoc, 'strictTp', 'strictFp', 'strictFn'),
+        },
+      };
+
       trackResults[tr.key] = {
         label: tr.label,
         sharedOcrCorpusSha256: corpusSha256,
@@ -301,6 +379,14 @@ async function main() {
         positivePhotos: docs.filter((d) => d.gtPii.length > 0).length,
         negativePhotos: docs.filter((d) => d.gtPii.length === 0).length,
         totalGtEntities: docs.reduce((s, d) => s + d.gtPii.length, 0),
+        v22TextOnlyParity: {
+          textOnlyEntity: textOnlyScored.entityLevel,
+          matchesWithGeometry:
+            textOnlyScored.entityLevel.tp === sysV22.entityLevel.tp &&
+            textOnlyScored.entityLevel.fp === sysV22.entityLevel.fp &&
+            textOnlyScored.entityLevel.fn === sysV22.entityLevel.fn,
+        },
+        pairedDiffs,
         systems,
       };
 
@@ -377,6 +463,12 @@ async function main() {
           `| ${s.label} | ${s.entityLevel.tp}/${s.entityLevel.fp}/${s.entityLevel.fn} | ${s.entityLevel.precisionPct} | ${s.entityLevel.recallPct} | **${s.entityLevel.f1Pct}** [${s.entityLevel.f1Ci95[0]}, ${s.entityLevel.f1Ci95[1]}] | ${s.strictLevel.f1Pct} | ${s.negativeControl.totalFp} (${s.negativeControl.docsWithFp}/${s.negativeControl.docs}) | ${s.meanLatencyMs} |`
         );
       }
+      md.push('');
+      const pd = t.pairedDiffs;
+      md.push(`**Eşleştirilmiş F1 Farkı (%95 GA, 11 temel belge kümeli, B = ${BOOTSTRAP_B}):**`);
+      md.push(`- \`v2.2 − Presidio TR+Checksum\`: Esnek F1 **${pd.v22_minus_presidio_tr_checksum.entityF1.deltaPctPt > 0 ? '+' : ''}${pd.v22_minus_presidio_tr_checksum.entityF1.deltaPctPt} p** \`[${pd.v22_minus_presidio_tr_checksum.entityF1.ci95[0]}, ${pd.v22_minus_presidio_tr_checksum.entityF1.ci95[1]}]\` · Katı F1 **${pd.v22_minus_presidio_tr_checksum.strictF1.deltaPctPt > 0 ? '+' : ''}${pd.v22_minus_presidio_tr_checksum.strictF1.deltaPctPt} p** \`[${pd.v22_minus_presidio_tr_checksum.strictF1.ci95[0]}, ${pd.v22_minus_presidio_tr_checksum.strictF1.ci95[1]}]\` (sıfırı içerir: ${pd.v22_minus_presidio_tr_checksum.strictF1.includesZero})`);
+      md.push(`- \`v2.2 − v2\`: Esnek F1 **${pd.v22_minus_v2.entityF1.deltaPctPt > 0 ? '+' : ''}${pd.v22_minus_v2.entityF1.deltaPctPt} p** \`[${pd.v22_minus_v2.entityF1.ci95[0]}, ${pd.v22_minus_v2.entityF1.ci95[1]}]\` · Katı F1 **${pd.v22_minus_v2.strictF1.deltaPctPt > 0 ? '+' : ''}${pd.v22_minus_v2.strictF1.deltaPctPt} p** \`[${pd.v22_minus_v2.strictF1.ci95[0]}, ${pd.v22_minus_v2.strictF1.ci95[1]}]\` (sıfırı içerir: ${pd.v22_minus_v2.strictF1.includesZero})`);
+      md.push(`- \`v2.2\` Yalnızca OCR metni (geometrisiz) paritesi: \`${t.v22TextOnlyParity.textOnlyEntity.tp}/${t.v22TextOnlyParity.textOnlyEntity.fp}/${t.v22TextOnlyParity.textOnlyEntity.fn}\` (geometrili sonuçla birebir eşleşme: \`${t.v22TextOnlyParity.matchesWithGeometry}\`)`);
       md.push('');
     }
 

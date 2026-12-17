@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T10:48:24.076Z",
-  "gitCommit": "87b618c",
+  "generatedAt": "2026-12-17T11:20:57.332Z",
+  "gitCommit": "8b8e9e0",
   "test": "Exact two-sided McNemar with Holm-Bonferroni step-down correction",
   "cornerGeometry": {
     "docscanner48": {

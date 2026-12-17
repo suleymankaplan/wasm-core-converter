@@ -113,6 +113,32 @@ function verifyArtifactInvariants() {
   return checks;
 }
 
+function verifyManifestChecksums() {
+  const manifestPath = path.join(RESULTS_ROOT, 'REPRODUCIBILITY_MANIFEST.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`Tekrarlanabilirlik manifesti bulunamadı: ${manifestPath}`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const entries = Object.entries(manifest.artifacts || {});
+  if (entries.length === 0) {
+    throw new Error('REPRODUCIBILITY_MANIFEST.json içinde doğrulanan dosya yok.');
+  }
+  let matched = 0;
+  for (const [rel, meta] of entries) {
+    const abs = path.join(REPO_ROOT, rel);
+    if (!fs.existsSync(abs)) {
+      throw new Error(`Manifest dosyası eksik: ${rel}`);
+    }
+    const actualSha = sha256File(abs);
+    if (actualSha !== meta.sha256) {
+      throw new Error(`SHA-256 uyuşmazlığı (${rel}): beklenen=${meta.sha256.slice(0, 12)}, mevcut=${actualSha.slice(0, 12)}`);
+    }
+    matched += 1;
+  }
+  console.log(`  [PASS] SHA-256 Manifest Doğrulaması: ${matched}/${entries.length} dosya birebir eşleşti (salt-okunur).`);
+  return { matched, total: entries.length };
+}
+
 function buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode) {
   const trackedRelPaths = [
     'benchmarks/paper_upgrades/PROTOCOL_FREEZE.json',
@@ -121,6 +147,7 @@ function buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode) {
     'benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_per_document.csv',
     'benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_summary.csv',
     'benchmarks/results/paper_upgrades/pii_ablation/pii_ablation_results.json',
+    'benchmarks/results/paper_upgrades/pii_ablation/person_occurrence_per_entity.csv',
     'benchmarks/results/paper_upgrades/pii_ablation/person_propagation_stats.json',
     'benchmarks/results/paper_upgrades/presidio_error/presidio_fair_common_ocr.json',
     'benchmarks/results/paper_upgrades/presidio_error/presidio_fair_common_ocr.csv',
@@ -183,21 +210,31 @@ function main() {
 
   const testCheck = runUnitTests();
 
+  if (mode === 'verify') {
+    console.log('\n▶ Salt-okunur bütünlük, parite ve SHA-256 doğrulaması (mevcut sonuçlar değiştirilmez):');
+    verifyArtifactInvariants();
+    verifyManifestChecksums();
+    console.log('\n=== WP10 SALT-OKUNUR DOĞRULAMA BAŞARILI ===');
+    return;
+  }
+
   if (mode === 'full') {
     runNodeScript('benchmarks/paper_upgrades/pii_ablation/cache_raw_ocr.mjs');
     runNodeScript('benchmarks/paper_upgrades/pii_ablation/run_pii_ablation.mjs');
+    runNodeScript('benchmarks/paper_upgrades/presidio_error/eval_presidio_fair_common_ocr.mjs');
     runNodeScript('benchmarks/paper_upgrades/redaction_audit/eval_privacy_utility_and_sensitivity.mjs');
     runNodeScript('benchmarks/paper_upgrades/ablation/run_ablation_study.mjs');
     runNodeScript('benchmarks/paper_upgrades/network_crossover/eval_bandwidth_crossover.mjs');
   } else if (mode === 'fast-recompute') {
-    if (fs.existsSync('/tmp/wasmdoc_raw_ocr_cache/cache_manifest.json')) {
+    const cacheDir = process.env.WASMDOC_OCR_CACHE_DIR || '/tmp/wasmdoc_raw_ocr_cache';
+    if (fs.existsSync(path.join(cacheDir, 'cache_manifest.json'))) {
       runNodeScript('benchmarks/paper_upgrades/pii_ablation/run_pii_ablation.mjs');
     } else {
-      console.log('ℹ /tmp/wasmdoc_raw_ocr_cache bulunamadı; mevcut ham CSV/JSON çıktıları korunarak deterministik istatistik + şekil + PDF yeniden derleniyor.');
+      console.log('ℹ OCR önbelleği yok; depodaki ham CSV kayıtlarından önbelleksiz deterministik yeniden hesaplama yapılıyor.');
     }
   }
 
-  // Her modda deterministik istatistik, 5 vektorel sekil ve birlesik makale PDF'ini yeniden derle
+  // fast-recompute ve full modlarinda deterministik istatistik, 5 vektorel sekil ve birlesik makale PDF'ini yeniden derle
   runNodeScript('benchmarks/paper_upgrades/ablation/compute_geometry_ocr_stats.mjs');
   runNodeScript('benchmarks/paper_upgrades/pii_ablation/compute_propagation_stats.mjs');
   runNodeScript('benchmarks/paper_upgrades/network_crossover/compute_crossover_ci.mjs');
@@ -207,7 +244,7 @@ function main() {
   console.log('\n▶ Makale çıktı bütünlüğü ve parite denetimleri:');
   const invariantChecks = verifyArtifactInvariants();
   buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode);
-  console.log('\n=== WP10 DOĞRULAMA BAŞARILI ===');
+  console.log(`\n=== WP10 ${mode.toUpperCase()} BAŞARILI ===`);
 }
 
 main();

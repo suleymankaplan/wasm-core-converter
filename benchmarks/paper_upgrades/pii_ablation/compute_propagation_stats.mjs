@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT, getGitCommitHash, importRepoModule } from '../../step1/common.mjs';
+import { REPO_ROOT, getGitCommitHash, importRepoModule, writeCsv } from '../../step1/common.mjs';
 import { buildRedactionBinaryMask, computeEntityVisualCoverage } from '../redaction_audit/audit_metrics.mjs';
 import { PII_ABLATION_VARIANTS, detectPiiInOcrResultAblated, normalizeOcrWithTokenProtectionFlag } from './pii_ablation_engine.mjs';
 
@@ -74,6 +74,10 @@ function main() {
   const varFull = PII_ABLATION_VARIANTS.find((v) => v.id === 'A5_full_v2_2');
 
   const datasets = ['regression120', 'synth160', 'pilot48'];
+  const occCsvPath = path.join(OUT_DIR, 'person_occurrence_per_entity.csv');
+  const existingOccRows = fs.existsSync(occCsvPath) ? parseCsv(occCsvPath) : null;
+  const freshOccRows = [];
+  let builtFreshOccFromCache = false;
   const out = { generatedAt: new Date().toISOString(), gitCommit: getGitCommitHash(), datasets: {} };
 
   for (const ds of datasets) {
@@ -109,10 +113,12 @@ function main() {
     }
     deltas.sort();
 
-    // Tekrar bazli (occurrence-level) PERSON kutusu yakalama orani (ham OCR onbellegi mevcutsa)
+    // Tekrar bazli (occurrence-level) PERSON kutusu yakalama orani:
+    // Ham OCR onbellegi mevcutsa yeniden hesapla ve CSV'ye yaz; yoksa depodaki person_occurrence_per_entity.csv'den oku (sifir /tmp bagimliligi!)
     let occurrenceStats = null;
     const cachePath = path.join(CACHE_DIR, `${ds}.json`);
     if (fs.existsSync(cachePath)) {
+      builtFreshOccFromCache = true;
       const cached = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
       let totalPersonPolys = 0;
       let cov95NoProp = 0;
@@ -131,19 +137,54 @@ function main() {
         const mNo = buildRedactionBinaryMask(doc.workW, doc.workH, scaleBoxesToDimensions(collectPageRedactionBoxes(fNo, 1), doc.ocrW, doc.ocrH, doc.workW, doc.workH), { paddingPx: 3 }).mask;
         const mFull = buildRedactionBinaryMask(doc.workW, doc.workH, scaleBoxesToDimensions(collectPageRedactionBoxes(fFull, 1), doc.ocrW, doc.ocrH, doc.workW, doc.workH), { paddingPx: 3 }).mask;
 
-        for (const ent of personEnts) {
-          if ((ent.evalPolys || []).length > 1) multiOccDocs += 1;
-          for (const poly of ent.evalPolys || []) {
+        for (let ei = 0; ei < personEnts.length; ei += 1) {
+          const ent = personEnts[ei];
+          const polys = ent.evalPolys || [];
+          if (polys.length > 1) multiOccDocs += 1;
+          for (let oi = 0; oi < polys.length; oi += 1) {
+            const poly = polys[oi];
             totalPersonPolys += 1;
             const cNo = computeEntityVisualCoverage([poly], doc.workW, doc.workH, mNo);
             const cFull = computeEntityVisualCoverage([poly], doc.workW, doc.workH, mFull);
-            if (cNo.coverage >= 0.95) cov95NoProp += 1;
-            if (cFull.coverage >= 0.95) cov95Full += 1;
+            const pNo = cNo.coverage >= 0.95 ? 1 : 0;
+            const pFull = cFull.coverage >= 0.95 ? 1 : 0;
+            if (pNo) cov95NoProp += 1;
+            if (pFull) cov95Full += 1;
+            freshOccRows.push({
+              dataset: ds,
+              id: doc.id,
+              entityIndex: ei,
+              occurrenceIndex: oi,
+              entityTotalOccurrences: polys.length,
+              covWithoutPct: Number((cNo.coverage * 100).toFixed(2)),
+              covWithPct: Number((cFull.coverage * 100).toFixed(2)),
+              pass95Without: pNo,
+              pass95With: pFull,
+            });
           }
         }
       }
       occurrenceStats = {
+        source: 'raw_ocr_cache',
         multiOccurrencePersonEntities: multiOccDocs,
+        totalPersonOccurrences: totalPersonPolys,
+        covered95WithoutPropagation: cov95NoProp,
+        covered95WithPropagation: cov95Full,
+        occurrenceRecallWithoutPct: Number(((cov95NoProp / Math.max(1, totalPersonPolys)) * 100).toFixed(2)),
+        occurrenceRecallWithPct: Number(((cov95Full / Math.max(1, totalPersonPolys)) * 100).toFixed(2)),
+        gainedOccurrences: cov95Full - cov95NoProp,
+      };
+    } else if (existingOccRows) {
+      const dsRows = existingOccRows.filter((r) => r.dataset === ds);
+      const totalPersonPolys = dsRows.length;
+      const cov95NoProp = dsRows.filter((r) => Number(r.pass95Without) === 1).length;
+      const cov95Full = dsRows.filter((r) => Number(r.pass95With) === 1).length;
+      const multiKeys = new Set(
+        dsRows.filter((r) => Number(r.entityTotalOccurrences) > 1).map((r) => `${r.id}::${r.entityIndex}`)
+      );
+      occurrenceStats = {
+        source: 'committed_occurrence_csv',
+        multiOccurrencePersonEntities: multiKeys.size,
         totalPersonOccurrences: totalPersonPolys,
         covered95WithoutPropagation: cov95NoProp,
         covered95WithPropagation: cov95Full,
@@ -163,6 +204,9 @@ function main() {
     };
   }
 
+  if (builtFreshOccFromCache && freshOccRows.length > 0) {
+    writeCsv(occCsvPath, Object.keys(freshOccRows[0]), freshOccRows);
+  }
   const outPath = path.join(OUT_DIR, 'person_propagation_stats.json');
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2), 'utf8');
   console.log('Person propagation stats ->', outPath);

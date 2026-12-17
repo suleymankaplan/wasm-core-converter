@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T10:48:24.188Z",
-  "gitCommit": "87b618c",
+  "generatedAt": "2026-12-17T11:20:57.446Z",
+  "gitCommit": "8b8e9e0",
   "datasets": {
     "regression120": {
       "docCompleteVis95WithoutPct": 51.04,
@@ -20,6 +20,7 @@
         "pExactNum": 0.000015258789062500003
       },
       "personOccurrenceLevel": {
+        "source": "committed_occurrence_csv",
         "multiOccurrencePersonEntities": 32,
         "totalPersonOccurrences": 128,
         "covered95WithoutPropagation": 88,
@@ -47,6 +48,7 @@
         "pExactNum": 1
       },
       "personOccurrenceLevel": {
+        "source": "committed_occurrence_csv",
         "multiOccurrencePersonEntities": 0,
         "totalPersonOccurrences": 160,
         "covered95WithoutPropagation": 153,
@@ -74,6 +76,7 @@
         "pExactNum": 1
       },
       "personOccurrenceLevel": {
+        "source": "committed_occurrence_csv",
         "multiOccurrencePersonEntities": 0,
         "totalPersonOccurrences": 40,
         "covered95WithoutPropagation": 28,

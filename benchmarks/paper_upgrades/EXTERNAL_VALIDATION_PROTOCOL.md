@@ -11,7 +11,8 @@ Bu protokol, dondurulmuş **WasmDoc `v2.2` (`c203c24`)** motorunun geliştirme s
 | Boyut | Hedef | Önerilen Dağılım |
 |---|---|---|
 | **Bağımsız kurum sayısı** | ≥ 10 kurum | Üniversiteler, belediyeler, bakanlık/kamu kurumları, hastane/klinik, sigorta/banka, kargo/telekom |
-| **Farklı boş belge şablonu** | 30 – 50 şablon | Kamuya açık indirilebilir boş PDF/Word formları (gerçek kişi verisi **kesinlikle içermez**) |
+| **Farklı boş belge şablonu** | 50 şablon (en az 30) | 5 kategori × 10 şablon: Üniversite/Eğitim (10), Kamu (10), Bankacılık/Finans (10), Sağlık/Sigorta (10), İK/Başvuru (10) |
+| **Çoklu `PERSON` tekrarı** | ≥ 15 şablon | Aynı kişi adının başlık + imza/gövde içinde 2–3 kez geçtiği şablonlar (kişi adı yayılımı bulgusunun bağımsız sınaması için) |
 | **Fiziksel çekim sayısı** | 60 – 100 fotoğraf | Her şablonun sentetik doldurulup yazdırılması sonrası en az 2 koşul (normal + eğik/gölge/kırışık) |
 | **Akıllı telefon modeli** | 2 – 3 farklı telefon | Örn. iPhone + Android orta/üst segment (farklı kamera sensörü ve JPEG işleme) |
 | **Negatif kontrol belgesi** | ≥ %20 (6 – 10 şablon) | Boş form, teknik şartname, kamuya açık duyuru veya yalnızca kurum bilgisi içeren belge |

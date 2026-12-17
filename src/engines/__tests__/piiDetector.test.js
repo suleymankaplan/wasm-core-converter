@@ -334,4 +334,111 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
     expect(emailFinding.boxes).toHaveLength(1);
     expect(emailFinding.boxes[0]).toEqual({ x0: 100, y0: 50, x1: 430, y1: 74 });
   });
+
+  it('handles two-column person boundaries, preserves address sub-labels, extends multiline addresses geometrically, and propagates confirmed persons', () => {
+    // B1: Kişi adında iki sütunlu satır birleşmesi ("Ekstre Referans:") kesilmeli
+    const personText = 'Müşteri Adı: Zeynep Kılıç Ekstre Referans: 80491234560';
+    const personMatches = detectPiiInText(personText, { includeContextual: true });
+    expect(personMatches.filter((m) => m.category === 'PERSON').map((m) => m.value)).toEqual([
+      'Zeynep Kılıç',
+    ]);
+
+    // B1: Adres alt-etiketleri (No:, Kat:, Daire:) korunmalı, adres dışı alan ("Müşteri No:") kesilmeli
+    const addrSubLabelText = 'Adres: Atatürk Mahallesi No: 12 Kat: 3 Daire: 5';
+    const addrSubMatches = detectPiiInText(addrSubLabelText, { includeContextual: true });
+    expect(addrSubMatches.filter((m) => m.category === 'ADDRESS').map((m) => m.value)).toEqual([
+      'Atatürk Mahallesi No: 12 Kat: 3 Daire: 5',
+    ]);
+
+    // B2 (metin): Tek sütunlu 2 satırlı adresin 2. satırı da kapsanmalı
+    const multiLineAddr = 'Adres: Gül Sokak No: 12\nKat: 3 Daire: 6 Çankaya/Ankara\nTelefon: 0532 111 22 33';
+    const mlMatches = detectPiiInText(multiLineAddr, { includeContextual: true });
+    const mlAddr = mlMatches.find((m) => m.category === 'ADDRESS');
+    expect(mlAddr?.value).toBe('Gül Sokak No: 12\nKat: 3 Daire: 6 Çankaya/Ankara');
+    expect(multiLineAddr.slice(mlAddr.start, mlAddr.end)).toBe(mlAddr.value);
+
+    // B2 (geometrik bbox): İki sütunlu formda sol sütundaki 3 adres satırı yakalanmalı, sağ sütun dokunulmamalı
+    const twoColOcr = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1000,
+          height: 800,
+          lines: [
+            {
+              words: [
+                { text: 'Müşteri', confidence: 95, bbox: { x0: 40, y0: 40, x1: 110, y1: 60 } },
+                { text: 'Adı:', confidence: 95, bbox: { x0: 115, y0: 40, x1: 155, y1: 60 } },
+                { text: 'Emre', confidence: 95, bbox: { x0: 165, y0: 40, x1: 215, y1: 60 } },
+                { text: 'Kılıç', confidence: 95, bbox: { x0: 222, y0: 40, x1: 270, y1: 60 } },
+              ],
+            },
+            {
+              words: [
+                { text: 'Adres:', confidence: 95, bbox: { x0: 40, y0: 100, x1: 95, y1: 120 } },
+                { text: 'Atatürk', confidence: 95, bbox: { x0: 105, y0: 100, x1: 175, y1: 120 } },
+                { text: 'Mahallesi', confidence: 95, bbox: { x0: 182, y0: 100, x1: 270, y1: 120 } },
+                { text: 'Müşteri', confidence: 95, bbox: { x0: 560, y0: 100, x1: 630, y1: 120 } },
+                { text: 'No:', confidence: 95, bbox: { x0: 636, y0: 100, x1: 668, y1: 120 } },
+                { text: '58241', confidence: 95, bbox: { x0: 675, y0: 100, x1: 735, y1: 120 } },
+              ],
+            },
+            {
+              words: [
+                { text: 'Gül', confidence: 95, bbox: { x0: 105, y0: 128, x1: 140, y1: 148 } },
+                { text: 'Sokak', confidence: 95, bbox: { x0: 148, y0: 128, x1: 205, y1: 148 } },
+                { text: 'No:', confidence: 95, bbox: { x0: 212, y0: 128, x1: 242, y1: 148 } },
+                { text: '12', confidence: 95, bbox: { x0: 248, y0: 128, x1: 272, y1: 148 } },
+                { text: 'Ekstre', confidence: 95, bbox: { x0: 560, y0: 128, x1: 620, y1: 148 } },
+                { text: 'No:', confidence: 95, bbox: { x0: 626, y0: 128, x1: 658, y1: 148 } },
+                { text: '123456', confidence: 95, bbox: { x0: 665, y0: 128, x1: 735, y1: 148 } },
+              ],
+            },
+            {
+              words: [
+                { text: 'Çankaya', confidence: 95, bbox: { x0: 105, y0: 156, x1: 185, y1: 176 } },
+                { text: '/', confidence: 95, bbox: { x0: 190, y0: 156, x1: 200, y1: 176 } },
+                { text: 'Ankara', confidence: 95, bbox: { x0: 206, y0: 156, x1: 275, y1: 176 } },
+                { text: 'Tarih:', confidence: 95, bbox: { x0: 560, y0: 156, x1: 615, y1: 176 } },
+                { text: '12.05.2026', confidence: 95, bbox: { x0: 622, y0: 156, x1: 730, y1: 176 } },
+              ],
+            },
+          ],
+        },
+        {
+          pageNumber: 2,
+          width: 1000,
+          height: 800,
+          lines: [
+            {
+              words: [
+                // Etiketsiz 2. geçiş -> belge-geneli doğrulanan PERSON yayılımı ile yakalanmalı
+                { text: 'İşbu', confidence: 95, bbox: { x0: 40, y0: 80, x1: 80, y1: 100 } },
+                { text: 'dilekçe', confidence: 95, bbox: { x0: 88, y0: 80, x1: 150, y1: 100 } },
+                { text: 'Emre', confidence: 95, bbox: { x0: 158, y0: 80, x1: 210, y1: 100 } },
+                { text: 'Kılıç', confidence: 95, bbox: { x0: 218, y0: 80, x1: 266, y1: 100 } },
+                { text: 'tarafından', confidence: 95, bbox: { x0: 274, y0: 80, x1: 365, y1: 100 } },
+                { text: 'sunulmuştur.', confidence: 95, bbox: { x0: 372, y0: 80, x1: 490, y1: 100 } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const ocrRes = detectPiiInOcrResult(twoColOcr, { includeContextual: true });
+    const addrFinding = ocrRes.findings.find((f) => f.category === 'ADDRESS');
+    expect(addrFinding).toBeTruthy();
+    expect(addrFinding.boxes).toHaveLength(3);
+    // Sağ sütun (x >= 560) kesinlikle karartma kutularına girmemeli
+    expect(addrFinding.boxes.every((b) => b.x1 < 400)).toBe(true);
+    expect(addrFinding.value).toContain('Atatürk Mahallesi');
+    expect(addrFinding.value).toContain('Gül Sokak No: 12');
+    expect(addrFinding.value).toContain('Çankaya / Ankara');
+
+    // Sayfa 1 ve Sayfa 2'deki her iki "Emre Kılıç" geçişi de yakalanmalı
+    const personFindings = ocrRes.findings.filter((f) => f.category === 'PERSON');
+    expect(personFindings).toHaveLength(2);
+    expect(personFindings.map((p) => p.pageNumber).sort()).toEqual([1, 2]);
+  });
 });

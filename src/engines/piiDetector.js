@@ -228,6 +228,28 @@ function addCandidate(list, candidate) {
 const NON_PERSON_TERM_REGEX =
   /(?:(?<![\p{L}])A\.\s*Ş\.?(?![\p{L}])|(?<![\p{L}])Ltd\.?(?![\p{L}])|(?<![\p{L}])Şti\.?(?![\p{L}])|(?<![\p{L}])Tic\.?(?![\p{L}])|(?<![\p{L}])San\.?(?![\p{L}])|Üniversite|Fakülte|Bölüm|Bakanlı[gğ]|Müdürlü[gğ]|Başkanlı[gğ]|Heyeti|Hastane|Sağlık|Merkezi|Banka|Bankacılık|Kurum|Kurumsal|Birim|Belediye|Mahkeme|Savcılı[gğ]|Şirket|Holding|Teknoloji|Danışmanlık|Endüstriyel|Lojistik|Taşımacılık|Ekipman|Yazılım|Finans|Destek|Katalog|Fatura|Sözleşme|Dilekçe|Özgeçmiş|Bilgi(?:ler)?i?|Raporu|Formu|Kartı|Özeti|Tarih|Sayfa|Toplam|Mahalle|Cadde|Bulvar|Sokak|Kampüs|Eğitim|Deneyim|Beceriler|Referans|Ekler|Konu|Merhaba|Saygılar|İyi\s+Çalışmalar|Aydınlatma|Onayı|Şartları|Hizmet|İşlemleri|Polikliniği|Müşteri|Hesap|Ödeme|Teslimat|Garanti|Standart|Kapsam|Vergi|Kimlik)/iu;
 
+// Adres disi yeni alan baslangiclari (No:/Kat:/Daire:/Blok:/Posta Kodu: gibi adres alt-etiketlerini HARIC tutar)
+const NON_ADDRESS_FIELD_LABEL_REGEX =
+  /\s+(?:T\.?C\.?(?:\s*Kimlik)?|TCKN|Tel(?:efon)?|GSM|Faks|Fax|E[\s-]?posta|E[\s-]?mail|Mail|IBAN|VKN|Vergi(?:\s*Kimlik|\s*Dairesi|\s*No)?|Ekstre(?:\s*(?:Referans|No|Tarihi))?|Referans(?:\s*No)?|M[üu][şs]teri(?:\s*(?:No|Ad[ıi]))?|Belge(?:\s*(?:No|Tarihi))?|Fatura(?:\s*(?:No|Tarihi))?|Hesap(?:\s*(?:No|Sahibi))?|Dosya(?:\s*No)?|Poli[çc]e(?:\s*No)?|Abone(?:\s*No)?|Sicil(?:\s*No)?|S[öo]zle[şs]me(?:\s*(?:No|Tarihi))?|Do[gğ]um\s*Tarihi|Ad[ıi]\s*Soyad[ıi]|Tarih)\s*[:-][\s\S]*$/i;
+
+const LINE_STARTS_WITH_NON_ADDRESS_LABEL_REGEX =
+  /^(?:T\.?C\.?(?:\s*Kimlik)?|TCKN|Tel(?:efon)?|GSM|Faks|Fax|E[\s-]?posta|E[\s-]?mail|Mail|IBAN|VKN|Vergi(?:\s*Kimlik|\s*Dairesi|\s*No)?|Ekstre(?:\s*(?:Referans|No|Tarihi))?|Referans(?:\s*No)?|M[üu][şs]teri(?:\s*(?:No|Ad[ıi]))?|Belge(?:\s*(?:No|Tarihi))?|Fatura(?:\s*(?:No|Tarihi))?|Hesap(?:\s*(?:No|Sahibi))?|Dosya(?:\s*No)?|Poli[çc]e(?:\s*No)?|Abone(?:\s*No)?|Sicil(?:\s*No)?|S[öo]zle[şs]me(?:\s*(?:No|Tarihi))?|Do[gğ]um\s*Tarihi|Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|Tarih|Konu|Sayg[ıi]lar[ıi]mla|İmza|Not|Açıklama)\s*[:-]?/i;
+
+const ADDRESS_CONTINUATION_CUE_REGEX =
+  /(?:\b(?:Kat|Daire|Blok|No|İç\s*Kap[ıi]|D[ıi][şs]\s*Kap[ıi]|Kap[ıi]\s*No|Posta\s*Kodu|PK|Apt\.?|Sitesi|Mah\.?|Mahallesi|Mahalle|Cad\.?|Caddesi|Cadde|Sok\.?|Sk\.?|Soka[gğ][ıi]|Sokak|Blv\.?|Bulvar[ıi]?)\b|\b[0-8]\d{4}\b|[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,18}\s*[/,]\s*[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,18})/u;
+
+function isAddressContinuationText(rawLine) {
+  const trimmed = String(rawLine || '').trim();
+  if (trimmed.length < 4 || trimmed.length > 120) return false;
+  if (LINE_STARTS_WITH_NON_ADDRESS_LABEL_REGEX.test(trimmed)) return false;
+  if (/@|TR\s*\d{2}/i.test(trimmed)) return false;
+  return ADDRESS_CONTINUATION_CUE_REGEX.test(trimmed);
+}
+
+function escapeRegExp(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function isLikelyOrganizationOrNonPerson(val) {
   if (!val || typeof val !== 'string') return true;
   const trimmed = val.trim();
@@ -524,12 +546,16 @@ export function detectPiiInText(rawText, options = {}) {
       /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri(?:\s*Ad[ıi])?|Hasta(?:\s*Ad[ıi]?(?:\s*Soyad[ıi])?)?|G[öo]nderen|Al[ıi]c[ıi]|Ba[şs]vuran|Dilek[çc]e\s*Sahibi|Hesap\s*Sahibi|Sigortal[ıi]|T[üu]ketici|Personel|[ÇC]al[ıi][şs]an|[ÖO][ğg]renci|Yetkili(?:\s*Ki[şs]i)?|[İI]lgili\s*Ki[şs]i|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,80})/gi;
     while ((match = personLabelRegex.exec(text)) !== null) {
       let val = match[1].trim();
-      // Aynı satırda başka alan etiketi, e-posta açılı parantezi (<...>) veya kurum/ünvan parantezi başlıyorsa kes
+      // Aynı satırda başka alan etiketi (ör. "Ekstre Referans:", "Müşteri No:"), e-posta açılı parantezi (<...>) veya kurum/ünvan parantezi başlıyorsa kes
       val = val
         .replace(/\s*<[^>]*>[\s\S]*$/, '')
         .replace(/\s*\([^)]*\)[\s\S]*$/, '')
         .replace(
-          /\s+(?:T\.?C\.?|TCKN|Tel|Telefon|GSM|E-?posta|Mail|IBAN|Adres|Do[gğ]um|VKN|Tarih)\b[\s\S]*$/i,
+          /\s+(?:T\.?C\.?|TCKN|Tel|Telefon|GSM|E-?posta|Mail|IBAN|Adres|Do[gğ]um|VKN|Tarih|Ekstre|Referans|M[üu][şs]teri\s*No|Belge\s*No|Hesap\s*No|Fatura\s*No|Dosya\s*No|Poli[çc]e\s*No|Abone\s*No|Sicil\s*No|S[öo]zle[şs]me\s*No)\b[\s\S]*$/i,
+          ''
+        )
+        .replace(
+          /\s+[A-ZÇĞİÖŞÜ][\p{L}\d./-]{1,22}(?:\s+[A-ZÇĞİÖŞÜ][\p{L}\d./-]{1,22}){0,2}\s*:[\s\S]*$/u,
           ''
         )
         .trim();
@@ -675,20 +701,48 @@ export function detectPiiInText(rawText, options = {}) {
     }
 
     // 9. Etiketli Açık Adres ("Adres: ...", "İkametgah: ...", "Tebligat Adresi: ...")
+    // Adres alt-etiketlerini (No:, Kat:, Daire:, Blok:, Posta Kodu:) korur; adres dışı yeni alanlarda keser;
+    // takip eden en fazla 2 devam satırını (yeni alan etiketiyle başlamıyorsa ve adres sinyali taşıyorsa) kapsar.
     const addressLabelRegex =
       /(?:A[çc][ıi]k\s*Adres|Tebligat\s*Adresi|[İI]kametg[aâ]h(?:\s*Adresi)?|Fatura\s*Adresi|Teslimat\s*Adresi|Adres|Address)\s*[:-]\s*([^\n\r]{6,160})/gi;
     while ((match = addressLabelRegex.exec(text)) !== null) {
-      let val = match[1].trim();
-      val = val
-        .replace(/\s+(?:Tel|Telefon|GSM|E-?posta|Mail|TCKN|IBAN|VKN)\s*[:-][\s\S]*$/i, '')
-        .trim();
-      if (val.length >= 6) {
-        const valueOffset = match[0].indexOf(val);
+      let line1Val = match[1].trim();
+      const line1Truncated = line1Val.replace(NON_ADDRESS_FIELD_LABEL_REGEX, '').trim();
+      const hadRightColumnOnLine1 = line1Truncated.length < line1Val.length;
+      line1Val = line1Truncated;
+      if (line1Val.length < 6) continue;
+
+      const valueOffset = match[0].indexOf(line1Val);
+      if (valueOffset < 0) continue;
+      const addrStart = match.index + valueOffset;
+      let addrEnd = addrStart + line1Val.length;
+
+      // Tek sütunlu çok satırlı adres devamı (satır 1'de sağ sütun yoksa metin düzeyinde birleştir;
+      // iki sütunlu formlarda geometrik sütun birleştirmesi detectPiiInOcrResult içinde bbox ile yapılır)
+      if (!hadRightColumnOnLine1) {
+        let scanPos = match.index + match[0].length;
+        for (let contIdx = 0; contIdx < 2; contIdx += 1) {
+          const nlMatch = text.slice(scanPos).match(/^\r?\n([^\n\r]+)/);
+          if (!nlMatch) break;
+          const nextRawLine = nlMatch[1];
+          const nextTrimmed = nextRawLine.replace(NON_ADDRESS_FIELD_LABEL_REGEX, '').trim();
+          // Sağ sütun etiketi taşıyan bir devam satırını düz metinde kesmek güvenli olmayabilir; yalnızca temiz tek sütun devamlarını ekle
+          if (nextTrimmed.length < nextRawLine.trim().length) break;
+          if (!isAddressContinuationText(nextTrimmed)) break;
+          const lineStartInText = scanPos + nlMatch[0].indexOf(nextRawLine);
+          const trimmedLead = nextRawLine.indexOf(nextTrimmed);
+          addrEnd = lineStartInText + trimmedLead + nextTrimmed.length;
+          scanPos += nlMatch[0].length;
+        }
+      }
+
+      const fullAddrVal = text.slice(addrStart, addrEnd).trim();
+      if (fullAddrVal.length >= 6) {
         addCandidate(candidates, {
           category: 'ADDRESS',
-          value: val,
-          start: match.index + valueOffset,
-          end: match.index + valueOffset + val.length,
+          value: fullAddrVal,
+          start: addrStart,
+          end: addrStart + fullAddrVal.length,
           confidence: 0.85,
           method: 'context_ner',
         });
@@ -880,14 +934,124 @@ export function mapSpanToWordBoxes(tokenIndex, matchStart, matchEnd) {
 }
 
 /**
+ * Iki sutunlu formlarda adres degerinin alt satirlara tasan devamlarini metinsel sinyal
+ * + OCR kelime bbox geometrisi (ayni sutun x-hizasi, normal dikey satir araligi,
+ * yatay sutun boslugunda durma) ile birlestirerek sag sutunu karartmadan tam kapsar.
+ */
+function extendAddressWithBboxGeometry(match, boxes, tokenIndex, existingSpans) {
+  if (!boxes || boxes.length === 0 || !tokenIndex || tokenIndex.length === 0) {
+    return { value: match.value, boxes };
+  }
+
+  // Satir indeksine gore token'lari grupla
+  const lineTokensMap = new Map();
+  for (const t of tokenIndex) {
+    if (!lineTokensMap.has(t.lineIdx)) lineTokensMap.set(t.lineIdx, []);
+    lineTokensMap.get(t.lineIdx).push(t);
+  }
+
+  // Eslesmenin kapsadigi en son satir indeksini bul
+  let lastLineIdx = -1;
+  for (const t of tokenIndex) {
+    if (t.end > match.start && t.start < match.end) {
+      if (t.lineIdx > lastLineIdx) lastLineIdx = t.lineIdx;
+    }
+  }
+  if (lastLineIdx < 0) return { value: match.value, boxes };
+
+  const outBoxes = boxes.map((b) => ({ ...b }));
+  const textParts = [match.value];
+
+  // Referans adres sutunu sol siniri ve ortalama satir yuksekligi
+  const firstBox = outBoxes[0];
+  let prevBox = outBoxes[outBoxes.length - 1];
+  const lineH = Math.max(8, prevBox.y1 - prevBox.y0);
+  const colMinX = Math.max(0, firstBox.x0 - lineH * 4.5);
+  const colMaxXStart = firstBox.x0 + lineH * 6.0;
+
+  for (let step = 1; step <= 2; step += 1) {
+    const nextLineIdx = lastLineIdx + step;
+    const nextTokens = lineTokensMap.get(nextLineIdx);
+    if (!nextTokens || nextTokens.length === 0) break;
+
+    // Ayni sutundaki baslangic token'ini bul
+    const colTokens = [];
+    for (const tk of nextTokens) {
+      const bb = tk.word?.bbox;
+      if (!bb) continue;
+      // Zaten baska bir PII eslesmesiyle ortusuyorsa bu satiri alma
+      const overlapsOther = existingSpans.some(
+        (sp) => sp !== match && tk.start < sp.end && tk.end > sp.start
+      );
+      if (overlapsOther) break;
+
+      if (colTokens.length === 0) {
+        if (bb.x0 < colMinX || bb.x0 > colMaxXStart) continue;
+        // Dikey mesafe kontrolu: normal satir araligi (<= 2.2 * lineH)
+        const vGap = bb.y0 - prevBox.y1;
+        if (vGap < -lineH * 0.5 || vGap > lineH * 2.2) break;
+        colTokens.push(tk);
+      } else {
+        const prevTkBox = colTokens[colTokens.length - 1].word.bbox;
+        const hGap = bb.x0 - prevTkBox.x1;
+        // Buyuk yatay sutun boslugu varsa sag sutuna gecmeden dur
+        if (hGap > lineH * 2.6) break;
+        colTokens.push(tk);
+      }
+    }
+
+    if (colTokens.length === 0) break;
+
+    const rawColText = colTokens.map((tk) => tk.text).join(' ').trim();
+    const cleanedColText = rawColText.replace(NON_ADDRESS_FIELD_LABEL_REGEX, '').trim();
+    if (!cleanedColText || !isAddressContinuationText(cleanedColText)) break;
+
+    // Eger sag tarafta adres-disi alan etiketi kesildiyse yalnizca kalan token'larin kutularini al
+    let keptTokens = colTokens;
+    if (cleanedColText.length < rawColText.length) {
+      let accLen = 0;
+      keptTokens = [];
+      for (const tk of colTokens) {
+        const nextLen = accLen === 0 ? tk.text.length : accLen + 1 + tk.text.length;
+        if (nextLen <= cleanedColText.length) {
+          keptTokens.push(tk);
+          accLen = nextLen;
+        } else {
+          break;
+        }
+      }
+    }
+    if (keptTokens.length === 0) break;
+
+    const mergedBox = {
+      x0: Math.round(Math.min(...keptTokens.map((tk) => tk.word.bbox.x0))),
+      y0: Math.round(Math.min(...keptTokens.map((tk) => tk.word.bbox.y0))),
+      x1: Math.round(Math.max(...keptTokens.map((tk) => tk.word.bbox.x1))),
+      y1: Math.round(Math.max(...keptTokens.map((tk) => tk.word.bbox.y1))),
+    };
+    outBoxes.push(mergedBox);
+    textParts.push(cleanedColText);
+    prevBox = mergedBox;
+  }
+
+  return {
+    value: textParts.join('\n'),
+    boxes: outBoxes,
+  };
+}
+
+/**
  * OCR sonucundaki tüm sayfaları (ocrEngine recognizeImageOcr / recognizePdfOcr çıktısı)
  * tarayarak koordinatlı (bbox) PII bulgularını üretir.
  */
 export function detectPiiInOcrResult(ocrResult, options = {}) {
   const pages = Array.isArray(ocrResult?.pages) ? ocrResult.pages : [];
+  const includeContextual = options.includeContextual !== false;
   const findings = [];
   const categoryCounts = {};
   let seq = 0;
+
+  const pageContexts = [];
 
   for (const page of pages) {
     const pageNumber = Number(page?.pageNumber) || 1;
@@ -895,9 +1059,19 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
     if (!joinedText) continue;
 
     const matches = detectPiiInText(joinedText, options);
+    const coveredSpans = matches.map((m) => ({ start: m.start, end: m.end }));
+    pageContexts.push({ pageNumber, joinedText, tokenIndex, coveredSpans });
+
     for (const m of matches) {
-      const boxes = mapSpanToWordBoxes(tokenIndex, m.start, m.end);
+      let boxes = mapSpanToWordBoxes(tokenIndex, m.start, m.end);
       if (boxes.length === 0) continue;
+      let finalValue = m.value;
+
+      if (includeContextual && m.category === 'ADDRESS') {
+        const extended = extendAddressWithBboxGeometry(m, boxes, tokenIndex, matches);
+        finalValue = extended.value;
+        boxes = extended.boxes;
+      }
 
       seq += 1;
       const catSpec = PII_CATEGORIES[m.category] || {
@@ -917,14 +1091,67 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
         label: catSpec.label,
         shortLabel: catSpec.shortLabel,
         risk: catSpec.risk,
-        value: m.value,
-        maskedValue: maskPiiPreview(m.value, m.category),
+        value: finalValue,
+        maskedValue: maskPiiPreview(finalValue, m.category),
         confidence: m.confidence,
         method: m.method,
         boxes,
         enabled: catSpec.defaultEnabled,
         manual: false,
       });
+    }
+  }
+
+  // Belge-geneli dogrulanmis PERSON yayilimi: ayni belgede baglamsal olarak dogrulanmis
+  // cok kelimeli kisi adlarinin etiketsiz 2./3. gecislerini de tum sayfalarda yakala.
+  if (includeContextual && pageContexts.length > 0) {
+    const confirmedNames = new Map();
+    for (const f of findings) {
+      if (f.category !== 'PERSON') continue;
+      const cleanName = String(f.value || '').trim().replace(/\s+/g, ' ');
+      const toks = cleanName.split(' ').filter((t) => t.length >= 2);
+      if (toks.length >= 2 && cleanName.length >= 6 && !isLikelyOrganizationOrNonPerson(cleanName)) {
+        const key = cleanName.toLocaleLowerCase('tr-TR');
+        if (!confirmedNames.has(key)) confirmedNames.set(key, cleanName);
+      }
+    }
+
+    const personSpec = PII_CATEGORIES.PERSON;
+    for (const name of confirmedNames.values()) {
+      const namePattern = name.split(' ').map(escapeRegExp).join('[ \\t]+');
+      const re = new RegExp(`(?<![\\p{L}\\p{N}])${namePattern}(?![\\p{L}\\p{N}])`, 'giu');
+      for (const ctx of pageContexts) {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(ctx.joinedText)) !== null) {
+          const start = m.index;
+          const end = start + m[0].length;
+          const alreadyCovered = ctx.coveredSpans.some((sp) => start < sp.end && end > sp.start);
+          if (alreadyCovered) continue;
+
+          const boxes = mapSpanToWordBoxes(ctx.tokenIndex, start, end);
+          if (boxes.length === 0) continue;
+
+          ctx.coveredSpans.push({ start, end });
+          seq += 1;
+          categoryCounts.PERSON = (categoryCounts.PERSON || 0) + 1;
+          findings.push({
+            id: `pii_${ctx.pageNumber}_${seq}`,
+            pageNumber: ctx.pageNumber,
+            category: 'PERSON',
+            label: personSpec.label,
+            shortLabel: personSpec.shortLabel,
+            risk: personSpec.risk,
+            value: m[0],
+            maskedValue: maskPiiPreview(m[0], 'PERSON'),
+            confidence: 0.85,
+            method: 'context_ner',
+            boxes,
+            enabled: personSpec.defaultEnabled,
+            manual: false,
+          });
+        }
+      }
     }
   }
 

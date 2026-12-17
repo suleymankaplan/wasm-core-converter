@@ -1,0 +1,17 @@
+id,tier,isScanned,pageCount,gtCount,detectedCount,redactedBoxCount,entTp,entFp,entFn,strictTp,strictFp,strictFn,mechanismIntegrityLeaks,externalOcrFullLeaks,externalOcrPartialLeaks
+T1_01_personel_ozluk_2s,T1_dijital_etiketli,false,2,11,11,11,11,0,0,11,0,0,0,0,0
+T1_02_hasta_epikriz_2s,T1_dijital_etiketli,false,2,10,10,10,10,0,0,10,0,0,0,0,0
+T1_03_kira_sozlesmesi_3s,T1_dijital_etiketli,false,3,15,15,15,15,0,0,15,0,0,0,0,0
+T1_04_banka_basvuru_2s,T1_dijital_etiketli,false,2,10,10,10,10,0,0,10,0,0,0,0,0
+T2_01_dava_dilekcesi_2s,T2_dijital_etiketsiz,false,2,8,9,9,8,0,0,8,0,0,1,1,0
+T2_02_eposta_yazismasi_2s,T2_dijital_etiketsiz,false,2,10,10,12,8,0,2,8,0,2,0,2,2
+T2_03_noter_vekaletname_3s,T2_dijital_etiketsiz,false,3,9,8,8,8,0,1,8,0,1,1,3,0
+T2_04_ozgecmis_referans_2s,T2_dijital_etiketsiz,false,2,9,9,9,9,0,0,9,0,0,0,0,0
+T3_01_tarali_sozlesme_2s,T3_tarali_pdf_ocr,true,2,10,10,10,10,0,0,9,1,1,0,0,0
+T3_02_tarali_dilekce_2s,T3_tarali_pdf_ocr,true,2,5,5,5,4,0,1,4,0,1,1,2,0
+T3_03_tarali_fatura_banka_2s,T3_tarali_pdf_ocr,true,2,8,6,6,6,0,2,6,0,2,0,2,0
+T3_04_tarali_hasta_formu_2s,T3_tarali_pdf_ocr,true,2,7,7,7,7,0,0,5,2,2,0,0,0
+T4_01_teknik_katalog_2s,T4_zor_negatif_sifir_pii,false,2,0,0,0,0,0,0,0,0,0,0,0,0
+T4_02_kvkk_politika_metni_2s,T4_zor_negatif_sifir_pii,false,2,0,0,0,0,0,0,0,0,0,0,0,0
+T4_03_finansal_tablo_2s,T4_zor_negatif_sifir_pii,false,2,0,0,0,0,0,0,0,0,0,0,0,0
+T4_04_tarali_sifir_pii_2s,T4_zor_negatif_sifir_pii,true,2,0,0,0,0,0,0,0,0,0,0,0,0

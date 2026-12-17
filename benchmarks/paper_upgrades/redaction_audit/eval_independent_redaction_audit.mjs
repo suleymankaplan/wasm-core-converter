@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import {
   EXTERNAL_DIR,
@@ -35,31 +36,85 @@ const execFileAsync = promisify(execFile);
 const require = createRequire(path.join(REPO_ROOT, 'package.json'));
 const { createWorker } = require('tesseract.js');
 
-const { detectDocumentQuadCv, warpAndEnhanceCv } = await importRepoModule('src/engines/opencvScanCore.js');
-const { computeOcrProcessingDimensions, normalizeTesseractBlocks } = await importRepoModule(
-  'src/engines/ocrEngine.js'
+const cliSrcRootIdx = process.argv.indexOf('--src-root');
+const CUSTOM_SRC_ROOT =
+  cliSrcRootIdx >= 0 && process.argv[cliSrcRootIdx + 1]
+    ? path.resolve(process.argv[cliSrcRootIdx + 1])
+    : null;
+const loadEngineModule = async (relFromSrc) => {
+  if (CUSTOM_SRC_ROOT) {
+    return import(pathToFileURL(path.join(CUSTOM_SRC_ROOT, relFromSrc)).href);
+  }
+  return importRepoModule(`src/${relFromSrc}`);
+};
+
+const { detectDocumentQuadCv, warpAndEnhanceCv } = await loadEngineModule('engines/opencvScanCore.js');
+const { computeOcrProcessingDimensions, normalizeTesseractBlocks } = await loadEngineModule(
+  'engines/ocrEngine.js'
 );
-const { detectPiiInOcrResult, maskPiiPreview } = await importRepoModule('src/engines/piiDetector.js');
+const { detectPiiInOcrResult, maskPiiPreview } = await loadEngineModule('engines/piiDetector.js');
 const {
   applyRedactionsToRgbaBuffer,
   collectPageRedactionBoxes,
   scaleBoxesToDimensions,
-} = await importRepoModule('src/engines/redactionEngine.js');
-const { evaluatePiiDetection } = await importRepoModule('src/utils/piiMetrics.js');
+} = await loadEngineModule('engines/redactionEngine.js');
+const { evaluatePiiDetection } = await loadEngineModule('utils/piiMetrics.js');
 const {
   DEFAULT_MAX_SCAN_EDGE,
   DEFAULT_SAFETY_SHRINK,
   applySafetyShrink,
   orderQuadCorners,
-} = await importRepoModule('src/utils/scanGeometry.js');
+} = await loadEngineModule('utils/scanGeometry.js');
 
 const CATEGORIES = ['TCKN', 'VKN', 'IBAN', 'CREDIT_CARD', 'PHONE', 'EMAIL', 'BIRTH_DATE', 'PERSON', 'ADDRESS'];
 const STRATA = ['S1', 'S2', 'S3', 'S4'];
-const OCR_WORKERS = 4;
-const EXT_OCR_CONCURRENCY = 4;
+const OCR_WORKERS = Math.max(1, Number(process.env.OCR_WORKERS) || 4);
+const EXT_OCR_CONCURRENCY = Math.max(1, Number(process.env.EXT_OCR_CONCURRENCY) || 4);
 
 const SENSITIVE_EXIF_KEY_REGEX =
   /(author|creator|producer|title|subject|keywords|gps|make|model|serial|lens|software|thumbnail|mpimage|makernote|xmp|creatortool|documentid|instanceid|history|comment|iptc|photoshop|createdate|modifydate|datetimeoriginal|offsettime)/i;
+
+function writeRgbaToPngFile(rgba, width, height, outPngPath) {
+  const tmpRaw = `${outPngPath}.rgba.tmp`;
+  fs.writeFileSync(tmpRaw, Buffer.from(rgba.buffer, rgba.byteOffset, rgba.byteLength));
+  try {
+    const py = `
+import sys
+from PIL import Image
+w, h, raw_path, out_path = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
+with open(raw_path, "rb") as f:
+    raw = f.read()
+im = Image.frombytes("RGBA", (w, h), raw).convert("RGB")
+im.save(out_path, format="PNG", compress_level=1)
+`;
+    execFileSync('python3', ['-c', py, String(width), String(height), tmpRaw, outPngPath], {
+      stdio: 'pipe',
+    });
+  } finally {
+    fs.rmSync(tmpRaw, { force: true });
+  }
+}
+
+function decodeImageRgbaFile(imgPath, tmpDir) {
+  const tmpRaw = path.join(tmpDir, `dec_${process.pid}_${Math.random().toString(36).slice(2)}.rgba`);
+  try {
+    const py = `
+import sys
+from PIL import Image, ImageOps
+im = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert("RGBA")
+w, h = im.size
+with open(sys.argv[2], "wb") as f:
+    f.write(im.tobytes())
+print(f"{w},{h}")
+`;
+    const dims = execFileSync('python3', ['-c', py, imgPath, tmpRaw], { encoding: 'utf8' }).trim();
+    const [w, h] = dims.split(',').map(Number);
+    const buf = fs.readFileSync(tmpRaw);
+    return { width: w, height: h, rgba: new Uint8ClampedArray(buf.buffer, buf.byteOffset, buf.byteLength) };
+  } finally {
+    fs.rmSync(tmpRaw, { force: true });
+  }
+}
 
 function parseCliArgs(argv) {
   const args = {
@@ -280,11 +335,14 @@ async function createTesseractPool(nWorkers) {
 }
 
 async function terminateTesseractPool(workers) {
-  for (const w of workers) {
-    try {
-      await w.terminate();
-    } catch {}
-  }
+  await Promise.all(
+    workers.map((w) =>
+      Promise.race([
+        w.terminate().catch(() => {}),
+        new Promise((r) => setTimeout(r, 3000)),
+      ])
+    )
+  );
 }
 
 // =============================================================================
@@ -302,7 +360,9 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
   const boxesManifest = JSON.parse(fs.readFileSync(boxesPath, 'utf8'));
   const boxesByDocId = new Map(boxesManifest.documents.map((d) => [d.id, d]));
 
+  console.log('   OpenCV.wasm yükleniyor...');
   const cv = await loadLocalOpenCv();
+  console.log('   OpenCV.wasm hazır.');
   const synthTmpDir = path.join(workDir, 'synth');
   ensureDir(synthTmpDir);
 
@@ -313,14 +373,14 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
     const docBoxInfo = boxesByDocId.get(doc.id);
     const imgPath = path.join(synthDir, doc.imageFile);
 
-    let workRgba;
     let workW;
     let workH;
     let projectedEntities;
+    let workSourcePath = imgPath;
     let ocrSourcePath = imgPath;
 
     if (doc.stratum === 'S3') {
-      const decoded = decodeImageRgba(imgPath);
+      const decoded = decodeImageRgbaFile(imgPath, synthTmpDir);
       const det = detectDocumentQuadCv(cv, decoded, { maxProcessEdge: 1200 });
       const orderedPred = orderQuadCorners(det.corners);
       const warped = warpAndEnhanceCv(cv, decoded, orderedPred, {
@@ -330,7 +390,6 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
         maxEdge: DEFAULT_MAX_SCAN_EDGE,
       });
 
-      workRgba = new Uint8ClampedArray(warped.rgba);
       workW = warped.width;
       workH = warped.height;
 
@@ -350,13 +409,12 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
       }));
 
       const warpedPng = path.join(synthTmpDir, `warped_${doc.id}.png`);
-      fs.writeFileSync(warpedPng, encodeRgbaToPng(workRgba, workW, workH));
+      writeRgbaToPngFile(new Uint8ClampedArray(warped.rgba), workW, workH, warpedPng);
+      workSourcePath = warpedPng;
       ocrSourcePath = warpedPng;
     } else {
-      const decoded = decodeImageRgba(imgPath);
-      workRgba = new Uint8ClampedArray(decoded.rgba);
-      workW = decoded.width;
-      workH = decoded.height;
+      workW = docBoxInfo.imageWidth || doc.imageWidth;
+      workH = docBoxInfo.imageHeight || doc.imageHeight;
       projectedEntities = docBoxInfo.piiEntities.map((ent) => ({
         ...ent,
         evalPolys: ent.polys,
@@ -373,7 +431,7 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
 
     prepared.push({
       doc,
-      workRgba,
+      workSourcePath,
       workW,
       workH,
       ocrW: ocrDims.width,
@@ -387,13 +445,58 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
   }
   console.log('');
 
-  // 2) WasmDoc Tesseract.js (tur + filterNoise) -> detectPiiInOcrResult -> applyRedactionsToRgbaBuffer
-  const tessWorkers = await createTesseractPool(OCR_WORKERS);
-  let docResults;
+  // 2A) Saf Tesseract.js OCR fazı (ana iş parçacığında execFileSync bloklaması olmadan + 35 sn zaman aşımı koruması)
+  console.log(`   Tesseract.js havuzu başlatılıyor (${OCR_WORKERS} worker)...`);
+  const langPath = path.join(REPO_ROOT, 'public/tesseract/lang-data');
+  let tessWorkers = await createTesseractPool(OCR_WORKERS);
+  console.log(`   Tesseract.js havuzu hazır.`);
+
+  const recognizeWithTimeout = async (workerIdx, imgPath, timeoutMs = 35000) => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const worker = tessWorkers[workerIdx];
+      let timer;
+      try {
+        const res = await Promise.race([
+          worker.recognize(imgPath, {}, { text: true, blocks: true }),
+          new Promise((_, rej) => {
+            timer = setTimeout(() => rej(new Error(`Tesseract worker timeout (${timeoutMs}ms)`)), timeoutMs);
+          }),
+        ]);
+        clearTimeout(timer);
+        return res.data;
+      } catch (err) {
+        clearTimeout(timer);
+        console.warn(`   [WARN] Worker ${workerIdx} yeniden başlatılıyor (${err.message})`);
+        try {
+          await worker.terminate();
+        } catch {}
+        tessWorkers[workerIdx] = await createWorker('tur', 1, { langPath, gzip: true, cacheMethod: 'none' });
+        if (attempt === 1) throw err;
+      }
+    }
+    return null;
+  };
+
+  let ocrDoneCount = 0;
+  let ocrDataList;
   try {
-  docResults = await runPool(prepared, OCR_WORKERS, async (item, idx, workerIdx) => {
-    const worker = tessWorkers[workerIdx];
-    const { data } = await worker.recognize(item.ocrInputPng, {}, { text: true, blocks: true });
+    ocrDataList = await runPool(prepared, OCR_WORKERS, async (item, _idx, workerIdx) => {
+      const data = await recognizeWithTimeout(workerIdx, item.ocrInputPng, 35000);
+      ocrDoneCount += 1;
+      if (ocrDoneCount % 20 === 0 || ocrDoneCount === prepared.length) {
+        console.log(`   WasmDoc OCR: ${ocrDoneCount}/${prepared.length}`);
+      }
+      return data;
+    });
+  } finally {
+    await terminateTesseractPool(tessWorkers);
+  }
+
+  // 2B) PII Tespiti + Gerçek Karartma + Piksel-Kesin Görsel Kapsama (sıfır worker çakışması)
+  const docResults = [];
+  for (let idx = 0; idx < prepared.length; idx += 1) {
+    const item = prepared[idx];
+    const data = ocrDataList[idx];
     const norm = normalizeTesseractBlocks(data, item.ocrW, item.ocrH, { filterNoise: true });
     const ocrResult = {
       pages: [
@@ -416,11 +519,12 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
     const nonPiiTokens = Math.max(1, (item.doc.wordCount || 100) - item.doc.pii.length);
     const strictEval = evaluatePiiDetection(item.doc.pii, dedupPreds, { totalNonPiiTokens: nonPiiTokens });
 
-    // Gercek WasmDoc karartma kutularini olcekle ve piksellere uygula
+    // Gercek WasmDoc karartma kutularini olcekle ve piksellere uygula (anlik decode ile dusuk RAM)
     const rawBoxes = collectPageRedactionBoxes(findings, 1);
     const scaledBoxes = scaleBoxesToDimensions(rawBoxes, item.ocrW, item.ocrH, item.workW, item.workH);
 
-    const redactedRgba = new Uint8ClampedArray(item.workRgba);
+    const decodedWork = decodeImageRgbaFile(item.workSourcePath, synthTmpDir);
+    const redactedRgba = new Uint8ClampedArray(decodedWork.rgba);
     applyRedactionsToRgbaBuffer(redactedRgba, item.workW, item.workH, scaledBoxes, {
       style: 'black',
       paddingPx: 3,
@@ -453,16 +557,13 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
     const pixelOverRed = computeDocumentPixelOverRedaction(allGtPolys, item.workW, item.workH, redactionMask, 6);
 
     const redactedPngPath = path.join(synthTmpDir, `redacted_${item.doc.id}.png`);
-    fs.writeFileSync(redactedPngPath, encodeRgbaToPng(redactedRgba, item.workW, item.workH));
+    writeRgbaToPngFile(redactedRgba, item.workW, item.workH, redactedPngPath);
 
-    // RAM'i serbest birak
-    item.workRgba = null;
-
-    if ((idx + 1) % 20 === 0 || idx + 1 === prepared.length) {
-      process.stdout.write(`\r   WasmDoc OCR + Karartma + Görsel Kapsama: ${idx + 1}/${prepared.length}`);
+    if ((idx + 1) % 40 === 0 || idx + 1 === prepared.length) {
+      console.log(`   Karartma + Görsel Kapsama: ${idx + 1}/${prepared.length}`);
     }
 
-    return {
+    docResults.push({
       id: item.doc.id,
       docType: item.doc.docType,
       stratum: item.doc.stratum,
@@ -477,12 +578,8 @@ async function runSynthSuite({ synthDir, synthName, workDir }) {
       mechPixelIntegrity,
       pixelOverRed,
       redactedPngPath,
-    };
-  });
-  } finally {
-    await terminateTesseractPool(tessWorkers);
+    });
   }
-  console.log('');
 
   // 3) Harici bagimsiz Tesseract 5.5.5 ile TUM 160 karartilmis ciktiyi denetle
   let extDone = 0;
@@ -1698,6 +1795,7 @@ async function main() {
   }
 
   console.log(`\nTamamlandi (${report.elapsedSec} sn) -> ${outDir}`);
+  process.exit(0);
 }
 
 main().catch((err) => {

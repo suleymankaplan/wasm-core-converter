@@ -2,7 +2,7 @@
 
 > **İngilizce Önerilen Başlık:** *WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction*
 
-- **Dondurulmuş Nihai Motor:** WasmDoc `v2.2` (`c203c24`, `src` ağaç özeti `21236d2c4571fb9e316f509a221df9c6d5fe0852`) · **Derleme Commit:** `87b618c`
+- **Dondurulmuş Nihai Motor:** WasmDoc `v2.2` (`c203c24`, `src` ağaç özeti `21236d2c4571fb9e316f509a221df9c6d5fe0852`) · **Derleme Commit:** `8b8e9e0`
 - **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 7 Ana Tablo (`Tablo 1–7`) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 3 Ek Bölüm (`Ek A–C`).
 
 ## Araştırma Soruları ve Temel Bilimsel Bulgular
@@ -64,7 +64,7 @@
 | Tam v2.2 − Geometrik Adres | %98.76 (0) | **%93.81** [91.59, 95.81] | %92.19 / **%54.17** | 0 (0/24) | %95.25 / %92.32 | %80 / %86.34 |
 | **Tam v2.2 − Kişi Yayılımı** | %98.76 (0) | **%96.45** [94.34, 98.13] | %91.12 / **%51.04** | 0 (0/24) | %95.25 / %92.29 | %80 / %86.34 |
 
-*Kişi Adı Yayılımı Eşleştirilmiş Analizi (`Regresyon-120`): Tekilleştirilmiş Esnek F1 sabit (`%96.45`) kalırken, belge-düzeyi ≥%95 görsel başarı `49/96 (%51.04) → 66/96 (%68.75)` yükselmiştir (`+17.71` puan, %95 GA `[10.42, 25]`, kesin McNemar `17/0`, `p = 0.00001526`); tekrar bazlı PERSON yakalama oranı `88/128 (%68.75) → 117/128 (%91.41)` olmuştur.*
+*Kişi Adı Yayılımı Eşleştirilmiş Analizi (`Regresyon-120`): Tekilleştirilmiş Esnek F1 sabit (`%96.45`) kalırken, belge-düzeyi ≥%95 görsel başarı `49/96 (%51.04) → 66/96 (%68.75)` yükselmiştir (`+17.71` puan, %95 GA `[10.42, 25]`, kesin McNemar `17/0`, `p = 0.00001526`); tekrar bazlı PERSON yakalama oranı `88/128 (%68.75) → 117/128 (%91.41)` olmuştur. Sınırlılık: `Synth-160` ve `Pilot-48` kümelerinde çoklu PERSON tekrarı bulunmadığından bu katkı yalnızca `Regresyon-120` üzerinde gözlenebilmiştir.*
 
 ## Şekil 2 — 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Kapsam İlerlemesi
 ![Şekil 2](figures/fig2_pii_ablation_and_categories.svg)
@@ -72,15 +72,15 @@
 ## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş OCR Girdisi + Deney 4B: Ayrıştırma)
 | Sistem (Deney 4A: Ortak v2.2 OCR Metni) | Ortam & Egress | TP / FP / FN | Prec / Rec (%) | Esnek F1 (%95 GA) | Katı F1 (%) | Neg. FP |
 | --- | --- | --- | --- | --- | --- | --- |
-| Presidio Default (Tüm Yerleşik) | Python + spaCy (~401 MB) | 33/467/89 | 6.6 / 27.05 | **10.61** [5.72, 16.11] | 9.97 | 124 (4/4) |
-| Presidio Default (Yalnız KVKK Eşleşen) | Python + spaCy (~401 MB) | 33/308/89 | 9.68 / 27.05 | **14.25** [7.84, 21.51] | 13.39 | 75 (4/4) |
-| Presidio + TR Regex + spaCy NER | Python + spaCy (~401 MB) | 81/193/41 | 29.56 / 66.39 | **40.91** [27.73, 52.03] | 39.9 | 62 (4/4) |
-| Presidio + Yalnız TR Regex (Checksum Yok) | Python + spaCy (~401 MB) | 77/12/45 | 86.52 / 63.11 | **72.99** [64, 80.42] | 72.99 | 5 (2/4) |
-| Presidio + TR Regex + Checksum (OCR Tol. Yok) | Python + spaCy (~401 MB) | 77/0/45 | 100 / 63.11 | **77.39** [69.68, 83.87] | 77.39 | 0 (0/4) |
-| **WasmDoc v2 PII Motoru (56dfac3)** | Tarayıcı Wasm · **0 B** | 112/0/10 | 100 / 91.8 | **95.73** [91.95, 98.99] | 82.91 | 0 (0/4) |
-| **WasmDoc v2.2 PII Motoru (c203c24)** | Tarayıcı Wasm · **0 B** | 119/0/3 | 100 / 97.54 | **98.76** [97.06, 100] | 82.16 | 0 (0/4) |
+| Presidio Default (Tüm Yerleşik) | Python + spaCy (~401 MB) | 33/467/89 | 6.6 / 27.05 | **10.61** [5.71, 16.05] | 9.97 | 124 (4/4) |
+| Presidio Default (Yalnız KVKK Eşleşen) | Python + spaCy (~401 MB) | 33/308/89 | 9.68 / 27.05 | **14.25** [7.83, 21.4] | 13.39 | 75 (4/4) |
+| Presidio + TR Regex + spaCy NER | Python + spaCy (~401 MB) | 81/193/41 | 29.56 / 66.39 | **40.91** [27.73, 52.13] | 39.9 | 62 (4/4) |
+| Presidio + Yalnız TR Regex (Checksum Yok) | Python + spaCy (~401 MB) | 77/12/45 | 86.52 / 63.11 | **72.99** [63.91, 80.4] | 72.99 | 5 (2/4) |
+| Presidio + TR Regex + Checksum (OCR Tol. Yok) | Python + spaCy (~401 MB) | 77/0/45 | 100 / 63.11 | **77.39** [69.57, 83.74] | 77.39 | 0 (0/4) |
+| **WasmDoc v2 PII Motoru (56dfac3)** | Tarayıcı Wasm · **0 B** | 112/0/10 | 100 / 91.8 | **95.73** [91.95, 99.03] | 82.91 | 0 (0/4) |
+| **WasmDoc v2.2 PII Motoru (c203c24)** | Tarayıcı Wasm · **0 B** | 119/0/3 | 100 / 97.54 | **98.76** [97.05, 100] | 82.16 | 0 (0/4) |
 
-*Deney 4A Ortak OCR SHA-256 (`v2.2` token-korumalı): `5ac1060a45040c44b44336cebe101c0dd5191d2f94b9cb2250b10967e6b9d9c8`. Deney 4B Katkı Ayrıştırması (eski `v2` OCR SHA-256: `eaada779752aaca1ca5346f60b859c9d2700cd369da88a92ffe211e73d022cfc`, `3/22` fotoğrafta token koruması farkı): `v2 OCR + Presidio TR+Checksum = %77.39`, `v2.2 OCR + Presidio TR+Checksum = %77.39`, `v2 OCR + v2 PII = %95.28`, `v2 OCR + v2.2 PII = %98.33` (yalnız PII motoru yükseltmesi), `v2.2 OCR + v2 PII = %95.73` (yalnız OCR token koruması), `v2.2 OCR + v2.2 PII = %98.76`.*
+*Deney 4A Ortak OCR SHA-256 (`v2.2` token-korumalı): `5ac1060a45040c44b44336cebe101c0dd5191d2f94b9cb2250b10967e6b9d9c8` · `v2.2` geometrisiz salt-metin paritesi: `119/0/3` (birebir eşit). Eşleştirilmiş F1 Farkı (%95 GA, 11 temel belge, `B = 20000`): `v2.2 − Presidio TR+Checksum` Esnek F1 **`+21.37 p`** `[15.17, 29.6]`, Katı F1 `+4.77 p` `[-1.51, 12.99]` (sıfırı içerir); `v2.2 − v2` Esnek F1 **`+3.03 p`** `[0.78, 5.87]`, Katı F1 `-0.75 p` `[-3.68, 2.26]` (sıfırı içerir). Bu ayrım, `v2.2`'nin OCR bozulmasına toleranslı tespitte güçlü kazanç sağlarken tam metin eşleşmesinde istatistiksel üstünlük göstermediğini ve bu nedenle görsel karartma denetiminin zorunlu olduğunu ortaya koyar. Deney 4B Ayrıştırması (`v2` OCR SHA-256: `eaada779752aaca1ca5346f60b859c9d2700cd369da88a92ffe211e73d022cfc`, `3/22` foto farkı): `v2+v2=%95.28`, `v2+v2.2=%98.33` (yalnız PII), `v2.2+v2=%95.73` (yalnız OCR), `v2.2+v2.2=%98.76`, `Presidio TR+Checksum=%77.39`.*
 
 ## Tablo 5 — Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı
 | Veri Kümesi & Motor Sürümü | Katı / Esnek F1 (%) | Ort. Kutu / Adaptif Mür. (%) | Belge ≥%95 (Kutu / Mür.) | Belge =%100 (Kutu / Mür.) | Harici OCR Sinyali (T+K) | Neg. FP / Gereksiz Alan |
@@ -113,7 +113,7 @@
 | Büyük Dijital PDF — 398 KB (Doğrulama) `doclaynet_04_financial_reports_off550` (**Doğr.**) | 398.3 / 404.0 | **116 ms** [1.6] | 116.4 ms | **100 Mbps'e kadar WasmDoc** | Geçiş yok (payda ≤ 0) | 4.07×W · 10.68×W · 57.7×W |
 | Çok Sayfalı Taranmış PDF — 5 Sayfa (Doğrulama) `rg_14_20260119-15` (**Doğr.**) | 522.6 / 1009.7 | **7482.4 ms** [39.7] | 3594.5 ms | **1.17 Mbps** [1.16, 1.18] | 1.17 Mbps (0%) [1.16, 1.18] | 0.55×S · 0.73×S · 1.95×W |
 
-*Koşullu Model Kapsamı: Yalnızca 4 kalibrasyon belgesinde fit edilen ağ katsayıları (`T_network(RTT) = 0.460·RTT + 115.1 ms`, sabit terim HTTP sunucusunun Python alt-süreç başlatma yükünü kapsar) belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 ayrı doğrulama belgesinde sunucu gecikmesini M0 `%6.91` → M1 `%1.41` MAPE (kalibrasyon `%1.98`) ile tahmin etmektedir. Bu sonuç işlem öncesi salt dosya boyutundan tahmin yerine koşullu ağ-gecikme tahminini kanıtlar. Sayısal geçiş eşiği 2/4 doğrulama belgesinde (`docscan_17`, `rg_14`) sınanabilmiş; diğer 2 belge test edilen `100 Mbps` hızına kadar geçişsiz kalmıştır. Eşdeğer `v2.1` CMap yönlendirmeli 8-belgelik Native Hybrid karşılaştırmasında uçtan uca geometrik ortalama oran `2.48×` (PDF yönlendirme uyumu `4/4`) olmuştur.*
+*Koşullu Model Kapsamı ve Güven Aralığı Notu: Yalnızca 4 kalibrasyon belgesinde fit edilen ağ katsayıları (`T_network(RTT) = 0.460·RTT + 115.1 ms`, sabit terim HTTP sunucusunun Python alt-süreç başlatma yükünü kapsar) belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 ayrı doğrulama belgesinde sunucu gecikmesini M0 `%6.91` → M1 `%1.41` MAPE (kalibrasyon `%1.98`) ile tahmin etmektedir. Sayısal geçiş eşiği 2/4 doğrulama belgesinde (`docscan_17`, `rg_14`) sınanabilmiş; diğer 2 belge test edilen `100 Mbps` hızına kadar geçişsiz kalmıştır. Tablo 6'daki %95 bootstrap güven aralıkları her belge için `N = 5` tekrar üzerinden belge içi ölçüm değişkenliğini yansıtır (belge popülasyonu çeşitliliğini değil) ve M1 güven aralıkları fit edilen kalibrasyon katsayılarını sabit tutar. Eşdeğer `v2.1` CMap yönlendirmeli 8-belgelik Native Hybrid karşılaştırmasında uçtan uca geometrik ortalama oran `2.48×` (PDF yönlendirme uyumu `4/4`) olmuştur.*
 
 ## Şekil 5 — Kontrollü Bant Genişliği Geçiş Eğrileri ve Koşullu Analitik Model (M1)
 ![Şekil 5](figures/fig5_bandwidth_crossover.svg)
@@ -148,14 +148,14 @@
 | **SimplePDF** | Tarayıcı İçi JavaScript (ücretsiz düzenleyici i… | Evet (Ücretsiz Web Düzenleyici) — Belgeler … | Kısmi / Hayır — Çevrimdışı PWA + yerel OCR/… | Hayır — Yerleşik yerel tarayıcı OCR motoru bu… | Hayır — Otomatik PII/KVKK tespiti yoktur; görsel beyazl… | Freemium (Tescilli SaaS; bireysel tar… |
 
 ## Ek B — Bilinen Sınırlılıklar ve Geçerlilik Tehditleri (Threats to Validity)
-1. **Bağımsız Dış Kurum Doğrulaması (WP9 — Sıradaki Saha Deneyi):** Mevcut kamera verileri sentetik içerikli 11 temel belgenin 22 fiziksel çekimidir. 30–50 kamuya açık boş kurum şablonunu kapsayan [WP9 Dış Doğrulama Protokolü](../../../paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md) ve dondurulmuş `v2.2` koşucusu ([run_external_validation.mjs](../../../paper_upgrades/external_validation/run_external_validation.mjs)) hazır olup gerçek saha verisiyle ilk koşu henüz yapılmamıştır.
-2. **Kapalı Sözlüklü Etiket Sınırı:** `Pilot-48` içindeki `Atölye kaydı` şablonunda (`0/10`) görülmemiş `"Katılımcı Adı:"` etiketi, kural tabanlı Türkçe bağlam katmanının açık sözlük sınırını gösterir; `v2.2` dondurulduğu için kural eklenmeden sınırlılık olarak raporlanmıştır.
-3. **Koşullu Analitik Model ve Tekil 12 MP Örneklem:** `P01_normal` üzerindeki `55,15 Mbps` geçiş eşiği tek bir 4,2 MB 12 MP fotoğrafa aittir ve tüm 12 MP fotoğraflara genellenmez; analitik modelin `%1,41` MAPE başarısı işlem maliyetleri bilindiğinde koşullu gecikme tahminidir.
+1. **Bağımsız Dış Kurum Doğrulaması (WP9 — Sıradaki Saha Deneyi):** Mevcut kamera verileri sentetik içerikli 11 temel belgenin 22 fiziksel çekimidir. 50 kamuya açık boş kurum şablonunu (5 kategori × 10 şablon + çoklu PERSON tekrarlı belgeler) kapsayan [WP9 Dış Doğrulama Protokolü](../../../paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md) ve dondurulmuş `v2.2` koşucusu ([run_external_validation.mjs](../../../paper_upgrades/external_validation/run_external_validation.mjs)) hazır olup gerçek saha verisiyle ilk koşu henüz yapılmamıştır.
+2. **Kapalı Sözlüklü Etiket Sınırı ve Çoklu Tekrar Kapsamı:** `Pilot-48` içindeki `Atölye kaydı` şablonunda (`0/10`) görülmemiş `"Katılımcı Adı:"` etiketi kural tabanlı bağlam sınırını gösterir. Ayrıca `Synth-160` ve `Pilot-48` çoklu PERSON tekrarı içermediğinden kişi adı yayılımının katkısı yalnızca `Regresyon-120` üzerinde ölçülebilmiştir.
+3. **Koşullu Analitik Model ve Güven Aralığı Kapsamı:** `P01_normal` üzerindeki `55.15 Mbps` eşiği tek 4,2 MB fotoğrafa aittir; `%1.41` MAPE işlem maliyetleri bilindiğinde koşullu gecikme tahminidir; `N = 5` bootstrap aralıkları belge içi tekrar değişkenliğini ölçer ve kalibrasyon katsayı belirsizliğini yaymaz.
 4. **Karma Dijital-Başlık / Taranmış-Gövde Sayfaları & Cihaz Etkenleri:** `rg_18` 1. sayfası gibi karma sayfalarda CMap filtresi taranmış gövdeyi OCR'a yönlendirmez; dizüstü vs masaüstü hız farkı güç profili, termal durum ve tarayıcı sürümüne duyarlıdır.
 5. **Hukuki Kapsam:** Deneyler teknik olarak Türkçe kişisel veri tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari tedbirleri de gerektirir.
 
 ## Ek C — Tek Komutla Tekrarlanabilirlik
-- Hızlı doğrulama ve deterministik yeniden derleme: `npm run paper:verify` (`node benchmarks/paper_upgrades/run_paper_package.mjs --mode verify`)
-- Önbellekten yeniden hesaplama: `node benchmarks/paper_upgrades/run_paper_package.mjs --mode fast-recompute`
-- Temiz `/tmp` üzerinde sıfırdan tam yeniden üretim: `npm run paper:reproduce` (`--mode full`; sentetik veri setleri yoksa otomatik üretilir, ancak temiz bir dış makinede uçtan uca koşu henüz ayrıca doğrulanmamıştır).
+- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 28 dosya SHA-256 doğrulaması): `npm run paper:verify`
+- Önbelleksiz deterministik yeniden hesaplama (`/tmp` OCR önbelleği olmadan ham CSV kayıtlarından tüm istatistikler, 5 şekil ve PDF): `npm run paper:recompute`
+- Sıfırdan tam yeniden üretim (sentetik veri üretimi, OCR, PII ablasyonu, ortak-OCR Presidio `WASMDOC_PRESIDIO_PY`, pay/eşik, geometri ve ağ crossover): `npm run paper:reproduce` (temiz bir dış makinede uçtan uca koşu ayrıca doğrulanacaktır).
 - WP9 kurumsal dış doğrulama koşusu: `node --import ./benchmarks/step1/esm_loader.mjs benchmarks/paper_upgrades/external_validation/run_external_validation.mjs --data-dir <KLASOR>`

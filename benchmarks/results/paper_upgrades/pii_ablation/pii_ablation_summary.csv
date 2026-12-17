@@ -1,0 +1,49 @@
+dataset,variantId,group,label,gt,tp,fp,fn,precisionPct,recallPct,entityF1Pct,entityF1CiLow,entityF1CiHigh,deltaF1VsFull,strictF1Pct,meanVisualCoveragePct,deltaCovVsFull,docCompleteDetRatePct,docCompleteVis95RatePct,overRedactedAreaPct,negControlFp,meanLatencyMs
+iphone22,A0_regex_only,cumulative,A0 — Yalnız Regex,122,42,23,80,64.62,34.43,44.92,35.11,55.24,-53.84,44.92,,,0,,,8,0.2729
+iphone22,A1_plus_checksum,cumulative,A1 — + Checksum,122,50,0,72,100,40.98,58.14,52.38,63.79,-40.62,58.14,,,0,,,0,0.0481
+iphone22,A2_plus_context,cumulative,A2 — + Türkçe Bağlam,122,99,0,23,100,81.15,89.59,87.45,91.74,-9.16,89.59,,,0,,,0,1.0319
+iphone22,A3_plus_ocr_tolerance,cumulative,A3 — + OCR Toleransı,122,118,0,4,100,96.72,98.33,96.58,100,-0.42,82.5,,,77.78,,,0,0.3375
+iphone22,A4_plus_token_protection,cumulative,A4 — + Token Koruması,122,119,0,3,100,97.54,98.76,97.06,100,0,82.16,,,83.33,,,0,0.1307
+iphone22,A5_full_v2_2,cumulative,A5 — Tam WasmDoc v2.2,122,119,0,3,100,97.54,98.76,97.06,100,0,82.16,,,83.33,,,0,1.0752
+iphone22,LOO_no_checksum,loo,Tam v2.2 − Checksum,122,109,23,13,82.58,89.34,85.83,75.32,94.07,-12.93,71.65,,,55.56,,,8,0.1493
+iphone22,LOO_no_context,loo,Tam v2.2 − Türkçe Bağlam,122,52,0,70,100,42.62,59.77,53.06,65.22,-38.99,57.47,,,0,,,0,0.0304
+iphone22,LOO_no_ocr_tolerance,loo,Tam v2.2 − OCR Toleransı,122,99,0,23,100,81.15,89.59,87.45,91.74,-9.16,89.59,,,0,,,0,0.115
+iphone22,LOO_no_token_protection,loo,Tam v2.2 − Token Koruması,122,118,0,4,100,96.72,98.33,96.58,100,-0.42,82.5,,,77.78,,,0,0.1362
+iphone22,LOO_no_geometric_address,loo,Tam v2.2 − Geometrik Adres,122,119,0,3,100,97.54,98.76,97.06,100,0,82.16,,,83.33,,,0,0.128
+iphone22,LOO_no_person_propagation,loo,Tam v2.2 − Kişi Yayılımı,122,119,0,3,100,97.54,98.76,97.06,100,0,82.16,,,83.33,,,0,0.1326
+regression120,A0_regex_only,cumulative,A0 — Yalnız Regex,624,269,191,355,58.48,43.11,49.63,46.59,52.46,-46.82,49.45,44.53,-48.91,0,0,0.3,65,0.0536
+regression120,A1_plus_checksum,cumulative,A1 — + Checksum,624,279,2,345,99.29,44.71,61.66,58.84,64.25,-34.79,61.66,43.44,-49.99,0,0,0,0,0.0525
+regression120,A2_plus_context,cumulative,A2 — + Türkçe Bağlam,624,476,18,148,96.36,76.28,85.15,82.87,87.21,-11.3,76.74,74.01,-19.42,0,0,0.23,0,0.1389
+regression120,A3_plus_ocr_tolerance,cumulative,A3 — + OCR Toleransı,624,558,21,66,96.37,89.42,92.77,90.52,94.79,-3.68,71.82,88.65,-4.79,53.13,31.25,0.23,0,0.2025
+regression120,A4_plus_token_protection,cumulative,A4 — + Token Koruması,624,568,19,56,96.76,91.03,93.81,91.59,95.81,-2.64,71.35,89.87,-3.57,61.46,36.46,0.23,0,0.172
+regression120,A5_full_v2_2,cumulative,A5 — Tam WasmDoc v2.2,624,584,3,40,99.49,93.59,96.45,94.34,98.13,0,71.35,93.44,0,76.04,68.75,0.23,0,1.2642
+regression120,LOO_no_checksum,loo,Tam v2.2 − Checksum,624,567,193,57,74.61,90.87,81.94,79.46,84.13,-14.51,60.84,93.08,-0.35,63.54,57.29,0.54,65,1.2908
+regression120,LOO_no_context,loo,Tam v2.2 − Türkçe Bağlam,624,288,2,336,99.31,46.15,63.02,60.24,65.56,-33.43,61.71,46.06,-47.38,0,0,0,0,0.058
+regression120,LOO_no_ocr_tolerance,loo,Tam v2.2 − OCR Toleransı,624,492,2,132,99.6,78.85,88.01,85.93,89.74,-8.43,76.74,77.58,-15.86,0,0,0.23,0,1.2063
+regression120,LOO_no_token_protection,loo,Tam v2.2 − Token Koruması,624,574,5,50,99.14,91.99,95.43,93.26,97.2,-1.02,71.82,92.21,-1.22,66.67,59.38,0.23,0,1.2437
+regression120,LOO_no_geometric_address,loo,Tam v2.2 − Geometrik Adres,624,568,19,56,96.76,91.03,93.81,91.59,95.81,-2.64,71.35,92.19,-1.25,61.46,54.17,0.23,0,1.3387
+regression120,LOO_no_person_propagation,loo,Tam v2.2 − Kişi Yayılımı,624,584,3,40,99.49,93.59,96.45,94.34,98.13,0,71.35,91.12,-2.32,76.04,51.04,0.23,0,0.2238
+synth160,A0_regex_only,cumulative,A0 — Yalnız Regex,1040,499,225,541,68.92,47.98,56.58,54.31,58.66,-38.68,56.58,49.3,-43.02,0,0,0.22,0,0.0749
+synth160,A1_plus_checksum,cumulative,A1 — + Checksum,1040,507,0,533,100,48.75,65.55,63.19,67.6,-29.71,65.55,47.91,-44.42,0,0,0,0,0.083
+synth160,A2_plus_context,cumulative,A2 — + Türkçe Bağlam,1040,848,1,192,99.88,81.54,89.78,87.94,91.33,-5.47,88.94,81.11,-11.21,18.75,12.5,0.01,0,0.1972
+synth160,A3_plus_ocr_tolerance,cumulative,A3 — + OCR Toleransı,1040,920,6,120,99.35,88.46,93.59,91.75,95.19,-1.66,85.66,88.98,-3.34,53.75,53.75,0.02,0,0.2678
+synth160,A4_plus_token_protection,cumulative,A4 — + Token Koruması,1040,953,8,87,99.17,91.63,95.25,93.41,96.84,0,84.16,92.29,-0.04,71.88,71.25,0.02,0,0.2486
+synth160,A5_full_v2_2,cumulative,A5 — Tam WasmDoc v2.2,1040,953,8,87,99.17,91.63,95.25,93.41,96.84,0,84.16,92.32,0,71.88,71.25,0.02,0,1.6905
+synth160,LOO_no_checksum,loo,Tam v2.2 − Checksum,1040,935,233,105,80.05,89.9,84.69,82.8,86.4,-10.56,75.54,92.53,0.21,63.13,62.5,0.24,0,1.6115
+synth160,LOO_no_context,loo,Tam v2.2 − Türkçe Bağlam,1040,519,0,521,100,49.9,66.58,64.28,68.64,-28.67,65.3,49.86,-42.46,0,0,0,0,0.0843
+synth160,LOO_no_ocr_tolerance,loo,Tam v2.2 − OCR Toleransı,1040,848,1,192,99.88,81.54,89.78,87.94,91.33,-5.47,88.94,81.14,-11.18,18.75,12.5,0.02,0,1.6301
+synth160,LOO_no_token_protection,loo,Tam v2.2 − Token Koruması,1040,920,6,120,99.35,88.46,93.59,91.75,95.19,-1.66,85.66,88.98,-3.34,53.75,53.75,0.02,0,1.767
+synth160,LOO_no_geometric_address,loo,Tam v2.2 − Geometrik Adres,1040,953,8,87,99.17,91.63,95.25,93.41,96.84,0,84.16,92.32,0,71.88,71.25,0.02,0,1.9083
+synth160,LOO_no_person_propagation,loo,Tam v2.2 − Kişi Yayılımı,1040,953,8,87,99.17,91.63,95.25,93.41,96.84,0,84.16,92.29,-0.04,71.88,71.25,0.02,0,0.2229
+pilot48,A0_regex_only,cumulative,A0 — Yalnız Regex,80,0,0,80,0,0,0,0,0,-80,0,0,-86.34,0,0,0,0,0.0169
+pilot48,A1_plus_checksum,cumulative,A1 — + Checksum,80,0,0,80,0,0,0,0,0,-80,0,0,-86.34,0,0,0,0,0.0151
+pilot48,A2_plus_context,cumulative,A2 — + Türkçe Bağlam,80,30,0,50,100,37.5,54.55,47.06,61.02,-25.45,50.91,36.4,-49.94,0,0,0,0,0.047
+pilot48,A3_plus_ocr_tolerance,cumulative,A3 — + OCR Toleransı,80,60,9,20,86.96,75,80.54,71.72,88.61,0.54,37.58,85.09,-1.25,57.5,67.5,0.04,0,0.1175
+pilot48,A4_plus_token_protection,cumulative,A4 — + Token Koruması,80,60,10,20,85.71,75,80,70.97,88.11,0,37.33,86.34,0,57.5,70,0.04,0,0.0526
+pilot48,A5_full_v2_2,cumulative,A5 — Tam WasmDoc v2.2,80,60,10,20,85.71,75,80,70.97,88.11,0,37.33,86.34,0,57.5,70,0.04,0,0.5622
+pilot48,LOO_no_checksum,loo,Tam v2.2 − Checksum,80,60,10,20,85.71,75,80,70.97,88.11,0,37.33,86.34,0,57.5,70,0.04,0,0.3057
+pilot48,LOO_no_context,loo,Tam v2.2 − Türkçe Bağlam,80,0,0,80,0,0,0,0,0,-80,0,0,-86.34,0,0,0,0,0.0115
+pilot48,LOO_no_ocr_tolerance,loo,Tam v2.2 − OCR Toleransı,80,30,0,50,100,37.5,54.55,47.06,61.02,-25.45,50.91,36.4,-49.94,0,0,0,0,0.5719
+pilot48,LOO_no_token_protection,loo,Tam v2.2 − Token Koruması,80,60,9,20,86.96,75,80.54,71.72,88.61,0.54,37.58,85.09,-1.25,57.5,67.5,0.04,0,0.3556
+pilot48,LOO_no_geometric_address,loo,Tam v2.2 − Geometrik Adres,80,60,10,20,85.71,75,80,70.97,88.11,0,37.33,86.34,0,57.5,70,0.04,0,0.3283
+pilot48,LOO_no_person_propagation,loo,Tam v2.2 − Kişi Yayılımı,80,60,10,20,85.71,75,80,70.97,88.11,0,37.33,86.34,0,57.5,70,0.04,0,0.0447

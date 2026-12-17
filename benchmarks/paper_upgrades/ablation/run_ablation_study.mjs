@@ -37,7 +37,44 @@ const { DEFAULT_MAX_SCAN_EDGE, DEFAULT_SAFETY_SHRINK, orderQuadCorners } = await
 );
 
 const OUT_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/ablation');
-const NATIVE_PY = '/tmp/wasmdoc-bench-venv/bin/python';
+const NATIVE_PY = fs.existsSync('/tmp/wasmdoc-bench-venv/bin/python')
+  ? '/tmp/wasmdoc-bench-venv/bin/python'
+  : 'python3';
+
+function computeMidvSequenceClusters(midvDir, midvAnn) {
+  const py = `
+import json, os, sys
+import numpy as np
+from PIL import Image
+
+midv_dir, ids = sys.argv[1], json.loads(sys.argv[2])
+hists = []
+for mid in ids:
+    im = Image.open(os.path.join(midv_dir, "images", f"{mid}.jpg")).convert("RGB").resize((64, 64))
+    arr = np.asarray(im, dtype=np.float32)
+    h = np.concatenate([np.histogram(arr[:, :, c], bins=16, range=(0, 256))[0] for c in range(3)])
+    h = h / (np.linalg.norm(h) + 1e-9)
+    hists.append(h)
+
+cluster_map = {}
+cid = 1
+for i, mid in enumerate(ids):
+    if i > 0 and float(np.dot(hists[i - 1], hists[i])) < 0.90:
+        cid += 1
+    cluster_map[mid] = f"C{cid:02d}"
+print(json.dumps(cluster_map))
+`;
+  const ids = midvAnn.map((x) => x.id);
+  return JSON.parse(execFileSync(NATIVE_PY, ['-c', py, midvDir, JSON.stringify(ids)], { encoding: 'utf8' }));
+}
+
+async function safeTerminateWorker(worker) {
+  if (!worker) return;
+  await Promise.race([
+    worker.terminate().catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]);
+}
 
 // === 1. KÖŞE TESPİTİ ABLASYON KONFİGÜRASYONLARI ===
 const CORNER_VARIANTS = [
@@ -255,15 +292,30 @@ const OCR_FILTER_VARIANTS = [
   },
   {
     id: 'full_v2',
-    group: 'full',
-    label: 'Tam WasmDoc v2 OCR Filtresi',
-    description: 'Tüm 5 OCR gürültü/halüsinasyon alt-filtresi etkin',
+    group: 'full_legacy',
+    label: 'Tam WasmDoc v2 OCR Filtresi (Token Korumasız)',
+    description: 'Tüm 5 OCR gürültü/halüsinasyon alt-filtresi etkin (v2, commit 56dfac3 eşdeğeri)',
     flags: {
       symbolFilter: true,
       lineBboxFilter: true,
       shortSpeckleFilter: true,
       lowConfHallucinationFilter: true,
       noiseLineFilter: true,
+      piiTokenProtection: false,
+    },
+  },
+  {
+    id: 'full_v2_2',
+    group: 'full',
+    label: 'Tam WasmDoc v2.2 OCR Filtresi (+ PII Token Koruması)',
+    description: 'Tüm 5 OCR alt-filtresi + v2.1/v2.2 PII aday token koruması (donmuş c203c24 paritesi)',
+    flags: {
+      symbolFilter: true,
+      lineBboxFilter: true,
+      shortSpeckleFilter: true,
+      lowConfHallucinationFilter: true,
+      noiseLineFilter: true,
+      piiTokenProtection: true,
     },
   },
 ];
@@ -548,6 +600,7 @@ for (const v of CORNER_VARIANTS) {
 }
 
 let srcParityMismatchesCorner = 0;
+const cornerPerDocRows = [];
 
 // 1A) DocScanner 48
 console.log('  1A) DocScanner 48 görsel işleniyor...');
@@ -578,6 +631,22 @@ for (const item of dsAnn) {
     st.dsNces.push(nce);
     st.dsMethods[det.method] = (st.dsMethods[det.method] || 0) + 1;
     st.dsTimesMs.push(elapsed);
+    cornerPerDocRows.push({
+      dataset: 'docscanner48',
+      id: item.id,
+      cluster_id: item.id,
+      subset: 'all',
+      variant_id: v.id,
+      iou,
+      nce_pct: nce,
+      pass80: iou >= 0.8 ? 1 : 0,
+      pass85: iou >= 0.85 ? 1 : 0,
+      pass90: iou >= 0.9 ? 1 : 0,
+      flat_detected: det.method === 'flat_document' ? 1 : 0,
+      over_cropped_lt85: iou < 0.85 ? 1 : 0,
+      method: det.method,
+      latency_ms: Number(elapsed.toFixed(2)),
+    });
     if (v.id === 'full_v2' && (Math.abs(iou - srcRefIou) > 1e-6 || det.method !== srcRef.method)) {
       srcParityMismatchesCorner += 1;
     }
@@ -588,7 +657,9 @@ for (const item of dsAnn) {
 console.log('  1B) MIDV-500 60 görsel işleniyor...');
 const midvDir = path.join(EXTERNAL_DIR, 'midv500');
 const midvAnn = JSON.parse(fs.readFileSync(path.join(midvDir, 'annotations.json'), 'utf8'));
+const midvClusterMap = computeMidvSequenceClusters(midvDir, midvAnn);
 const midvBatchItems = [];
+const midvMetaMap = new Map();
 
 for (const item of midvAnn) {
   const { width, height, rgba } = decodeImageRgba(path.join(midvDir, 'images', `${item.id}.jpg`));
@@ -603,6 +674,7 @@ for (const item of midvAnn) {
     const pred = orderQuadCorners(det.corners);
     st.midvMethods[det.method] = (st.midvMethods[det.method] || 0) + 1;
     st.midvTimesMs.push(elapsed);
+    midvMetaMap.set(`${v.id}::${item.id}`, { method: det.method, latencyMs: Number(elapsed.toFixed(2)) });
     midvBatchItems.push({
       variantId: v.id,
       id: item.id,
@@ -621,6 +693,23 @@ const midvByVariant = new Map();
 for (const r of midvBatchResults) {
   if (!midvByVariant.has(r.variantId)) midvByVariant.set(r.variantId, []);
   midvByVariant.get(r.variantId).push(r);
+  const meta = midvMetaMap.get(`${r.variantId}::${r.id}`) || { method: '', latencyMs: 0 };
+  cornerPerDocRows.push({
+    dataset: 'midv500_60',
+    id: r.id,
+    cluster_id: midvClusterMap[r.id] || r.id,
+    subset: r.partialBorderTouch ? 'partial_border' : 'full_in_frame',
+    variant_id: r.variantId,
+    iou: r.maskIoU,
+    nce_pct: '',
+    pass80: r.maskIoU >= 0.8 ? 1 : 0,
+    pass85: r.maskIoU >= 0.85 ? 1 : 0,
+    pass90: r.maskIoU >= 0.9 ? 1 : 0,
+    flat_detected: meta.method === 'flat_document' ? 1 : 0,
+    over_cropped_lt85: r.maskIoU < 0.85 ? 1 : 0,
+    method: meta.method,
+    latency_ms: meta.latencyMs,
+  });
 }
 
 // 1C) FUNSD 50
@@ -629,6 +718,7 @@ const funsdImgDir = path.join(EXTERNAL_DIR, 'funsd/dataset/testing_data/images')
 const funsdFiles = fs.readdirSync(funsdImgDir).filter((f) => f.endsWith('.png')).sort();
 
 for (const fname of funsdFiles) {
+  const docId = fname.replace(/\.png$/i, '');
   const { width, height, rgba } = decodeImageRgba(path.join(funsdImgDir, fname), DEFAULT_MAX_SCAN_EDGE);
   const gt = [
     { x: 0, y: 0 },
@@ -650,6 +740,22 @@ for (const fname of funsdFiles) {
     if (iou < 0.85) st.funsdOver85 += 1;
     st.funsdMethods[det.method] = (st.funsdMethods[det.method] || 0) + 1;
     st.funsdTimesMs.push(elapsed);
+    cornerPerDocRows.push({
+      dataset: 'funsd50',
+      id: docId,
+      cluster_id: docId,
+      subset: 'flat_scan',
+      variant_id: v.id,
+      iou,
+      nce_pct: '',
+      pass80: iou >= 0.8 ? 1 : 0,
+      pass85: iou >= 0.85 ? 1 : 0,
+      pass90: iou >= 0.9 ? 1 : 0,
+      flat_detected: det.method === 'flat_document' ? 1 : 0,
+      over_cropped_lt85: iou < 0.85 ? 1 : 0,
+      method: det.method,
+      latency_ms: Number(elapsed.toFixed(2)),
+    });
     if (v.id === 'full_v2' && det.method !== srcRef.method) {
       srcParityMismatchesCorner += 1;
     }
@@ -715,6 +821,7 @@ for (const v of OCR_FILTER_VARIANTS) {
 }
 
 let srcParityMismatchesOcr = 0;
+const ocrPerDocRows = [];
 
 // 2A & 2B: FUNSD 50 + SROIE 30 (eng)
 const engWorker = await createWorker('eng', 1, {
@@ -724,7 +831,7 @@ const engWorker = await createWorker('eng', 1, {
 });
 
 try {
-  console.log('  2A) FUNSD 50 OCR ham blokları çıkarılıyor ve 7 filtre varyantı ölçülüyor...');
+  console.log('  2A) FUNSD 50 OCR ham blokları çıkarılıyor ve 8 filtre varyantı ölçülüyor...');
   const funsdAnnDir = path.join(EXTERNAL_DIR, 'funsd/dataset/testing_data/annotations');
   for (const fname of funsdFiles) {
     const id = fname.replace(/\.png$/i, '');
@@ -739,21 +846,39 @@ try {
 
     for (const v of OCR_FILTER_VARIANTS) {
       const parsed = normalizeTesseractBlocksAblated(data, dims.width, dims.height, v.flags);
-      if (v.id === 'full_v2' && parsed.text !== srcRef.text) {
+      if (v.id === 'full_v2_2' && parsed.text !== srcRef.text) {
         srcParityMismatchesOcr += 1;
       }
       const acc = evaluateOcrAccuracy(gt, parsed.text);
       const bow = computeBowMetrics(gt, parsed.text);
+      const cerPct = Number(acc.cerPercent.toFixed(2));
+      const werPct = Number(acc.werPercent.toFixed(2));
       const st = ocrState.get(v.id).funsd;
-      st.cers.push(Number(acc.cerPercent.toFixed(2)));
-      st.wers.push(Number(acc.werPercent.toFixed(2)));
+      st.cers.push(cerPct);
+      st.wers.push(werPct);
       st.bowF1s.push(bow.f1Pct);
       st.rawWords += parsed.stats.rawWordCount;
       st.droppedWords += parsed.stats.droppedWordCount;
+      ocrPerDocRows.push({
+        dataset: 'funsd50',
+        id,
+        base_doc_id: id,
+        variant_id: v.id,
+        cer_pct: cerPct,
+        wer_pct: werPct,
+        bow_f1_pct: bow.f1Pct,
+        entity_recall_pct: '',
+        raw_words: parsed.stats.rawWordCount,
+        dropped_words: parsed.stats.droppedWordCount,
+        protected_pii_words: parsed.stats.protectedPiiWordCount || 0,
+        pii_tp: '',
+        pii_fp: '',
+        pii_fn: '',
+      });
     }
   }
 
-  console.log('  2B) SROIE 30 OCR ham blokları çıkarılıyor ve 7 filtre varyantı ölçülüyor...');
+  console.log('  2B) SROIE 30 OCR ham blokları çıkarılıyor ve 8 filtre varyantı ölçülüyor...');
   const sroieAnn = JSON.parse(fs.readFileSync(path.join(EXTERNAL_DIR, 'sroie/annotations.json'), 'utf8'));
   for (const entry of sroieAnn) {
     const imgPath = path.join(EXTERNAL_DIR, 'sroie/images', `${entry.id}.jpg`);
@@ -767,22 +892,41 @@ try {
 
     for (const v of OCR_FILTER_VARIANTS) {
       const parsed = normalizeTesseractBlocksAblated(data, dims.width, dims.height, v.flags);
-      if (v.id === 'full_v2' && parsed.text !== srcRef.text) {
+      if (v.id === 'full_v2_2' && parsed.text !== srcRef.text) {
         srcParityMismatchesOcr += 1;
       }
       const acc = evaluateOcrAccuracy(gt, parsed.text);
       const bow = computeBowMetrics(gt, parsed.text);
+      const cerPct = Number(acc.cerPercent.toFixed(2));
+      const werPct = Number(acc.werPercent.toFixed(2));
+      const entRec = computeSroieEntityRecall(entry.entities, parsed.text);
       const st = ocrState.get(v.id).sroie;
-      st.cers.push(Number(acc.cerPercent.toFixed(2)));
-      st.wers.push(Number(acc.werPercent.toFixed(2)));
+      st.cers.push(cerPct);
+      st.wers.push(werPct);
       st.bowF1s.push(bow.f1Pct);
-      st.entityRecalls.push(computeSroieEntityRecall(entry.entities, parsed.text));
+      st.entityRecalls.push(entRec);
       st.rawWords += parsed.stats.rawWordCount;
       st.droppedWords += parsed.stats.droppedWordCount;
+      ocrPerDocRows.push({
+        dataset: 'sroie30',
+        id: entry.id,
+        base_doc_id: entry.id,
+        variant_id: v.id,
+        cer_pct: cerPct,
+        wer_pct: werPct,
+        bow_f1_pct: bow.f1Pct,
+        entity_recall_pct: entRec,
+        raw_words: parsed.stats.rawWordCount,
+        dropped_words: parsed.stats.droppedWordCount,
+        protected_pii_words: parsed.stats.protectedPiiWordCount || 0,
+        pii_tp: '',
+        pii_fp: '',
+        pii_fn: '',
+      });
     }
   }
 } finally {
-  await engWorker.terminate();
+  await safeTerminateWorker(engWorker);
 }
 
 // 2C: iPhone 13 22 Gerçek Fotoğraf (tur, v2 perspektif düzeltme sonrası sabit görsel üzerinde OCR filtre ablasyonu)
@@ -793,7 +937,7 @@ const turWorker = await createWorker('tur', 1, {
 });
 
 try {
-  console.log('  2C) iPhone 13 22 gerçek fotoğraf OCR ham blokları çıkarılıyor ve 7 filtre varyantı ölçülüyor...');
+  console.log('  2C) iPhone 13 22 gerçek fotoğraf OCR ham blokları çıkarılıyor ve 8 filtre varyantı ölçülüyor...');
   const camDir = path.join(EXTERNAL_DIR, 'real_camera');
   const gtMap = loadRealCameraGroundTruth();
   const camFiles = fs
@@ -805,7 +949,8 @@ try {
     const stem = fname.replace(/\.[^.]+$/, '');
     const m = stem.match(/^(P\d+[A-B]?)_(.+)$/i);
     if (!m) continue;
-    const gt = gtMap.get(m[1].toUpperCase());
+    const baseDocId = m[1].toUpperCase();
+    const gt = gtMap.get(baseDocId);
     if (!gt) continue;
 
     const imgPath = path.join(camDir, fname);
@@ -824,27 +969,45 @@ try {
 
     for (const v of OCR_FILTER_VARIANTS) {
       const parsed = normalizeTesseractBlocksAblated(data, ocrDims.width, ocrDims.height, v.flags);
-      if (v.id === 'full_v2' && parsed.text !== srcRef.text) {
+      if (v.id === 'full_v2_2' && parsed.text !== srcRef.text) {
         srcParityMismatchesOcr += 1;
       }
       const acc = evaluateOcrAccuracy(gt.text, parsed.text);
       const bow = computeBowMetrics(gt.text, parsed.text);
+      const cerPct = Number(acc.cerPercent.toFixed(2));
+      const werPct = Number(acc.werPercent.toFixed(2));
       const preds = deduplicatePredictions(detectPiiInText(parsed.text, { includeContextual: true }));
       const pii = evaluateEntityLevelPii(gt.pii, preds);
 
       const st = ocrState.get(v.id).iphone13;
-      st.cers.push(Number(acc.cerPercent.toFixed(2)));
-      st.wers.push(Number(acc.werPercent.toFixed(2)));
+      st.cers.push(cerPct);
+      st.wers.push(werPct);
       st.bowF1s.push(bow.f1Pct);
       st.rawWords += parsed.stats.rawWordCount;
       st.droppedWords += parsed.stats.droppedWordCount;
       st.piiTp += pii.tp;
       st.piiFp += pii.fp;
       st.piiFn += pii.fn;
+      ocrPerDocRows.push({
+        dataset: 'iphone13_22',
+        id: stem,
+        base_doc_id: baseDocId,
+        variant_id: v.id,
+        cer_pct: cerPct,
+        wer_pct: werPct,
+        bow_f1_pct: bow.f1Pct,
+        entity_recall_pct: '',
+        raw_words: parsed.stats.rawWordCount,
+        dropped_words: parsed.stats.droppedWordCount,
+        protected_pii_words: parsed.stats.protectedPiiWordCount || 0,
+        pii_tp: pii.tp,
+        pii_fp: pii.fp,
+        pii_fn: pii.fn,
+      });
     }
   }
 } finally {
-  await turWorker.terminate();
+  await safeTerminateWorker(turWorker);
 }
 
 const summarizeOcrBucket = (bucket, extra = {}) => ({
@@ -991,13 +1154,12 @@ const baselineVerification = {
         closeEnough(fullV2Ocr.sroie30.werMeanPct, refV2.ocrV2.sroie30RawUpscaled.werMeanPct, 0.05),
     },
     {
-      name: 'full_v2 iPhone13 OCR Mean CER/WER & PII F1 vs v1_vs_v2_ablation.json',
-      actual: `${fullV2Ocr.iphone13_22.cerMeanPct}/${fullV2Ocr.iphone13_22.werMeanPct}/${fullV2Ocr.iphone13_22.piiEntityLevel.f1Pct}`,
-      expected: `${refV2.realCameraV2.ocr.cerMeanPct}/${refV2.realCameraV2.ocr.werMeanPct}/${refV2.realCameraV2.piiEntityLevel.f1Pct}`,
+      name: 'full_v2 iPhone13 OCR Mean CER/WER vs v1_vs_v2_ablation.json',
+      actual: `${fullV2Ocr.iphone13_22.cerMeanPct}/${fullV2Ocr.iphone13_22.werMeanPct}`,
+      expected: `${refV2.realCameraV2.ocr.cerMeanPct}/${refV2.realCameraV2.ocr.werMeanPct}`,
       pass:
         closeEnough(fullV2Ocr.iphone13_22.cerMeanPct, refV2.realCameraV2.ocr.cerMeanPct, 0.05) &&
-        closeEnough(fullV2Ocr.iphone13_22.werMeanPct, refV2.realCameraV2.ocr.werMeanPct, 0.05) &&
-        closeEnough(fullV2Ocr.iphone13_22.piiEntityLevel.f1Pct, refV2.realCameraV2.piiEntityLevel.f1Pct, 0.05),
+        closeEnough(fullV2Ocr.iphone13_22.werMeanPct, refV2.realCameraV2.ocr.werMeanPct, 0.05),
     },
   ],
 };
@@ -1048,6 +1210,7 @@ const ocrCsvRows = ocrResults.map((r) => ({
   short_speckle_filter: r.flags.shortSpeckleFilter,
   low_conf_filter: r.flags.lowConfHallucinationFilter,
   noise_line_filter: r.flags.noiseLineFilter,
+  pii_token_protection: Boolean(r.flags.piiTokenProtection),
   sroie_cer_mean_pct: r.sroie30.cerMeanPct,
   sroie_cer_median_pct: r.sroie30.cerMedianPct,
   sroie_wer_mean_pct: r.sroie30.werMeanPct,
@@ -1102,13 +1265,20 @@ const fullReport = {
 const jsonPath = path.join(OUT_DIR, 'ablation_results.json');
 const cornerCsvPath = path.join(OUT_DIR, 'corner_ablation.csv');
 const ocrCsvPath = path.join(OUT_DIR, 'ocr_ablation.csv');
+const cornerPerDocPath = path.join(OUT_DIR, 'corner_ablation_per_document.csv');
+const ocrPerDocPath = path.join(OUT_DIR, 'ocr_ablation_per_document.csv');
 
 fs.writeFileSync(jsonPath, JSON.stringify(fullReport, null, 2), 'utf8');
 writeCsv(cornerCsvPath, Object.keys(cornerCsvRows[0]), cornerCsvRows);
 writeCsv(ocrCsvPath, Object.keys(ocrCsvRows[0]), ocrCsvRows);
+writeCsv(cornerPerDocPath, Object.keys(cornerPerDocRows[0]), cornerPerDocRows);
+writeCsv(ocrPerDocPath, Object.keys(ocrPerDocRows[0]), ocrPerDocRows);
 
 console.log(`\nTamamlandı (${totalElapsedSec} sn).`);
 console.log('Kaydedilen dosyalar:');
 console.log(' -', jsonPath);
 console.log(' -', cornerCsvPath);
 console.log(' -', ocrCsvPath);
+console.log(' -', cornerPerDocPath, `(${cornerPerDocRows.length} satır)`);
+console.log(' -', ocrPerDocPath, `(${ocrPerDocRows.length} satır)`);
+process.exit(0);

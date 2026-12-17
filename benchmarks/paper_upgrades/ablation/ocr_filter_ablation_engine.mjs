@@ -1,3 +1,5 @@
+import { markPiiProtectedLineWordIndices } from '../../../src/engines/ocrEngine.js';
+
 function clampCoord(val, maxVal) {
   const num = Number.isFinite(val) ? Math.round(val) : 0;
   if (!Number.isFinite(maxVal) || maxVal <= 0) return Math.max(0, num);
@@ -107,6 +109,7 @@ export function normalizeTesseractBlocksAblated(data, width = 0, height = 0, fla
     shortSpeckleFilter = true,
     lowConfHallucinationFilter = true,
     noiseLineFilter = true,
+    piiTokenProtection = false,
   } = flags;
 
   const anyWordFilter =
@@ -117,6 +120,7 @@ export function normalizeTesseractBlocksAblated(data, width = 0, height = 0, fla
   const lines = [];
   let rawWordCount = 0;
   let droppedWordCount = 0;
+  let protectedPiiWordCount = 0;
   let droppedByRule = {
     symbol_or_line: 0,
     line_bbox: 0,
@@ -133,15 +137,27 @@ export function normalizeTesseractBlocksAblated(data, width = 0, height = 0, fla
       for (const line of paraLines) {
         const lineWords = [];
         const rawWords = Array.isArray(line?.words) ? line.words : [];
+        const normalizedRawLineWords = [];
         for (const w of rawWords) {
           const text = typeof w?.text === 'string' ? w.text.trim() : '';
           if (!text) continue;
           rawWordCount += 1;
-          const wordItem = {
+          normalizedRawLineWords.push({
             text,
             confidence: Math.round((Number(w?.confidence) || 0) * 10) / 10,
             bbox: normalizeBbox(w?.bbox, width, height),
-          };
+          });
+        }
+
+        const protectedIdxSet =
+          piiTokenProtection && anyFilter
+            ? markPiiProtectedLineWordIndices(normalizedRawLineWords)
+            : new Set();
+        let lineHasProtectedPii = false;
+
+        for (let wIdx = 0; wIdx < normalizedRawLineWords.length; wIdx += 1) {
+          const wordItem = normalizedRawLineWords[wIdx];
+          const isProtected = protectedIdxSet.has(wIdx);
           if (anyWordFilter) {
             const cls = classifyOcrNoiseWord(wordItem, {
               symbolFilter,
@@ -150,17 +166,22 @@ export function normalizeTesseractBlocksAblated(data, width = 0, height = 0, fla
               lowConfHallucinationFilter,
             });
             if (cls.isNoise) {
-              droppedWordCount += 1;
-              if (cls.reason && droppedByRule[cls.reason] !== undefined) {
-                droppedByRule[cls.reason] += 1;
+              if (isProtected) {
+                protectedPiiWordCount += 1;
+              } else {
+                droppedWordCount += 1;
+                if (cls.reason && droppedByRule[cls.reason] !== undefined) {
+                  droppedByRule[cls.reason] += 1;
+                }
+                continue;
               }
-              continue;
             }
           }
+          if (isProtected) lineHasProtectedPii = true;
           lineWords.push(wordItem);
         }
 
-        if (noiseLineFilter && lineWords.length > 0 && isLikelyOcrNoiseLine(lineWords)) {
+        if (noiseLineFilter && !lineHasProtectedPii && lineWords.length > 0 && isLikelyOcrNoiseLine(lineWords)) {
           droppedWordCount += lineWords.length;
           droppedByRule.noise_line += lineWords.length;
           continue;
@@ -249,6 +270,7 @@ export function normalizeTesseractBlocksAblated(data, width = 0, height = 0, fla
       rawWordCount,
       keptWordCount: words.length,
       droppedWordCount,
+      protectedPiiWordCount,
       droppedByRule,
     },
   };

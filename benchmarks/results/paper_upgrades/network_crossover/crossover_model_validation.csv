@@ -1,0 +1,9 @@
+workloadId,role,category,inputKB,serverOutputKB,clientMedianMs,nativeMedianMs,measuredCrossoverMbps,m0TheoryMbps,m0CrossErrPct,m0ServerMapePct,m1TheoryMbps,m1CrossErrPct,m1ServerMapePct
+P01_normal,calibration,12 MP Fotoğraf (iPhone 13),4343.3,2164.6,1498.9,532.6,55.15,47.5,-13.87,3.08,54.28,-1.58,0.43
+doclaynet_01_financial_reports_off0,calibration,Dijital PDF (1 Sayfa),66.3,219.9,127.2,169.1,client_always_faster_gt100,non_positive_denom,,16.3,non_positive_denom,,5.8
+rg_05_20260108-7,calibration,Taranmış / Bozuk CMap PDF (3 Sayfa),189.3,260.5,1135.1,1116.6,client_always_faster_gt100,non_positive_denom,,4.87,non_positive_denom,,0.94
+rg_18_20260122-9,calibration,Hibrit PDF (2 Sayfa),1067.1,305.2,4248.9,394.1,2.37,2.31,-2.53,6.59,2.36,-0.42,0.76
+docscan_17_printed_a4_S1,validation,Kamera Fotoğrafı — Basılı A4 (Doğrulama),132.9,1037.1,1266,387.8,1.68,1.44,-14.29,8.28,1.65,-1.79,2.56
+docscan_03_handwritten_S3,validation,Perspektifli Fotoğraf — S3 (Doğrulama),647.4,3186.5,671.2,664.7,client_always_faster_gt100,non_positive_denom,,4.57,non_positive_denom,,0.49
+doclaynet_04_financial_reports_off550,validation,Büyük Dijital PDF — 398 KB (Doğrulama),398.3,404,116,116.4,client_always_faster_gt100,non_positive_denom,,12.99,non_positive_denom,,2.27
+rg_14_20260119-15,validation,Çok Sayfalı Taranmış PDF — 5 Sayfa (Doğrulama),522.6,1009.7,7482.4,3594.5,1.17,1.14,-2.56,1.81,1.17,0,0.3

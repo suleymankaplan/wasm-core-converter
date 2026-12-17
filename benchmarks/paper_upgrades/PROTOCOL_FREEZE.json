@@ -1,0 +1,107 @@
+{
+  "protocolVersion": "2.0",
+  "frozenAt": "2026-12-17T12:00:00+03:00",
+  "srcFreezePolicy": "src/ dizini v2.2 (c203c24) noktasinda dondurulmustur. Bundan sonraki calismalar yalnizca deney altyapisi, bagimsiz dogrulama, istatistiksel analiz ve raporlamayla sinirlidir.",
+  "engines": {
+    "v1": {
+      "commit": "1905266f870f10c27975bdd7a36b5f136d47b966",
+      "shortCommit": "1905266",
+      "srcTreeSha": "9b1adaf47879f02c7f782c64731f5ce1cec6b3cc",
+      "role": "Eski temel referans (geometri/OCR v1->v2 ablasyonu)"
+    },
+    "v2": {
+      "commit": "56dfac387a6bae070868f44f401e14e3416e81dd",
+      "shortCommit": "56dfac3",
+      "srcTreeSha": "82ae00ed1b2857c4f8494746ba3434937d4ac6f0",
+      "role": "Baslangic referansi (5c056c4 ile src/ ozdes)"
+    },
+    "v2.1": {
+      "commit": "9d7e2bd06d0a3241cbb2ed7105316e1784c6a78d",
+      "shortCommit": "9d7e2bd",
+      "srcTreeSha": "2f7b94b5b16e75866764b1f37f92fad680957488",
+      "role": "Bagimsiz Holdout-120 dogrulamasi ve Native Hybrid CMap esitligi"
+    },
+    "v2.2": {
+      "commit": "c203c24f0acca9a5d3b5be7ed952ad458597b180",
+      "shortCommit": "c203c24",
+      "srcTreeSha": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+      "role": "Nihai dondurulmus motor (bolunmus e-posta/soyadi kutusu + gomulu URL reddi; Regresyon-120 ve Pilot-48 dogrulamasi)"
+    }
+  },
+  "datasets": {
+    "real_iphone13_22": {
+      "role": "Sentetik icerikli gercek kamera fotograflari (22 cekim = 11 temel belge x 2 kosul; 9 pozitif + 2 negatif temel belge, 122 PII)",
+      "gtPath": "benchmarks/external/real_camera/originals/ground_truth_10_sayfa.json",
+      "gtSha256": "75ad2da7d099c670971fd8934ca2d462b94970e5caa106561ed85e2d671998f6",
+      "clusteringUnit": "base_document_id (9 pozitif + 2 negatif)"
+    },
+    "step2_pdf_corpus_16": {
+      "role": "Kontrollu Turkce PDF korpusu (8 dijital + 4 taranmis pozitif + 4 negatif kontrol; 112 PII)",
+      "gtPath": "benchmarks/external/step2_pdf_corpus/ground_truth.json",
+      "gtSha256": "0ce7412e5ad18ddf983fb1d8a40b51fe431e81c7852aac932ec3c3f81fd38f41"
+    },
+    "synth_kvkk_160": {
+      "role": "Sentetik gelistirme/eski dogrulama kumesi (160 belge, 4 tur x 4 katman, 1.040 PII, 1.000 tuzak)",
+      "manifestPath": "benchmarks/results/paper_upgrades/synth_kvkk/ground_truth_manifest.json",
+      "manifestSha256": "e1e8aee1579ab627c60a4383852c5590a23a8a451579c3e5936d5eeb2f015c77"
+    },
+    "holdout_regression_120": {
+      "role": "v2.1 icin gorulmemis bagimsiz Holdout; v2.2 icin regresyon kumesi (96 pozitif + 24 negatif [%20], 624 PII, 704 tuzak)",
+      "manifestPath": "benchmarks/results/paper_upgrades/holdout_kvkk/ground_truth_manifest.json",
+      "manifestSha256": "93d3177a6cd6d57443e508208b26c7a8e334d41ce5268136bffbd92cb7ecc9e4",
+      "replayVerificationSha256": "76b52867eb3e98773909fbeaf4ab376c811d5fd0c0ef7130f757c9635d48c8a"
+    },
+    "pilot_48": {
+      "role": "v2.2 dondurulduktan sonra uretilen betimleyici kontrollu pilot (40 pozitif + 8 negatif; 4 duzen, 3 yazi tipi)",
+      "generatorPath": "benchmarks/paper_upgrades/redaction_audit/render_pilot.py"
+    },
+    "docscanner_48": {
+      "role": "Belge kose tespiti (48 gercek akilli telefon fotografi)",
+      "gtPath": "benchmarks/external/docscanner/annotations.json",
+      "gtSha256": "b30b92474b47c5b73bb22ddc9afb2a93f379581f98ef276e0b0b617b25c30b46"
+    },
+    "midv500_60": {
+      "role": "Kimlik karti kose tespiti alt kumesi (60 kare: 44 tam kadraj, 16 kismi; protokol farki nedeniyle yalnizca referans konumlandirma)",
+      "gtPath": "benchmarks/external/midv500/annotations.json",
+      "gtSha256": "ac64c7bfccd4d4d1738f16e97f73a7a1eb158200107762b8d95663768402b752",
+      "clusteringUnit": "video_id"
+    },
+    "sroie_30": {
+      "role": "Termal fis OCR gurultu filtresi degerlendirmesi (30 fis)",
+      "gtPath": "benchmarks/external/sroie/annotations.json",
+      "gtSha256": "836a614d3f9a58535fc87a35564010610117c116e17fef233e94a4cef5be4d4b"
+    }
+  },
+  "researchQuestions": [
+    {
+      "id": "RQ1",
+      "question": "İstemci taraflı WebAssembly belge işleme hangi ağ ve belge koşullarında sunucu tabanlı çözümlerden avantajlıdır?",
+      "experiments": ["native_hybrid_v2_1", "controlled_bandwidth_crossover", "analytical_b_critical_model"]
+    },
+    {
+      "id": "RQ2",
+      "question": "Önerilen belge geometrisi, OCR son-filtreleme ve Türkçe PII tespit bileşenleri doğruluğa ne kadar katkı sağlar?",
+      "experiments": ["corner_ablation_per_doc", "ocr_filter_ablation_per_doc", "pii_12_variant_ablation", "presidio_comparison"]
+    },
+    {
+      "id": "RQ3",
+      "question": "Metinsel PII doğruluğu gerçek görsel karartma başarısını ne ölçüde temsil eder ve gizlilik–kullanılabilirlik dengesi nasıl kurulur?",
+      "experiments": ["independent_redaction_audit", "padding_privacy_utility_sweep", "coverage_threshold_sensitivity_and_ink_weighting"]
+    },
+    {
+      "id": "RQ4",
+      "question": "Sistem farklı cihazlarda, sınırlı bellek koşullarında ve görülmemiş belge dağılımlarında çevrimdışı uygulanabilirliğini koruyor mu?",
+      "experiments": ["cross_device_8_envs", "cdp_ram_stress", "zero_egress_har", "external_institutional_validation"]
+    }
+  ],
+  "statisticalStandards": {
+    "bootstrapIterations": 10000,
+    "bootstrapSeed": 20261217,
+    "pairedBinaryTest": "two_sided_exact_mcnemar",
+    "multipleComparisonCorrection": "holm_bonferroni_per_metric_family",
+    "clusteringRules": {
+      "real_iphone13_22": "base_document_id",
+      "midv500_60": "video_id"
+    }
+  }
+}

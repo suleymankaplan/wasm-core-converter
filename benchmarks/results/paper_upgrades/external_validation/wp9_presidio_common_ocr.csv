@@ -1,0 +1,8 @@
+systemId,label,zeroUpload,entTp,entFp,entFn,entPrecisionPct,entRecallPct,entF1Pct,entF1CiLow,entF1CiHigh,strictF1Pct,negControlDocsWithFp,negControlTotalFp,personRecallPct,personPrecisionPct,personF1Pct,meanLatencyMs
+presidio_default_all,Presidio Default (Tüm Yerleşik),0,67,3022,237,2.17,22.04,3.95,2.89,5.03,3.48,20,528,44.57,2.59,4.89,23.6
+presidio_default_kvkk,Presidio Default (Yalnız KVKK Eşleşen),0,67,1902,237,3.4,22.04,5.9,4.35,7.45,5.19,20,339,44.57,2.59,4.89,21.033
+presidio_tr_regex_spacy,Presidio + TR Regex + spaCy NER (Checksum Yok),0,146,1580,158,8.46,48.03,14.38,11.4,17.67,13.5,20,286,51.09,2.94,5.57,19.296
+presidio_tr_regex_only,Presidio + Yalnız TR Regex (Checksum Yok),0,112,39,192,74.17,36.84,49.23,41.18,56.43,47.91,8,11,14.13,65,23.21,18.095
+presidio_tr_regex_checksum,Presidio + TR Regex + Checksum (OCR Tol. Yok),0,112,19,192,85.5,36.84,51.49,43.44,58.67,50.11,6,7,14.13,65,23.21,19.103
+presidio_tr_regex_checksum_spacy,Presidio + TR Regex + Checksum + spaCy NER,0,146,1560,158,8.56,48.03,14.53,11.53,17.83,13.63,20,282,51.09,2.94,5.57,18.892
+wasmdoc_v2_2,WasmDoc v2.2 PII Motoru (c203c24),1,155,49,149,75.98,50.99,61.02,51.91,68.81,45.28,6,6,16.3,46.88,24.19,2.008

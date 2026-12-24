@@ -1,0 +1,1008 @@
+{
+  "generatedAt": "2026-12-24T15:29:42.742Z",
+  "gitCommit": "0a45184",
+  "freezeVerification": {
+    "treeSha": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+    "frozenVerified": true
+  },
+  "versions": {
+    "presidio": "2.2.366",
+    "spacy": "3.8.21",
+    "spacyModel": "en_core_web_lg"
+  },
+  "dataset": {
+    "name": "WasmDoc-External-Institutional-v2.2 (WP9)",
+    "captures": 100,
+    "uniqueTemplates": 50,
+    "totalGtPii": 304
+  },
+  "sharedOcrCorpusSha256": "6018b4b9287022e36d25579842b981c084b0c2170918412d9928221012faa327",
+  "parityVsWp9Baseline": {
+    "mismatches": 0,
+    "details": []
+  },
+  "v22TextOnlyParity": {
+    "textOnlyEntity": {
+      "gt": 304,
+      "tp": 0,
+      "fp": 0,
+      "fn": 304,
+      "precisionPct": 0,
+      "recallPct": 0,
+      "f1Pct": 0,
+      "f1Ci95": [
+        0,
+        0
+      ]
+    },
+    "textOnlyStrict": {
+      "gt": 304,
+      "tp": 0,
+      "fp": 0,
+      "fn": 304,
+      "precisionPct": 0,
+      "recallPct": 0,
+      "f1Pct": 0,
+      "f1Ci95": [
+        0,
+        0
+      ]
+    },
+    "textOnlyNegControl": {
+      "docs": 20,
+      "docsWithFp": 0,
+      "totalFp": 0
+    }
+  },
+  "bootstrap": {
+    "iterations": 20000,
+    "seed": 20261217,
+    "clusterUnit": "baseTemplateId (50 templates)"
+  },
+  "systems": [
+    {
+      "id": "presidio_default_all",
+      "label": "Presidio Default (Tüm Yerleşik)",
+      "zeroUpload": false,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 67,
+        "fp": 3022,
+        "fn": 237,
+        "precisionPct": 2.17,
+        "recallPct": 22.04,
+        "f1Pct": 3.95,
+        "f1Ci95": [
+          2.89,
+          5.03
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 59,
+        "fp": 3030,
+        "fn": 245,
+        "precisionPct": 1.91,
+        "recallPct": 19.41,
+        "f1Pct": 3.48,
+        "f1Ci95": [
+          2.49,
+          4.48
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 20,
+        "totalFp": 528
+      },
+      "meanLatencyMs": 23.6,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 0,
+          "fp": 261,
+          "fn": 34,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 12,
+          "fp": 96,
+          "fn": 8,
+          "precisionPct": 11.11,
+          "recallPct": 60,
+          "f1Pct": 18.75
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precisionPct": 100,
+          "recallPct": 16.67,
+          "f1Pct": 28.57
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 62.5,
+          "f1Pct": 76.92
+        },
+        "OTHER:NRP": {
+          "gt": 0,
+          "tp": 0,
+          "fp": 64,
+          "fn": 0,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "OTHER:ORGANIZATION": {
+          "gt": 0,
+          "tp": 0,
+          "fp": 957,
+          "fn": 0,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "OTHER:URL": {
+          "gt": 0,
+          "tp": 0,
+          "fp": 99,
+          "fn": 0,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "OTHER:US_SSN": {
+          "gt": 0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 41,
+          "fp": 1544,
+          "fn": 51,
+          "precisionPct": 2.59,
+          "recallPct": 44.57,
+          "f1Pct": 4.89
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 8,
+          "fp": 0,
+          "fn": 48,
+          "precisionPct": 100,
+          "recallPct": 14.29,
+          "f1Pct": 25
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 0,
+          "fp": 0,
+          "fn": 50,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        }
+      }
+    },
+    {
+      "id": "presidio_default_kvkk",
+      "label": "Presidio Default (Yalnız KVKK Eşleşen)",
+      "zeroUpload": false,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 67,
+        "fp": 1902,
+        "fn": 237,
+        "precisionPct": 3.4,
+        "recallPct": 22.04,
+        "f1Pct": 5.9,
+        "f1Ci95": [
+          4.35,
+          7.45
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 59,
+        "fp": 1910,
+        "fn": 245,
+        "precisionPct": 3,
+        "recallPct": 19.41,
+        "f1Pct": 5.19,
+        "f1Ci95": [
+          3.74,
+          6.65
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 20,
+        "totalFp": 339
+      },
+      "meanLatencyMs": 21.033,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 0,
+          "fp": 261,
+          "fn": 34,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 12,
+          "fp": 97,
+          "fn": 8,
+          "precisionPct": 11.01,
+          "recallPct": 60,
+          "f1Pct": 18.6
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precisionPct": 100,
+          "recallPct": 16.67,
+          "f1Pct": 28.57
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 62.5,
+          "f1Pct": 76.92
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 41,
+          "fp": 1544,
+          "fn": 51,
+          "precisionPct": 2.59,
+          "recallPct": 44.57,
+          "f1Pct": 4.89
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 8,
+          "fp": 0,
+          "fn": 48,
+          "precisionPct": 100,
+          "recallPct": 14.29,
+          "f1Pct": 25
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 0,
+          "fp": 0,
+          "fn": 50,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        }
+      }
+    },
+    {
+      "id": "presidio_tr_regex_spacy",
+      "label": "Presidio + TR Regex + spaCy NER (Checksum Yok)",
+      "zeroUpload": false,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 146,
+        "fp": 1580,
+        "fn": 158,
+        "precisionPct": 8.46,
+        "recallPct": 48.03,
+        "f1Pct": 14.38,
+        "f1Ci95": [
+          11.4,
+          17.67
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 137,
+        "fp": 1589,
+        "fn": 167,
+        "precisionPct": 7.94,
+        "recallPct": 45.07,
+        "f1Pct": 13.5,
+        "f1Ci95": [
+          10.83,
+          16.35
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 20,
+        "totalFp": 286
+      },
+      "meanLatencyMs": 19.296,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 2,
+          "fp": 2,
+          "fn": 32,
+          "precisionPct": 50,
+          "recallPct": 5.88,
+          "f1Pct": 10.53
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 10,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 50,
+          "f1Pct": 66.67
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 19,
+          "fn": 5,
+          "precisionPct": 5,
+          "recallPct": 16.67,
+          "f1Pct": 7.69
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 62.5,
+          "f1Pct": 76.92
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 47,
+          "fp": 1549,
+          "fn": 45,
+          "precisionPct": 2.94,
+          "recallPct": 51.09,
+          "f1Pct": 5.57
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 44,
+          "fp": 7,
+          "fn": 12,
+          "precisionPct": 86.27,
+          "recallPct": 78.57,
+          "f1Pct": 82.24
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 35,
+          "fp": 2,
+          "fn": 15,
+          "precisionPct": 94.59,
+          "recallPct": 70,
+          "f1Pct": 80.46
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precisionPct": 66.67,
+          "recallPct": 100,
+          "f1Pct": 80
+        }
+      }
+    },
+    {
+      "id": "presidio_tr_regex_only",
+      "label": "Presidio + Yalnız TR Regex (Checksum Yok)",
+      "zeroUpload": false,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 112,
+        "fp": 39,
+        "fn": 192,
+        "precisionPct": 74.17,
+        "recallPct": 36.84,
+        "f1Pct": 49.23,
+        "f1Ci95": [
+          41.18,
+          56.43
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 109,
+        "fp": 42,
+        "fn": 195,
+        "precisionPct": 72.19,
+        "recallPct": 35.86,
+        "f1Pct": 47.91,
+        "f1Ci95": [
+          40,
+          55.16
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 8,
+        "totalFp": 11
+      },
+      "meanLatencyMs": 18.095,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 2,
+          "fp": 3,
+          "fn": 32,
+          "precisionPct": 40,
+          "recallPct": 5.88,
+          "f1Pct": 10.26
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 10,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 50,
+          "f1Pct": 66.67
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 19,
+          "fn": 5,
+          "precisionPct": 5,
+          "recallPct": 16.67,
+          "f1Pct": 7.69
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 62.5,
+          "f1Pct": 76.92
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 13,
+          "fp": 7,
+          "fn": 79,
+          "precisionPct": 65,
+          "recallPct": 14.13,
+          "f1Pct": 23.21
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 44,
+          "fp": 7,
+          "fn": 12,
+          "precisionPct": 86.27,
+          "recallPct": 78.57,
+          "f1Pct": 82.24
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 35,
+          "fp": 2,
+          "fn": 15,
+          "precisionPct": 94.59,
+          "recallPct": 70,
+          "f1Pct": 80.46
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "precisionPct": 66.67,
+          "recallPct": 100,
+          "f1Pct": 80
+        }
+      }
+    },
+    {
+      "id": "presidio_tr_regex_checksum",
+      "label": "Presidio + TR Regex + Checksum (OCR Tol. Yok)",
+      "zeroUpload": false,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 112,
+        "fp": 19,
+        "fn": 192,
+        "precisionPct": 85.5,
+        "recallPct": 36.84,
+        "f1Pct": 51.49,
+        "f1Ci95": [
+          43.44,
+          58.67
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 109,
+        "fp": 22,
+        "fn": 195,
+        "precisionPct": 83.21,
+        "recallPct": 35.86,
+        "f1Pct": 50.11,
+        "f1Ci95": [
+          42.11,
+          57.45
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 6,
+        "totalFp": 7
+      },
+      "meanLatencyMs": 19.103,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 2,
+          "fp": 3,
+          "fn": 32,
+          "precisionPct": 40,
+          "recallPct": 5.88,
+          "f1Pct": 10.26
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 10,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 50,
+          "f1Pct": 66.67
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precisionPct": 100,
+          "recallPct": 16.67,
+          "f1Pct": 28.57
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 62.5,
+          "f1Pct": 76.92
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 13,
+          "fp": 7,
+          "fn": 79,
+          "precisionPct": 65,
+          "recallPct": 14.13,
+          "f1Pct": 23.21
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 44,
+          "fp": 7,
+          "fn": 12,
+          "precisionPct": 86.27,
+          "recallPct": 78.57,
+          "f1Pct": 82.24
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 35,
+          "fp": 0,
+          "fn": 15,
+          "precisionPct": 100,
+          "recallPct": 70,
+          "f1Pct": 82.35
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "precisionPct": 50,
+          "recallPct": 100,
+          "f1Pct": 66.67
+        }
+      }
+    },
+    {
+      "id": "presidio_tr_regex_checksum_spacy",
+      "label": "Presidio + TR Regex + Checksum + spaCy NER",
+      "zeroUpload": false,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 146,
+        "fp": 1560,
+        "fn": 158,
+        "precisionPct": 8.56,
+        "recallPct": 48.03,
+        "f1Pct": 14.53,
+        "f1Ci95": [
+          11.53,
+          17.83
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 137,
+        "fp": 1569,
+        "fn": 167,
+        "precisionPct": 8.03,
+        "recallPct": 45.07,
+        "f1Pct": 13.63,
+        "f1Ci95": [
+          10.95,
+          16.52
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 20,
+        "totalFp": 282
+      },
+      "meanLatencyMs": 18.892,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 2,
+          "fp": 2,
+          "fn": 32,
+          "precisionPct": 50,
+          "recallPct": 5.88,
+          "f1Pct": 10.53
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 10,
+          "fp": 0,
+          "fn": 10,
+          "precisionPct": 100,
+          "recallPct": 50,
+          "f1Pct": 66.67
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precisionPct": 100,
+          "recallPct": 16.67,
+          "f1Pct": 28.57
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "precisionPct": 100,
+          "recallPct": 62.5,
+          "f1Pct": 76.92
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 47,
+          "fp": 1549,
+          "fn": 45,
+          "precisionPct": 2.94,
+          "recallPct": 51.09,
+          "f1Pct": 5.57
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 44,
+          "fp": 7,
+          "fn": 12,
+          "precisionPct": 86.27,
+          "recallPct": 78.57,
+          "f1Pct": 82.24
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 35,
+          "fp": 0,
+          "fn": 15,
+          "precisionPct": 100,
+          "recallPct": 70,
+          "f1Pct": 82.35
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "precisionPct": 50,
+          "recallPct": 100,
+          "f1Pct": 66.67
+        }
+      }
+    },
+    {
+      "id": "wasmdoc_v2_2",
+      "label": "WasmDoc v2.2 PII Motoru (c203c24)",
+      "zeroUpload": true,
+      "entityLevel": {
+        "gt": 304,
+        "tp": 155,
+        "fp": 49,
+        "fn": 149,
+        "precisionPct": 75.98,
+        "recallPct": 50.99,
+        "f1Pct": 61.02,
+        "f1Ci95": [
+          51.91,
+          68.81
+        ]
+      },
+      "strictLevel": {
+        "gt": 304,
+        "tp": 115,
+        "fp": 89,
+        "fn": 189,
+        "precisionPct": 56.37,
+        "recallPct": 37.83,
+        "f1Pct": 45.28,
+        "f1Ci95": [
+          37.48,
+          52.61
+        ]
+      },
+      "negativeControl": {
+        "docs": 20,
+        "docsWithFp": 6,
+        "totalFp": 6
+      },
+      "meanLatencyMs": 2.008,
+      "byCategory": {
+        "ADDRESS": {
+          "gt": 34,
+          "tp": 24,
+          "fp": 13,
+          "fn": 10,
+          "precisionPct": 64.86,
+          "recallPct": 70.59,
+          "f1Pct": 67.61
+        },
+        "BIRTH_DATE": {
+          "gt": 20,
+          "tp": 8,
+          "fp": 0,
+          "fn": 12,
+          "precisionPct": 100,
+          "recallPct": 40,
+          "f1Pct": 57.14
+        },
+        "CREDIT_CARD": {
+          "gt": 6,
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precisionPct": 100,
+          "recallPct": 16.67,
+          "f1Pct": 28.57
+        },
+        "EMAIL": {
+          "gt": 36,
+          "tp": 21,
+          "fp": 9,
+          "fn": 15,
+          "precisionPct": 70,
+          "recallPct": 58.33,
+          "f1Pct": 63.64
+        },
+        "IBAN": {
+          "gt": 8,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "precisionPct": 100,
+          "recallPct": 87.5,
+          "f1Pct": 93.33
+        },
+        "PERSON": {
+          "gt": 92,
+          "tp": 15,
+          "fp": 17,
+          "fn": 77,
+          "precisionPct": 46.88,
+          "recallPct": 16.3,
+          "f1Pct": 24.19
+        },
+        "PHONE": {
+          "gt": 56,
+          "tp": 44,
+          "fp": 9,
+          "fn": 12,
+          "precisionPct": 83.02,
+          "recallPct": 78.57,
+          "f1Pct": 80.73
+        },
+        "TCKN": {
+          "gt": 50,
+          "tp": 35,
+          "fp": 0,
+          "fn": 15,
+          "precisionPct": 100,
+          "recallPct": 70,
+          "f1Pct": 82.35
+        },
+        "VKN": {
+          "gt": 2,
+          "tp": 0,
+          "fp": 1,
+          "fn": 2,
+          "precisionPct": 0,
+          "recallPct": 0,
+          "f1Pct": 0
+        }
+      }
+    }
+  ],
+  "pairedDiffs": {
+    "v22_minus_presidio_tr_checksum": {
+      "entityF1": {
+        "f1A": 61.02,
+        "f1B": 51.49,
+        "deltaPctPt": 9.53,
+        "ci95": [
+          5.24,
+          13.77
+        ],
+        "includesZero": false
+      },
+      "strictF1": {
+        "f1A": 45.28,
+        "f1B": 50.11,
+        "deltaPctPt": -4.83,
+        "ci95": [
+          -8.77,
+          -0.6
+        ],
+        "includesZero": false
+      }
+    },
+    "v22_minus_presidio_tr_checksum_spacy": {
+      "entityF1": {
+        "f1A": 61.02,
+        "f1B": 14.53,
+        "deltaPctPt": 46.49,
+        "ci95": [
+          38.99,
+          53.2
+        ],
+        "includesZero": false
+      },
+      "strictF1": {
+        "f1A": 45.28,
+        "f1B": 13.63,
+        "deltaPctPt": 31.65,
+        "ci95": [
+          25.19,
+          38.19
+        ],
+        "includesZero": false
+      }
+    },
+    "v22_minus_presidio_tr_spacy": {
+      "entityF1": {
+        "f1A": 61.02,
+        "f1B": 14.38,
+        "deltaPctPt": 46.64,
+        "ci95": [
+          39.14,
+          53.33
+        ],
+        "includesZero": false
+      },
+      "strictF1": {
+        "f1A": 45.28,
+        "f1B": 13.5,
+        "deltaPctPt": 31.78,
+        "ci95": [
+          25.32,
+          38.33
+        ],
+        "includesZero": false
+      }
+    }
+  }
+}

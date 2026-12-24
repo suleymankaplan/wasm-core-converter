@@ -2,15 +2,15 @@
 
 > **İngilizce Önerilen Başlık:** *WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction*
 
-- **Dondurulmuş Nihai Motor:** WasmDoc `v2.2` (`c203c24`, `src` ağaç özeti `21236d2c4571fb9e316f509a221df9c6d5fe0852`) · **Derleme Commit:** `8b8e9e0`
-- **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 7 Ana Tablo (`Tablo 1–7`) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 3 Ek Bölüm (`Ek A–C`).
+- **Dondurulmuş Nihai Motor:** WasmDoc `v2.2` (`c203c24`, `src` ağaç özeti `21236d2c4571fb9e316f509a221df9c6d5fe0852`) · **Derleme Commit:** `3879b2b`
+- **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 8 Ana Tablo (`Tablo 1–8`, WP9 dış saha doğrulaması dâhil) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 3 Ek Bölüm (`Ek A–C`).
 
 ## Araştırma Soruları ve Temel Bilimsel Bulgular
 
 1. **RQ1 — Performans ve Koşullu Geçiş Eşiği:** 4 kalibrasyon belgesinde fit edilen koşullu ağ gecikme modeli, belgeye özgü işlem süreleri ve çıktı boyutu bilindiğinde 4 ayrı doğrulama belgesinde sunucu gecikmesini **%1.41 MAPE** ile tahmin etti (sayısal geçiş eşiği 2/4 doğrulama belgesinde: `docscan_17` 1.68 vs 1.65 Mbps, `rg_14` 1.17 vs 1.17 Mbps; diğer 2 belge 100 Mbps'e kadar geçişsiz). İncelenen 4,2 MB 12 MP fotoğrafta (`P01_normal`) geçiş eşiği **55.15 [54.41, 56.22] Mbps** olup küçük/çok sayfalı OCR PDF'lerinde (1.17–2.37 Mbps) sunucu avantajlıdır.
 2. **RQ2 — Bileşen Katkıları ve Ödünleşimler:** 12 varyantlı PII ablasyonunda (parite farkı `0/350`) Regresyon-120 Esnek F1 `A0 %49.63 → A5 %96.45` yükseldi; Checksum çıkarıldığında negatif FP `0/24 → 24/24` sıçradı. Düz tarama koruması FUNSD hatalı kırpmasını %98→%4 (`p_Holm=9.95e-14`) düşürdü. PII token koruması SROIE CER'i **-0.52 p** (`p_Holm=0.0042`) iyileştirirken FUNSD WER'i **+0.31 p** (`p_Holm=0.0016`) artırarak belge türüne bağlı bir ödünleşim oluşturdu.
 3. **RQ3 — Metin F1 vs Görsel Karartma Ayrışması:** `Tam v2.2 − Kişi Yayılımı` çıkarıldığında metin Esnek F1 sabit (**%96.45**) kalırken, tekrar bazlı PERSON görsel yakalama `%68.75 → %91.41` (+29 tekrar) ve Belge Görsel ≥%95 **+17.71 p** [10.42, 25] (kesin McNemar 17/0, `p=0.00001526`) değişti. Pay taramasında Sabit 3 px (%0.2275) ile v2.2 varsayılanı (%0.2334) benzer düşük maliyetli bölgededir; =%100 kutu düşüşü adaptif mürekkepte büyük ölçüde kaybolur (%65.63 / %69.38 / %70).
-4. **RQ4 — Taşınabilirlik, Bellek ve Dış Geçerlilik:** 5 fiziksel cihaz / 8 ortamda 12 MP belge **1.38–3.59 sn**; 30/50s hibrit PDF 0 OOM (JSHeap 19.13–22.98 MB); harici belge yüklemesi **0 B**. Belge-düzeyi birleşik otomatik başarı %66.67–%70 aralığında kaldığından sistem **insan onaylı çevrimdışı karartma yardımcısı** olarak konumlandırılmıştır. Bağımsız kurumsal saha verisi (WP9) için protokol ve dondurulmuş koşucu hazır olup dış doğrulama koşusu sıradaki adımdır.
+4. **RQ4 — Taşınabilirlik, Bellek ve Dış Geçerlilik:** 5 cihaz / 8 ortamda 12 MP belge **1.38–3.59 sn**; 30/50s hibrit PDF 0 OOM (JSHeap 19.13–22.98 MB); dış yükleme **0 B**. Kör **WP9** dış doğrulamasında (32 gerçek kurum, 50 şablon, 3 telefon, 100 foto, donmuş `v2.2`) Esnek F1 **%61.02** [52.12, 68.74] (EXIF %100); cihazlar (%59.12–%62.2) ve normal/eğik/gölge (%61.54–%64.58) kararlıyken düşüş esasen `PERSON` etiket boşluğu (%16.3 duyarlılık) ve 30/49 basılı kurumsal iletişim tespitinden kaynaklanmıştır (**H4b doğrulandı**; insan onaylı yardımcı).
 
 ## Şekil 1 — Sistem Mimarisi ve Çevrimdışı Güven Sınırı
 ![Şekil 1](figures/fig1_system_architecture.svg)
@@ -27,6 +27,7 @@
 | WasmDoc-Synth-KVKK-160 | 160 belge (4 tür × 4 katman S1–S4) | 1.040 PII + 1.000 tuzak | Sentetik geliştirme/eski doğrulama kümesi (piksel-kesin GT kutuları) |
 | WasmDoc-Synth-KVKK-Holdout/Reg. | 120 belge (96 poz + 24 neg; 6 yeni şablon) | 624 PII (9 kat.) | v2.1 için görülmemiş Holdout; v2.2 için Regresyon kümesi |
 | WasmDoc-Pilot-48 | 48 belge (40 poz + 8 neg; 4 yeni şablon) | 80 PII (PERSON/EMAIL) | Kontrollü pilot doğrulaması (görülmemiş etiket sınırı testi) |
+| **WP9 Dış Kurum (100 Foto)** | 50 şablon (32 kurum: 40 poz + 10 neg) × 2 · 3 telefon | 304 PII (370 geçiş; 26 çoklu PERSON) | **Kör dış saha doğrulaması** (donmuş v2.2; H4b sınaması) |
 | DocScanner / MIDV-500 / FUNSD / SROIE | 48 / 60 (K=11 tahmini) / 50 / 30 gerçek görsel | Maske/Köşe & OCR GT | Kamuya açık dış benchmarklarda geometri ve OCR ablasyonu |
 | Bant Genişliği İş Yükleri (8 Belge) | 4 kalibrasyon + 4 doğrulama (66 KB–4,2 MB) | 11 ağ profili × N=5 (480 koşu) | Kontrollü tek etkenli geçiş eşiği ve koşullu M1 model doğrulaması |
 
@@ -93,6 +94,7 @@
 | Pilot-48 · **`v2.2`** (Yeni Pilot) | 37.33 / 80 | 86.34 / 86.44 | **%70** (28/40) | %60 / **%70** | 11 (10+1) | 0/8 / %0.0408 |
 | iPhone-22 (Gerçek Kamera) · **`v2.2`** | 82.16 / **98.76** | Piksel #000000: 22/22 | EXIF Temiz: 22/22 | Tam Tespit: 15/18 (7/9 baz) | 5 (3+2) | 0/4 / — |
 | PDF-16 (Türkçe PDF) · **`v2.2`** | 93.21 / **98.64** | Dijital PDF: %91.13 | Dijital ≥%95: 4/8 | qpdf Yapısal: 16/16 | 5 (3+2) | 0/4 / — |
+| **WP9 Dış Kurum (100 Foto · 3 Tel)** · **`v2.2`** | 45.28 / **61.02** | 52.53 / 52.86 (tekr. %46.44) | %7.5 (6/80) | #000: 80/80 · EXIF %100 | 141 (128+13; ön:294/304) | 6/20 (6 FP) / — |
 
 *Gizlilik–Kullanılabilirlik Pay Notu (`Regresyon-120`): Sabit `3 px` (gereksiz alan `%0.2275`, PII-dışı mürekkep kaybı `%2.1477`, birleşik `64/96`) ile `v2.2` varsayılanı (`%0.2334`, `%2.1783`, `64/96`) benzer düşük maliyetli bölgededir; bu nedenle `v2.2` varsayılanı evrensel tek optimum olarak sunulmaz. `12 px`'de gereksiz alan `%0.9962`'ye büyürken yeniden okunabilen harici OCR içerik sinyalleri kaçırılan varlıklar nedeniyle sıfırlanmamaktadır (`26 → 25`).*
 
@@ -135,6 +137,23 @@
 
 *Yapısal ve Üstveri Denetimi (`step3_real`): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı, gömülü metin katmanı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR içerik sinyalleri Tablo 5 bağımsız GT denetimiyle sunulmuştur.*
 
+## Tablo 8 — WP9 Bağımsız Dış Kurum Doğrulaması (32 Kurum · 50 Şablon · 3 Telefon · 100 Fotoğraf · Dondurulmuş `v2.2`)
+| WP9 Kategori / Katman | Örnek / Geçiş | TP / FP / FN | Prec / Rec (%) | Esnek F1 (%) | Kutu / Mür. (%) | Kök Neden / Not |
+| --- | --- | --- | --- | --- | --- | --- |
+| **IBAN** | 8 / 8 | 7/0/1 | 100 / 87.5 | **93.33** | 87.5 / 87.5 | OCR:1 |
+| **TCKN** | 50 / 52 | 35/0/15 | 100 / 70 | **82.35** | 67.91 / 68 | OCR:14 · Kutu/Tablo:1 |
+| PHONE | 56 / 58 | 44/9/12 | 83.02 / 78.57 | **80.73** | 79.82 / 80.3 | OCR:10 · Kutu/Tablo:2 |
+| ADDRESS | 34 / 34 | 24/13/10 | 64.86 / 70.59 | **67.61** | 73.27 / 73.18 | Etiket:4 · OCR:6 |
+| EMAIL | 36 / 38 | 21/9/15 | 70 / 58.33 | **63.64** | 70.6 / 70.8 | OCR:5 · Kutu/Tablo:10 |
+| BIRTH_DATE | 20 / 20 | 8/0/12 | 100 / 40 | **57.14** | 39.9 / 40 | Etiket:4 · OCR:6 · Kutu/Tablo:2 |
+| CREDIT_CARD | 6 / 6 | 1/0/5 | 100 / 16.67 | **28.57** | 16.67 / 16.67 | Kutu/Tablo:5 |
+| **PERSON** | 92 / 152 | 15/17/77 | 46.88 / 16.3 | **24.19** | 15.99 / 16.68 | Etiket:56 · OCR:15 · Kutu/Tablo:6 |
+| VKN | 2 / 2 | 0/1/2 | 0 / 0 | **0** | 0 / 0 | Etiket:2 |
+| **Telefonlar** (POCO / LG / iPhone) | 34 / 33 / 33 | — | — | **62.2 / 61.62 / 59.12** | 51.29 / 53.35 / 47.56 | Sensör farkı düşük (Δ ≤ 3,1 p) |
+| **Koşullar** (Normal/Eğik/Gölge/Kır.) | 50 / 20 / 20 / 10 | — | — | **61.85 / 61.54 / 64.58 / 50.85** | 49.29 / 59.3 / 51.55 / 41.31 | Normal/eğik/gölge kararlı; kırışık −11 p |
+
+*WP9 Derin Analiz Bulguları (Parite farkı `0/100`): (1) **Kök Nedenler (`149 FN`):** `66` görülmemiş/iki noktasız veya çift dilli etiket (özellikle `PERSON`: `56/77`), `57` OCR karakter/satır kaybı ve `26` ayrık kutu/tablo düzeni (`CREDIT_CARD` `5/5`, `EMAIL` `10/15`); geometri kırpması `0`. (2) **FP Ayrışması (`49 FP`):** `30/49` (`%61,2`) gerçek formların kendi basılı kurumsal telefon/e-posta/VKN/adres bilgisidir (bunlar dışlandığında duyarlılık analizinde Kesinlik `%75.98 → %89.08`, Esnek F1 `%61.02 → %64.85`); `13/49` form etiketi/çift dilli başlık (`Surname`, `Görev Yaptığı`) ve `6/49` GT kategori/kapsam kaymasıdır. Boş kontrollerdeki `6/20` FP yalnızca 3 şablondadır (`EXT_003`: `SURNAME`, `EXT_024`: kurumsal telefon, `EXT_046`: `Görev Yaptığı`). (3) **Çoklu `PERSON` Yayılımı (`26` şablon, `112` geçiş):** Yayılım ilk doğrulanmış kişi adı çapasına dayandığından ve `PERSON` ön-yakalaması `%16.3` düzeyinde kaldığından gerçek kurum formlarında ek geçiş kazancı `15 → 15` (`p = 1`) olarak ölçülmüştür. (4) **Önceden Okunabilir OCR Ayrımı:** Harici Tesseract 5.5.5 ön-taramada `294/304` varlığı okumuş, karartma bunların `154`'ünü (`%52.38`) ortadan kaldırmıştır; ön-taramada okunamayan `10` varlıkta ort. görsel kutu kapsaması `%4.78` olarak ayrı raporlanmıştır.*
+
 ## Ek A — Ticari ve Açık Kaynak Rakip Ürün Matrisi
 | Araç | Çalışma Modeli | 0 B Yükleme | Çevrimdışı PWA | Tarayıcı OCR | Türkçe PII & Karartma | Lisans |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -148,14 +167,14 @@
 | **SimplePDF** | Tarayıcı İçi JavaScript (ücretsiz düzenleyici i… | Evet (Ücretsiz Web Düzenleyici) — Belgeler … | Kısmi / Hayır — Çevrimdışı PWA + yerel OCR/… | Hayır — Yerleşik yerel tarayıcı OCR motoru bu… | Hayır — Otomatik PII/KVKK tespiti yoktur; görsel beyazl… | Freemium (Tescilli SaaS; bireysel tar… |
 
 ## Ek B — Bilinen Sınırlılıklar ve Geçerlilik Tehditleri (Threats to Validity)
-1. **Bağımsız Dış Kurum Doğrulaması (WP9 — Sıradaki Saha Deneyi):** Mevcut kamera verileri sentetik içerikli 11 temel belgenin 22 fiziksel çekimidir. 50 kamuya açık boş kurum şablonunu (5 kategori × 10 şablon + çoklu PERSON tekrarlı belgeler) kapsayan [WP9 Dış Doğrulama Protokolü](../../../paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md) ve dondurulmuş `v2.2` koşucusu ([run_external_validation.mjs](../../../paper_upgrades/external_validation/run_external_validation.mjs)) hazır olup gerçek saha verisiyle ilk koşu henüz yapılmamıştır.
-2. **Kapalı Sözlüklü Etiket Sınırı ve Çoklu Tekrar Kapsamı:** `Pilot-48` içindeki `Atölye kaydı` şablonunda (`0/10`) görülmemiş `"Katılımcı Adı:"` etiketi kural tabanlı bağlam sınırını gösterir. Ayrıca `Synth-160` ve `Pilot-48` çoklu PERSON tekrarı içermediğinden kişi adı yayılımının katkısı yalnızca `Regresyon-120` üzerinde ölçülebilmiştir.
+1. **Kör Dış Kurum Genellemesi (WP9 Bulgusu — H4b):** Dondurulmuş `v2.2` üzerinde 32 gerçek kurumun 50 şablonu ve 3 telefonla çekilen 100 fotoğrafta Esnek F1 `%61.02` (`[%52.12, %68.74]`) ölçülmüştür. Yapısal kategoriler güçlü kalırken (`IBAN %93.33`, `TCKN %82.35`, `PHONE %80.73`), iki noktasız tablo hücreleri ve çift dilli etiketler `PERSON` duyarlılığını `%16.3`'e çekmiş, bu da çoklu `PERSON` yayılımının ilk çapa darboğazına takılmasına yol açmıştır (`15 → 15`). Ayrıca 16 kutulu ayrık kart alanları (`CREDIT_CARD %16.67`) ve basılı kurumsal iletişim bilgileri (`30/49` FP) kapalı sözlüklü/kural tabanlı yaklaşımların yapısal sınırını ve insan onaylı iş akışı gereksinimini doğrudan kanıtlamaktadır.
+2. **Kapalı Sözlüklü Etiket Sınırı ve Çoklu Tekrar Kapsamı:** `Pilot-48` içindeki `Atölye kaydı` şablonunda (`0/10`) görülmemiş `"Katılımcı Adı:"` etiketi ve WP9'daki 56 etiket kaynaklı `PERSON` kaçağı, yüksek genelleme için hafif istemci içi NER/düzen farkındalığının gelecek çalışma olarak gerektiğini gösterir.
 3. **Koşullu Analitik Model ve Güven Aralığı Kapsamı:** `P01_normal` üzerindeki `55.15 Mbps` eşiği tek 4,2 MB fotoğrafa aittir; `%1.41` MAPE işlem maliyetleri bilindiğinde koşullu gecikme tahminidir; `N = 5` bootstrap aralıkları belge içi tekrar değişkenliğini ölçer ve kalibrasyon katsayı belirsizliğini yaymaz.
 4. **Karma Dijital-Başlık / Taranmış-Gövde Sayfaları & Cihaz Etkenleri:** `rg_18` 1. sayfası gibi karma sayfalarda CMap filtresi taranmış gövdeyi OCR'a yönlendirmez; dizüstü vs masaüstü hız farkı güç profili, termal durum ve tarayıcı sürümüne duyarlıdır.
 5. **Hukuki Kapsam:** Deneyler teknik olarak Türkçe kişisel veri tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari tedbirleri de gerektirir.
 
 ## Ek C — Tek Komutla Tekrarlanabilirlik
-- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 28 dosya SHA-256 doğrulaması): `npm run paper:verify`
+- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 34 dosya SHA-256 doğrulaması): `npm run paper:verify`
 - Önbelleksiz deterministik yeniden hesaplama (`/tmp` OCR önbelleği olmadan ham CSV kayıtlarından tüm istatistikler, 5 şekil ve PDF): `npm run paper:recompute`
 - Sıfırdan tam yeniden üretim (sentetik veri üretimi, OCR, PII ablasyonu, ortak-OCR Presidio `WASMDOC_PRESIDIO_PY`, pay/eşik, geometri ve ağ crossover): `npm run paper:reproduce` (temiz bir dış makinede uçtan uca koşu ayrıca doğrulanacaktır).
 - WP9 kurumsal dış doğrulama koşusu: `node --import ./benchmarks/step1/esm_loader.mjs benchmarks/paper_upgrades/external_validation/run_external_validation.mjs --data-dir <KLASOR>`

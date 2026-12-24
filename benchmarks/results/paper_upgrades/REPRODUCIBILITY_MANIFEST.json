@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T11:21:01.715Z",
+  "generatedAt": "2026-12-24T15:11:01.225Z",
   "mode": "fast-recompute",
-  "gitCommit": "8b8e9e0",
+  "gitCommit": "3879b2b",
   "nodeVersion": "v25.9.0",
   "srcFreeze": {
     "expected": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
@@ -46,9 +46,14 @@
       "name": "v2/v2.1/v2.2 Redaction Audit Tutarlılık Betiği",
       "pass": true,
       "detail": "verify_comparison.py exit=0"
+    },
+    {
+      "name": "WP9 Dış Kurum Doğrulama & Piksel Parite",
+      "pass": true,
+      "detail": "captures=100, entityF1=61.02%, parity=0/100, exif=100%"
     }
   ],
-  "artifactCount": 28,
+  "artifactCount": 34,
   "artifacts": {
     "benchmarks/paper_upgrades/PROTOCOL_FREEZE.json": {
       "bytes": 5578,
@@ -80,7 +85,7 @@
     },
     "benchmarks/results/paper_upgrades/pii_ablation/person_propagation_stats.json": {
       "bytes": 2406,
-      "sha256": "3aa9fb4e6b1b44d93f16d710b24152b61a25d9515af91b54e203214bcb8309a6"
+      "sha256": "c3c1da170fb44394183d42bc224fb67978866722cf1da490f7da9b99b0677815"
     },
     "benchmarks/results/paper_upgrades/presidio_error/presidio_fair_common_ocr.json": {
       "bytes": 114837,
@@ -112,11 +117,11 @@
     },
     "benchmarks/results/paper_upgrades/ablation/paired_bootstrap_results.json": {
       "bytes": 71020,
-      "sha256": "06e3e16c98459c7828dd100bdb5211bb5fc1a94b6139fc5877d8e19cf8cc0416"
+      "sha256": "f3c912f3030db8dc16da0928c2aeae82b55bfc95a0e284a5dbd6b6d6668766b3"
     },
     "benchmarks/results/paper_upgrades/ablation/mcnemar_results.json": {
       "bytes": 30306,
-      "sha256": "f5d92c3bef9b4d2673ac7b20c91da521299bb9c9c467af575a148d4d3eeea6fb"
+      "sha256": "77fe69a77128f61bd314a18f53feb14c08e4def7ef2bb9a5f00b11855d761238"
     },
     "benchmarks/results/paper_upgrades/network_crossover/crossover_raw_runs.csv": {
       "bytes": 63488,
@@ -132,15 +137,39 @@
     },
     "benchmarks/results/paper_upgrades/network_crossover/crossover_bootstrap_ci.json": {
       "bytes": 2448,
-      "sha256": "70a2b9b9dd1db9cdff68f248188fbb9d886d62c8b255f9b7792ad5074a8ad494"
+      "sha256": "1e3c412687edacbdfd07ed10002e9821d45f53c4d24751c05e9509c95f5d3f2d"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/external_validation_results.json": {
+      "bytes": 69110,
+      "sha256": "5d7a32eaa0ae455338243ff17468efc1132bb53115a14060d9a65157a42bc62d"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/external_validation_per_capture.csv": {
+      "bytes": 10001,
+      "sha256": "ca79b9a10cebab5358301b39b2ed03f3e24e7918624873b173676ce685c339a7"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/wp9_diagnostics_summary.json": {
+      "bytes": 16515,
+      "sha256": "6c7ef51f8c67f81e4061cd004afee17790a9dab31c9898279bf479511027a7d2"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/wp9_fp_details.csv": {
+      "bytes": 11253,
+      "sha256": "fc6f0b61cd026c31cd9f52b26e1596cb09fef57f41ea00415b54c17134ee0b24"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/wp9_fn_details.csv": {
+      "bytes": 27532,
+      "sha256": "153b869e750cef5881549fb66ff0619acc7f867b1db0fab58465a8d8149fc079"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/wp9_occurrence_visual_audit.csv": {
+      "bytes": 36439,
+      "sha256": "38eff8845344b53f2ed7f414b3e3e16e3e1f73c972733b095a1cc3d3de0420a5"
     },
     "benchmarks/results/paper_upgrades/manuscript_package/MANUSCRIPT_EVIDENCE_PACKAGE.md": {
-      "bytes": 25981,
-      "sha256": "3bdcdf0141c2c69c496bfd9eb40a04a1b8169229df9fe9e9edfaad13f380f080"
+      "bytes": 29557,
+      "sha256": "7fc7a64d43b9dbf23b178dc2fc048eec80d1b5985575e0be5941251d93c94a7f"
     },
     "benchmarks/results/paper_upgrades/manuscript_package/WasmDoc_Bilimsel_Makale_Deney_Paketi.pdf": {
-      "bytes": 2022704,
-      "sha256": "c21fbcbd990e5e02be1294ff5da721f092bab03d5e00f2be31f76d072c1d6503"
+      "bytes": 2152047,
+      "sha256": "3c7c22c04ad9e24686c4276ef4c82cdc3eee4ff3f2be98a5be98a879e0a1845e"
     },
     "benchmarks/results/paper_upgrades/manuscript_package/figures/fig1_system_architecture.svg": {
       "bytes": 8749,

@@ -110,6 +110,18 @@ function verifyArtifactInvariants() {
     assertCheck('v2/v2.1/v2.2 Redaction Audit Tutarlılık Betiği', true, 'verify_comparison.py exit=0');
   }
 
+  const wp9 = readJson('benchmarks/results/paper_upgrades/external_validation/external_validation_results.json');
+  const wp9Diag = readJson('benchmarks/results/paper_upgrades/external_validation/wp9_diagnostics_summary.json');
+  assertCheck(
+    'WP9 Dış Kurum Doğrulama & Piksel Parite',
+    wp9.freezeVerification?.frozenVerified === true &&
+      wp9.counts?.totalCaptures === 100 &&
+      wp9.exifCleanRatePct === 100 &&
+      wp9Diag.parityVsBaselineRunner?.mismatches === 0 &&
+      wp9Diag.parityVsBaselineRunner?.warpSizeMismatches === 0,
+    `captures=${wp9.counts?.totalCaptures}, entityF1=${wp9.entityLevel?.f1Pct}%, parity=${wp9Diag.parityVsBaselineRunner?.mismatches}/100, exif=${wp9.exifCleanRatePct}%`
+  );
+
   return checks;
 }
 
@@ -162,6 +174,12 @@ function buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode) {
     'benchmarks/results/paper_upgrades/network_crossover/crossover_model_validation.csv',
     'benchmarks/results/paper_upgrades/network_crossover/crossover_results.json',
     'benchmarks/results/paper_upgrades/network_crossover/crossover_bootstrap_ci.json',
+    'benchmarks/results/paper_upgrades/external_validation/external_validation_results.json',
+    'benchmarks/results/paper_upgrades/external_validation/external_validation_per_capture.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_diagnostics_summary.json',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_fp_details.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_fn_details.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_occurrence_visual_audit.csv',
     'benchmarks/results/paper_upgrades/manuscript_package/MANUSCRIPT_EVIDENCE_PACKAGE.md',
     'benchmarks/results/paper_upgrades/manuscript_package/WasmDoc_Bilimsel_Makale_Deney_Paketi.pdf',
     'benchmarks/results/paper_upgrades/manuscript_package/figures/fig1_system_architecture.svg',

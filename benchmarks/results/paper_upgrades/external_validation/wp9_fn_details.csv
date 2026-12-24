@@ -1,0 +1,150 @@
+captureId,baseTemplateId,institutionCategory,device,condition,entityId,category,value,preExtOcrStatus,postExtOcrStatus,wasmOcrStatus,boxCoveragePct,rootCause,ocrContext
+EXT_001_egik_014,EXT_001,universite,POCO F5 Pro,egik,EXT_001_p,PERSON,Aslı Erdem,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] ÖĞRENCİ TARAFINDAN DOLDURULACAKTIR | Adı Soyadı Aslı Erdem Bölüm Bilgisayar Mühendisliği
+EXT_001_normal_051,EXT_001,universite,iPhone 13,normal,EXT_001_p,PERSON,Aslı Erdem,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] ÖĞRENCİ TARAFINDAN DOLDURULACAKTIR | Adı Soyadı Aslı Erdem Bilgisayar Mühendisliği
+EXT_002_golge_034,EXT_002,universite,POCO F5 Pro,golge,EXT_002_p,PERSON,Alp Gürel,full,full,partial_name,0,b_ocr_character_or_line_loss,[prev] D ÖSYMpuanı ile O Başarı puanı ile DO With Placement Exam Score With CGPA | Öğrencinin İmzası-Tarih /Student Signature-Date: Alp
+EXT_002_normal_052,EXT_002,universite,iPhone 13,normal,EXT_002_p,PERSON,Alp Gürel,full,full,partial_name,19.46,b_ocr_character_or_line_loss,
+EXT_004_golge_035,EXT_004,universite,POCO F5 Pro,golge,EXT_004_p,PERSON,Ece Yıldız,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Öğrenci No/Student ID Number | Ece Yıldız
+EXT_004_golge_035,EXT_004,universite,POCO F5 Pro,golge,EXT_004_h,PERSON,Oya Balkan,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,"[prev] İtiraz edilen dersin başarı notu (harf ile) Course Letter Grade | İlgili Öğretim Üyesinin Adı Soyadı//nstructor's Name, Surname Oya Balkan"
+EXT_004_normal_054,EXT_004,universite,iPhone 13,normal,EXT_004_p,PERSON,Ece Yıldız,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Öğrenci No/Student /D Number | Ece Yıldız
+EXT_004_normal_054,EXT_004,universite,iPhone 13,normal,EXT_004_h,PERSON,Oya Balkan,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,"[prev] İtiraz edilen dersin başarı notu (harf ile) Course Letter Grade | İlgili Öğretim Üyesinin Adı Soyadı//nstructor's Name, Surname Oya Balkan"
+EXT_005_kirisik_050,EXT_005,universite,POCO F5 Pro,kirisik,EXT_005_p,PERSON,Çağrı Öz,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,"[prev] Student Signature, Date | Çağrı Öz"
+EXT_005_normal_055,EXT_005,universite,iPhone 13,normal,EXT_005_p,PERSON,Çağrı Öz,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,"[prev] Student Signature, Date | Çağrı Öz"
+EXT_006_egik_016,EXT_006,universite,POCO F5 Pro,egik,EXT_006_p,PERSON,Duru Aksu,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Gereğini saygılarımla arz ederim. | Adı Soyadı Duru Aksu
+EXT_006_normal_056,EXT_006,universite,iPhone 13,normal,EXT_006_p,PERSON,Duru Aksu,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Gereğini saygılarımla arz ederim. | Adı Soyadı İmza Duru Aksu
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,EXT_007_p,PERSON,Emre Güneş,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] APPLICATION FORM | Adı Soyadı First-Last Name Emre Güneş
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,EXT_007_f,PHONE,0500 000 07 59,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,EXT_007_e,EMAIL,emre.gunes@example.org,full,full,partial_email,0,b_ocr_character_or_line_loss,
+EXT_007_normal_057,EXT_007,universite,iPhone 13,normal,EXT_007_p,PERSON,Emre Güneş,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] 3. Tercih 2nd Preference ETA | Emre Güneş
+EXT_007_normal_057,EXT_007,universite,iPhone 13,normal,EXT_007_f,PHONE,0500 000 07 59,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,[prev] Completed Semester Class | Telefon (Cep) E-Posta Adresi 0500 000 O7 59 emre.gunes © example.org
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,EXT_008_p,PERSON,Funda Ekin,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Yukarıda vermiş olduğum bilgilerin doğru ve eksiksiz olduğunu beyan ederim. | Ad-Soyad: Funda Ekin
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_p,PERSON,Funda Ekin,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] T.C. Kimlik Numarası 51424215914 | Adı Soyadı Funda Ekin
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_e,EMAIL,funda.ekin@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,EXT_009_p,PERSON,Gökçe Ural,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] almayı kabul ediyorum. Yatırmış olduğum öğrenim ücretinin tarafıma iade edilmesi için | Gökçe Ural
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,EXT_009_t,TCKN,71648613174,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,EXT_009_p,PERSON,Gökçe Ural,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] ADI SOYADI | Gökçe Ural
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,EXT_009_f,PHONE,0500 000 09 33,full,full,exact_digits,0,c_split_box_or_table_layout,
+EXT_011_egik_018,EXT_011,kamu,POCO F5 Pro,egik,EXT_011_p,PERSON,İpek Gül,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Abone Sahibi | Adı Soyadı Ünvanı İpek Gül
+EXT_011_normal_061,EXT_011,kamu,iPhone 13,normal,EXT_011_p,PERSON,İpek Gül,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Abone Sahibi | Adı Soyadı Ünvanı ipek Gül
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,EXT_015_p,PERSON,Nehir Akın,full,full,partial_name,0,b_ocr_character_or_line_loss,
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,EXT_015_f,PHONE,0500 000 15 55,full,none,exact_digits,100,c_split_box_or_table_layout,
+EXT_015_normal_065,EXT_015,kamu,iPhone 13,normal,EXT_015_p,PERSON,Nehir Akın,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] vee vee vee vee vee (İmza) | İşyeri toplam metre karesi m? Nehir Akın
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_p,PERSON,Ozan Sarp,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Adı Soyadı İmza Kaşe Tarih | Ozan Sarp
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_a,ADDRESS,Bulut Mah. 19. Sk. No: 17 D: 3 Konya,partial,none,exact_or_high_overlap,70.37,a_unseen_label_or_dictionary_gap,[prev] 3. Faaliyet Konusu | 4. İşyerinin Adresi Bulut Mah. 19.Sk. No: 17.De3 Konya”
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_f,PHONE,0500 000 16 92,full,partial,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_e,EMAIL,ozan.sarp@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_v,VKN,1816954654,full,full,exact_digits,0,a_unseen_label_or_dictionary_gap,[prev] 7. İşyerinin kullanım alanı | 8. Kayıtlı olduğu vergi dairesi Vergi no ..1816954654
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_t,TCKN,40871844310,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_p,PERSON,Ozan Sarp,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Adı Soyadı İmza Kaşe Tarih | Ozan Sarp
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_f,PHONE,0500 000 16 92,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_e,EMAIL,ozan.sarp@example.org,full,none,missing_or_corrupt,100,b_ocr_character_or_line_loss,
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_v,VKN,1816954654,full,full,exact_digits,0,a_unseen_label_or_dictionary_gap,[prev] 7. İşyerinin kullanım alanı | 8. Kayıtlı olduğu vergi dairesi Vergi no :.1816954654
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_t,TCKN,40871844310,partial,partial,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_017_golge_040,EXT_017,kamu,POCO F5 Pro,golge,EXT_017_p,PERSON,Özge Aydın,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Gereğinin yapılmasını arz ederim | SEE TELEFON 0500000 17 29 ADSOYAD Özge Aydın
+EXT_017_normal_067,EXT_017,kamu,iPhone 13,normal,EXT_017_p,PERSON,Özge Aydın,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Gereğinin yapılmasını arz ederim | TELEFON 0500 000 17 29 ADSOYAD Özge Aydın
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_b,BIRTH_DATE,19.07.1994,full,full,exact_digits,0,a_unseen_label_or_dictionary_gap,[prev] TEL: 0500 000 18 66 | DOĞUMTARİHİ: 19.07.1994 AD SOYAD
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_p,PERSON,Pınar Ege,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] DOĞUMTARİHİ: 19.07.1994 AD SOYAD | E-MAİL: pinar.ege©Dexample.org Pınar Ege
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_b,BIRTH_DATE,19.07.1994,full,full,exact_digits,0,a_unseen_label_or_dictionary_gap,[prev] TEL: 0500 000 18 66 | DOĞUMTARİHİ: 19.07.1994 AD SOYAD
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_p,PERSON,Pınar Ege,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] DOĞUMTARİHİ: 19.07.1994 AD SOYAD | E-MAİL: pinar.ege©dexample.org Pınar Ege
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_p,PERSON,Rıza Oğuz,full,full,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_e,EMAIL,riza.oguz@example.org,full,none,missing_or_corrupt,100,b_ocr_character_or_line_loss,
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_p,PERSON,Rıza Oğuz,full,full,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_e,EMAIL,riza.oguz@example.org,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_p,PERSON,Selin Acar,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] 1. KİŞİSEL VERİ SAHİBİNİN KİMLİK VE İLETİŞİM BİLGİLERİ | Adı- Soyadı: Selin Acar
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_e,EMAIL,selin.acar@example.org,full,none,split_at_or_space,100,c_split_box_or_table_layout,
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_p,PERSON,Selin Acar,full,full,split_across_lines,0,c_split_box_or_table_layout,[prev] Gökada Mah. 23. Sk. No: 21 D: 3 Bursa | E-posta Adres: selin.acarDexample.org
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_f,PHONE,0500 000 20 40,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_e,EMAIL,selin.acar@example.org,full,none,split_at_or_space,100,c_split_box_or_table_layout,
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_p,PERSON,Şule Koç,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_t,TCKN,17644002420,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_f,PHONE,0500 000 21 77,full,none,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_a,ADDRESS,Örnek Mah. 24. Sk. No: 22 D: 3 İzmir,full,full,partial_address,0,b_ocr_character_or_line_loss,
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_p,PERSON,Şule Koç,full,full,partial_name,0,b_ocr_character_or_line_loss,
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_t,TCKN,17644002420,none,none,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_e,EMAIL,sule.koc@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_f,PHONE,0500 000 21 77,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_a,ADDRESS,Örnek Mah. 24. Sk. No: 22 D: 3 İzmir,partial,partial,exact_or_high_overlap,0,a_unseen_label_or_dictionary_gap,"[prev] Cep Telefonu Numaranız” 2177.08 | Adresiniz"" Örnek Mah. 24. Sk. 22.D:3İzmir."
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_t,TCKN,84976706456,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_t,TCKN,84976706456,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_f,PHONE,0500 000 22 14,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_e,EMAIL,tolga.onal@example.org,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,EXT_025_k,CREDIT_CARD,4111111111111111,full,none,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,EXT_025_p,PERSON,Yaren Arı,partial,partial,split_across_lines,0,c_split_box_or_table_layout,[prev] Lütfen kısa bir açıklama yapınız | Adı Soyadı Name Sumame Yaren Ait
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,EXT_025_k,CREDIT_CARD,4111111111111111,none,none,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,EXT_025_p,PERSON,Yaren Arı,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Lütfen kısa bir açıklama yapınız | Adı Soyadı Name Sumame Yaren Arı
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,EXT_026_p,PERSON,Zeki Deniz,full,full,exact_text,52.13,a_unseen_label_or_dictionary_gap,[prev] Other reasons (Please make a brlef explanaton) | TARİH (Date) İMZASI (Signature) Zeki Deniz
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,EXT_026_e,EMAIL,zeki.deniz@example.org,full,none,split_at_or_space,100,c_split_box_or_table_layout,
+EXT_026_normal_092,EXT_026,finans,POCO F5 Pro,normal,EXT_026_p,PERSON,Zeki Deniz,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] (Lütfen kutulardan sadece BİRİNİ işaretleyiniz. Please check only ONE of the boxes) | Kart Hamili Adı-Soyadı: Zeki Deniz
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,EXT_027_k,CREDIT_CARD,5555555555554444,none,none,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,EXT_027_p,PERSON,Ayla Kaya,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] olarak alacak kaydedilen tutarın kredi kartı hesabıma tekrar borç kaydedilmesini gayrıkabilirücu kabul beyan ve taahhüt ederim. | Adı Soyadı (Name/Surname) Ayla Kaya
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,EXT_027_k,CREDIT_CARD,5555555555554444,none,none,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,EXT_027_p,PERSON,Ayla Kaya,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] olarak alacak kaydedilen tutarın kredi kartı hesabıma tekrar borçkaydedilmesini gayrıkabilirücu kabul beyan ve taahhüt ederim. | Adı Soyadı (Name/Surname) Ayla Kaya
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,EXT_028_k,CREDIT_CARD,4242424242424242,full,partial,fragmented_digits,0,c_split_box_or_table_layout,
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,EXT_030_p,PERSON,Doruk Ateş,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] To Branch Office | Adı Soyadı Unvanı: Doruk Ateş
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,EXT_030_e,EMAIL,doruk.ates@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,EXT_030_p,PERSON,Doruk Ateş,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Adı Soyadı Unvanı: | Doruk Ateş
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,EXT_031_p,PERSON,Eda Çolak,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] 2Uyruk değişikliğinin kimlik fotokopisi ile birlikte iletilmesi gerekmektedir. | İmza: Eda Çolak Tarih:
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,EXT_031_p,PERSON,Eda Çolak,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] 2Uyruk değişikliğinin kimlik fotokopisi ile birlikte iletilmesi gerekmektedir. | İmza: Eda Çolak Tarih:
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_p,PERSON,Hakan Yurt,full,full,split_across_lines,0,c_split_box_or_table_layout,[prev] Kimlik Türü: Seri Numarası: | Adı: Hakan Soyadı: Yurt
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_p,PERSON,Hakan Yurt,full,full,split_across_lines,0,c_split_box_or_table_layout,[prev] Kimlik Türü: Seri Numarası: | Adı: Hakan Soyadı: Yurt
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_p,PERSON,Işıl Baran,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] SAĞLIK KATILIM SİGORTALARI TAZMİNAT TALEP FORMU | Sigortalı Ad Soyad Işıl Baran Poliçe Numarası
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_i,IBAN,TR38 9999 9075 5908 1091 5768 29,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_p,PERSON,Işıl Baran,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] SAĞLIK KATILIM SİGORTALARI TAZMİNAT TALEP FORMU | Sigortalı Ad Soyad Işıl Baran Poliçe Numarası
+EXT_036_egik_001,EXT_036,sigorta,iPhone 13,egik,EXT_036_p,PERSON,İrem Polat,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] SİGORTALI ADAYININ | Ad Soyad* İrem Polat
+EXT_036_normal_069,EXT_036,sigorta,LG-H930,normal,EXT_036_p,PERSON,İrem Polat,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] SİGORTALİ ADAYININ | Ad Soyad” İrem Polat
+EXT_036_normal_069,EXT_036,sigorta,LG-H930,normal,EXT_036_b,BIRTH_DATE,10.01.1988,full,full,exact_digits,0,a_unseen_label_or_dictionary_gap,[prev] Ad Soyad” İrem Polat | 10.01.1988
+EXT_037_golge_021,EXT_037,sigorta,iPhone 13,golge,EXT_037_p,PERSON,Kaan Sungur,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Sigortalı TC Kimlik No: 27018463078 | Adı-Soyadı: Kaan Sungur
+EXT_037_normal_070,EXT_037,sigorta,LG-H930,normal,EXT_037_p,PERSON,Kaan Sungur,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Sigortalı TC Kimlik No: 27018463078 | Adı-Soyadı: Kaan Sungur
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,EXT_038_p,PERSON,Lale Demir,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Göndereceğiniz belgeler incelendikten sonra gerek görülmesi halinde ek belge talep edilebilir. | Sigortalının Adi Soyadı Lale Demir
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_p,PERSON,Lale Demir,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Göndereceğiniz belgeler incelendikten sonra gerek görülmesi halinde ek belge talep edilebilir. | Sigortalının Adı Soyadı Lale Demir
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_e,EMAIL,lale.demir@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_p,PERSON,Mina Sarı,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,"[prev] hten farklı olamaz. | Adı, Soyadı Ünvanı Mina Sarı Vergi Dairesi No"
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_b,BIRTH_DATE,04.04.1991,none,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_a,ADDRESS,Örnek Mah. 42. Sk. No: 40 D: 3 İzmir,full,full,exact_or_high_overlap,0,a_unseen_label_or_dictionary_gap,"[prev] ""Kimlik Tipi No 70479326086 E-posta mina.sari©Dexample.org | JAdres Örnek Mah. 42. Sk. No: 40 D: 3 İzmir"
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_p,PERSON,Mina Sarı,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,"[prev] Sigorta Ettiren Unvan, Kaşe/Adı, Soyadı, İmza, Tarih Satış Kanalı Unvan, Kaşe/Adı, Soyadı, İmza, Tarih | Mina Sarı"
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_b,BIRTH_DATE,04.04.1991,full,none,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_a,ADDRESS,Örnek Mah. 42. Sk. No: 40 D: 3 İzmir,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_p,PERSON,Naz Yalçın,full,full,partial_name,0,b_ocr_character_or_line_loss,[prev] İş Tel. :0( EvTel. :0( | GSM :0( E Posta :........Naz.yalcin example.org
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_b,BIRTH_DATE,11.09.1992,none,none,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_t,TCKN,20938936684,none,none,exact_digits,0,c_split_box_or_table_layout,[prev] Doğ. Tarihi (Gün/Ay/Yıl) 71992. | Kimlik No VKN 1120938936684
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_e,EMAIL,naz.yalcin@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_a,ADDRESS,Bulut Mah. 43. Sk. No: 41 D: 3 Konya,none,none,partial_address,47.79,b_ocr_character_or_line_loss,[prev] ll İlçe BERE | Adres :..Bulut Mah. 43. Sk.
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_p,PERSON,Naz Yalçın,none,none,partial_name,0,b_ocr_character_or_line_loss,[prev] İş Tel. :0( ARR EvTel. :0( | GSM :0( E Posta :........Naz.yalcin example.org
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_b,BIRTH_DATE,11.09.1992,none,none,missing_or_corrupt,0,c_split_box_or_table_layout,
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_t,TCKN,20938936684,full,none,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_e,EMAIL,naz.yalcin@example.org,full,full,split_at_or_space,0,c_split_box_or_table_layout,
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_a,ADDRESS,Bulut Mah. 43. Sk. No: 41 D: 3 Konya,partial,partial,exact_or_high_overlap,0,a_unseen_label_or_dictionary_gap,"[prev] ll İlçe | Adres «BUlUt Mah. 43, Sk. No: 41 Konya... Sekse Yak"
+EXT_041_egik_003,EXT_041,ik,iPhone 13,egik,EXT_041_p,PERSON,Onur Kılıç,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Yukarıda belirtilen tarihlerde izinli sayılmam hususunda gereğini saygılarımla arz ederim. | İMZA: Onur Kılıç
+EXT_041_normal_074,EXT_041,ik,LG-H930,normal,EXT_041_p,PERSON,Onur Kılıç,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Yukarıda belirtilen tarihlerde izinli sayılmam hususunda gereğini saygılarımla arz ederim. | TARİHE kesi İMZA: Onur Kılıç
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,EXT_043_p,PERSON,Rüya Ay,full,full,partial_name,0,b_ocr_character_or_line_loss,
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,EXT_043_t,TCKN,35719890888,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_p,PERSON,Rüya Ay,full,full,partial_name,0,b_ocr_character_or_line_loss,
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_t,TCKN,35719890888,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_b,BIRTH_DATE,05.12.1995,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_h,PERSON,Emel Uçar,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_t,TCKN,13968165582,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_p,PERSON,Sarp Yıldırım,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] (İmza) | Sarp Yıldırım
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_b,BIRTH_DATE,12.05.1996,full,full,exact_digits,0,a_unseen_label_or_dictionary_gap,[prev] Ea m | DOĞUM YERİ VE TARİHİ (GÜN/AY/YIL) 12.05.1996
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_a,ADDRESS,Gökada Mah. 47. Sk. No: 45 D: 3 Bursa,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_t,TCKN,13968165582,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_p,PERSON,Sarp Yıldırım,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] (İmza) | Sarp Yıldırım
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_b,BIRTH_DATE,12.05.1996,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_b,BIRTH_DATE,19.10.1997,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_h,PERSON,Can Sarı,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_b,BIRTH_DATE,19.10.1997,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_h,PERSON,Can Sarı,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_p,PERSON,Yelda Baş,full,full,partial_name,0,b_ocr_character_or_line_loss,
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_t,TCKN,33131450864,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_a,ADDRESS,Morova Mah. 50. Sk. No: 48 D: 3 İstanbul,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_f,PHONE,0500 000 47 39,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_g,PERSON,AYÇA ŞEN,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] 3 ONAY BÖLÜMÜ | AYÇA ŞEN CEM DURU
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_j,PERSON,CEM DURU,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] 3 ONAY BÖLÜMÜ | AYÇA ŞEN CEM DURU
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_p,PERSON,Yelda Baş,full,full,partial_name,0,b_ocr_character_or_line_loss,
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_t,TCKN,33131450864,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_a,ADDRESS,Morova Mah. 50. Sk. No: 48 D: 3 İstanbul,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_f,PHONE,0500 000 47 39,full,full,missing_or_corrupt,0,b_ocr_character_or_line_loss,
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_g,PERSON,AYÇA ŞEN,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] ONAY BÖLÜMÜ | AYÇA ŞEN CEM DURU
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_j,PERSON,CEM DURU,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] ONAY BÖLÜMÜ | AYÇA ŞEN CEM DURU
+EXT_048_egik_004,EXT_048,ik,iPhone 13,egik,EXT_048_p,PERSON,Zeynep Gök,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] TELAFİ ÇALIŞMASI TALEP FORMU | Adı Soyadı Zeynep Gök
+EXT_048_normal_081,EXT_048,ik,LG-H930,normal,EXT_048_p,PERSON,Zeynep Gök,full,full,partial_name,0,b_ocr_character_or_line_loss,[prev] İzin Talep Eden Personel | Adı— Soyadı ..Zeynep
+EXT_050_kirisik_043,EXT_050,ik,iPhone 13,kirisik,EXT_050_p,PERSON,Dilara Uslu,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Bildiri Özeti Sayfa) | Dilara Uslu
+EXT_050_normal_083,EXT_050,ik,LG-H930,normal,EXT_050_p,PERSON,Dilara Uslu,full,full,exact_text,0,a_unseen_label_or_dictionary_gap,[prev] Bildiri Özeti Sayfa) | Dilara Uslu

@@ -1,0 +1,677 @@
+{
+  "generatedAt": "2026-12-24T15:02:08.503Z",
+  "gitCommit": "3879b2b",
+  "freezeVerification": {
+    "treeSha": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+    "frozenVerified": true
+  },
+  "parityVsBaselineRunner": {
+    "mismatches": 0,
+    "warpSizeMismatches": 0,
+    "details": []
+  },
+  "overallBaseline": {
+    "counts": {
+      "totalCaptures": 100,
+      "positiveCaptures": 80,
+      "negativeCaptures": 20,
+      "uniqueTemplates": 50,
+      "uniqueInstitutions": 32,
+      "totalGtPii": 304
+    },
+    "entityLevel": {
+      "gt": 304,
+      "tp": 155,
+      "fp": 49,
+      "fn": 149,
+      "precisionPct": 75.98,
+      "recallPct": 50.99,
+      "f1Pct": 61.02,
+      "f1Ci95": [
+        52.12,
+        68.74
+      ]
+    },
+    "strictLevel": {
+      "gt": 304,
+      "tp": 115,
+      "fp": 89,
+      "fn": 189,
+      "precisionPct": 56.37,
+      "recallPct": 37.83,
+      "f1Pct": 45.28,
+      "f1Ci95": [
+        37.55,
+        52.53
+      ]
+    },
+    "externalOcrAudit": {
+      "preReadableEntities": 294,
+      "postFullLeaks": 128,
+      "postPartialLeaks": 13,
+      "zeroLeakPositiveDocs": 4,
+      "zeroLeakPositiveRatePct": 5
+    },
+    "negativeControl": {
+      "captures": 20,
+      "capturesWithFp": 6,
+      "totalFp": 6
+    },
+    "exifCleanRatePct": 100
+  },
+  "visualCoverage": {
+    "positiveCaptures": 80,
+    "totalEntities": 304,
+    "totalOccurrences": 370,
+    "meanEntityBoxCoveragePct": 52.53,
+    "meanEntityInkCoveragePct": 52.86,
+    "meanOccurrenceBoxCoveragePct": 46.44,
+    "meanOccurrenceInkCoveragePct": 46.55,
+    "entityBoxPass95Count": 152,
+    "entityBoxPass95Pct": 50,
+    "entityInkPass95Count": 154,
+    "entityInkPass95Pct": 50.66,
+    "occBoxPass95Count": 167,
+    "occBoxPass95Pct": 45.14,
+    "occInkPass95Count": 169,
+    "occInkPass95Pct": 45.68,
+    "docCompleteBox95Count": 6,
+    "docCompleteBox95Pct": 7.5,
+    "docCompleteInk95Count": 6,
+    "docCompleteInk95Pct": 7.5,
+    "pixelIntegrityBlackPassCaptures": 80
+  },
+  "preReadableExternalOcrSplit": {
+    "totalEntities": 304,
+    "preReadableCount": 294,
+    "preUnreadableCount": 10,
+    "preReadablePostFullLeaks": 127,
+    "preReadablePostPartialLeaks": 13,
+    "preReadableRedactedEliminatedCount": 154,
+    "preReadableEliminationRatePct": 52.38,
+    "preUnreadableBoxPass95Count": 0,
+    "preUnreadableMeanBoxCovPct": 4.78
+  },
+  "multiPersonPropagation": {
+    "uniqueMultiPersonTemplates": 26,
+    "captures": 52,
+    "totalPersonOccurrences": 112,
+    "occBoxPass95Without": 15,
+    "occBoxPass95With": 15,
+    "occBoxRecallWithoutPct": 13.39,
+    "occBoxRecallWithPct": 13.39,
+    "occInkPass95Without": 15,
+    "occInkPass95With": 15,
+    "occInkRecallWithoutPct": 13.39,
+    "occInkRecallWithPct": 13.39,
+    "occBoxMcNemar": {
+      "n": 112,
+      "n00": 97,
+      "improved": 0,
+      "worsened": 0,
+      "n11": 15,
+      "pExact": 1
+    },
+    "occInkMcNemar": {
+      "n": 112,
+      "n00": 97,
+      "improved": 0,
+      "worsened": 0,
+      "n11": 15,
+      "pExact": 1
+    },
+    "captureAllPersonBoxMcNemar": {
+      "n": 52,
+      "n00": 46,
+      "improved": 0,
+      "worsened": 0,
+      "n11": 6,
+      "pExact": 1
+    }
+  },
+  "byPiiCategory": {
+    "ADDRESS": {
+      "gtEntities": 34,
+      "occurrences": 34,
+      "gt": 34,
+      "tp": 24,
+      "fp": 13,
+      "fn": 10,
+      "precisionPct": 64.86,
+      "recallPct": 70.59,
+      "f1Pct": 67.61,
+      "meanEntityBoxCovPct": 73.27,
+      "meanEntityInkCovPct": 73.18,
+      "occBoxPass95Count": 23,
+      "occBoxPass95Pct": 67.65,
+      "occInkPass95Pct": 64.71,
+      "preReadable": 33,
+      "postFullLeaks": 6,
+      "postPartialLeaks": 5
+    },
+    "BIRTH_DATE": {
+      "gtEntities": 20,
+      "occurrences": 20,
+      "gt": 20,
+      "tp": 8,
+      "fp": 0,
+      "fn": 12,
+      "precisionPct": 100,
+      "recallPct": 40,
+      "f1Pct": 57.14,
+      "meanEntityBoxCovPct": 39.9,
+      "meanEntityInkCovPct": 40,
+      "occBoxPass95Count": 8,
+      "occBoxPass95Pct": 40,
+      "occInkPass95Pct": 40,
+      "preReadable": 17,
+      "postFullLeaks": 9,
+      "postPartialLeaks": 0
+    },
+    "CREDIT_CARD": {
+      "gtEntities": 6,
+      "occurrences": 6,
+      "gt": 6,
+      "tp": 1,
+      "fp": 0,
+      "fn": 5,
+      "precisionPct": 100,
+      "recallPct": 16.67,
+      "f1Pct": 28.57,
+      "meanEntityBoxCovPct": 16.67,
+      "meanEntityInkCovPct": 16.67,
+      "occBoxPass95Count": 1,
+      "occBoxPass95Pct": 16.67,
+      "occInkPass95Pct": 16.67,
+      "preReadable": 3,
+      "postFullLeaks": 0,
+      "postPartialLeaks": 1
+    },
+    "EMAIL": {
+      "gtEntities": 36,
+      "occurrences": 38,
+      "gt": 36,
+      "tp": 21,
+      "fp": 9,
+      "fn": 15,
+      "precisionPct": 70,
+      "recallPct": 58.33,
+      "f1Pct": 63.64,
+      "meanEntityBoxCovPct": 70.6,
+      "meanEntityInkCovPct": 70.8,
+      "occBoxPass95Count": 26,
+      "occBoxPass95Pct": 68.42,
+      "occInkPass95Pct": 71.05,
+      "preReadable": 36,
+      "postFullLeaks": 11,
+      "postPartialLeaks": 0
+    },
+    "IBAN": {
+      "gtEntities": 8,
+      "occurrences": 8,
+      "gt": 8,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "precisionPct": 100,
+      "recallPct": 87.5,
+      "f1Pct": 93.33,
+      "meanEntityBoxCovPct": 87.5,
+      "meanEntityInkCovPct": 87.5,
+      "occBoxPass95Count": 7,
+      "occBoxPass95Pct": 87.5,
+      "occInkPass95Pct": 87.5,
+      "preReadable": 8,
+      "postFullLeaks": 1,
+      "postPartialLeaks": 0
+    },
+    "PERSON": {
+      "gtEntities": 92,
+      "occurrences": 152,
+      "gt": 92,
+      "tp": 15,
+      "fp": 17,
+      "fn": 77,
+      "precisionPct": 46.88,
+      "recallPct": 16.3,
+      "f1Pct": 24.19,
+      "meanEntityBoxCovPct": 15.99,
+      "meanEntityInkCovPct": 16.68,
+      "occBoxPass95Count": 22,
+      "occBoxPass95Pct": 14.47,
+      "occInkPass95Pct": 14.47,
+      "preReadable": 91,
+      "postFullLeaks": 77,
+      "postPartialLeaks": 5
+    },
+    "PHONE": {
+      "gtEntities": 56,
+      "occurrences": 58,
+      "gt": 56,
+      "tp": 44,
+      "fp": 9,
+      "fn": 12,
+      "precisionPct": 83.02,
+      "recallPct": 78.57,
+      "f1Pct": 80.73,
+      "meanEntityBoxCovPct": 79.82,
+      "meanEntityInkCovPct": 80.3,
+      "occBoxPass95Count": 45,
+      "occBoxPass95Pct": 77.59,
+      "occInkPass95Pct": 81.03,
+      "preReadable": 56,
+      "postFullLeaks": 9,
+      "postPartialLeaks": 1
+    },
+    "TCKN": {
+      "gtEntities": 50,
+      "occurrences": 52,
+      "gt": 50,
+      "tp": 35,
+      "fp": 0,
+      "fn": 15,
+      "precisionPct": 100,
+      "recallPct": 70,
+      "f1Pct": 82.35,
+      "meanEntityBoxCovPct": 67.91,
+      "meanEntityInkCovPct": 68,
+      "occBoxPass95Count": 35,
+      "occBoxPass95Pct": 67.31,
+      "occInkPass95Pct": 67.31,
+      "preReadable": 48,
+      "postFullLeaks": 13,
+      "postPartialLeaks": 1
+    },
+    "VKN": {
+      "gtEntities": 2,
+      "occurrences": 2,
+      "gt": 2,
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precisionPct": 0,
+      "recallPct": 0,
+      "f1Pct": 0,
+      "meanEntityBoxCovPct": 0,
+      "meanEntityInkCovPct": 0,
+      "occBoxPass95Count": 0,
+      "occBoxPass95Pct": 0,
+      "occInkPass95Pct": 0,
+      "preReadable": 2,
+      "postFullLeaks": 2,
+      "postPartialLeaks": 0
+    }
+  },
+  "byDevice": {
+    "LG-H930": {
+      "captures": 33,
+      "positiveCaptures": 27,
+      "gt": 111,
+      "tp": 57,
+      "fp": 17,
+      "fn": 54,
+      "precisionPct": 77.03,
+      "recallPct": 51.35,
+      "f1Pct": 61.62,
+      "f1Ci95": [
+        50,
+        70.59
+      ],
+      "meanBoxCovPct": 53.35,
+      "meanInkCovPct": 54.07,
+      "docCompleteBox95Count": 2,
+      "docCompleteInk95Count": 2
+    },
+    "POCO F5 Pro": {
+      "captures": 34,
+      "positiveCaptures": 26,
+      "gt": 96,
+      "tp": 51,
+      "fp": 17,
+      "fn": 45,
+      "precisionPct": 75,
+      "recallPct": 53.13,
+      "f1Pct": 62.2,
+      "f1Ci95": [
+        50.25,
+        72.13
+      ],
+      "meanBoxCovPct": 51.29,
+      "meanInkCovPct": 51.69,
+      "docCompleteBox95Count": 2,
+      "docCompleteInk95Count": 2
+    },
+    "iPhone 13": {
+      "captures": 33,
+      "positiveCaptures": 27,
+      "gt": 97,
+      "tp": 47,
+      "fp": 15,
+      "fn": 50,
+      "precisionPct": 75.81,
+      "recallPct": 48.45,
+      "f1Pct": 59.12,
+      "f1Ci95": [
+        46.72,
+        69.66
+      ],
+      "meanBoxCovPct": 47.56,
+      "meanInkCovPct": 47.62,
+      "docCompleteBox95Count": 2,
+      "docCompleteInk95Count": 2
+    }
+  },
+  "byCondition": {
+    "egik": {
+      "captures": 20,
+      "positiveCaptures": 15,
+      "gt": 58,
+      "tp": 32,
+      "fp": 14,
+      "fn": 26,
+      "precisionPct": 69.57,
+      "recallPct": 55.17,
+      "f1Pct": 61.54,
+      "f1Ci95": [
+        46.91,
+        73.17
+      ],
+      "meanBoxCovPct": 59.3,
+      "meanInkCovPct": 60.33,
+      "docCompleteBox95Count": 0,
+      "docCompleteInk95Count": 0
+    },
+    "golge": {
+      "captures": 20,
+      "positiveCaptures": 16,
+      "gt": 60,
+      "tp": 31,
+      "fp": 5,
+      "fn": 29,
+      "precisionPct": 86.11,
+      "recallPct": 51.67,
+      "f1Pct": 64.58,
+      "f1Ci95": [
+        46.94,
+        77.42
+      ],
+      "meanBoxCovPct": 51.55,
+      "meanInkCovPct": 51.82,
+      "docCompleteBox95Count": 3,
+      "docCompleteInk95Count": 3
+    },
+    "kirisik": {
+      "captures": 10,
+      "positiveCaptures": 9,
+      "gt": 34,
+      "tp": 15,
+      "fp": 10,
+      "fn": 19,
+      "precisionPct": 60,
+      "recallPct": 44.12,
+      "f1Pct": 50.85,
+      "f1Ci95": [
+        26.23,
+        68.35
+      ],
+      "meanBoxCovPct": 41.31,
+      "meanInkCovPct": 41.46,
+      "docCompleteBox95Count": 0,
+      "docCompleteInk95Count": 0
+    },
+    "normal": {
+      "captures": 50,
+      "positiveCaptures": 40,
+      "gt": 152,
+      "tp": 77,
+      "fp": 20,
+      "fn": 75,
+      "precisionPct": 79.38,
+      "recallPct": 50.66,
+      "f1Pct": 61.85,
+      "f1Ci95": [
+        52.59,
+        69.5
+      ],
+      "meanBoxCovPct": 49.29,
+      "meanInkCovPct": 49.56,
+      "docCompleteBox95Count": 3,
+      "docCompleteInk95Count": 3
+    }
+  },
+  "byInstitutionCategory": {
+    "finans": {
+      "captures": 20,
+      "positiveCaptures": 16,
+      "gt": 56,
+      "tp": 28,
+      "fp": 19,
+      "fn": 28,
+      "precisionPct": 59.57,
+      "recallPct": 50,
+      "f1Pct": 54.37,
+      "f1Ci95": [
+        36.96,
+        68.06
+      ],
+      "meanBoxCovPct": 55.29,
+      "meanInkCovPct": 57.2,
+      "docCompleteBox95Count": 2,
+      "docCompleteInk95Count": 2
+    },
+    "ik": {
+      "captures": 20,
+      "positiveCaptures": 16,
+      "gt": 58,
+      "tp": 23,
+      "fp": 2,
+      "fn": 35,
+      "precisionPct": 92,
+      "recallPct": 39.66,
+      "f1Pct": 55.42,
+      "f1Ci95": [
+        30.14,
+        74.7
+      ],
+      "meanBoxCovPct": 44.34,
+      "meanInkCovPct": 44.38,
+      "docCompleteBox95Count": 2,
+      "docCompleteInk95Count": 2
+    },
+    "kamu": {
+      "captures": 20,
+      "positiveCaptures": 16,
+      "gt": 72,
+      "tp": 41,
+      "fp": 9,
+      "fn": 31,
+      "precisionPct": 82,
+      "recallPct": 56.94,
+      "f1Pct": 67.21,
+      "f1Ci95": [
+        47.73,
+        83.33
+      ],
+      "meanBoxCovPct": 65.53,
+      "meanInkCovPct": 65.48,
+      "docCompleteBox95Count": 2,
+      "docCompleteInk95Count": 2
+    },
+    "sigorta": {
+      "captures": 20,
+      "positiveCaptures": 16,
+      "gt": 76,
+      "tp": 45,
+      "fp": 15,
+      "fn": 31,
+      "precisionPct": 75,
+      "recallPct": 59.21,
+      "f1Pct": 66.18,
+      "f1Ci95": [
+        43.48,
+        80
+      ],
+      "meanBoxCovPct": 56.63,
+      "meanInkCovPct": 56.66,
+      "docCompleteBox95Count": 0,
+      "docCompleteInk95Count": 0
+    },
+    "universite": {
+      "captures": 20,
+      "positiveCaptures": 16,
+      "gt": 42,
+      "tp": 18,
+      "fp": 4,
+      "fn": 24,
+      "precisionPct": 81.82,
+      "recallPct": 42.86,
+      "f1Pct": 56.25,
+      "f1Ci95": [
+        28.57,
+        71.43
+      ],
+      "meanBoxCovPct": 31.83,
+      "meanInkCovPct": 31.89,
+      "docCompleteBox95Count": 0,
+      "docCompleteInk95Count": 0
+    }
+  },
+  "fpTaxonomy": {
+    "totalFp": 49,
+    "byClass": {
+      "form_label_or_bilingual_header": 13,
+      "gt_category_or_span_mismatch": 6,
+      "institutional_printed_metadata": 30
+    },
+    "negativeControlFpDetails": [
+      {
+        "captureId": "EXT_003_egik_015",
+        "baseTemplateId": "EXT_003",
+        "institutionCategory": "universite",
+        "device": "POCO F5 Pro",
+        "condition": "egik",
+        "isNegativeControl": "1",
+        "category": "PERSON",
+        "matchedText": "SURNAME",
+        "fpClass": "form_label_or_bilingual_header",
+        "ocrContext": "[prev] Tarih/Date | AD-SOYAD/NAME-SURNAME"
+      },
+      {
+        "captureId": "EXT_003_normal_053",
+        "baseTemplateId": "EXT_003",
+        "institutionCategory": "universite",
+        "device": "iPhone 13",
+        "condition": "normal",
+        "isNegativeControl": "1",
+        "category": "PERSON",
+        "matchedText": "SURNAME",
+        "fpClass": "form_label_or_bilingual_header",
+        "ocrContext": "[prev] Tarih/Date | AD-SOYAD/NAME-SURNAME"
+      },
+      {
+        "captureId": "EXT_024_golge_031",
+        "baseTemplateId": "EXT_024",
+        "institutionCategory": "finans",
+        "device": "LG-H930",
+        "condition": "golge",
+        "isNegativeControl": "1",
+        "category": "PHONE",
+        "matchedText": "0212) 339 60.00",
+        "fpClass": "institutional_printed_metadata",
+        "ocrContext": "[prev] Bankası AŞ. Sidi Numarası: 3736 tere Genet İn | No: 0937002089200741 34330 Levent İstanbul (0212) 339 60.00 2/2"
+      },
+      {
+        "captureId": "EXT_024_normal_090",
+        "baseTemplateId": "EXT_024",
+        "institutionCategory": "finans",
+        "device": "POCO F5 Pro",
+        "condition": "normal",
+        "isNegativeControl": "1",
+        "category": "PHONE",
+        "matchedText": "0212) 339 60 00",
+        "fpClass": "institutional_printed_metadata",
+        "ocrContext": "[prev] Adı Soyadı/Unvanı | Ti İwww.yapikredi.com.tr |Mersis 0937002089200741 |Blok 34330 Levent İstanbul F: (0212) 339 60 00 2/2"
+      },
+      {
+        "captureId": "EXT_046_egik_005",
+        "baseTemplateId": "EXT_046",
+        "institutionCategory": "ik",
+        "device": "iPhone 13",
+        "condition": "egik",
+        "isNegativeControl": "1",
+        "category": "PERSON",
+        "matchedText": "Görev Yaptığı",
+        "fpClass": "form_label_or_bilingual_header",
+        "ocrContext": "[prev] Adı Soyadı: | Görev Yaptığı Birim:"
+      },
+      {
+        "captureId": "EXT_046_normal_079",
+        "baseTemplateId": "EXT_046",
+        "institutionCategory": "ik",
+        "device": "LG-H930",
+        "condition": "normal",
+        "isNegativeControl": "1",
+        "category": "PERSON",
+        "matchedText": "Görev Yaptığı",
+        "fpClass": "form_label_or_bilingual_header",
+        "ocrContext": "[prev] Adı Soyadı: | Görev Yaptığı Birim:"
+      }
+    ],
+    "sensitivityExcludingInstitutionalMetadata": {
+      "excludedInstitutionalFp": 30,
+      "remainingNonInstitutionalFp": 19,
+      "gt": 304,
+      "tp": 155,
+      "fp": 19,
+      "fn": 149,
+      "precisionPct": 89.08,
+      "recallPct": 50.99,
+      "f1Pct": 64.85
+    }
+  },
+  "fnTaxonomy": {
+    "totalFn": 149,
+    "byRootCause": {
+      "a_unseen_label_or_dictionary_gap": 66,
+      "b_ocr_character_or_line_loss": 57,
+      "c_split_box_or_table_layout": 26
+    },
+    "byCategoryAndRootCause": {
+      "PERSON": {
+        "a_unseen_label_or_dictionary_gap": 56,
+        "b_ocr_character_or_line_loss": 15,
+        "c_split_box_or_table_layout": 6
+      },
+      "PHONE": {
+        "b_ocr_character_or_line_loss": 10,
+        "c_split_box_or_table_layout": 2
+      },
+      "EMAIL": {
+        "b_ocr_character_or_line_loss": 5,
+        "c_split_box_or_table_layout": 10
+      },
+      "TCKN": {
+        "b_ocr_character_or_line_loss": 14,
+        "c_split_box_or_table_layout": 1
+      },
+      "ADDRESS": {
+        "a_unseen_label_or_dictionary_gap": 4,
+        "b_ocr_character_or_line_loss": 6
+      },
+      "VKN": {
+        "a_unseen_label_or_dictionary_gap": 2
+      },
+      "BIRTH_DATE": {
+        "a_unseen_label_or_dictionary_gap": 4,
+        "b_ocr_character_or_line_loss": 6,
+        "c_split_box_or_table_layout": 2
+      },
+      "CREDIT_CARD": {
+        "c_split_box_or_table_layout": 5
+      },
+      "IBAN": {
+        "b_ocr_character_or_line_loss": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+captureId,baseTemplateId,institutionCategory,device,condition,isNegativeControl,category,matchedText,fpClass,ocrContext
+EXT_002_golge_034,EXT_002,universite,POCO F5 Pro,golge,0,PERSON,Surname,form_label_or_bilingual_header,[prev] Öğrenci No /Student /D $ | Ad Soyad Name-Surname
+EXT_002_normal_052,EXT_002,universite,iPhone 13,normal,0,PERSON,Surname ŞAP,form_label_or_bilingual_header,[prev] Öğrenci No /Student ID 12400002. | Ad Soyad Name-Surname ŞAP
+EXT_003_egik_015,EXT_003,universite,POCO F5 Pro,egik,1,PERSON,SURNAME,form_label_or_bilingual_header,[prev] Tarih/Date | AD-SOYAD/NAME-SURNAME
+EXT_003_normal_053,EXT_003,universite,iPhone 13,normal,1,PERSON,SURNAME,form_label_or_bilingual_header,[prev] Tarih/Date | AD-SOYAD/NAME-SURNAME
+EXT_011_egik_018,EXT_011,kamu,POCO F5 Pro,egik,0,PERSON,Abone Sahibi,form_label_or_bilingual_header,"[prev] yağmursuyu abone bağlantısının yapılmasını yenilenmesini arz ederim, | Abone Sahibi"
+EXT_011_normal_061,EXT_011,kamu,iPhone 13,normal,0,PERSON,Abone Sahibi,form_label_or_bilingual_header,[prev] yağmursuyu abone bağlantısının yapılmasını yenilenmesini arz ederim. | Abone Sahibi
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,0,ADDRESS,"İS ADRESİ
+Mah.
+Sok.
+İlçe
+Ada pafta 0.0000
+Telefon No 3
+Cep Tel. No .9500 000 15 55",form_label_or_bilingual_header,[prev] 87696771674 | İS ADRESİ
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,0,ADDRESS,İşyerinin Adresi Bulut Mah. 19.Sk. No: 17,gt_category_or_span_mismatch,[prev] 3. Faaliyet Konusu | 4. İşyerinin Adresi Bulut Mah. 19.Sk. No: 17.De3 Konya”
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,0,EMAIL,Zan.sarp(Dexample.org,gt_category_or_span_mismatch,"[prev] 4. İşyerinin Adresi Bulut Mah. 19. Sk. No: 17 D: 3 Konya | Tel Not 9500 090.16,92...... -posta:, Zan.sarp(Dexample.org"
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,0,ADDRESS,"Bakanlığı
+Mustafa Kemal Mahallesi 2082. Cadde No: 52 Çankaya",institutional_printed_metadata,"[prev] Formun imzalı bir nüshasını T.C. Çevre, Şehircilik ve İklim Değişikliği Bakanlığı | Mustafa Kemal Mahallesi 2082. Cadde No: 52 Çankaya Ankara adresine kimliğinizi"
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,0,ADDRESS,selin.acarDexample.org,gt_category_or_span_mismatch,[prev] Gökada Mah. 23. Sk. No: 21 D: 3 Bursa | E-posta Adres: selin.acarDexample.org
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,0,ADDRESS,"Bakanlığı
+Mustafa Kemal Mahallesi 2082. Cadde No: 52 Çankaya",institutional_printed_metadata,"[prev] Formun imzalı bir nüshasını T.C. Çevre, Şehircilik ve İklim Değişikliği Bakanlığı | Mustafa Kemal Mahallesi 2082. Cadde No: 52 Çankaya Ankara adresine kimliğinizi"
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,0,ADDRESS,selin.acarDexample.org,gt_category_or_span_mismatch,[prev] Gökada Mah. 23. Sk. No: 21 D: 3 Bursa | E-posta Adres: selin.acarDexample.org
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,0,ADDRESS,Valikonağı Cad. No: 10,institutional_printed_metadata,[prev] Arap Türk Bankası A.Ş. Ticaret Sicil Numarası: 146103 | İşletme Adresi: Valikonağı Cad. No: 10 34367 Nişantaşı Şişli İstanbul
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,0,ADDRESS,Valikonağı Cad. No: 10,institutional_printed_metadata,[prev] Arap Türk Bankası A.Ş. Ticaret Sicil Numarası: 146103 | İşletme Adresi: Valikonağı Cad. No: 10 34367 Nişantaşı Şişli İstanbul
+EXT_024_golge_031,EXT_024,finans,LG-H930,golge,1,PHONE,0212) 339 60.00,institutional_printed_metadata,[prev] Bankası AŞ. Sidi Numarası: 3736 tere Genet İn | No: 0937002089200741 34330 Levent İstanbul (0212) 339 60.00 2/2
+EXT_024_normal_090,EXT_024,finans,POCO F5 Pro,normal,1,PHONE,0212) 339 60 00,institutional_printed_metadata,[prev] Adı Soyadı/Unvanı | Ti İwww.yapikredi.com.tr |Mersis 0937002089200741 |Blok 34330 Levent İstanbul F: (0212) 339 60 00 2/2
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,0,EMAIL,harcamaitiraz&fibabanka.com.tr,institutional_printed_metadata,[prev] harcama detaylanınıza ilişkin itirazınızı değerlendirebilmemiz için | Tera eaa Tup imzalayarak harcamaitiraz&fibabanka.com.tr adresine e-posta gönderebilir.
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,0,EMAIL,harcamaitiraz©fibabanka.com.tr,institutional_printed_metadata,[prev] Ekstrenizde yer alan harcama detaylarınıza ilişkin itirazınızı değerlendirebilmemiz için | bu formu doldurup imzalayarak harcamaitiraz©fibabanka.com.tr adresine e-posta gönderebilir.
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,0,PERSON,Sumame Deniz,form_label_or_bilingual_header,[prev] ni | Name-Sumame Deniz
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,0,ADDRESS,zeki.denizBexample.org,gt_category_or_span_mismatch,[prev] Customer Number: | DE posta Adresi E-mail Address: zeki.denizBexample.org
+EXT_026_normal_092,EXT_026,finans,POCO F5 Pro,normal,0,PERSON,Surname,form_label_or_bilingual_header,[prev] Kart Hamili Adı-Soyadı: Zeki Deniz | Cardholder's Name-Surname
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,0,EMAIL,belge(Danb.com.tr,institutional_printed_metadata,[prev] NIZ HARCAMA İTİRAZ FORMU | (4) N B E-mail: belge(Danb.com.tr
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,0,EMAIL,belgeDanb.com.tr,institutional_printed_metadata,[prev] HARCAMA İTİRAZ FORMU | O N B E-mail: belgeDanb.com.tr
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,0,EMAIL,itirazi ©peple.com.tr,institutional_printed_metadata,[prev] HARCAMA İTİRAZ FORMU DISPUTE FORM | Formu doldurup imzaladıktan sonra harcama itirazi ©peple.com.tr e-posta adresine gönderiniz
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,0,EMAIL,harcamaitirazi©peple.com.tr,institutional_printed_metadata,[prev] Formu doldurup imzaladıktan sonra harcama itirazi ©peple.com.tr e-posta adresine gönderiniz | (This form must be signed send to harcamaitirazi©peple.com.tr)
+EXT_028_normal_094,EXT_028,finans,POCO F5 Pro,normal,0,EMAIL,itirazi ©peple.com.tr,institutional_printed_metadata,[prev] HARCAMA İTİRAZ FORMU DISPUTE FORM | Formu doldurup imzaladıktan sonra harcama itirazi ©peple.com.tr e-posta adresine gönderiniz
+EXT_029_normal_095,EXT_029,finans,POCO F5 Pro,normal,0,PERSON,Adnan Büyükdeniz Cad,institutional_printed_metadata,[prev] MERSİS No: 0047000870200019. | Saray Mah. Dr. Adnan Büyükdeniz Cad. No:6 34768 Ümraniye/İSTANBUL
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,0,PERSON,Adnan Büyükdeniz Cad,institutional_printed_metadata,[prev] Sicil Numarası Registry Number İstanbul Ticaret Sicil Memurluğu/206671 Istanbul Trade Registry/206671 | İşletme Merkezi Head Office Saray Mah. Dr. Adnan Büyükdeniz Cad. No:6 34768 İnternci Sitesi Adresi Website Ad
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,0,ADDRESS,maywalbaraka.com.tr,institutional_printed_metadata,[prev] İşletme Merkezi Head Office Saray Mah. Dr. Adnan Büyükdeniz Cad. No:6 34768 İnternci Sitesi Adresi Website Address: | maywalbaraka.com.tr
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,0,PERSON,Adnan Büyükdeniz Cad,institutional_printed_metadata,[prev] Sicil Numarası Registry Number İstanbul Ticaret Sicil Memurluğu/206671 Istanbul Trade Registry/206671 | İşletme Merkezi Head Office Saray Mah. Dr. Adnan Büyükdeniz Cad. No:6 34768 Ümraniye/İstanbul İnternet Sitesi
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,0,ADDRESS,"Www albaraka,com.tr",institutional_printed_metadata,"[prev] İşletme Merkezi Head Office Saray Mah. Dr. Adnan Büyükdeniz Cad. No:6 34768 Ümraniye/İstanbul İnternet Sitesi Adresi Website Address: | Www albaraka,com.tr"
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,0,PERSON,Anne Adi:,form_label_or_bilingual_header,[prev] Doğum Tarihi: 23.03.1986 Doğum Yeri: | Baba Adı: Anne Adi:
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,0,PERSON,Anne Adı:,form_label_or_bilingual_header,[prev] Doğum Tarihi: 23.03.1986 Doğum Yeri: | Baba Adı: Anne Adı:
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,0,PERSON,Acnen Büyükdeniz Cod,institutional_printed_metadata,[prev] Ketılim ve Heyet A.Ş. Form: | Mah Dr. Acnen Büyükdeniz Cod Kelif Plaza 3. Blok No 2 İç Kapı Na:3 Ümraniye/İstenbul 0850 226 O 123 www katilimemeklilik.com tr
+EXT_036_egik_001,EXT_036,sigorta,iPhone 13,egik,0,PERSON,Adnan Büyükdeniz Cad,institutional_printed_metadata,"[prev] ç Katılım ve Hayat A.ş. | Form; H22002/1224 İnkılap Mah, Dr. Adnan Büyükdeniz Cad."
+EXT_037_golge_021,EXT_037,sigorta,iPhone 13,golge,0,PHONE,0216 362 99 99,institutional_printed_metadata,[prev] Kat: 13 Batı Ataşehir İstanbul | Telefon: 0216 362 99 99
+EXT_037_normal_070,EXT_037,sigorta,LG-H930,normal,0,PHONE,0216 362 99 99,institutional_printed_metadata,[prev] Kat: 13 Batı Ataşehir İstanbul | Telefon: 0216 362 99 99
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,0,PHONE,*90(216) 468 03 00,institutional_printed_metadata,[prev] ONB Sağlık Hayat Sigorta ve Emeklilik A.Ş. | Barbaros Mah. Kardelen Sok. Tel: *90(216) 468 03 00 *90 (850) 222 0 Vergi No: 3880583115 gnbsigorta.com
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,0,VKN,3880583115,institutional_printed_metadata,[prev] ONB Sağlık Hayat Sigorta ve Emeklilik A.Ş. | Barbaros Mah. Kardelen Sok. Tel: *90(216) 468 03 00 *90 (850) 222 0 Vergi No: 3880583115 gnbsigorta.com
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,0,PHONE,*90 (216) 3687126,institutional_printed_metadata,[prev] Barbaros Mah. Kardelen Sok. Tel: *90(216) 468 03 00 *90 (850) 222 0 Vergi No: 3880583115 gnbsigorta.com | Palladium Tower No:2 Kat 860 Faks: *90 (216) 3687126 Mersis No:
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,0,EMAIL,info©Danbsigorta.com,institutional_printed_metadata,[prev] Palladium Tower No:2 Kat 860 Faks: *90 (216) 3687126 Mersis No: | 28-29 34746 Ataşehir İstanbul Mail: info©Danbsigorta.com 0388058311500013
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,0,PHONE,0212-288 68 51,institutional_printed_metadata,[prev] ks z Web Sitesi demirsaglik.com.tr | :0212-288 68 51 pbx
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,0,PHONE,0212-274 65 85,institutional_printed_metadata,[prev] :0212-288 68 51 pbx | Faks No :0212-274 65 85
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,0,ADDRESS,..Bulut Mah. 43. Sk.,gt_category_or_span_mismatch,[prev] ll İlçe BERE | Adres :..Bulut Mah. 43. Sk.
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,0,ADDRESS,Geynun Ali Kamu Caddesi Plaza No 106 Kat 08000 Çankaya,institutional_printed_metadata,[prev] Merkez Büyükdere Cad. Özsezen İş Merkezi İZVE 34394 Şişli/İSTANBUL Tel: 180 (212) 288 63 SI pbx Fax (212) 274 65 65 | Ankara İrabat Geynun Ali Kamu Caddesi Plaza No 106 Kat 08000 Çankaya JANKARA Tek 160 (312) 488 
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,0,PHONE,0212-288 68 51,institutional_printed_metadata,[prev] z WebSitesi demirsaglik.com.tr | Ku) BA Tel No 0212-288 68 51 pbx
+EXT_046_egik_005,EXT_046,ik,iPhone 13,egik,1,PERSON,Görev Yaptığı,form_label_or_bilingual_header,[prev] Adı Soyadı: | Görev Yaptığı Birim:
+EXT_046_normal_079,EXT_046,ik,LG-H930,normal,1,PERSON,Görev Yaptığı,form_label_or_bilingual_header,[prev] Adı Soyadı: | Görev Yaptığı Birim:

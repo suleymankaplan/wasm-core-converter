@@ -1,0 +1,305 @@
+captureId,baseTemplateId,institutionCategory,device,condition,entityId,category,numOccurrences,detected,boxCoveragePct,inkCoveragePct,boxPass95,inkPass95,preExtOcrStatus,postExtOcrStatus,wasmOcrStatus
+EXT_001_egik_014,EXT_001,universite,POCO F5 Pro,egik,EXT_001_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_001_egik_014,EXT_001,universite,POCO F5 Pro,egik,EXT_001_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_001_normal_051,EXT_001,universite,iPhone 13,normal,EXT_001_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_001_normal_051,EXT_001,universite,iPhone 13,normal,EXT_001_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_002_golge_034,EXT_002,universite,POCO F5 Pro,golge,EXT_002_p,PERSON,2,0,0,0,0,0,full,full,partial_name
+EXT_002_normal_052,EXT_002,universite,iPhone 13,normal,EXT_002_p,PERSON,2,0,19.46,20.61,0,0,full,full,partial_name
+EXT_004_golge_035,EXT_004,universite,POCO F5 Pro,golge,EXT_004_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_004_golge_035,EXT_004,universite,POCO F5 Pro,golge,EXT_004_h,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_004_normal_054,EXT_004,universite,iPhone 13,normal,EXT_004_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_004_normal_054,EXT_004,universite,iPhone 13,normal,EXT_004_h,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_005_kirisik_050,EXT_005,universite,POCO F5 Pro,kirisik,EXT_005_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_005_normal_055,EXT_005,universite,iPhone 13,normal,EXT_005_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_006_egik_016,EXT_006,universite,POCO F5 Pro,egik,EXT_006_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_006_egik_016,EXT_006,universite,POCO F5 Pro,egik,EXT_006_f,PHONE,2,1,100,100,1,1,full,none,exact_digits
+EXT_006_egik_016,EXT_006,universite,POCO F5 Pro,egik,EXT_006_e,EMAIL,2,1,100,100,1,1,full,none,split_at_or_space
+EXT_006_normal_056,EXT_006,universite,iPhone 13,normal,EXT_006_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_006_normal_056,EXT_006,universite,iPhone 13,normal,EXT_006_f,PHONE,2,1,100,100,1,1,full,none,exact_digits
+EXT_006_normal_056,EXT_006,universite,iPhone 13,normal,EXT_006_e,EMAIL,2,1,49.55,48.8,0,0,full,full,split_at_or_space
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,EXT_007_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,EXT_007_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,EXT_007_e,EMAIL,1,0,0,0,0,0,full,full,partial_email
+EXT_007_normal_057,EXT_007,universite,iPhone 13,normal,EXT_007_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_007_normal_057,EXT_007,universite,iPhone 13,normal,EXT_007_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_007_normal_057,EXT_007,universite,iPhone 13,normal,EXT_007_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,EXT_008_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,EXT_008_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,EXT_008_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,EXT_008_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,EXT_008_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,EXT_008_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,EXT_009_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,EXT_009_i,IBAN,1,1,100,100,1,1,full,none,exact_alnum
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,EXT_009_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,EXT_009_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,EXT_009_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,EXT_009_i,IBAN,1,1,100,100,1,1,full,none,exact_alnum
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,EXT_009_f,PHONE,1,0,0,0,0,0,full,full,exact_digits
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,EXT_009_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_011_egik_018,EXT_011,kamu,POCO F5 Pro,egik,EXT_011_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_011_egik_018,EXT_011,kamu,POCO F5 Pro,egik,EXT_011_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_011_egik_018,EXT_011,kamu,POCO F5 Pro,egik,EXT_011_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_011_normal_061,EXT_011,kamu,iPhone 13,normal,EXT_011_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_011_normal_061,EXT_011,kamu,iPhone 13,normal,EXT_011_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_011_normal_061,EXT_011,kamu,iPhone 13,normal,EXT_011_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_012_golge_038,EXT_012,kamu,POCO F5 Pro,golge,EXT_012_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_012_golge_038,EXT_012,kamu,POCO F5 Pro,golge,EXT_012_p,PERSON,1,1,100,100,1,1,full,none,exact_text
+EXT_012_golge_038,EXT_012,kamu,POCO F5 Pro,golge,EXT_012_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_012_golge_038,EXT_012,kamu,POCO F5 Pro,golge,EXT_012_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_012_normal_062,EXT_012,kamu,iPhone 13,normal,EXT_012_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_012_normal_062,EXT_012,kamu,iPhone 13,normal,EXT_012_p,PERSON,1,1,100,100,1,1,full,none,exact_text
+EXT_012_normal_062,EXT_012,kamu,iPhone 13,normal,EXT_012_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_012_normal_062,EXT_012,kamu,iPhone 13,normal,EXT_012_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,EXT_015_p,PERSON,1,0,0,0,0,0,full,full,partial_name
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,EXT_015_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,EXT_015_f,PHONE,1,0,100,100,1,1,full,none,exact_digits
+EXT_015_normal_065,EXT_015,kamu,iPhone 13,normal,EXT_015_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_015_normal_065,EXT_015,kamu,iPhone 13,normal,EXT_015_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_015_normal_065,EXT_015,kamu,iPhone 13,normal,EXT_015_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_a,ADDRESS,1,0,70.37,70.17,0,0,partial,none,exact_or_high_overlap
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_f,PHONE,1,0,0,0,0,0,full,partial,missing_or_corrupt
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_v,VKN,1,0,0,0,0,0,full,full,exact_digits
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,EXT_016_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_e,EMAIL,1,0,100,100,1,1,full,none,missing_or_corrupt
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_v,VKN,1,0,0,0,0,0,full,full,exact_digits
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,EXT_016_t,TCKN,1,0,0,0,0,0,partial,partial,missing_or_corrupt
+EXT_017_golge_040,EXT_017,kamu,POCO F5 Pro,golge,EXT_017_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_017_golge_040,EXT_017,kamu,POCO F5 Pro,golge,EXT_017_t,TCKN,2,1,47.89,49.98,0,0,full,full,exact_digits
+EXT_017_golge_040,EXT_017,kamu,POCO F5 Pro,golge,EXT_017_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_017_golge_040,EXT_017,kamu,POCO F5 Pro,golge,EXT_017_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_017_normal_067,EXT_017,kamu,iPhone 13,normal,EXT_017_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_017_normal_067,EXT_017,kamu,iPhone 13,normal,EXT_017_t,TCKN,2,1,50.44,49.9,0,0,full,full,exact_digits
+EXT_017_normal_067,EXT_017,kamu,iPhone 13,normal,EXT_017_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_017_normal_067,EXT_017,kamu,iPhone 13,normal,EXT_017_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_b,BIRTH_DATE,1,0,0,0,0,0,full,full,exact_digits
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,EXT_018_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_b,BIRTH_DATE,1,0,0,0,0,0,full,full,exact_digits
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,EXT_018_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_p,PERSON,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_e,EMAIL,1,0,100,100,1,1,full,none,missing_or_corrupt
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,EXT_019_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_p,PERSON,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_e,EMAIL,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,EXT_019_a,ADDRESS,1,1,95.9,88.24,1,0,full,none,exact_or_high_overlap
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_t,TCKN,1,1,99.18,100,1,1,full,none,exact_digits
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_a,ADDRESS,1,1,99.11,100,1,1,full,none,exact_or_high_overlap
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,EXT_020_e,EMAIL,1,0,100,100,1,1,full,none,split_at_or_space
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_p,PERSON,1,0,0,0,0,0,full,full,split_across_lines
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,EXT_020_e,EMAIL,1,0,100,100,1,1,full,none,split_at_or_space
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_p,PERSON,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_f,PHONE,1,0,0,0,0,0,full,none,missing_or_corrupt
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,EXT_021_a,ADDRESS,1,0,0,0,0,0,full,full,partial_address
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_p,PERSON,1,0,0,0,0,0,full,full,partial_name
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_t,TCKN,1,0,0,0,0,0,none,none,missing_or_corrupt
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,EXT_021_a,ADDRESS,1,0,0,0,0,0,partial,partial,exact_or_high_overlap
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_p,PERSON,2,1,97.61,100,1,1,full,none,exact_text
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_b,BIRTH_DATE,1,1,98.98,100,1,1,full,none,exact_digits
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,EXT_022_e,EMAIL,1,1,92.51,100,0,1,full,none,split_at_or_space
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_p,PERSON,2,1,100,100,1,1,full,partial,exact_text
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_b,BIRTH_DATE,1,1,100,100,1,1,full,none,exact_digits
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,EXT_022_e,EMAIL,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,EXT_025_k,CREDIT_CARD,1,0,0,0,0,0,full,none,missing_or_corrupt
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,EXT_025_p,PERSON,1,0,0,0,0,0,partial,partial,split_across_lines
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,EXT_025_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,EXT_025_k,CREDIT_CARD,1,0,0,0,0,0,none,none,missing_or_corrupt
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,EXT_025_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,EXT_025_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,EXT_026_p,PERSON,2,0,52.13,83.16,0,0,full,full,exact_text
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,EXT_026_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,EXT_026_e,EMAIL,1,0,100,100,1,1,full,none,split_at_or_space
+EXT_026_normal_092,EXT_026,finans,POCO F5 Pro,normal,EXT_026_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_026_normal_092,EXT_026,finans,POCO F5 Pro,normal,EXT_026_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_026_normal_092,EXT_026,finans,POCO F5 Pro,normal,EXT_026_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,EXT_027_k,CREDIT_CARD,1,0,0,0,0,0,none,none,missing_or_corrupt
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,EXT_027_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,EXT_027_f,PHONE,1,1,94.12,100,0,1,full,none,exact_digits
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,EXT_027_k,CREDIT_CARD,1,0,0,0,0,0,none,none,missing_or_corrupt
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,EXT_027_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,EXT_027_f,PHONE,1,1,77.32,96.54,0,1,full,none,exact_digits
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,EXT_028_p,PERSON,2,1,51.64,66.45,0,0,full,full,exact_text
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,EXT_028_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,EXT_028_k,CREDIT_CARD,1,0,0,0,0,0,full,partial,fragmented_digits
+EXT_028_normal_094,EXT_028,finans,POCO F5 Pro,normal,EXT_028_p,PERSON,2,1,50.7,64.52,0,0,full,full,exact_text
+EXT_028_normal_094,EXT_028,finans,POCO F5 Pro,normal,EXT_028_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_028_normal_094,EXT_028,finans,POCO F5 Pro,normal,EXT_028_k,CREDIT_CARD,1,1,100,100,1,1,full,none,exact_digits
+EXT_029_golge_029,EXT_029,finans,LG-H930,golge,EXT_029_p,PERSON,2,1,100,100,1,1,full,none,exact_text
+EXT_029_normal_095,EXT_029,finans,POCO F5 Pro,normal,EXT_029_p,PERSON,2,1,100,100,1,1,full,none,exact_text
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,EXT_030_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,EXT_030_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,EXT_030_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,EXT_030_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,EXT_030_p,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,EXT_030_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,EXT_030_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,EXT_030_a,ADDRESS,1,1,98.13,100,1,1,full,none,exact_or_high_overlap
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,EXT_031_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,EXT_031_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,EXT_031_a,ADDRESS,1,1,99.2,100,1,1,full,none,exact_or_high_overlap
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,EXT_031_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,EXT_031_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,EXT_031_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,EXT_031_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,EXT_031_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,EXT_031_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,EXT_031_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_p,PERSON,1,0,0,0,0,0,full,full,split_across_lines
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_b,BIRTH_DATE,1,1,100,100,1,1,full,none,exact_digits
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,EXT_034_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_p,PERSON,1,0,0,0,0,0,full,full,split_across_lines
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_b,BIRTH_DATE,1,1,100,100,1,1,full,none,exact_digits
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,EXT_034_a,ADDRESS,1,1,80.77,80.59,0,0,full,partial,exact_or_high_overlap
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_b,BIRTH_DATE,1,1,99.06,100,1,1,full,none,exact_digits
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_i,IBAN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,EXT_035_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_b,BIRTH_DATE,1,1,100,100,1,1,full,none,exact_digits
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_i,IBAN,1,1,100,100,1,1,full,none,exact_alnum
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,EXT_035_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_036_egik_001,EXT_036,sigorta,iPhone 13,egik,EXT_036_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_036_egik_001,EXT_036,sigorta,iPhone 13,egik,EXT_036_b,BIRTH_DATE,1,1,100,100,1,1,full,none,exact_digits
+EXT_036_normal_069,EXT_036,sigorta,LG-H930,normal,EXT_036_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_036_normal_069,EXT_036,sigorta,LG-H930,normal,EXT_036_b,BIRTH_DATE,1,0,0,0,0,0,full,full,exact_digits
+EXT_037_golge_021,EXT_037,sigorta,iPhone 13,golge,EXT_037_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_037_golge_021,EXT_037,sigorta,iPhone 13,golge,EXT_037_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_037_golge_021,EXT_037,sigorta,iPhone 13,golge,EXT_037_i,IBAN,1,1,100,100,1,1,full,none,exact_alnum
+EXT_037_normal_070,EXT_037,sigorta,LG-H930,normal,EXT_037_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_037_normal_070,EXT_037,sigorta,LG-H930,normal,EXT_037_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_037_normal_070,EXT_037,sigorta,LG-H930,normal,EXT_037_i,IBAN,1,1,100,100,1,1,full,none,exact_alnum
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,EXT_038_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,EXT_038_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,EXT_038_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,EXT_038_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,EXT_038_i,IBAN,1,1,100,100,1,1,full,none,missing_or_corrupt
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,EXT_038_i,IBAN,1,1,100,100,1,1,full,none,missing_or_corrupt
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_b,BIRTH_DATE,1,0,0,0,0,0,none,full,missing_or_corrupt
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,EXT_039_a,ADDRESS,1,0,0,0,0,0,full,full,exact_or_high_overlap
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_p,PERSON,3,0,0,0,0,0,full,full,exact_text
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_b,BIRTH_DATE,1,0,0,0,0,0,full,none,missing_or_corrupt
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,EXT_039_a,ADDRESS,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_p,PERSON,1,0,0,0,0,0,full,full,partial_name
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_b,BIRTH_DATE,1,0,0,0,0,0,none,none,missing_or_corrupt
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_t,TCKN,1,0,0,0,0,0,none,none,exact_digits
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,EXT_040_a,ADDRESS,1,0,47.79,49.02,0,0,none,none,partial_address
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_p,PERSON,1,0,0,0,0,0,none,none,partial_name
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_b,BIRTH_DATE,1,0,0,0,0,0,none,none,missing_or_corrupt
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_t,TCKN,1,0,0,0,0,0,full,none,missing_or_corrupt
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_e,EMAIL,1,0,0,0,0,0,full,full,split_at_or_space
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,EXT_040_a,ADDRESS,1,0,0,0,0,0,partial,partial,exact_or_high_overlap
+EXT_041_egik_003,EXT_041,ik,iPhone 13,egik,EXT_041_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_041_egik_003,EXT_041,ik,iPhone 13,egik,EXT_041_a,ADDRESS,1,1,100,100,1,1,full,partial,exact_or_high_overlap
+EXT_041_egik_003,EXT_041,ik,iPhone 13,egik,EXT_041_h,PERSON,1,1,100,100,1,1,full,partial,exact_text
+EXT_041_normal_074,EXT_041,ik,LG-H930,normal,EXT_041_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_041_normal_074,EXT_041,ik,LG-H930,normal,EXT_041_a,ADDRESS,1,1,100,100,1,1,full,partial,exact_or_high_overlap
+EXT_041_normal_074,EXT_041,ik,LG-H930,normal,EXT_041_h,PERSON,1,1,100,100,1,1,full,none,exact_text
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,EXT_043_p,PERSON,1,0,0,0,0,0,full,full,partial_name
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,EXT_043_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,EXT_043_b,BIRTH_DATE,1,1,100,100,1,1,full,none,exact_digits
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,EXT_043_h,PERSON,1,1,100,100,1,1,full,none,exact_text
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_p,PERSON,1,0,0,0,0,0,full,full,partial_name
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_b,BIRTH_DATE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,EXT_043_h,PERSON,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_b,BIRTH_DATE,1,0,0,0,0,0,full,full,exact_digits
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_a,ADDRESS,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,EXT_044_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_b,BIRTH_DATE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_a,ADDRESS,1,1,100,100,1,1,full,none,exact_or_high_overlap
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,EXT_044_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_p,PERSON,1,1,100,100,1,1,full,none,exact_text
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_t,TCKN,1,1,97.83,100,1,1,full,none,exact_digits
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_b,BIRTH_DATE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_f,PHONE,1,1,98.72,100,1,1,full,none,exact_digits
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_e,EMAIL,1,1,99.64,100,1,1,full,none,split_at_or_space
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,EXT_045_h,PERSON,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_p,PERSON,1,1,100,100,1,1,full,none,exact_text
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_b,BIRTH_DATE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_e,EMAIL,1,1,100,100,1,1,full,none,split_at_or_space
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,EXT_045_h,PERSON,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_p,PERSON,2,0,0,0,0,0,full,full,partial_name
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_a,ADDRESS,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_g,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,EXT_047_j,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_p,PERSON,2,0,0,0,0,0,full,full,partial_name
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_t,TCKN,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_a,ADDRESS,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_f,PHONE,1,0,0,0,0,0,full,full,missing_or_corrupt
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_g,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,EXT_047_j,PERSON,1,0,0,0,0,0,full,full,exact_text
+EXT_048_egik_004,EXT_048,ik,iPhone 13,egik,EXT_048_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_048_egik_004,EXT_048,ik,iPhone 13,egik,EXT_048_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_048_egik_004,EXT_048,ik,iPhone 13,egik,EXT_048_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_048_normal_081,EXT_048,ik,LG-H930,normal,EXT_048_p,PERSON,2,0,0,0,0,0,full,full,partial_name
+EXT_048_normal_081,EXT_048,ik,LG-H930,normal,EXT_048_t,TCKN,1,1,100,100,1,1,full,none,exact_digits
+EXT_048_normal_081,EXT_048,ik,LG-H930,normal,EXT_048_f,PHONE,1,1,100,100,1,1,full,none,exact_digits
+EXT_049_golge_022,EXT_049,ik,iPhone 13,golge,EXT_049_p,PERSON,2,1,100,100,1,1,full,partial,exact_text
+EXT_049_normal_082,EXT_049,ik,LG-H930,normal,EXT_049_p,PERSON,2,1,100,100,1,1,full,partial,exact_text
+EXT_050_kirisik_043,EXT_050,ik,iPhone 13,kirisik,EXT_050_p,PERSON,2,0,0,0,0,0,full,full,exact_text
+EXT_050_normal_083,EXT_050,ik,LG-H930,normal,EXT_050_p,PERSON,2,0,0,0,0,0,full,full,exact_text

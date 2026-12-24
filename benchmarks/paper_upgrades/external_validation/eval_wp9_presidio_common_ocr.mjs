@@ -305,6 +305,13 @@ function scoreSystemPreds(docs, predsByDocId, latenciesByDocId) {
       id: doc.id,
       baseDocId: doc.baseDocId,
       gt: doc.gtPii.length,
+      categories: [...new Set([...doc.gtPii,...dedup].map(p => p.category))].sort().map(category => {
+        const g = doc.gtPii.filter(p => p.category === category);
+        const p = dedup.filter(p => p.category === category);
+        const {tp,fp,fn} = evaluateEntityLevelPii(g, p);
+        const st = evaluatePiiDetection(g, p);
+        return {category, tp, fp, fn, strictTp: st.tp, strictFp: st.fp, strictFn: st.fn};
+      }),
       tp: ent.tp,
       fp: ent.fp,
       fn: ent.fn,
@@ -339,6 +346,10 @@ function scoreSystemPreds(docs, predsByDocId, latenciesByDocId) {
 
 async function main() {
   const freezeInfo = verifyFrozenSrcTree();
+  const probe = detectPiiInText('E-posta: deneme@example.org', { includeContextual: true });
+  if (!Array.isArray(probe) || !probe.some(p => p.category === 'EMAIL' && p.value === 'deneme@example.org')) {
+    throw new Error('Metin kolu bilinen e-postayı bulamadı');
+  }
   ensureDir(OUT_DIR);
 
   const gtManifest = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'ground_truth.json'), 'utf8'));
@@ -405,7 +416,8 @@ async function main() {
         const dtTxt = performance.now() - t1;
 
         const gPreds = (geomRes.findings || []).map((f) => ({ category: f.category, value: f.value }));
-        const tPreds = (txtRes.findings || []).map((f) => ({ category: f.category, value: f.value }));
+        if (!Array.isArray(txtRes)) throw new TypeError('detectPiiInText bir dizi döndürmeli');
+        const tPreds = txtRes.map((f) => ({ category: f.category, value: f.value }));
         wasmGeomPreds.set(cap.id, gPreds);
         wasmGeomLats.set(cap.id, dtGeom);
         wasmTextPreds.set(cap.id, tPreds);
@@ -464,7 +476,7 @@ async function main() {
       scoredSystems.push({
         id: sid,
         label: sObj.label,
-        zeroUpload: false,
+        networkAudit: null,
         entityLevel: scored.entityLevel,
         strictLevel: scored.strictLevel,
         negativeControl: scored.negativeControl,
@@ -481,7 +493,7 @@ async function main() {
     scoredSystems.push({
       id: 'wasmdoc_v2_2',
       label: 'WasmDoc v2.2 PII Motoru (c203c24)',
-      zeroUpload: true,
+      networkAudit: null,
       entityLevel: wasmGeomScored.entityLevel,
       strictLevel: wasmGeomScored.strictLevel,
       negativeControl: wasmGeomScored.negativeControl,
@@ -504,6 +516,18 @@ async function main() {
       },
     };
 
+    // Store counts, never the OCR corpus. Compare each class for each capture.
+    const textDiff = wasmGeomScored.perDoc.filter(({id,categories}, i) => {
+      const text = wasmTextScored.perDoc[i];
+      return id !== text.id || JSON.stringify(categories) !== JSON.stringify(text.categories);
+    }).map(r => r.id);
+    if (parityMismatches.length || textDiff.length || !wasmTextScored.entityLevel.tp) {
+      throw new Error('WP9 parite hatası: ' + JSON.stringify({parityMismatches, textDiff}));
+    }
+    const countRows = [...perDocBySys].flatMap(([system, rows]) => rows.flatMap(({id,categories}) =>
+      (categories.length ? categories : [{category:'',tp:0,fp:0,fn:0,strictTp:0,strictFp:0,strictFn:0}])
+        .map(row => ({system,id,...row}))));
+    writeCsv(path.join(OUT_DIR, 'wp9_counts_by_capture.csv'), Object.keys(countRows[0]), countRows);
     const output = {
       generatedAt: new Date().toISOString(),
       gitCommit: getGitCommitHash(),
@@ -518,6 +542,8 @@ async function main() {
       sharedOcrCorpusSha256: sharedOcrSha256,
       parityVsWp9Baseline: { mismatches: parityMismatches.length, details: parityMismatches },
       v22TextOnlyParity: {
+        comparedCaptures: sharedDocs.length,
+        countMismatches: textDiff,
         textOnlyEntity: wasmTextScored.entityLevel,
         textOnlyStrict: wasmTextScored.strictLevel,
         textOnlyNegControl: wasmTextScored.negativeControl,
@@ -532,7 +558,7 @@ async function main() {
     const csvRows = scoredSystems.map((s) => ({
       systemId: s.id,
       label: s.label,
-      zeroUpload: s.zeroUpload ? 1 : 0,
+      networkAudit: "not_measured",
       entTp: s.entityLevel.tp,
       entFp: s.entityLevel.fp,
       entFn: s.entityLevel.fn,

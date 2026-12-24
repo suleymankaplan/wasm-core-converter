@@ -53,6 +53,8 @@ const PROTOCOL_FREEZE = JSON.parse(
 const FROZEN_SRC_TREE_SHA = PROTOCOL_FREEZE.engines['v2.2'].srcTreeSha;
 const DATA_DIR = path.join(EXTERNAL_DIR, 'external_institutional_v2_2');
 const OUT_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/external_validation');
+// Only local review copies, never part of the public evidence package.
+const reviewDir = path.join(DATA_DIR, 'private_review');
 const SEED = 20261217;
 const BOOTSTRAP_B = 5000;
 
@@ -362,6 +364,7 @@ function classifyFnRootCause(ent, ocrStatus, docSpec, regOccs, contextLine) {
 async function main() {
   const freezeInfo = verifyFrozenSrcTree();
   ensureDir(OUT_DIR);
+  ensureDir(reviewDir);
 
   const gtManifest = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'ground_truth.json'), 'utf8'));
   const regManifest = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'registration.json'), 'utf8'));
@@ -471,6 +474,9 @@ async function main() {
         // External Tesseract 5.5.5 pre/post per entity
         const redactedPng = path.join(tmpDir, `${cap.id}_redacted.png`);
         writeRgbaToPngFile(redactedRgba, workW, workH, redactedPng);
+        for (const [label, src] of [['before', unredactedPng], ['after', redactedPng]]) {
+          fs.copyFileSync(src, path.join(reviewDir, `${cap.id}_${label}.png`));
+        }
         const [prePsm3, prePsm6, postPsm3, postPsm6] = await Promise.all([
           runExternalTesseract(unredactedPng, 3),
           runExternalTesseract(unredactedPng, 6),
@@ -627,7 +633,9 @@ async function main() {
             meanInkCoveragePct: Number((capEntInkCovSum / gtPii.length).toFixed(2)),
             docCompleteBox95: capEntBoxPass95 === gtPii.length ? 1 : 0,
             docCompleteInk95: capEntInkPass95 === gtPii.length ? 1 : 0,
-            pixelIntegrityBlackOk: capBlackVerified === capCoveredPxTotal ? 1 : 0,
+            coveredPixels: capCoveredPxTotal,
+            verifiedBlackPixels: capBlackVerified,
+            pixelIntegrityBlackOk: capCoveredPxTotal ? Number(capBlackVerified === capCoveredPxTotal) : null,
           });
         }
 
@@ -799,6 +807,8 @@ async function main() {
     docCompleteBox95Pct: Number(((captureVisualRows.filter((r) => r.docCompleteBox95 === 1).length / Math.max(1, captureVisualRows.length)) * 100).toFixed(2)),
     docCompleteInk95Count: captureVisualRows.filter((r) => r.docCompleteInk95 === 1).length,
     docCompleteInk95Pct: Number(((captureVisualRows.filter((r) => r.docCompleteInk95 === 1).length / Math.max(1, captureVisualRows.length)) * 100).toFixed(2)),
+    pixelIntegrityBlackEligible: captureVisualRows.filter(r => r.coveredPixels > 0).length,
+    pixelIntegrityBlackNotApplicable: captureVisualRows.filter(r => r.pixelIntegrityBlackOk === null).length,
     pixelIntegrityBlackPassCaptures: captureVisualRows.filter((r) => r.pixelIntegrityBlackOk === 1).length,
   };
 
@@ -826,6 +836,7 @@ async function main() {
     byDevice: stratify('device'),
     byCondition: stratify('condition'),
     byInstitutionCategory: stratify('institutionCategory'),
+    attribution: 'Heuristic candidates only. No independent adjudication. A name in OCR does not identify a causal label gap.',
     fpTaxonomy: {
       totalFp: fpDetails.length,
       byClass: fpByClass,
@@ -843,6 +854,10 @@ async function main() {
     },
   };
 
+  if (parityMismatches.length || warpSizeMismatches.length) throw new Error('WP9 motor/kayıt uyuşmazlığı');
+  const audit = entityAuditRows.map(({ value, ...row }) => row);
+  writeCsv(path.join(OUT_DIR, 'wp9_entity_audit.csv'), Object.keys(audit[0]), audit);
+  writeCsv(path.join(OUT_DIR, 'wp9_capture_visual.csv'), Object.keys(captureVisualRows[0]), captureVisualRows);
   fs.writeFileSync(path.join(OUT_DIR, 'wp9_diagnostics_summary.json'), JSON.stringify(report, null, 2), 'utf8');
   writeCsv(path.join(OUT_DIR, 'wp9_fp_details.csv'), Object.keys(fpDetails[0] || { captureId: '' }), fpDetails);
   writeCsv(path.join(OUT_DIR, 'wp9_fn_details.csv'), Object.keys(fnDetails[0] || { captureId: '' }), fnDetails);

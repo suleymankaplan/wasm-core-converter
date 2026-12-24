@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T15:02:08.503Z",
-  "gitCommit": "3879b2b",
+  "generatedAt": "2026-12-24T16:04:09.340Z",
+  "gitCommit": "b3f5a90",
   "freezeVerification": {
     "treeSha": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
     "frozenVerified": true
@@ -79,7 +79,9 @@
     "docCompleteBox95Pct": 7.5,
     "docCompleteInk95Count": 6,
     "docCompleteInk95Pct": 7.5,
-    "pixelIntegrityBlackPassCaptures": 80
+    "pixelIntegrityBlackEligible": 66,
+    "pixelIntegrityBlackNotApplicable": 14,
+    "pixelIntegrityBlackPassCaptures": 66
   },
   "preReadableExternalOcrSplit": {
     "totalEntities": 304,
@@ -536,6 +538,7 @@
       "docCompleteInk95Count": 0
     }
   },
+  "attribution": "Heuristic candidates only. No independent adjudication. A name in OCR does not identify a causal label gap.",
   "fpTaxonomy": {
     "totalFp": 49,
     "byClass": {
@@ -550,7 +553,7 @@
         "institutionCategory": "universite",
         "device": "POCO F5 Pro",
         "condition": "egik",
-        "isNegativeControl": "1",
+        "isNegativeControl": 1,
         "category": "PERSON",
         "matchedText": "SURNAME",
         "fpClass": "form_label_or_bilingual_header",
@@ -562,7 +565,7 @@
         "institutionCategory": "universite",
         "device": "iPhone 13",
         "condition": "normal",
-        "isNegativeControl": "1",
+        "isNegativeControl": 1,
         "category": "PERSON",
         "matchedText": "SURNAME",
         "fpClass": "form_label_or_bilingual_header",
@@ -574,7 +577,7 @@
         "institutionCategory": "finans",
         "device": "LG-H930",
         "condition": "golge",
-        "isNegativeControl": "1",
+        "isNegativeControl": 1,
         "category": "PHONE",
         "matchedText": "0212) 339 60.00",
         "fpClass": "institutional_printed_metadata",
@@ -586,7 +589,7 @@
         "institutionCategory": "finans",
         "device": "POCO F5 Pro",
         "condition": "normal",
-        "isNegativeControl": "1",
+        "isNegativeControl": 1,
         "category": "PHONE",
         "matchedText": "0212) 339 60 00",
         "fpClass": "institutional_printed_metadata",
@@ -598,7 +601,7 @@
         "institutionCategory": "ik",
         "device": "iPhone 13",
         "condition": "egik",
-        "isNegativeControl": "1",
+        "isNegativeControl": 1,
         "category": "PERSON",
         "matchedText": "Görev Yaptığı",
         "fpClass": "form_label_or_bilingual_header",
@@ -610,7 +613,7 @@
         "institutionCategory": "ik",
         "device": "LG-H930",
         "condition": "normal",
-        "isNegativeControl": "1",
+        "isNegativeControl": 1,
         "category": "PERSON",
         "matchedText": "Görev Yaptığı",
         "fpClass": "form_label_or_bilingual_header",

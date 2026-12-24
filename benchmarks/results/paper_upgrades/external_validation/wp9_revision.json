@@ -1,0 +1,440 @@
+{
+  "seed": 20261217,
+  "iterations": 20000,
+  "numpy": "2.4.4",
+  "exploratory": true,
+  "classes": {
+    "ADDRESS": {
+      "wasm": [
+        24,
+        13,
+        10,
+        10,
+        27,
+        24
+      ],
+      "presidio": [
+        2,
+        3,
+        32,
+        2,
+        3,
+        32
+      ]
+    },
+    "BIRTH_DATE": {
+      "wasm": [
+        8,
+        0,
+        12,
+        8,
+        0,
+        12
+      ],
+      "presidio": [
+        10,
+        0,
+        10,
+        10,
+        0,
+        10
+      ]
+    },
+    "CREDIT_CARD": {
+      "wasm": [
+        1,
+        0,
+        5,
+        1,
+        0,
+        5
+      ],
+      "presidio": [
+        1,
+        0,
+        5,
+        1,
+        0,
+        5
+      ]
+    },
+    "EMAIL": {
+      "wasm": [
+        21,
+        9,
+        15,
+        0,
+        30,
+        36
+      ],
+      "presidio": [
+        0,
+        0,
+        36,
+        0,
+        0,
+        36
+      ]
+    },
+    "IBAN": {
+      "wasm": [
+        7,
+        0,
+        1,
+        5,
+        2,
+        3
+      ],
+      "presidio": [
+        5,
+        0,
+        3,
+        5,
+        0,
+        3
+      ]
+    },
+    "PERSON": {
+      "wasm": [
+        15,
+        17,
+        77,
+        12,
+        20,
+        80
+      ],
+      "presidio": [
+        13,
+        7,
+        79,
+        10,
+        10,
+        82
+      ]
+    },
+    "PHONE": {
+      "wasm": [
+        44,
+        9,
+        12,
+        44,
+        9,
+        12
+      ],
+      "presidio": [
+        44,
+        7,
+        12,
+        44,
+        7,
+        12
+      ]
+    },
+    "TCKN": {
+      "wasm": [
+        35,
+        0,
+        15,
+        35,
+        0,
+        15
+      ],
+      "presidio": [
+        35,
+        0,
+        15,
+        35,
+        0,
+        15
+      ]
+    },
+    "VKN": {
+      "wasm": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "presidio": [
+        2,
+        2,
+        0,
+        2,
+        2,
+        0
+      ]
+    }
+  },
+  "sensitivity": {
+    "all": {
+      "clusters": 50,
+      "entity": {
+        "a": 61.02,
+        "b": 51.49,
+        "diff": 9.53,
+        "low": 5.23,
+        "high": 13.65
+      },
+      "strict": {
+        "a": 45.28,
+        "b": 50.11,
+        "diff": -4.84,
+        "low": -8.82,
+        "high": -0.67
+      }
+    },
+    "EMAIL": {
+      "clusters": 50,
+      "entity": {
+        "a": 60.63,
+        "b": 56.14,
+        "diff": 4.49,
+        "low": 0.13,
+        "high": 8.82
+      },
+      "strict": {
+        "a": 52.04,
+        "b": 54.64,
+        "diff": -2.6,
+        "low": -6.9,
+        "high": 1.96
+      }
+    },
+    "ADDRESS": {
+      "clusters": 50,
+      "entity": {
+        "a": 59.95,
+        "b": 55.56,
+        "diff": 4.4,
+        "low": 0.53,
+        "high": 8.05
+      },
+      "strict": {
+        "a": 48.05,
+        "b": 54.04,
+        "diff": -5.99,
+        "low": -9.42,
+        "high": -2.44
+      }
+    },
+    "EMAIL+ADDRESS": {
+      "clusters": 50,
+      "entity": {
+        "a": 59.3,
+        "b": 61.11,
+        "diff": -1.81,
+        "low": -5.26,
+        "high": 1.55
+      },
+      "strict": {
+        "a": 56.6,
+        "b": 59.44,
+        "diff": -2.84,
+        "low": -6.58,
+        "high": 1.02
+      }
+    },
+    "PERSON": {
+      "clusters": 50,
+      "entity": {
+        "a": 72.92,
+        "b": 61.3,
+        "diff": 11.62,
+        "low": 6.19,
+        "high": 16.75
+      },
+      "strict": {
+        "a": 53.65,
+        "b": 61.3,
+        "diff": -7.65,
+        "low": -11.8,
+        "high": -3.19
+      }
+    },
+    "institution": {
+      "clusters": 32,
+      "entity": {
+        "a": 61.02,
+        "b": 51.49,
+        "diff": 9.53,
+        "low": 4.41,
+        "high": 14.73
+      },
+      "strict": {
+        "a": 45.28,
+        "b": 50.11,
+        "diff": -4.84,
+        "low": -8.22,
+        "high": -1.27
+      }
+    }
+  },
+  "conditions": {
+    "all": {
+      "clusters": 50,
+      "entity": {
+        "a": 60.23,
+        "b": 61.85,
+        "diff": -1.62,
+        "low": -6.7,
+        "high": 3.82
+      },
+      "strict": {
+        "a": 44.02,
+        "b": 46.59,
+        "diff": -2.57,
+        "low": -7.31,
+        "high": 2.44
+      }
+    },
+    "egik": {
+      "clusters": 20,
+      "entity": {
+        "a": 61.54,
+        "b": 61.7,
+        "diff": -0.16,
+        "low": -9.37,
+        "high": 10.59
+      },
+      "strict": {
+        "a": 40.38,
+        "b": 42.55,
+        "diff": -2.17,
+        "low": -11.0,
+        "high": 8.59
+      }
+    },
+    "golge": {
+      "clusters": 20,
+      "entity": {
+        "a": 64.58,
+        "b": 63.92,
+        "diff": 0.67,
+        "low": -6.47,
+        "high": 7.53
+      },
+      "strict": {
+        "a": 50.0,
+        "b": 49.48,
+        "diff": 0.52,
+        "low": -4.75,
+        "high": 4.83
+      }
+    },
+    "kirisik": {
+      "clusters": 10,
+      "entity": {
+        "a": 50.85,
+        "b": 58.62,
+        "diff": -7.77,
+        "low": -18.18,
+        "high": 3.23
+      },
+      "strict": {
+        "a": 40.68,
+        "b": 48.28,
+        "diff": -7.6,
+        "low": -18.22,
+        "high": 3.43
+      }
+    }
+  },
+  "thresholds": {
+    "80": {
+      "box": 170,
+      "boxDocs": 6,
+      "ink": 171,
+      "inkDocs": 6
+    },
+    "90": {
+      "box": 169,
+      "boxDocs": 6,
+      "ink": 169,
+      "inkDocs": 6
+    },
+    "95": {
+      "box": 167,
+      "boxDocs": 6,
+      "ink": 169,
+      "inkDocs": 6
+    },
+    "99": {
+      "box": 161,
+      "boxDocs": 6,
+      "ink": 168,
+      "inkDocs": 6
+    },
+    "100": {
+      "box": 156,
+      "boxDocs": 6,
+      "ink": 168,
+      "inkDocs": 6
+    }
+  },
+  "cross": {
+    "fnMissSignal": 129,
+    "tpPassQuiet": 140,
+    "tpMissSignal": 6,
+    "fnPassQuiet": 6,
+    "fnMissQuiet": 14,
+    "tpMissQuiet": 3,
+    "tpPassSignal": 6
+  },
+  "repeated": {
+    "none": 43,
+    "all": 6,
+    "some": 3
+  },
+  "failures": {
+    "personOnly": 34,
+    "mixed": 38,
+    "none": 6,
+    "other": 2
+  },
+  "distinct": 152,
+  "names": {
+    "0": 38,
+    "2": 7,
+    "1": 1
+  },
+  "disagreementCount": 23,
+  "complete": [
+    "EXT_012_golge_038",
+    "EXT_012_normal_062",
+    "EXT_029_golge_029",
+    "EXT_029_normal_095",
+    "EXT_049_golge_022",
+    "EXT_049_normal_082"
+  ],
+  "quiet": [
+    "EXT_012_golge_038",
+    "EXT_012_normal_062",
+    "EXT_029_golge_029",
+    "EXT_029_normal_095"
+  ],
+  "combined": [
+    "EXT_012_golge_038",
+    "EXT_012_normal_062",
+    "EXT_029_golge_029",
+    "EXT_029_normal_095"
+  ],
+  "combinedTemplates": [
+    "EXT_012",
+    "EXT_029"
+  ],
+  "noPrediction": 11,
+  "controlsWithFp": 3,
+  "differentTargets": {
+    "PERSON": 46,
+    "TCKN": 25,
+    "PHONE": 28,
+    "EMAIL": 18,
+    "ADDRESS": 17,
+    "IBAN": 4,
+    "VKN": 1,
+    "BIRTH_DATE": 10,
+    "CREDIT_CARD": 3
+  }
+}

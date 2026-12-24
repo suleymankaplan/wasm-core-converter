@@ -1,0 +1,58 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WP9 · İnceleme @@WHO@@</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui;margin:0;color:#153b41;background:#edf3f3}main{max-width:1500px;margin:auto;padding:20px}
+header,nav,.fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px}h2{font-size:17px}
+button,input,select{padding:10px;border:1px solid #b9cecd;border-radius:6px;font:inherit;background:white;color:#153b41}
+button{cursor:pointer}button.primary{background:#075963;color:white}.panes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:12px 0 0}figcaption{font-weight:650;margin-bottom:6px}.pane{overflow:auto;height:60vh;background:#ccdbdb}
+canvas{display:block;width:100%}p{line-height:1.5}#hint{background:white;padding:9px;font-size:17px}#memo{flex:1;min-width:200px}
+#notice{color:#9c3318}label{display:flex;align-items:center;gap:6px}.fields{margin:10px 0}
+</style><main>
+<header><h1>WP9 · Bağımsız değerlendirme @@WHO@@</h1><b id="progress"></b><button id="download" class="primary">Kararları indir</button></header>
+<details><summary>Değerlendirme yönergesi</summary><p>Diğer değerlendiriciye danışmadan çalışın. Görsel görevinde karartma sonrasında hedefin herhangi bir tekrarı okunabiliyorsa bunu kaydedin. Sayfa ipucu, işaretli alanların dışında aynı kimliğe işaret eden metindir. Kutu içi okuma için yalnız işaretli alanları dikkate alın. İsimlerde görünen yerleşimi sınıflandırın. Basılı alanda önerilen tür yanlışsa tür hatasını seçin. Geometride çokgenlerin yazıyla örtüşmesini inceleyin. Emin olmadığınızda belirsiz seçin. Görüntüler ve kararlar bu cihazda kalır. Her oturum sonunda yedeğinizi indirin.</p></details>
+<nav><button id="prev">←</button><select id="jump"></select><button id="next">→</button><button id="empty">Sıradaki eksik</button>
+<label>Yakınlaştır<input id="zoom" type="range" min="100" max="500" value="100"></label><label><input type="checkbox" id="mark" checked>Konumlar</label></nav>
+<p id="hint"></p><div id="choices" class="fields"></div><div id="notice"></div>
+<div class="panes"><figure><figcaption>Önce</figcaption><div class="pane"><canvas></canvas></div></figure>
+<figure><figcaption>Sonra</figcaption><div class="pane"><canvas></canvas></div></figure></div></main>
+<script>
+const [tasks,options,extra]=@@DATA@@;
+const el=id=>document.getElementById(id),key='wp9-r1-@@WHO@@',jump=el('jump');
+let data={},version=0;
+try{data=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+const fields=t=>({karar:options[t.kind],...(t.kind==='Görsel'?extra:{})});
+const done=t=>Object.keys(fields(t)).every(k=>data[t.key]?.[k]);
+function progress(){
+  tasks.forEach((t,i)=>jump.options[i].text=(done(t)?'✓ ':'')+(i+1)+' · '+t.kind);
+  el('progress').textContent=tasks.filter(done).length+' / '+tasks.length;
+}
+function draw(){
+  const t=tasks[jump.selectedIndex],rev=++version;
+  document.querySelectorAll('canvas').forEach((c,i)=>{
+    const im=new Image();c.width=1;
+    im.onload=()=>{if(rev!==version)return;c.width=im.width;c.height=im.height;
+      const ctx=c.getContext('2d');ctx.drawImage(im,0,0);ctx.strokeStyle='#e74b12';ctx.lineWidth=3;
+      if(el('mark').checked)for(const poly of t.polygons){ctx.beginPath();for(const [x,y]of poly)ctx.lineTo(x,y);ctx.closePath();ctx.stroke()}
+    };im.src=t.cap+(i?'_after.png':'_before.png');
+  })
+}
+function show(i){
+  jump.selectedIndex=(i+tasks.length)%tasks.length;const t=tasks[jump.selectedIndex];
+  el('hint').textContent=t.key+' · '+t.cap+' · '+t.hint;const box=el('choices');box.replaceChildren();
+  const edit=(k,v)=>{data[t.key]={...data[t.key],[k]:v};progress();try{localStorage.setItem(key,JSON.stringify(data))}catch{el('notice').textContent='Geçici oturum. Kapatmadan önce kararları indirin.'}};
+  for(const [k,list]of Object.entries(fields(t))){
+    const s=document.createElement('select');s.add(new Option(({karar:'Karar',ipucu:'Sayfa ipucu',kutu:'Kutu içi'})[k],''));list.forEach(x=>s.add(new Option(x,x)));
+    s.value=data[t.key]?.[k]||'';s.onchange=()=>edit(k,s.value);box.append(s)
+  }
+  const memo=document.createElement('input');memo.id='memo';memo.placeholder='Kısa gerekçe';memo.value=data[t.key]?.not||'';memo.oninput=()=>edit('not',memo.value);box.append(memo);
+  progress();draw()
+}
+tasks.forEach(()=>jump.add(new Option('')));jump.onchange=()=>show(jump.selectedIndex);
+el('prev').onclick=()=>show(jump.selectedIndex-1);el('next').onclick=()=>show(jump.selectedIndex+1);
+el('empty').onclick=()=>{const i=tasks.findIndex(t=>!done(t));if(i>=0)show(i)};
+el('mark').onchange=draw;el('zoom').oninput=e=>document.querySelectorAll('canvas').forEach(c=>c.style.width=e.target.value+'%');
+const panes=document.querySelectorAll('.pane');panes.forEach((a,i)=>a.onscroll=()=>{panes[1-i].scrollTop=a.scrollTop;panes[1-i].scrollLeft=a.scrollLeft});
+el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='WP9-@@WHO@@.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+show(0);
+</script></html>

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T15:29:42.742Z",
-  "gitCommit": "0a45184",
+  "generatedAt": "2026-12-24T16:03:13.364Z",
+  "gitCommit": "b3f5a90",
   "freezeVerification": {
     "treeSha": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
     "frozenVerified": true
@@ -22,36 +22,38 @@
     "details": []
   },
   "v22TextOnlyParity": {
+    "comparedCaptures": 100,
+    "countMismatches": [],
     "textOnlyEntity": {
       "gt": 304,
-      "tp": 0,
-      "fp": 0,
-      "fn": 304,
-      "precisionPct": 0,
-      "recallPct": 0,
-      "f1Pct": 0,
+      "tp": 155,
+      "fp": 49,
+      "fn": 149,
+      "precisionPct": 75.98,
+      "recallPct": 50.99,
+      "f1Pct": 61.02,
       "f1Ci95": [
-        0,
-        0
+        51.91,
+        68.81
       ]
     },
     "textOnlyStrict": {
       "gt": 304,
-      "tp": 0,
-      "fp": 0,
-      "fn": 304,
-      "precisionPct": 0,
-      "recallPct": 0,
-      "f1Pct": 0,
+      "tp": 115,
+      "fp": 89,
+      "fn": 189,
+      "precisionPct": 56.37,
+      "recallPct": 37.83,
+      "f1Pct": 45.28,
       "f1Ci95": [
-        0,
-        0
+        37.48,
+        52.61
       ]
     },
     "textOnlyNegControl": {
       "docs": 20,
-      "docsWithFp": 0,
-      "totalFp": 0
+      "docsWithFp": 6,
+      "totalFp": 6
     }
   },
   "bootstrap": {
@@ -63,7 +65,7 @@
     {
       "id": "presidio_default_all",
       "label": "Presidio Default (Tüm Yerleşik)",
-      "zeroUpload": false,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 67,
@@ -95,7 +97,7 @@
         "docsWithFp": 20,
         "totalFp": 528
       },
-      "meanLatencyMs": 23.6,
+      "meanLatencyMs": 31.927,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,
@@ -219,7 +221,7 @@
     {
       "id": "presidio_default_kvkk",
       "label": "Presidio Default (Yalnız KVKK Eşleşen)",
-      "zeroUpload": false,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 67,
@@ -251,7 +253,7 @@
         "docsWithFp": 20,
         "totalFp": 339
       },
-      "meanLatencyMs": 21.033,
+      "meanLatencyMs": 24.724,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,
@@ -339,7 +341,7 @@
     {
       "id": "presidio_tr_regex_spacy",
       "label": "Presidio + TR Regex + spaCy NER (Checksum Yok)",
-      "zeroUpload": false,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 146,
@@ -371,7 +373,7 @@
         "docsWithFp": 20,
         "totalFp": 286
       },
-      "meanLatencyMs": 19.296,
+      "meanLatencyMs": 25.272,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,
@@ -459,7 +461,7 @@
     {
       "id": "presidio_tr_regex_only",
       "label": "Presidio + Yalnız TR Regex (Checksum Yok)",
-      "zeroUpload": false,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 112,
@@ -491,7 +493,7 @@
         "docsWithFp": 8,
         "totalFp": 11
       },
-      "meanLatencyMs": 18.095,
+      "meanLatencyMs": 21.507,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,
@@ -579,7 +581,7 @@
     {
       "id": "presidio_tr_regex_checksum",
       "label": "Presidio + TR Regex + Checksum (OCR Tol. Yok)",
-      "zeroUpload": false,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 112,
@@ -611,7 +613,7 @@
         "docsWithFp": 6,
         "totalFp": 7
       },
-      "meanLatencyMs": 19.103,
+      "meanLatencyMs": 21.559,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,
@@ -699,7 +701,7 @@
     {
       "id": "presidio_tr_regex_checksum_spacy",
       "label": "Presidio + TR Regex + Checksum + spaCy NER",
-      "zeroUpload": false,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 146,
@@ -731,7 +733,7 @@
         "docsWithFp": 20,
         "totalFp": 282
       },
-      "meanLatencyMs": 18.892,
+      "meanLatencyMs": 22.242,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,
@@ -819,7 +821,7 @@
     {
       "id": "wasmdoc_v2_2",
       "label": "WasmDoc v2.2 PII Motoru (c203c24)",
-      "zeroUpload": true,
+      "networkAudit": null,
       "entityLevel": {
         "gt": 304,
         "tp": 155,
@@ -851,7 +853,7 @@
         "docsWithFp": 6,
         "totalFp": 6
       },
-      "meanLatencyMs": 2.008,
+      "meanLatencyMs": 2.878,
       "byCategory": {
         "ADDRESS": {
           "gt": 34,

@@ -1,0 +1,31 @@
+{
+  "tree": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+  "version": "Chrome/159.0.8154.113",
+  "exiftool": "13.68",
+  "scope": "One synthetic JPEG, six explicit input tags, redactImageDocument",
+  "inputTags": [
+    "Artist",
+    "Make",
+    "Model",
+    "DateTimeOriginal",
+    "GPSLatitude",
+    "GPSLongitude"
+  ],
+  "results": {
+    "png": {
+      "remainingTags": [],
+      "centerBlack": true,
+      "cornerWhite": true
+    },
+    "jpg": {
+      "remainingTags": [],
+      "centerBlack": true,
+      "cornerWhite": true
+    },
+    "pdf": {
+      "remainingTags": [],
+      "centerBlack": true,
+      "cornerWhite": true
+    }
+  }
+}

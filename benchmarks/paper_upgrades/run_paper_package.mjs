@@ -14,8 +14,8 @@ function parseMode(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--mode' && argv[i + 1]) mode = argv[++i];
   }
-  if (!['verify', 'fast-recompute', 'full'].includes(mode)) {
-    throw new Error(`Geçersiz --mode '${mode}'. Beklenen: verify | fast-recompute | full`);
+  if (!['verify', 'fast-recompute', 'full', 'wp9-report', 'wp9-full'].includes(mode)) {
+    throw new Error(`Geçersiz --mode '${mode}'. Beklenen: verify | fast-recompute | full | wp9-report | wp9-full`);
   }
   return mode;
 }
@@ -132,6 +132,27 @@ function verifyArtifactInvariants() {
     `sha=${wp9Pres.sharedOcrCorpusSha256?.slice(0, 12)}, parity=${wp9Pres.parityVsWp9Baseline?.mismatches}/100, deltaVsTrChk=+${wp9Pres.pairedDiffs?.v22_minus_presidio_tr_checksum?.entityF1?.deltaPctPt}p`
   );
 
+  const wp9File = name => readJson('benchmarks/results/paper_upgrades/external_validation/'+name+'.json');
+  const rev = wp9File('wp9_revision'), source = wp9File('wp9_source_hashes');
+  const ctl = wp9File('wp9_export_control'), visual = wp9Diag.visualCoverage;
+  const text = wp9Pres.v22TextOnlyParity;
+  assertCheck('WP9 metin kolu', text.comparedCaptures === 100 && text.countMismatches.length === 0 &&
+    text.textOnlyEntity.tp === wp9.entityLevel.tp && text.textOnlyStrict.tp === wp9.strictLevel.tp,
+    '100 çekim, kategori ve iki ölçüt');
+  assertCheck('WP9 görünüm ve dış OCR', visual.pixelIntegrityBlackEligible === 66 &&
+    visual.pixelIntegrityBlackPassCaptures === 66 && visual.pixelIntegrityBlackNotApplicable === 14 &&
+    rev.disagreementCount === 23 && rev.combined.length === 4 && rev.complete.length === 6 &&
+    Object.values(rev.cross).reduce((a,b)=>a+b,0) === 304, '66 uygun, 14 uygulanamaz, 4/80 birleşik');
+  assertCheck('WP9 kaynaklar ve dışa aktarma', Object.keys(source.original).length === 100 &&
+    Object.keys(source.sourcePdf).length === 50 && source.inputPngWithExif.length === 0 &&
+    ctl.inputTags.length === 6 && ['png','jpg','pdf'].every(k => ctl.results[k].centerBlack &&
+      ctl.results[k].cornerWhite && !ctl.results[k].remainingTags.length), '50 PDF, 100 fotoğraf, 3 çıktı');
+  assertCheck('WP9 eşleştirilmiş analizler',rev.iterations === 20000 && rev.conditions.all.clusters === 50 &&
+    rev.sensitivity.institution.clusters === 32 && rev.sensitivity.institution.entity.low > 0 &&
+    rev.sensitivity.institution.strict.high < 0, '50 şablon ve 32 kurum');
+  const field = wp9File('wp9_field_ocr');
+  assertCheck('WP9 alan OCR', field.n === rev.disagreementCount && field.fieldOnly === 8 &&
+    field.pageOnly === 6 && field.post === 8, '23 seçilmiş kayıt, insan kararı bekleniyor');
   return checks;
 }
 
@@ -163,6 +184,34 @@ function verifyManifestChecksums() {
 
 function buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode) {
   const trackedRelPaths = [
+    'benchmarks/paper_upgrades/external_validation/wp9_field_ocr.py',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_field_ocr.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_field_ocr.json',
+    'benchmarks/paper_upgrades/external_validation/analyze_wp9_diagnostics.mjs',
+    'benchmarks/paper_upgrades/external_validation/eval_wp9_presidio_common_ocr.mjs',
+    'benchmarks/paper_upgrades/external_validation/run_external_validation.mjs',
+    'benchmarks/paper_upgrades/external_validation/wp9_review.py',
+    'benchmarks/paper_upgrades/external_validation/wp9_sources.py',
+    'benchmarks/paper_upgrades/external_validation/wp9_revision.py',
+    'benchmarks/paper_upgrades/external_validation/review_template.html',
+    'benchmarks/paper_upgrades/external_validation/WP9_REVISION.md',
+    'benchmarks/paper_upgrades/external_validation/check_wp9_export.mjs',
+    'benchmarks/paper_upgrades/external_validation/registration/register.py',
+    'benchmarks/paper_upgrades/external_validation/registration/warp.mjs',
+    'benchmarks/paper_upgrades/manuscript/build_manuscript_package.mjs',
+    'benchmarks/paper_upgrades/manuscript/wp9_appendix.mjs',
+    'benchmarks/paper_upgrades/redaction_audit/audit_metrics.mjs',
+    'benchmarks/paper_upgrades/presidio_error/eval_presidio_tr.py',
+    'benchmarks/paper_upgrades/run_paper_package.mjs',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_capture_visual.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_counts_by_capture.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_disagreements.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_entity_audit.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_export_control.json',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_revision.json',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_source_hashes.json',
+    'benchmarks/results/paper_upgrades/manuscript_package/manuscript_package.html',
+
     'benchmarks/paper_upgrades/PROTOCOL_FREEZE.json',
     'benchmarks/paper_upgrades/PROTOCOL_FREEZE.md',
     'benchmarks/paper_upgrades/EXTERNAL_VALIDATION_PROTOCOL.md',
@@ -248,6 +297,20 @@ function main() {
     return;
   }
 
+  const wp9Root = 'benchmarks/paper_upgrades/external_validation/';
+  const python = script => execFileSync('python3', [wp9Root+script], {cwd:REPO_ROOT, stdio:'inherit'});
+  if (mode === 'wp9-full') {
+    runNodeScript(wp9Root+'run_external_validation.mjs');
+    python('wp9_sources.py');
+    runNodeScript(wp9Root+'analyze_wp9_diagnostics.mjs');
+    runNodeScript(wp9Root+'eval_wp9_presidio_common_ocr.mjs');
+    runNodeScript(wp9Root+'check_wp9_export.mjs');
+  }
+  python('wp9_revision.py');
+  if (mode === 'wp9-full') {
+    python('wp9_field_ocr.py');
+    python('wp9_review.py');
+  }
   if (mode === 'full') {
     runNodeScript('benchmarks/paper_upgrades/pii_ablation/cache_raw_ocr.mjs');
     runNodeScript('benchmarks/paper_upgrades/pii_ablation/run_pii_ablation.mjs');
@@ -265,10 +328,12 @@ function main() {
   }
 
   // fast-recompute ve full modlarinda deterministik istatistik, 5 vektorel sekil ve birlesik makale PDF'ini yeniden derle
-  runNodeScript('benchmarks/paper_upgrades/ablation/compute_geometry_ocr_stats.mjs');
-  runNodeScript('benchmarks/paper_upgrades/pii_ablation/compute_propagation_stats.mjs');
-  runNodeScript('benchmarks/paper_upgrades/network_crossover/compute_crossover_ci.mjs');
-  runNodeScript('benchmarks/paper_upgrades/manuscript/generate_paper_figures.mjs');
+  if (!mode.startsWith('wp9-')) {
+    runNodeScript('benchmarks/paper_upgrades/ablation/compute_geometry_ocr_stats.mjs');
+    runNodeScript('benchmarks/paper_upgrades/pii_ablation/compute_propagation_stats.mjs');
+    runNodeScript('benchmarks/paper_upgrades/network_crossover/compute_crossover_ci.mjs');
+    runNodeScript('benchmarks/paper_upgrades/manuscript/generate_paper_figures.mjs');
+  }
   runNodeScript('benchmarks/paper_upgrades/manuscript/build_manuscript_package.mjs');
 
   console.log('\n▶ Makale çıktı bütünlüğü ve parite denetimleri:');

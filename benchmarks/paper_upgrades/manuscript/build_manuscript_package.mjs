@@ -1,3 +1,4 @@
+import { wp9Appendix } from './wp9_appendix.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, ensureDir, getGitCommitHash } from '../../step1/common.mjs';
@@ -76,6 +77,16 @@ function main() {
   const wp9 = readJson(path.join(RESULTS_ROOT, 'external_validation/external_validation_results.json'));
   const wp9Diag = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_diagnostics_summary.json'));
   const wp9Pres = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_presidio_common_ocr.json'));
+  const revision = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_revision.json'));
+  const source = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_source_hashes.json'));
+  const control = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_export_control.json'));
+  const field = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_field_ocr.json'));
+  const pages = wp9Appendix(revision, wp9Diag, wp9Pres, source, control, field);
+  const wp9Note = `${wp9Diag.fnTaxonomy.totalFn} kaçırma için otomatik sınıflandırma 66 bağlam veya etiket, 57 OCR ve 26 yerleşim adayı verdi. 77 ad hatasının 56’sında ad normalize edilmiş OCR metninde tam olarak vardı. Tanı betiği gerçek alan etiketini sözlükle karşılaştırmıyor. Bu bulgu H4b ile uyumlu. Hatanın kesin nedeni belirlenmedi. 49 fazla tahminin 30’u kurumsal baskı, 13’ü başlık, altısı tür veya kapsam uyuşmazlığı adayıdır. Bağımsız inceleme bekleniyor. Ek D’de eşleştirilmiş analizler ve sınırlılıklar yer alıyor.`;
+  const limits = [
+    'WP9, dondurulmuş motorun sentetik içerikli kurum formlarındaki dış doğrulamasıdır. Kurumların yürüttüğü bağımsız bir sınama değildir. İki bağımsız değerlendiricinin kararları henüz yoktur.',
+    'Pilot-48 ve WP9 ad tespitinde yerleşim sorunlarına işaret ediyor. 112 tekrarda ek geçiş görülmedi. Kişi adını ilk kez bulma ile sonraki konumlara yayma ayrı değerlendirilmelidir.',
+  ];
 
   const readSvg = (fname) => fs.readFileSync(path.join(FIG_DIR, fname), 'utf8').replace(/^<\?xml[^>]*\?>\s*/i, '');
 
@@ -146,8 +157,6 @@ function main() {
   const pilPosTotal = wp5.thresholdSensitivity.pilot48.versions.v2_2.totalPosDocs;
   const funsdOverNoGuard = Math.round(funsdFlatMcn.rateAPct);
   const funsdOverFull = Math.round(funsdFlatMcn.rateBPct);
-  const pilotMissedAtolye = (raPilotV22.suites.synth.perDocument || []).filter((d) => String(d.docType || '').toLowerCase().includes('atolye') || String(d.id || '').includes('atolye'));
-  const pilotAtolyeSummary = `${pilotMissedAtolye.filter((d) => d.entityFn === 0).length}/${pilotMissedAtolye.length || 10}`;
 
   // =========================================================================
   // TABLO 1: Veri Setleri, Roller ve Dondurulmuş Sürüm Protokolü
@@ -163,7 +172,7 @@ function main() {
     ['WasmDoc-Synth-KVKK-160', '160 belge (4 tür × 4 katman S1–S4)', '1.040 PII + 1.000 tuzak', 'Sentetik geliştirme/eski doğrulama kümesi (piksel-kesin GT kutuları)'],
     ['WasmDoc-Synth-KVKK-Holdout/Reg.', '120 belge (96 poz + 24 neg; 6 yeni şablon)', '624 PII (9 kat.)', 'v2.1 için görülmemiş Holdout; v2.2 için Regresyon kümesi'],
     ['WasmDoc-Pilot-48', '48 belge (40 poz + 8 neg; 4 yeni şablon)', '80 PII (PERSON/EMAIL)', 'Kontrollü pilot doğrulaması (görülmemiş etiket sınırı testi)'],
-    ['<strong>WP9 Dış Kurum (100 Foto)</strong>', `${wp9.counts.uniqueTemplates} şablon (${wp9.counts.uniqueInstitutions} kurum: 40 poz + 10 neg) × 2 · 3 telefon`, `${wp9.counts.totalGtPii} PII (${wp9Diag.visualCoverage.totalOccurrences} geçiş; ${wp9Diag.multiPersonPropagation.uniqueMultiPersonTemplates} çoklu PERSON)`, '<strong>Kör dış saha doğrulaması</strong> (donmuş v2.2; H4b sınaması)'],
+    ['<strong>WP9 Dış Kurum (100 Foto)</strong>', `${wp9.counts.uniqueTemplates} şablon (${wp9.counts.uniqueInstitutions} kurum: 40 poz + 10 neg) × 2 · 3 telefon`, `${wp9.counts.totalGtPii} PII (${wp9Diag.visualCoverage.totalOccurrences} geçiş; ${wp9Diag.multiPersonPropagation.uniqueMultiPersonTemplates} çoklu PERSON)`, '<strong>Sentetik içerikli dış doğrulama</strong> (donmuş v2.2; H4b sınaması)'],
     ['DocScanner / MIDV-500 / FUNSD / SROIE', '48 / 60 (K=11 tahmini) / 50 / 30 gerçek görsel', 'Maske/Köşe & OCR GT', 'Kamuya açık dış benchmarklarda geometri ve OCR ablasyonu'],
     ['Bant Genişliği İş Yükleri (8 Belge)', '4 kalibrasyon + 4 doğrulama (66 KB–4,2 MB)', '11 ağ profili × N=5 (480 koşu)', 'Kontrollü tek etkenli geçiş eşiği ve koşullu M1 model doğrulaması'],
   ];
@@ -229,7 +238,7 @@ function main() {
   // Tablo 4B: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc v2.2
   const t4bHeaders = ['Sistem (Deney 4C: WP9 100 Foto · Ortak v2.2 OCR)', 'TP / FP / FN', 'Prec / Rec (%)', 'Esnek F1 (%95 GA)', 'Katı F1 (%)', 'PERSON R / P (%)', 'Boş Kontrol FP'];
   const wp9PresKeep = [
-    'presidio_default_all',
+    'presidio_default_all', 'presidio_default_kvkk', 'presidio_tr_regex_spacy',
     'presidio_tr_regex_checksum_spacy',
     'presidio_tr_regex_only',
     'presidio_tr_regex_checksum',
@@ -240,7 +249,7 @@ function main() {
     const s = wp9PresMap.get(id);
     const pCat = s.byCategory.PERSON || { recallPct: 0, precisionPct: 0 };
     return [
-      s.zeroUpload ? `<strong>${s.label}</strong>` : s.label,
+      s.id === 'wasmdoc_v2_2' ? `<strong>${s.label}</strong>` : s.label,
       `${s.entityLevel.tp}/${s.entityLevel.fp}/${s.entityLevel.fn}`,
       `${s.entityLevel.precisionPct} / ${s.entityLevel.recallPct}`,
       `<strong>${s.entityLevel.f1Pct}</strong> [${s.entityLevel.f1Ci95[0]}, ${s.entityLevel.f1Ci95[1]}]`,
@@ -314,9 +323,9 @@ function main() {
     [
       'iPhone-22 (Gerçek Kamera) · <strong><code>v2.2</code></strong>',
       `${raCamPdfV22.suites.iphone.strictLevel.f1Pct} / <strong>${raCamPdfV22.suites.iphone.entityLevel.f1Pct}</strong>`,
-      `Piksel #000000: ${raCamPdfV22.suites.iphone.externalOcrAudit.mechanismPixelIntegrityPassPhotos}`,
-      `EXIF Temiz: ${raCamPdfV22.suites.iphone.exifCleanPhotos}`,
-      `Tam Tespit: ${raCamPdfV22.suites.iphone.documentLevel.completeDetectionEntityCount}/${raCamPdfV22.suites.iphone.positivePhotos} (7/9 baz)`,
+      '—',
+      '—',
+      '—',
       `${raCamPdfV22.suites.iphone.externalOcrAudit.postRedactionGtAnyLeaks} (${raCamPdfV22.suites.iphone.externalOcrAudit.postRedactionGtFullLeaks}+${raCamPdfV22.suites.iphone.externalOcrAudit.postRedactionGtPartialLeaks})`,
       `${raCamPdfV22.suites.iphone.negativeControlWithFp}/${raCamPdfV22.suites.iphone.negativeControlPhotos} / —`,
     ],
@@ -324,8 +333,8 @@ function main() {
       'PDF-16 (Türkçe PDF) · <strong><code>v2.2</code></strong>',
       `${raCamPdfV22.suites.pdf.strictLevel.f1Pct} / <strong>${raCamPdfV22.suites.pdf.entityLevel.f1Pct}</strong>`,
       `Dijital PDF: %${raCamPdfV22.suites.pdf.digitalPdfVisualCoverage.meanCoveragePct}`,
-      `Dijital ≥%95: ${raCamPdfV22.suites.pdf.digitalPdfVisualCoverage.digitalDocsCompleteVisual95}`,
-      `qpdf Yapısal: ${raCamPdfV22.suites.pdf.structuralCleanPdfs}`,
+      `Dijital ${raCamPdfV22.suites.pdf.digitalPdfVisualCoverage.digitalDocsCompleteVisual95}`,
+      '—',
       `${raCamPdfV22.suites.pdf.externalOcrAudit.gtAnyLeaks} (${raCamPdfV22.suites.pdf.externalOcrAudit.gtFullLeaks}+${raCamPdfV22.suites.pdf.externalOcrAudit.gtPartialLeaks})`,
       '0/4 / —',
     ],
@@ -333,18 +342,19 @@ function main() {
       '<strong>WP9 Dış Kurum (100 Foto · 3 Tel)</strong> · <strong><code>v2.2</code></strong>',
       `${wp9.strictLevel.f1Pct} / <strong>${wp9.entityLevel.f1Pct}</strong>`,
       `${wp9Diag.visualCoverage.meanEntityBoxCoveragePct} / ${wp9Diag.visualCoverage.meanEntityInkCoveragePct} (tekr. %${wp9Diag.visualCoverage.meanOccurrenceBoxCoveragePct})`,
-      `%${wp9Diag.visualCoverage.docCompleteBox95Pct} (${wp9Diag.visualCoverage.docCompleteBox95Count}/${wp9Diag.visualCoverage.positiveCaptures})`,
-      `#000: ${wp9Diag.visualCoverage.pixelIntegrityBlackPassCaptures}/${wp9Diag.visualCoverage.positiveCaptures} · EXIF %${wp9.exifCleanRatePct}`,
+      `${revision.thresholds[95].boxDocs}/80 · ${revision.thresholds[95].inkDocs}/80`,
+      `${revision.thresholds[100].boxDocs}/80 · ${revision.thresholds[100].inkDocs}/80`,
       `${wp9.externalOcrAudit.postFullLeaks + wp9.externalOcrAudit.postPartialLeaks} (${wp9.externalOcrAudit.postFullLeaks}+${wp9.externalOcrAudit.postPartialLeaks}; ön:${wp9.externalOcrAudit.preReadableEntities}/${wp9.counts.totalGtPii})`,
       `${wp9.negativeControl.capturesWithFp}/${wp9.negativeControl.captures} (${wp9.negativeControl.totalFp} FP) / —`,
     ],
   ];
 
   // =========================================================================
-  // TABLO 8: WP9 Bağımsız Dış Kurum Doğrulaması Kırılımı (v2.2 Dondurulmuş)
+  // TABLO 8: WP9 Dış Kurum Doğrulaması Kırılımı (v2.2 Dondurulmuş)
   // =========================================================================
+  const mechanismNote = `iPhone-22’de siyah piksel denetimi ${raCamPdfV22.suites.iphone.externalOcrAudit.mechanismPixelIntegrityPassPhotos}, EXIF denetimi ${raCamPdfV22.suites.iphone.exifCleanPhotos}, tam tespit ${raCamPdfV22.suites.iphone.documentLevel.completeDetectionEntityCount}/${raCamPdfV22.suites.iphone.positivePhotos}. PDF yapısal denetimi ${raCamPdfV22.suites.pdf.structuralCleanPdfs}. WP9 birleşik sonuç ${revision.combined.length}/80. Ana koşunun esnek F1 aralığı [${wp9.entityLevel.f1Ci95.join(", ")}] (5.000 tekrar). Ayrıntılar Ek D1’de.`;
   const wp9CatOrder = ['IBAN', 'TCKN', 'PHONE', 'ADDRESS', 'EMAIL', 'BIRTH_DATE', 'CREDIT_CARD', 'PERSON', 'VKN'];
-  const t8Headers = ['WP9 Kategori / Katman', 'Örnek / Geçiş', 'TP / FP / FN', 'Prec / Rec (%)', 'Esnek F1 (%)', 'Kutu / Mür. (%)', 'Kök Neden / Not'];
+  const t8Headers = ['WP9 Kategori / Katman', 'Farklı / gözlem / geçiş', 'TP / FP / FN', 'Prec / Rec (%)', 'Esnek F1 (%)', 'Kutu / Mür. (%)', 'Olası açıklama'];
   const t8Rows = [
     ...wp9CatOrder
       .filter((cat) => wp9Diag.byPiiCategory[cat])
@@ -358,7 +368,7 @@ function main() {
         const note = rcParts.join(' · ') || '—';
         return [
           cat === 'PERSON' || cat === 'IBAN' || cat === 'TCKN' ? `<strong>${cat}</strong>` : cat,
-          `${c.gtEntities} / ${c.occurrences}`,
+          `${revision.differentTargets[cat]} / ${c.gtEntities} / ${c.occurrences}`,
           `${c.tp}/${c.fp}/${c.fn}`,
           `${c.precisionPct} / ${c.recallPct}`,
           `<strong>${c.f1Pct}</strong>`,
@@ -373,7 +383,7 @@ function main() {
       '—',
       `<strong>${wp9Diag.byDevice['POCO F5 Pro'].f1Pct} / ${wp9Diag.byDevice['LG-H930'].f1Pct} / ${wp9Diag.byDevice['iPhone 13'].f1Pct}</strong>`,
       `${wp9Diag.byDevice['POCO F5 Pro'].meanBoxCovPct} / ${wp9Diag.byDevice['LG-H930'].meanBoxCovPct} / ${wp9Diag.byDevice['iPhone 13'].meanBoxCovPct}`,
-      'Sensör farkı düşük (Δ ≤ 3,1 p)',
+      'Betimsel dağılım',
     ],
     [
       '<strong>Koşullar</strong> (Normal/Eğik/Gölge/Kır.)',
@@ -382,7 +392,7 @@ function main() {
       '—',
       `<strong>${wp9Diag.byCondition.normal.f1Pct} / ${wp9Diag.byCondition.egik.f1Pct} / ${wp9Diag.byCondition.golge.f1Pct} / ${wp9Diag.byCondition.kirisik.f1Pct}</strong>`,
       `${wp9Diag.byCondition.normal.meanBoxCovPct} / ${wp9Diag.byCondition.egik.meanBoxCovPct} / ${wp9Diag.byCondition.golge.meanBoxCovPct} / ${wp9Diag.byCondition.kirisik.meanBoxCovPct}`,
-      'Normal/eğik/gölge kararlı; kırışık −11 p',
+      'Eşleştirme için Ek D3',
     ],
   ];
 
@@ -487,7 +497,7 @@ function main() {
 
   const rq3Text = `<code>Tam v2.2 − Kişi Yayılımı</code> çıkarıldığında metin Esnek F1 sabit (<strong>%${regA5.entityLevel.f1Pct}</strong>) kalırken, tekrar bazlı PERSON görsel yakalama <code>%${regProp.personOccurrenceLevel.occurrenceRecallWithoutPct} → %${regProp.personOccurrenceLevel.occurrenceRecallWithPct}</code> (+${regProp.personOccurrenceLevel.gainedOccurrences} tekrar) ve Belge Görsel ≥%95 <strong>+${regProp.deltaDocCompleteVis95PctPt} p</strong> [${regProp.deltaDocCompleteVis95Ci95[0]}, ${regProp.deltaDocCompleteVis95Ci95[1]}] (kesin McNemar ${regProp.mcnemar.improved}/${regProp.mcnemar.worsened}, <code>p=${regProp.mcnemar.pExact}</code>) değişti. Pay taramasında Sabit 3 px (%${padFix3.meanOverRedactedMargin6Pct}) ile v2.2 varsayılanı (%${padDef.meanOverRedactedMargin6Pct}) benzer düşük maliyetli bölgededir; =%100 kutu düşüşü adaptif mürekkepte büyük ölçüde kaybolur (%${thrRegV22_100.docInkAdaptPassRatePct} / %${thrSynV22_100.docInkAdaptPassRatePct} / %${thrPilV22_100.docInkAdaptPassRatePct}).`;
 
-  const rq4Text = `${crossDev.coverage.uniqueDevices || 5} cihaz / ${crossDev.environments.length} ortamda 12 MP belge <strong>${minDevSec}–${maxDevSec} sn</strong>; 30/50s hibrit PDF 0 OOM (JSHeap ${pdf30Heap}–${pdf50Heap} MB); dış yükleme <strong>0 B</strong>. Kör <strong>WP9</strong> dış doğrulamasında (${wp9.counts.uniqueInstitutions} gerçek kurum, ${wp9.counts.uniqueTemplates} şablon, 3 telefon, ${wp9.counts.totalCaptures} foto, donmuş <code>v2.2</code>) Esnek F1 <strong>%${wp9.entityLevel.f1Pct}</strong> [${wp9.entityLevel.f1Ci95[0]}, ${wp9.entityLevel.f1Ci95[1]}] (EXIF %${wp9.exifCleanRatePct}); cihazlar (%${wp9Diag.byDevice['iPhone 13'].f1Pct}–%${wp9Diag.byDevice['POCO F5 Pro'].f1Pct}) ve normal/eğik/gölge (%${wp9Diag.byCondition.egik.f1Pct}–%${wp9Diag.byCondition.golge.f1Pct}) kararlıyken düşüş esasen <code>PERSON</code> etiket boşluğu (%${wp9Diag.byPiiCategory.PERSON.recallPct} duyarlılık) ve ${wp9Diag.fpTaxonomy.byClass.institutional_printed_metadata}/${wp9Diag.fpTaxonomy.totalFp} basılı kurumsal iletişim tespitinden kaynaklanmıştır (<strong>H4b doğrulandı</strong>; insan onaylı yardımcı).`;
+  const rq4Text = `${crossDev.coverage.uniqueDevices || 5} cihaz ve ${crossDev.environments.length} ortamda 12 MP belge ${minDevSec}–${maxDevSec} sn sürdü. 30/50 sayfalık hibrit PDF’de bellek tükenmedi. Ağ testinde dış yükleme 0 B. WP9’da 32 kurumun 50 formunda esnek F1 %${wp9.entityLevel.f1Pct}, katı F1 %${wp9.strictLevel.f1Pct}. <strong>${revision.combined.length}/80</strong> pozitif çekimde tüm görünümler ≥%95 kapandı ve dış OCR sinyali kalmadı. H4b ile uyumlu bulgular için Ek D’ye bakın.`;
 
   const stripHtmlToMd = (s) =>
     String(s)
@@ -504,7 +514,7 @@ function main() {
   md.push('> **İngilizce Önerilen Başlık:** *WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction*');
   md.push('');
   md.push(`- **Dondurulmuş Nihai Motor:** WasmDoc \`v2.2\` (\`${freeze.engines['v2.2'].shortCommit}\`, \`src\` ağaç özeti \`${freeze.engines['v2.2'].srcTreeSha}\`) · **Derleme Commit:** \`${getGitCommitHash()}\``);
-  md.push('- **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 8 Ana Tablo (`Tablo 1–8`, WP9 dış saha doğrulaması dâhil) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 3 Ek Bölüm (`Ek A–C`).');
+  md.push('- **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 8 Ana Tablo (`Tablo 1–8`, WP9 dış saha doğrulaması dâhil) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 4 Ek Bölüm (`Ek A–D`).');
   md.push('');
   md.push('## Araştırma Soruları ve Temel Bilimsel Bulgular');
   md.push('');
@@ -546,11 +556,11 @@ function main() {
   md.push('### Tablo 4B — Deney 4C: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc `v2.2`');
   md.push(renderMdTable(t4bHeaders, t4bRows));
   md.push('');
-  md.push(`*Deney 4C Ortak WP9 OCR SHA-256: \`${wp9Pres.sharedOcrCorpusSha256}\` (parite farkı \`${wp9Pres.parityVsWp9Baseline.mismatches}/100\`, \`B = ${wp9Pres.bootstrap.iterations}\`, 50 şablon kümeli). Eşleştirilmiş Fark: \`v2.2 − Presidio TR+Checksum\` Esnek F1 **\`+${wp9DiffChk.entityF1.deltaPctPt} p\`** \`[${wp9DiffChk.entityF1.ci95[0]}, ${wp9DiffChk.entityF1.ci95[1]}]\` (anlamlı), Katı F1 \`${wp9DiffChk.strictF1.deltaPctPt} p\` \`[${wp9DiffChk.strictF1.ci95[0]}, ${wp9DiffChk.strictF1.ci95[1]}]\`; \`v2.2 − Presidio TR+Checksum+spaCy NER\` Esnek F1 **\`+${wp9DiffSpacy.entityF1.deltaPctPt} p\`** \`[${wp9DiffSpacy.entityF1.ci95[0]}, ${wp9DiffSpacy.entityF1.ci95[1]}]\`. Hazır \`en_core_web_lg\` spaCy NER \`PERSON\` duyarlılığını \`%${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.recallPct}\`'e yükseltse de \`${wp9PresMap.get('presidio_tr_regex_checksum_spacy').entityLevel.fp}\` yanlış pozitif (\`PERSON\` kesinliği \`%${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.precisionPct}\`, boş kontrollerde \`${wp9PresMap.get('presidio_tr_regex_checksum_spacy').negativeControl.totalFp}\` FP) üreterek kullanılabilirliği çökertmektedir.*`);
+  md.push(`*Deney 4C Ortak WP9 OCR SHA-256: \`${wp9Pres.sharedOcrCorpusSha256}\` (parite farkı \`${wp9Pres.parityVsWp9Baseline.mismatches}/100\`, \`B = ${wp9Pres.bootstrap.iterations}\`, 50 şablon kümeli). Eşleştirilmiş Fark: \`v2.2 − Presidio TR+Checksum\` Esnek F1 **\`+${wp9DiffChk.entityF1.deltaPctPt} p\`** \`[${wp9DiffChk.entityF1.ci95[0]}, ${wp9DiffChk.entityF1.ci95[1]}]\` , Katı F1 \`${wp9DiffChk.strictF1.deltaPctPt} p\` \`[${wp9DiffChk.strictF1.ci95[0]}, ${wp9DiffChk.strictF1.ci95[1]}]\`; \`v2.2 − Presidio TR+Checksum+spaCy NER\` Esnek F1 **\`+${wp9DiffSpacy.entityF1.deltaPctPt} p\`** \`[${wp9DiffSpacy.entityF1.ci95[0]}, ${wp9DiffSpacy.entityF1.ci95[1]}]\`. Hazır \`en_core_web_lg\` spaCy NER \`PERSON\` duyarlılığını \`%${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.recallPct}\`'e yükseltse de \`${wp9PresMap.get('presidio_tr_regex_checksum_spacy').entityLevel.fp}\` yanlış pozitif (\`PERSON\` kesinliği \`%${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.precisionPct}\`, boş kontrollerde \`${wp9PresMap.get('presidio_tr_regex_checksum_spacy').negativeControl.totalFp}\` FP) üretti. Bu sonuç İngilizce modelle sınırlıdır.*`);
   md.push('');
 
   md.push('## Tablo 5 — Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı');
-  md.push(renderMdTable(t5Headers, t5Rows));
+  md.push(renderMdTable(t5Headers, t5Rows), '', mechanismNote);
   md.push('');
   md.push(`*Gizlilik–Kullanılabilirlik Pay Notu (\`Regresyon-120\`): Sabit \`3 px\` (gereksiz alan \`%${padFix3.meanOverRedactedMargin6Pct}\`, PII-dışı mürekkep kaybı \`%${padFix3.meanNonPiiInkLossPct}\`, birleşik \`${padFix3.docCombinedPassCount}/96\`) ile \`v2.2\` varsayılanı (\`%${padDef.meanOverRedactedMargin6Pct}\`, \`%${padDef.meanNonPiiInkLossPct}\`, \`${padDef.docCombinedPassCount}/96\`) benzer düşük maliyetli bölgededir; bu nedenle \`v2.2\` varsayılanı evrensel tek optimum olarak sunulmaz. \`12 px\`'de gereksiz alan \`%${padFix12.meanOverRedactedMargin6Pct}\`'ye büyürken yeniden okunabilen harici OCR içerik sinyalleri kaçırılan varlıklar nedeniyle sıfırlanmamaktadır (\`${padDef.extOcrTotalLeaks} → ${padFix12.extOcrTotalLeaks}\`).*`);
   md.push('');
@@ -577,10 +587,10 @@ function main() {
   md.push('*Yapısal ve Üstveri Denetimi (`step3_real`): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı, gömülü metin katmanı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR içerik sinyalleri Tablo 5 bağımsız GT denetimiyle sunulmuştur.*');
   md.push('');
 
-  md.push('## Tablo 8 — WP9 Bağımsız Dış Kurum Doğrulaması (32 Kurum · 50 Şablon · 3 Telefon · 100 Fotoğraf · Dondurulmuş `v2.2`)');
+  md.push('## Tablo 8 — WP9 Dış Kurum Doğrulaması (32 Kurum · 50 Şablon · 3 Telefon · 100 Fotoğraf · Dondurulmuş `v2.2`)');
   md.push(renderMdTable(t8Headers, t8Rows));
   md.push('');
-  md.push(`*WP9 Derin Analiz Bulguları (Parite farkı \`${wp9Diag.parityVsBaselineRunner.mismatches}/100\`): (1) **Kök Nedenler (\`149 FN\`):** \`${wp9Diag.fnTaxonomy.byRootCause.a_unseen_label_or_dictionary_gap}\` görülmemiş/iki noktasız veya çift dilli etiket (özellikle \`PERSON\`: \`${wp9Diag.fnTaxonomy.byCategoryAndRootCause.PERSON.a_unseen_label_or_dictionary_gap}/77\`), \`${wp9Diag.fnTaxonomy.byRootCause.b_ocr_character_or_line_loss}\` OCR karakter/satır kaybı ve \`${wp9Diag.fnTaxonomy.byRootCause.c_split_box_or_table_layout}\` ayrık kutu/tablo düzeni (\`CREDIT_CARD\` \`5/5\`, \`EMAIL\` \`10/15\`); geometri kırpması \`0\`. (2) **FP Ayrışması (\`49 FP\`):** \`${wp9Diag.fpTaxonomy.byClass.institutional_printed_metadata}/49\` (\`%61,2\`) gerçek formların kendi basılı kurumsal telefon/e-posta/VKN/adres bilgisidir (bunlar dışlandığında duyarlılık analizinde Kesinlik \`%${wp9.entityLevel.precisionPct} → %${wp9Diag.fpTaxonomy.sensitivityExcludingInstitutionalMetadata.precisionPct}\`, Esnek F1 \`%${wp9.entityLevel.f1Pct} → %${wp9Diag.fpTaxonomy.sensitivityExcludingInstitutionalMetadata.f1Pct}\`); \`${wp9Diag.fpTaxonomy.byClass.form_label_or_bilingual_header}/49\` form etiketi/çift dilli başlık (\`Surname\`, \`Görev Yaptığı\`) ve \`${wp9Diag.fpTaxonomy.byClass.gt_category_or_span_mismatch}/49\` GT kategori/kapsam kaymasıdır. Boş kontrollerdeki \`6/20\` FP yalnızca 3 şablondadır (\`EXT_003\`: \`SURNAME\`, \`EXT_024\`: kurumsal telefon, \`EXT_046\`: \`Görev Yaptığı\`). (3) **Çoklu \`PERSON\` Yayılımı (\`${wp9Diag.multiPersonPropagation.uniqueMultiPersonTemplates}\` şablon, \`${wp9Diag.multiPersonPropagation.totalPersonOccurrences}\` geçiş):** Yayılım ilk doğrulanmış kişi adı çapasına dayandığından ve \`PERSON\` ön-yakalaması \`%${wp9Diag.byPiiCategory.PERSON.recallPct}\` düzeyinde kaldığından gerçek kurum formlarında ek geçiş kazancı \`${wp9Diag.multiPersonPropagation.occBoxPass95Without} → ${wp9Diag.multiPersonPropagation.occBoxPass95With}\` (\`p = ${wp9Diag.multiPersonPropagation.occBoxMcNemar.pExact}\`) olarak ölçülmüştür. (4) **Önceden Okunabilir OCR Ayrımı:** Harici Tesseract 5.5.5 ön-taramada \`${wp9Diag.preReadableExternalOcrSplit.preReadableCount}/${wp9Diag.preReadableExternalOcrSplit.totalEntities}\` varlığı okumuş, karartma bunların \`${wp9Diag.preReadableExternalOcrSplit.preReadableRedactedEliminatedCount}\`'ünü (\`%${wp9Diag.preReadableExternalOcrSplit.preReadableEliminationRatePct}\`) ortadan kaldırmıştır; ön-taramada okunamayan \`${wp9Diag.preReadableExternalOcrSplit.preUnreadableCount}\` varlıkta ort. görsel kutu kapsaması \`%${wp9Diag.preReadableExternalOcrSplit.preUnreadableMeanBoxCovPct}\` olarak ayrı raporlanmıştır.*`);
+  md.push(wp9Note);
   md.push('');
 
   md.push('## Ek A — Ticari ve Açık Kaynak Rakip Ürün Matrisi');
@@ -588,24 +598,32 @@ function main() {
   md.push('');
 
   md.push('## Ek B — Bilinen Sınırlılıklar ve Geçerlilik Tehditleri (Threats to Validity)');
-  md.push(`1. **Kör Dış Kurum Genellemesi (WP9 Bulgusu — H4b):** Dondurulmuş \`v2.2\` üzerinde 32 gerçek kurumun 50 şablonu ve 3 telefonla çekilen 100 fotoğrafta Esnek F1 \`%${wp9.entityLevel.f1Pct}\` (\`[%${wp9.entityLevel.f1Ci95[0]}, %${wp9.entityLevel.f1Ci95[1]}]\`) ölçülmüştür. Yapısal kategoriler güçlü kalırken (\`IBAN %${wp9Diag.byPiiCategory.IBAN.f1Pct}\`, \`TCKN %${wp9Diag.byPiiCategory.TCKN.f1Pct}\`, \`PHONE %${wp9Diag.byPiiCategory.PHONE.f1Pct}\`), iki noktasız tablo hücreleri ve çift dilli etiketler \`PERSON\` duyarlılığını \`%${wp9Diag.byPiiCategory.PERSON.recallPct}\`'e çekmiş, bu da çoklu \`PERSON\` yayılımının ilk çapa darboğazına takılmasına yol açmıştır (\`${wp9Diag.multiPersonPropagation.occBoxPass95Without} → ${wp9Diag.multiPersonPropagation.occBoxPass95With}\`). Ayrıca 16 kutulu ayrık kart alanları (\`CREDIT_CARD %${wp9Diag.byPiiCategory.CREDIT_CARD.recallPct}\`) ve basılı kurumsal iletişim bilgileri (\`${wp9Diag.fpTaxonomy.byClass.institutional_printed_metadata}/49\` FP) kapalı sözlüklü/kural tabanlı yaklaşımların yapısal sınırını ve insan onaylı iş akışı gereksinimini doğrudan kanıtlamaktadır.`);
-  md.push(`2. **Kapalı Sözlüklü Etiket Sınırı ve Çoklu Tekrar Kapsamı:** \`Pilot-48\` içindeki \`Atölye kaydı\` şablonunda (\`${pilotAtolyeSummary}\`) görülmemiş \`"Katılımcı Adı:"\` etiketi ve WP9'daki 56 etiket kaynaklı \`PERSON\` kaçağı, yüksek genelleme için hafif istemci içi NER/düzen farkındalığının gelecek çalışma olarak gerektiğini gösterir.`);
+  md.push(...limits.map((text, i) => `${i+1}. ${text}`));
+
   md.push(`3. **Koşullu Analitik Model ve Güven Aralığı Kapsamı:** \`P01_normal\` üzerindeki \`${wP01.measuredCrossoverExpA.mbps} Mbps\` eşiği tek 4,2 MB fotoğrafa aittir; \`%${valMapeM1}\` MAPE işlem maliyetleri bilindiğinde koşullu gecikme tahminidir; \`N = 5\` bootstrap aralıkları belge içi tekrar değişkenliğini ölçer ve kalibrasyon katsayı belirsizliğini yaymaz.`);
   md.push('4. **Karma Dijital-Başlık / Taranmış-Gövde Sayfaları & Cihaz Etkenleri:** `rg_18` 1. sayfası gibi karma sayfalarda CMap filtresi taranmış gövdeyi OCR\'a yönlendirmez; dizüstü vs masaüstü hız farkı güç profili, termal durum ve tarayıcı sürümüne duyarlıdır.');
   md.push('5. **Hukuki Kapsam:** Deneyler teknik olarak Türkçe kişisel veri tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari tedbirleri de gerektirir.');
   md.push('');
 
   md.push('## Ek C — Tek Komutla Tekrarlanabilirlik');
-  md.push('- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 36 dosya SHA-256 doğrulaması): `npm run paper:verify`');
-  md.push('- Önbelleksiz deterministik yeniden hesaplama (`/tmp` OCR önbelleği olmadan ham CSV kayıtlarından tüm istatistikler, 5 şekil ve PDF): `npm run paper:recompute`');
-  md.push('- Sıfırdan tam yeniden üretim (sentetik veri üretimi, OCR, PII ablasyonu, ortak-OCR Presidio `WASMDOC_PRESIDIO_PY`, pay/eşik, geometri ve ağ crossover): `npm run paper:reproduce` (temiz bir dış makinede uçtan uca koşu ayrıca doğrulanacaktır).');
-  md.push('- WP9 kurumsal dış doğrulama koşusu: `node --import ./benchmarks/step1/esm_loader.mjs benchmarks/paper_upgrades/external_validation/run_external_validation.mjs --data-dir <KLASOR>`');
+  md.push('- Motor, test, deney ve dosya özetlerini doğrulamak için `npm run paper:verify` kullanılır.');
+  md.push('- Kayıtlı sayılardan ek analizler ve rapor için `node benchmarks/paper_upgrades/run_paper_package.mjs --mode wp9-report` kullanılır.');
+  md.push('- Yerel WP9 girdileri gerektiren tam saha koşusu ve insan değerlendirmesi [deney notunda](../../../paper_upgrades/external_validation/WP9_REVISION.md) açıklanır.');
+  md.push('- Diğer deneyleri de yeniden hesaplamak için `npm run paper:reproduce` kullanılır.');
+  for (const page of pages) {
+    md.push('', '## '+page.title, '', '**'+page.lead+'**', '', page.intro);
+    for (const [title, headers, rows, text] of page.blocks) {
+      md.push('', '### '+title, '');
+      if (headers) md.push(renderMdTable(headers, rows), '');
+      md.push(text);
+    }
+  }
 
   const mdPath = path.join(PKG_DIR, 'MANUSCRIPT_EVIDENCE_PACKAGE.md');
   fs.writeFileSync(mdPath, `${md.join('\n')}\n`, 'utf8');
 
   // =========================================================================
-  // YAYIN KALİTESİNDE KOMPAKT 7-SAYFA A4 HTML -> PDF (SIFIR SEYREK SAYFA!)
+  // YAYIN KALİTESİNDE KOMPAKT ÇOK SAYFALI A4 HTML -> PDF (SIFIR SEYREK SAYFA!)
   // =========================================================================
   const html = `<!doctype html>
 <html lang="tr">
@@ -713,6 +731,15 @@ function main() {
   .keep-block { page-break-inside: avoid; }
   .page-break { page-break-before: always; }
   ul.compact { margin: 3px 0 5px 15px; padding: 0; font-size: 7.45pt; line-height: 1.32; }
+  .wp9 { font-size: 9pt; line-height: 1.38; }
+  .wp9 .header-banner { padding: 12px 14px; }
+  .wp9 h2 { font-size: 12pt; margin: 15px 0 6px; }
+  .wp9 h3 { color: #125769; margin: 15px 0 5px; font-size: 9.7pt; }
+  .wp9 article { break-inside: avoid; }
+  .wp9 p { margin: 6px 0; }
+  .wp9 table { font-size: 8.2pt; font-variant-numeric: tabular-nums; }
+  .wp9 td:not(:first-child), .wp9 th:not(:first-child) { text-align:right; }
+  .wp9 td, .wp9 th { padding: 4px 7px; }
   ul.compact li { margin-bottom: 2.5px; }
 </style>
 </head>
@@ -721,7 +748,7 @@ function main() {
   <div class="header-banner">
     <h1>WasmDoc: İstemci Taraflı Belge İşleme ve Türkçe Kişisel Veri Karartma İçin Gizlilik Odaklı, Çevrimdışı Öncelikli WebAssembly Mimarisi</h1>
     <div class="en">WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction</div>
-    <div class="meta">Dondurulmuş Nihai Motor: <strong>WasmDoc v2.2 (${esc(freeze.engines['v2.2'].shortCommit)})</strong> · src Ağaç Özeti: ${esc(freeze.engines['v2.2'].srcTreeSha.slice(0, 12))} · 4 Araştırma Sorusu (RQ1–RQ4) · 8 Ana Tablo (WP9 Dâhil) · Sıralı 5 Vektörel Şekil · Ek A–C</div>
+    <div class="meta">Dondurulmuş Nihai Motor: <strong>WasmDoc v2.2 (${esc(freeze.engines['v2.2'].shortCommit)})</strong> · src Ağaç Özeti: ${esc(freeze.engines['v2.2'].srcTreeSha.slice(0, 12))} · 4 Araştırma Sorusu (RQ1–RQ4) · 8 Ana Tablo (WP9 Dâhil) · Sıralı 5 Vektörel Şekil · Ek A–D</div>
   </div>
 
   <div class="rq-grid">
@@ -756,12 +783,13 @@ function main() {
 
   <h2>Tablo 4B. Deney 4C: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc v2.2</h2>
   ${renderHtmlTable(t4bHeaders, t4bRows, new Set([1, 2, 3, 4, 5, 6]), 'compact-app')}
-  <div class="note"><strong>WP9 Ortak OCR SHA-256:</strong> <code>${wp9Pres.sharedOcrCorpusSha256.slice(0, 18)}…</code> (parite ${wp9Pres.parityVsWp9Baseline.mismatches}/100 · 50 şablon kümesi · B=${wp9Pres.bootstrap.iterations}). <strong>Eşleştirilmiş Fark:</strong> <code>v2.2 − Presidio TR+Checksum</code> Esnek <strong>+${wp9DiffChk.entityF1.deltaPctPt} p</strong> [${wp9DiffChk.entityF1.ci95[0]}, ${wp9DiffChk.entityF1.ci95[1]}] (anlamlı), Katı ${wp9DiffChk.strictF1.deltaPctPt} p [${wp9DiffChk.strictF1.ci95[0]}, ${wp9DiffChk.strictF1.ci95[1]}]; <code>v2.2 − Presidio TR+Checksum+spaCy</code> Esnek <strong>+${wp9DiffSpacy.entityF1.deltaPctPt} p</strong> [${wp9DiffSpacy.entityF1.ci95[0]}, ${wp9DiffSpacy.entityF1.ci95[1]}]. Hazır <code>en_core_web_lg</code> NER <code>PERSON</code> duyarlılığını %${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.recallPct}'e çıkarırken ${wp9PresMap.get('presidio_tr_regex_checksum_spacy').entityLevel.fp} FP (boş kontrolde ${wp9PresMap.get('presidio_tr_regex_checksum_spacy').negativeControl.totalFp} FP) üreterek kullanılabilirliği çökertir.</div>
+  <div class="note"><strong>WP9 Ortak OCR SHA-256:</strong> <code>${wp9Pres.sharedOcrCorpusSha256.slice(0, 18)}…</code> (parite ${wp9Pres.parityVsWp9Baseline.mismatches}/100 · 50 şablon kümesi · B=${wp9Pres.bootstrap.iterations}). <strong>Eşleştirilmiş Fark:</strong> <code>v2.2 − Presidio TR+Checksum</code> Esnek <strong>+${wp9DiffChk.entityF1.deltaPctPt} p</strong> [${wp9DiffChk.entityF1.ci95[0]}, ${wp9DiffChk.entityF1.ci95[1]}], Katı <strong>${wp9DiffChk.strictF1.deltaPctPt} p</strong> [${wp9DiffChk.strictF1.ci95[0]}, ${wp9DiffChk.strictF1.ci95[1]}]; <code>v2.2 − Presidio TR+Checksum+spaCy</code> Esnek <strong>+${wp9DiffSpacy.entityF1.deltaPctPt} p</strong> [${wp9DiffSpacy.entityF1.ci95[0]}, ${wp9DiffSpacy.entityF1.ci95[1]}]. Hazır <code>en_core_web_lg</code> NER <code>PERSON</code> duyarlılığını %${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.recallPct}'e çıkarırken ${wp9PresMap.get('presidio_tr_regex_checksum_spacy').entityLevel.fp} FP (boş kontrolde ${wp9PresMap.get('presidio_tr_regex_checksum_spacy').negativeControl.totalFp} FP) üretti. Bu sonuç İngilizce modelle sınırlıdır.</div>
 
   <!-- SAYFA 4: Tablo 5 + Şekil 3 + Şekil 4 -->
   <div class="page-break"></div>
   <h2>Tablo 5. Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı</h2>
   ${renderHtmlTable(t5Headers, t5Rows, new Set([1, 2, 3, 4, 5, 6]))}
+  <div class="note">${mechanismNote}</div>
   <div class="note"><strong>Güvenlik Payı Notu (Regresyon-120):</strong> Sabit 3 px (%${padFix3.meanOverRedactedMargin6Pct} gereksiz alan, %${padFix3.meanNonPiiInkLossPct} PII-dışı mürekkep kaybı, ${padFix3.docCombinedPassCount}/96 birleşik) ile v2.2 varsayılanı (%${padDef.meanOverRedactedMargin6Pct}, %${padDef.meanNonPiiInkLossPct}, ${padDef.docCombinedPassCount}/96) benzer düşük maliyetli bölgededir; v2.2 varsayılanı evrensel optimum ilan edilmez. 12 px'de gereksiz alan %${padFix12.meanOverRedactedMargin6Pct}'ye çıkarken yeniden okunabilen OCR sinyalleri sıfırlanmaz (${padDef.extOcrTotalLeaks} → ${padFix12.extOcrTotalLeaks}).</div>
 
   <div class="fig-box fig-compact">${readSvg('fig3_privacy_utility_pareto.svg')}</div>
@@ -781,9 +809,9 @@ function main() {
   ${renderHtmlTable(t7Headers, t7Rows, new Set([2, 3, 4]))}
   <div class="note">Yapısal ve Üstveri Denetimi (<code>step3_real</code>): 43/43 test (18 PDF Rewrite + 18 PDF Flatten + 5 iPhone fotoğraf karartma + 2 DocScanner üstveri temizliği) dosya yapısı ve EXIF/XMP temizliğini doğrular; tüm etiketli PII öğelerinin görsel kapsamı ve harici OCR içerik sinyalleri Tablo 5 bağımsız GT denetimiyle sunulmuştur.</div>
 
-  <h2>Tablo 8. WP9 Bağımsız Dış Kurum Doğrulaması (32 Kurum · 50 Şablon · 3 Telefon · 100 Foto · Donmuş v2.2)</h2>
+  <h2>Tablo 8. WP9 Dış Kurum Doğrulaması (32 Kurum · 50 Şablon · 3 Telefon · 100 Foto · Donmuş v2.2)</h2>
   ${renderHtmlTable(t8Headers, t8Rows, new Set([1, 2, 3, 4, 5]), 'compact-app')}
-  <div class="note"><strong>WP9 Kök Neden &amp; Duyarlılık (Parite ${wp9Diag.parityVsBaselineRunner.mismatches}/100):</strong> 149 FN'in ${wp9Diag.fnTaxonomy.byRootCause.a_unseen_label_or_dictionary_gap}'sı görülmemiş/iki noktasız veya çift dilli etiket (<code>PERSON</code> ${wp9Diag.fnTaxonomy.byCategoryAndRootCause.PERSON.a_unseen_label_or_dictionary_gap}/77), ${wp9Diag.fnTaxonomy.byRootCause.b_ocr_character_or_line_loss}'si OCR kaybı, ${wp9Diag.fnTaxonomy.byRootCause.c_split_box_or_table_layout}'sı ayrık kutu/tablo düzenidir (kırpma 0). 49 FP'nin <strong>${wp9Diag.fpTaxonomy.byClass.institutional_printed_metadata}/49 (%61,2)</strong>'si formların kendi basılı kurumsal telefon/e-posta/VKN/adres bilgisidir (bunlar dışlandığında Kesinlik %${wp9.entityLevel.precisionPct}→%${wp9Diag.fpTaxonomy.sensitivityExcludingInstitutionalMetadata.precisionPct}, Esnek F1 %${wp9.entityLevel.f1Pct}→%${wp9Diag.fpTaxonomy.sensitivityExcludingInstitutionalMetadata.f1Pct}); ${wp9Diag.fpTaxonomy.byClass.form_label_or_bilingual_header}'ü form etiketi (<code>Surname</code>, <code>Görev Yaptığı</code>), ${wp9Diag.fpTaxonomy.byClass.gt_category_or_span_mismatch}'sı GT kategori/kapsam kaymasıdır. Çoklu <code>PERSON</code> yayılımı (${wp9Diag.multiPersonPropagation.uniqueMultiPersonTemplates} şablon, ${wp9Diag.multiPersonPropagation.totalPersonOccurrences} geçiş) ilk etiket çapası düşük kaldığından ${wp9Diag.multiPersonPropagation.occBoxPass95Without}→${wp9Diag.multiPersonPropagation.occBoxPass95With} (<code>p=${wp9Diag.multiPersonPropagation.occBoxMcNemar.pExact}</code>) ölçülmüştür. Ön-taramada okunabilir ${wp9Diag.preReadableExternalOcrSplit.preReadableCount}/${wp9Diag.preReadableExternalOcrSplit.totalEntities} varlığın %${wp9Diag.preReadableExternalOcrSplit.preReadableEliminationRatePct}'i karartılmıştır; ön-okunamayan ${wp9Diag.preReadableExternalOcrSplit.preUnreadableCount} varlıkta ort. kutu kapsaması %${wp9Diag.preReadableExternalOcrSplit.preUnreadableMeanBoxCovPct}'dir.</div>
+  <div class="note">${wp9Note}</div>
 
   <!-- SAYFA 7: Ek A (8 Rakip Matrisi) + Ek B/C (Sınırlılıklar & Tekrarlanabilirlik) -->
   <div class="page-break"></div>
@@ -795,12 +823,18 @@ function main() {
 
   <h2>Ek B. Bilinen Sınırlılıklar, Geçerlilik Tehditleri ve Ek C Tekrarlanabilirlik</h2>
   <ul class="compact">
-    <li><strong>Kör Dış Kurum Genellemesi (WP9 — H4b Kanıtı):</strong> Donmuş <code>v2.2</code> ile 32 gerçek kurum / 50 şablon / 3 telefon / 100 fotoğrafta Esnek F1 <strong>%${wp9.entityLevel.f1Pct}</strong> [${wp9.entityLevel.f1Ci95[0]}, ${wp9.entityLevel.f1Ci95[1]}] ölçüldü. Yapısal kategoriler yüksek kalırken (<code>IBAN %${wp9Diag.byPiiCategory.IBAN.f1Pct}</code>, <code>TCKN %${wp9Diag.byPiiCategory.TCKN.f1Pct}</code>, <code>PHONE %${wp9Diag.byPiiCategory.PHONE.f1Pct}</code>) iki noktasız tablo hücreleri ve çift dilli etiketler <code>PERSON</code> duyarlılığını %${wp9Diag.byPiiCategory.PERSON.recallPct}'e çekmiş ve çoklu kişi yayılımını ilk çapa darboğazında kilitlemiştir.</li>
-    <li><strong>Kapalı Sözlük &amp; Ayrık Form Kutuları:</strong> Pilot-48 <code>Atölye kaydı</code> (${pilotAtolyeSummary}) ile WP9'daki 56 etiket kaçağı ve 5/6 ayrık 16-kutu <code>CREDIT_CARD</code> kaçağı, kural tabanlı motorların gelecekte hafif istemci içi NER/düzen farkındalığıyla desteklenmesi gerektiğini ve mevcut sürümün <em>insan onaylı yardımcı</em> rolünü doğrular.</li>
+    ${limits.map(text => `<li>${text}</li>`).join('')}
+
     <li><strong>Koşullu Model &amp; GA Sınırları:</strong> <code>P01_normal</code> üzerindeki ${wP01.measuredCrossoverExpA.mbps} Mbps eşiği tek 4,2 MB fotoğrafa aittir; %${valMapeM1} MAPE koşullu gecikme tahminidir; N=5 bootstrap aralıkları belge içi ölçüm değişkenliğini yansıtır ve M1 kalibrasyon katsayı belirsizliğini yaymaz.</li>
     <li><strong>Karma Sayfa Yönlendirmesi &amp; Hukuki Kapsam:</strong> <code>rg_18</code> 1. sayfası gibi dijital başlık + taranmış gövde karma sayfalarında CMap filtresi gövdeyi OCR'a geçirmez; deneyler teknik Türkçe PII tespiti ve piksel karartmasını ölçer, hukuki KVKK uyumluluğu kurumsal idari süreçleri de gerektirir.</li>
-    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (salt-okunur <code>src/</code> + 133 test + bütünlük + 36 dosya SHA-256 doğrulaması); <code>npm run paper:recompute</code> (<code>/tmp</code> önbelleksiz deterministik yeniden hesaplama); <code>npm run paper:reproduce</code> (Presidio dâhil tam yeniden üretim).</li>
+    <li>Ek C · <code>npm run paper:verify</code> motor ve dosya bütünlüğünü doğrular. <code>npm run paper:recompute</code> tabloları yeniler. Yerel WP9 koşusu için Ek D3’e bakın.</li>
   </ul>
+  ${pages.map(page=>`<section class="page-break wp9">
+    <div class="header-banner"><h1>${page.title}</h1><div class="meta">WP9 · v2.2 · Keşifsel ek analizler</div></div>
+    <h2>${page.lead}</h2><p>${page.intro}</p>
+    ${page.blocks.map(([title,headers,rows,text])=>`<article><h3>${title}</h3>
+      ${headers ? renderHtmlTable(headers,rows) : ''}<p>${text}</p></article>`).join('')}
+  </section>`).join('')}
 </body>
 </html>`;
 

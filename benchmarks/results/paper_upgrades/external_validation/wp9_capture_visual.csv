@@ -1,0 +1,81 @@
+captureId,baseTemplateId,institutionCategory,device,condition,gtEntities,meanBoxCoveragePct,meanInkCoveragePct,docCompleteBox95,docCompleteInk95,coveredPixels,verifiedBlackPixels,pixelIntegrityBlackOk
+EXT_001_egik_014,EXT_001,universite,POCO F5 Pro,egik,2,50,50,0,0,3458,3458,1
+EXT_001_normal_051,EXT_001,universite,iPhone 13,normal,2,50,50,0,0,2843,2843,1
+EXT_002_golge_034,EXT_002,universite,POCO F5 Pro,golge,1,0,0,0,0,0,0,
+EXT_002_normal_052,EXT_002,universite,iPhone 13,normal,1,19.46,20.61,0,0,1025,1025,1
+EXT_004_golge_035,EXT_004,universite,POCO F5 Pro,golge,2,0,0,0,0,0,0,
+EXT_004_normal_054,EXT_004,universite,iPhone 13,normal,2,0,0,0,0,0,0,
+EXT_005_kirisik_050,EXT_005,universite,POCO F5 Pro,kirisik,1,0,0,0,0,0,0,
+EXT_005_normal_055,EXT_005,universite,iPhone 13,normal,1,0,0,0,0,0,0,
+EXT_006_egik_016,EXT_006,universite,POCO F5 Pro,egik,3,66.67,66.67,0,0,18347,18347,1
+EXT_006_normal_056,EXT_006,universite,iPhone 13,normal,3,49.85,49.6,0,0,13604,13604,1
+EXT_007_golge_036,EXT_007,universite,POCO F5 Pro,golge,3,0,0,0,0,0,0,
+EXT_007_normal_057,EXT_007,universite,iPhone 13,normal,3,33.33,33.33,0,0,6257,6257,1
+EXT_008_egik_017,EXT_008,universite,POCO F5 Pro,egik,5,80,80,0,0,16140,16140,1
+EXT_008_normal_058,EXT_008,universite,iPhone 13,normal,5,60,60,0,0,10750,10750,1
+EXT_009_golge_037,EXT_009,universite,POCO F5 Pro,golge,4,50,50,0,0,9173,9173,1
+EXT_009_normal_059,EXT_009,universite,iPhone 13,normal,4,50,50,0,0,9405,9405,1
+EXT_011_egik_018,EXT_011,kamu,POCO F5 Pro,egik,3,66.67,66.67,0,0,7433,7433,1
+EXT_011_normal_061,EXT_011,kamu,iPhone 13,normal,3,66.67,66.67,0,0,5709,5709,1
+EXT_012_golge_038,EXT_012,kamu,POCO F5 Pro,golge,4,100,100,1,1,21769,21769,1
+EXT_012_normal_062,EXT_012,kamu,iPhone 13,normal,4,100,100,1,1,15752,15752,1
+EXT_015_kirisik_048,EXT_015,kamu,POCO F5 Pro,kirisik,3,66.67,66.67,0,0,6324,6324,1
+EXT_015_normal_065,EXT_015,kamu,iPhone 13,normal,3,66.67,66.67,0,0,5919,5919,1
+EXT_016_egik_020,EXT_016,kamu,POCO F5 Pro,egik,6,11.73,11.7,0,0,7335,7335,1
+EXT_016_normal_066,EXT_016,kamu,iPhone 13,normal,6,33.33,33.33,0,0,16384,16384,1
+EXT_017_golge_040,EXT_017,kamu,POCO F5 Pro,golge,4,61.97,62.49,0,0,13585,13585,1
+EXT_017_normal_067,EXT_017,kamu,iPhone 13,normal,4,62.61,62.48,0,0,17055,17055,1
+EXT_018_egik_013,EXT_018,kamu,LG-H930,egik,6,66.67,66.67,0,0,15019,15019,1
+EXT_018_normal_084,EXT_018,kamu,POCO F5 Pro,normal,6,66.67,66.67,0,0,21791,21791,1
+EXT_019_golge_033,EXT_019,kamu,LG-H930,golge,5,80,80,0,0,8883,8883,1
+EXT_019_normal_085,EXT_019,kamu,POCO F5 Pro,normal,5,59.18,57.65,0,0,11548,11548,1
+EXT_020_kirisik_047,EXT_020,kamu,LG-H930,kirisik,5,79.66,80,0,0,12461,12461,1
+EXT_020_normal_086,EXT_020,kamu,POCO F5 Pro,normal,5,60,60,0,0,16418,16418,1
+EXT_021_egik_012,EXT_021,finans,LG-H930,egik,5,20,20,0,0,3702,3702,1
+EXT_021_normal_087,EXT_021,finans,POCO F5 Pro,normal,5,0,0,0,0,0,0,
+EXT_022_golge_032,EXT_022,finans,LG-H930,golge,6,81.52,83.33,0,0,16452,16452,1
+EXT_022_normal_088,EXT_022,finans,POCO F5 Pro,normal,6,50,50,0,0,18355,18355,1
+EXT_025_kirisik_045,EXT_025,finans,LG-H930,kirisik,3,33.33,33.33,0,0,1663,1663,1
+EXT_025_normal_091,EXT_025,finans,POCO F5 Pro,normal,3,33.33,33.33,0,0,2434,2434,1
+EXT_026_egik_010,EXT_026,finans,LG-H930,egik,3,84.04,94.39,0,0,6799,6799,1
+EXT_026_normal_092,EXT_026,finans,POCO F5 Pro,normal,3,66.67,66.67,0,0,10014,10014,1
+EXT_027_golge_030,EXT_027,finans,LG-H930,golge,3,31.37,33.33,0,0,1888,1888,1
+EXT_027_normal_093,EXT_027,finans,POCO F5 Pro,normal,3,25.77,32.18,0,0,2485,2485,1
+EXT_028_egik_008,EXT_028,finans,LG-H930,egik,3,50.55,55.48,0,0,4360,4360,1
+EXT_028_normal_094,EXT_028,finans,POCO F5 Pro,normal,3,83.57,88.17,0,0,10423,10423,1
+EXT_029_golge_029,EXT_029,finans,LG-H930,golge,1,100,100,1,1,3247,3247,1
+EXT_029_normal_095,EXT_029,finans,POCO F5 Pro,normal,1,100,100,1,1,5916,5916,1
+EXT_030_kirisik_046,EXT_030,finans,LG-H930,kirisik,4,50,50,0,0,8594,8594,1
+EXT_030_normal_096,EXT_030,finans,POCO F5 Pro,normal,4,74.53,75,0,0,21403,21403,1
+EXT_031_egik_009,EXT_031,sigorta,LG-H930,egik,5,79.84,80,0,0,13801,13801,1
+EXT_031_normal_097,EXT_031,sigorta,POCO F5 Pro,normal,5,80,80,0,0,22217,22217,1
+EXT_034_golge_027,EXT_034,sigorta,LG-H930,golge,6,83.33,83.33,0,0,14245,14245,1
+EXT_034_normal_100,EXT_034,sigorta,POCO F5 Pro,normal,6,80.13,80.1,0,0,21574,21574,1
+EXT_035_kirisik_044,EXT_035,sigorta,iPhone 13,kirisik,6,66.51,66.67,0,0,10414,10414,1
+EXT_035_normal_068,EXT_035,sigorta,LG-H930,normal,6,83.33,83.33,0,0,9841,9841,1
+EXT_036_egik_001,EXT_036,sigorta,iPhone 13,egik,2,50,50,0,0,3063,3063,1
+EXT_036_normal_069,EXT_036,sigorta,LG-H930,normal,2,0,0,0,0,0,0,
+EXT_037_golge_021,EXT_037,sigorta,iPhone 13,golge,3,66.67,66.67,0,0,9995,9995,1
+EXT_037_normal_070,EXT_037,sigorta,LG-H930,normal,3,66.67,66.67,0,0,6002,6002,1
+EXT_038_egik_002,EXT_038,sigorta,iPhone 13,egik,5,80,80,0,0,18795,18795,1
+EXT_038_normal_071,EXT_038,sigorta,LG-H930,normal,5,60,60,0,0,7343,7343,1
+EXT_039_golge_026,EXT_039,sigorta,iPhone 13,golge,6,50,50,0,0,7974,7974,1
+EXT_039_normal_072,EXT_039,sigorta,LG-H930,normal,6,50,50,0,0,5419,5419,1
+EXT_040_kirisik_042,EXT_040,sigorta,iPhone 13,kirisik,5,9.56,9.8,0,0,3717,3717,1
+EXT_040_normal_073,EXT_040,sigorta,LG-H930,normal,5,0,0,0,0,0,0,
+EXT_041_egik_003,EXT_041,ik,iPhone 13,egik,3,66.67,66.67,0,0,12157,12157,1
+EXT_041_normal_074,EXT_041,ik,LG-H930,normal,3,66.67,66.67,0,0,7340,7340,1
+EXT_043_egik_006,EXT_043,ik,iPhone 13,egik,4,50,50,0,0,3720,3720,1
+EXT_043_normal_076,EXT_043,ik,LG-H930,normal,4,0,0,0,0,0,0,
+EXT_044_golge_024,EXT_044,ik,iPhone 13,golge,5,20,20,0,0,2089,2089,1
+EXT_044_normal_077,EXT_044,ik,LG-H930,normal,5,40,40,0,0,6327,6327,1
+EXT_045_kirisik_041,EXT_045,ik,iPhone 13,kirisik,6,66.03,66.67,0,0,14142,14142,1
+EXT_045_normal_078,EXT_045,ik,LG-H930,normal,6,66.67,66.67,0,0,9609,9609,1
+EXT_047_golge_023,EXT_047,ik,iPhone 13,golge,6,0,0,0,0,0,0,
+EXT_047_normal_080,EXT_047,ik,LG-H930,normal,6,0,0,0,0,0,0,
+EXT_048_egik_004,EXT_048,ik,iPhone 13,egik,3,66.67,66.67,0,0,5468,5468,1
+EXT_048_normal_081,EXT_048,ik,LG-H930,normal,3,66.67,66.67,0,0,3664,3664,1
+EXT_049_golge_022,EXT_049,ik,iPhone 13,golge,1,100,100,1,1,5478,5478,1
+EXT_049_normal_082,EXT_049,ik,LG-H930,normal,1,100,100,1,1,3618,3618,1
+EXT_050_kirisik_043,EXT_050,ik,iPhone 13,kirisik,1,0,0,0,0,0,0,
+EXT_050_normal_083,EXT_050,ik,LG-H930,normal,1,0,0,0,0,0,0,

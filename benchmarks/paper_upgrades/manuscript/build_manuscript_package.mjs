@@ -75,6 +75,7 @@ function main() {
   const raCamPdfV22 = readJson(path.join(RESULTS_ROOT, 'redaction_audit/camera_pdf_v2_2/independent_redaction_audit.json'));
   const wp9 = readJson(path.join(RESULTS_ROOT, 'external_validation/external_validation_results.json'));
   const wp9Diag = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_diagnostics_summary.json'));
+  const wp9Pres = readJson(path.join(RESULTS_ROOT, 'external_validation/wp9_presidio_common_ocr.json'));
 
   const readSvg = (fname) => fs.readFileSync(path.join(FIG_DIR, fname), 'utf8').replace(/^<\?xml[^>]*\?>\s*/i, '');
 
@@ -224,6 +225,32 @@ function main() {
     `${s.strictLevel.f1Pct}`,
     `${s.negativeControl.totalFp} (${s.negativeControl.docsWithFp}/${s.negativeControl.docs})`,
   ]);
+
+  // Tablo 4B: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc v2.2
+  const t4bHeaders = ['Sistem (Deney 4C: WP9 100 Foto · Ortak v2.2 OCR)', 'TP / FP / FN', 'Prec / Rec (%)', 'Esnek F1 (%95 GA)', 'Katı F1 (%)', 'PERSON R / P (%)', 'Boş Kontrol FP'];
+  const wp9PresKeep = [
+    'presidio_default_all',
+    'presidio_tr_regex_checksum_spacy',
+    'presidio_tr_regex_only',
+    'presidio_tr_regex_checksum',
+    'wasmdoc_v2_2',
+  ];
+  const wp9PresMap = new Map(wp9Pres.systems.map((s) => [s.id, s]));
+  const t4bRows = wp9PresKeep.map((id) => {
+    const s = wp9PresMap.get(id);
+    const pCat = s.byCategory.PERSON || { recallPct: 0, precisionPct: 0 };
+    return [
+      s.zeroUpload ? `<strong>${s.label}</strong>` : s.label,
+      `${s.entityLevel.tp}/${s.entityLevel.fp}/${s.entityLevel.fn}`,
+      `${s.entityLevel.precisionPct} / ${s.entityLevel.recallPct}`,
+      `<strong>${s.entityLevel.f1Pct}</strong> [${s.entityLevel.f1Ci95[0]}, ${s.entityLevel.f1Ci95[1]}]`,
+      `${s.strictLevel.f1Pct}`,
+      `${pCat.recallPct} / ${pCat.precisionPct}`,
+      `${s.negativeControl.totalFp} (${s.negativeControl.docsWithFp}/${s.negativeControl.docs})`,
+    ];
+  });
+  const wp9DiffChk = wp9Pres.pairedDiffs.v22_minus_presidio_tr_checksum;
+  const wp9DiffSpacy = wp9Pres.pairedDiffs.v22_minus_presidio_tr_checksum_spacy;
 
   // =========================================================================
   // TABLO 5: Bağımsız Görsel Karartma Denetimi + Eşik/Mürekkep Duyarlılığı
@@ -511,10 +538,15 @@ function main() {
   md.push('![Şekil 2](figures/fig2_pii_ablation_and_categories.svg)');
   md.push('');
 
-  md.push('## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş OCR Girdisi + Deney 4B: Ayrıştırma)');
+  md.push('## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A/4B: iPhone-22 + Deney 4C: WP9 100 Foto)');
   md.push(renderMdTable(t4Headers, t4Rows));
   md.push('');
-  md.push(`*Deney 4A Ortak OCR SHA-256 (\`v2.2\` token-korumalı): \`${pTrack22.sharedOcrCorpusSha256}\` · \`v2.2\` geometrisiz salt-metin paritesi: \`${pTrack22.v22TextOnlyParity.textOnlyEntity.tp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fn}\` (birebir eşit). Eşleştirilmiş F1 Farkı (%95 GA, 11 temel belge, \`B = ${presidioFair.bootstrap.iterations}\`): \`v2.2 − Presidio TR+Checksum\` Esnek F1 **\`+${pDiffPres.entityF1.deltaPctPt} p\`** \`[${pDiffPres.entityF1.ci95[0]}, ${pDiffPres.entityF1.ci95[1]}]\`, Katı F1 \`+${pDiffPres.strictF1.deltaPctPt} p\` \`[${pDiffPres.strictF1.ci95[0]}, ${pDiffPres.strictF1.ci95[1]}]\` (sıfırı içerir); \`v2.2 − v2\` Esnek F1 **\`+${pDiffV2.entityF1.deltaPctPt} p\`** \`[${pDiffV2.entityF1.ci95[0]}, ${pDiffV2.entityF1.ci95[1]}]\`, Katı F1 \`${pDiffV2.strictF1.deltaPctPt} p\` \`[${pDiffV2.strictF1.ci95[0]}, ${pDiffV2.strictF1.ci95[1]}]\` (sıfırı içerir). Bu ayrım, \`v2.2\`'nin OCR bozulmasına toleranslı tespitte güçlü kazanç sağlarken tam metin eşleşmesinde istatistiksel üstünlük göstermediğini ve bu nedenle görsel karartma denetiminin zorunlu olduğunu ortaya koyar. Deney 4B Ayrıştırması (\`v2\` OCR SHA-256: \`${pTrack2.sharedOcrCorpusSha256}\`, \`${pDecomp.differingPhotosBetweenV2AndV22Ocr}/22\` foto farkı): \`v2+v2=%${pDecomp.v2_ocr_plus_v2_pii.f1Pct}\`, \`v2+v2.2=%${pDecomp.v2_ocr_plus_v22_pii.f1Pct}\` (yalnız PII), \`v2.2+v2=%${pDecomp.v22_ocr_plus_v2_pii.f1Pct}\` (yalnız OCR), \`v2.2+v2.2=%${pDecomp.v22_ocr_plus_v22_pii.f1Pct}\`, \`Presidio TR+Checksum=%${pDecomp.v22_ocr_presidio_tr_checksum.f1Pct}\`.*`);
+  md.push(`*Deney 4A Ortak OCR SHA-256 (\`v2.2\` token-korumalı): \`${pTrack22.sharedOcrCorpusSha256}\` · \`v2.2\` geometrisiz salt-metin paritesi: \`${pTrack22.v22TextOnlyParity.textOnlyEntity.tp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fn}\` (birebir eşit). Eşleştirilmiş F1 Farkı (%95 GA, 11 temel belge, \`B = ${presidioFair.bootstrap.iterations}\`): \`v2.2 − Presidio TR+Checksum\` Esnek F1 **\`+${pDiffPres.entityF1.deltaPctPt} p\`** \`[${pDiffPres.entityF1.ci95[0]}, ${pDiffPres.entityF1.ci95[1]}]\`, Katı F1 \`+${pDiffPres.strictF1.deltaPctPt} p\` \`[${pDiffPres.strictF1.ci95[0]}, ${pDiffPres.strictF1.ci95[1]}]\` (sıfırı içerir); \`v2.2 − v2\` Esnek F1 **\`+${pDiffV2.entityF1.deltaPctPt} p\`** \`[${pDiffV2.entityF1.ci95[0]}, ${pDiffV2.entityF1.ci95[1]}]\`, Katı F1 \`${pDiffV2.strictF1.deltaPctPt} p\` \`[${pDiffV2.strictF1.ci95[0]}, ${pDiffV2.strictF1.ci95[1]}]\` (sıfırı içerir). Deney 4B Ayrıştırması (\`v2\` OCR SHA-256: \`${pTrack2.sharedOcrCorpusSha256}\`, \`${pDecomp.differingPhotosBetweenV2AndV22Ocr}/22\` foto farkı): \`v2+v2=%${pDecomp.v2_ocr_plus_v2_pii.f1Pct}\`, \`v2+v2.2=%${pDecomp.v2_ocr_plus_v22_pii.f1Pct}\` (yalnız PII), \`v2.2+v2=%${pDecomp.v22_ocr_plus_v2_pii.f1Pct}\` (yalnız OCR), \`v2.2+v2.2=%${pDecomp.v22_ocr_plus_v22_pii.f1Pct}\`, \`Presidio TR+Checksum=%${pDecomp.v22_ocr_presidio_tr_checksum.f1Pct}\`.*`);
+  md.push('');
+  md.push('### Tablo 4B — Deney 4C: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc `v2.2`');
+  md.push(renderMdTable(t4bHeaders, t4bRows));
+  md.push('');
+  md.push(`*Deney 4C Ortak WP9 OCR SHA-256: \`${wp9Pres.sharedOcrCorpusSha256}\` (parite farkı \`${wp9Pres.parityVsWp9Baseline.mismatches}/100\`, \`B = ${wp9Pres.bootstrap.iterations}\`, 50 şablon kümeli). Eşleştirilmiş Fark: \`v2.2 − Presidio TR+Checksum\` Esnek F1 **\`+${wp9DiffChk.entityF1.deltaPctPt} p\`** \`[${wp9DiffChk.entityF1.ci95[0]}, ${wp9DiffChk.entityF1.ci95[1]}]\` (anlamlı), Katı F1 \`${wp9DiffChk.strictF1.deltaPctPt} p\` \`[${wp9DiffChk.strictF1.ci95[0]}, ${wp9DiffChk.strictF1.ci95[1]}]\`; \`v2.2 − Presidio TR+Checksum+spaCy NER\` Esnek F1 **\`+${wp9DiffSpacy.entityF1.deltaPctPt} p\`** \`[${wp9DiffSpacy.entityF1.ci95[0]}, ${wp9DiffSpacy.entityF1.ci95[1]}]\`. Hazır \`en_core_web_lg\` spaCy NER \`PERSON\` duyarlılığını \`%${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.recallPct}\`'e yükseltse de \`${wp9PresMap.get('presidio_tr_regex_checksum_spacy').entityLevel.fp}\` yanlış pozitif (\`PERSON\` kesinliği \`%${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.precisionPct}\`, boş kontrollerde \`${wp9PresMap.get('presidio_tr_regex_checksum_spacy').negativeControl.totalFp}\` FP) üreterek kullanılabilirliği çökertmektedir.*`);
   md.push('');
 
   md.push('## Tablo 5 — Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı');
@@ -564,7 +596,7 @@ function main() {
   md.push('');
 
   md.push('## Ek C — Tek Komutla Tekrarlanabilirlik');
-  md.push('- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 34 dosya SHA-256 doğrulaması): `npm run paper:verify`');
+  md.push('- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 36 dosya SHA-256 doğrulaması): `npm run paper:verify`');
   md.push('- Önbelleksiz deterministik yeniden hesaplama (`/tmp` OCR önbelleği olmadan ham CSV kayıtlarından tüm istatistikler, 5 şekil ve PDF): `npm run paper:recompute`');
   md.push('- Sıfırdan tam yeniden üretim (sentetik veri üretimi, OCR, PII ablasyonu, ortak-OCR Presidio `WASMDOC_PRESIDIO_PY`, pay/eşik, geometri ve ağ crossover): `npm run paper:reproduce` (temiz bir dış makinede uçtan uca koşu ayrıca doğrulanacaktır).');
   md.push('- WP9 kurumsal dış doğrulama koşusu: `node --import ./benchmarks/step1/esm_loader.mjs benchmarks/paper_upgrades/external_validation/run_external_validation.mjs --data-dir <KLASOR>`');
@@ -714,13 +746,17 @@ function main() {
   ${renderHtmlTable(t3Headers, t3Rows, new Set([1, 2, 3, 4, 5, 6]))}
   <div class="note"><strong>Kişi Adı Yayılımı (Regresyon-120):</strong> Tekilleştirilmiş Esnek F1 sabit (%${regA5.entityLevel.f1Pct}) kalırken belge ≥%95 görsel başarı ${propNoCount}/${propTotalDocs} (%${regProp.docCompleteVis95WithoutPct}) → ${propWithCount}/${propTotalDocs} (%${regProp.docCompleteVis95WithPct}) yükselir (+${regProp.deltaDocCompleteVis95PctPt} p, %95 GA [${regProp.deltaDocCompleteVis95Ci95[0]}, ${regProp.deltaDocCompleteVis95Ci95[1]}], kesin McNemar ${regProp.mcnemar.improved}/${regProp.mcnemar.worsened}, <code>p=${regProp.mcnemar.pExact}</code>); tekrar bazlı PERSON yakalama %${regProp.personOccurrenceLevel.occurrenceRecallWithoutPct} → %${regProp.personOccurrenceLevel.occurrenceRecallWithPct} (+${regProp.personOccurrenceLevel.gainedOccurrences} tekrar). <em>Not: Synth-160 ve Pilot-48 çoklu PERSON tekrarı içermediğinden bu katkı Regresyon-120'ye özgüdür.</em></div>
 
-  <!-- SAYFA 3: Şekil 2 + Tablo 4 (Adil Ortak-OCR Presidio) -->
+  <!-- SAYFA 3: Şekil 2 + Tablo 4A (iPhone-22) + Tablo 4B (WP9 100 Foto Ortak-OCR Presidio) -->
   <div class="page-break"></div>
-  <div class="fig-box">${readSvg('fig2_pii_ablation_and_categories.svg')}</div>
+  <div class="fig-box fig-compact">${readSvg('fig2_pii_ablation_and_categories.svg')}</div>
 
-  <h2>Tablo 4. Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş v2.2 OCR Metni · 22 Foto)</h2>
-  ${renderHtmlTable(t4Headers, t4Rows, new Set([2, 3, 4, 5, 6]))}
-  <div class="note"><strong>Ortak OCR SHA-256 (v2.2):</strong> <code>${pTrack22.sharedOcrCorpusSha256.slice(0, 20)}…</code> · Salt-metin paritesi: <code>${pTrack22.v22TextOnlyParity.textOnlyEntity.tp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fn}</code> (eşit). <strong>Eşleştirilmiş F1 Farkı (%95 GA, 11 küme, B=${presidioFair.bootstrap.iterations}):</strong> <code>v2.2 − Presidio TR+Checksum</code> Esnek <strong>+${pDiffPres.entityF1.deltaPctPt} p</strong> [${pDiffPres.entityF1.ci95[0]}, ${pDiffPres.entityF1.ci95[1]}], Katı +${pDiffPres.strictF1.deltaPctPt} p [${pDiffPres.strictF1.ci95[0]}, ${pDiffPres.strictF1.ci95[1]}] (0'ı içerir); <code>v2.2 − v2</code> Esnek <strong>+${pDiffV2.entityF1.deltaPctPt} p</strong> [${pDiffV2.entityF1.ci95[0]}, ${pDiffV2.entityF1.ci95[1]}], Katı ${pDiffV2.strictF1.deltaPctPt} p [${pDiffV2.strictF1.ci95[0]}, ${pDiffV2.strictF1.ci95[1]}] (0'ı içerir). <strong>Deney 4B</strong> (v2 OCR SHA: <code>${pTrack2.sharedOcrCorpusSha256.slice(0, 16)}…</code>): v2+v2=%${pDecomp.v2_ocr_plus_v2_pii.f1Pct} · v2+v2.2=%${pDecomp.v2_ocr_plus_v22_pii.f1Pct} · v2.2+v2=%${pDecomp.v22_ocr_plus_v2_pii.f1Pct} · <strong>v2.2+v2.2=%${pDecomp.v22_ocr_plus_v22_pii.f1Pct}</strong>.</div>
+  <h2>Tablo 4A. Microsoft Presidio vs WasmDoc (Deney 4A: iPhone-22 · Ortak v2.2 OCR)</h2>
+  ${renderHtmlTable(t4Headers, t4Rows, new Set([2, 3, 4, 5, 6]), 'compact-app')}
+  <div class="note"><strong>iPhone-22 Ortak OCR SHA-256:</strong> <code>${pTrack22.sharedOcrCorpusSha256.slice(0, 18)}…</code> · Salt-metin paritesi: <code>${pTrack22.v22TextOnlyParity.textOnlyEntity.tp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fp}/${pTrack22.v22TextOnlyParity.textOnlyEntity.fn}</code>. <strong>Eşleştirilmiş Fark (11 küme, B=${presidioFair.bootstrap.iterations}):</strong> <code>v2.2 − Presidio TR+Checksum</code> Esnek <strong>+${pDiffPres.entityF1.deltaPctPt} p</strong> [${pDiffPres.entityF1.ci95[0]}, ${pDiffPres.entityF1.ci95[1]}], Katı +${pDiffPres.strictF1.deltaPctPt} p [${pDiffPres.strictF1.ci95[0]}, ${pDiffPres.strictF1.ci95[1]}]; <code>v2.2 − v2</code> Esnek <strong>+${pDiffV2.entityF1.deltaPctPt} p</strong> [${pDiffV2.entityF1.ci95[0]}, ${pDiffV2.entityF1.ci95[1]}]. <strong>Deney 4B:</strong> v2+v2=%${pDecomp.v2_ocr_plus_v2_pii.f1Pct} · v2+v2.2=%${pDecomp.v2_ocr_plus_v22_pii.f1Pct} · v2.2+v2=%${pDecomp.v22_ocr_plus_v2_pii.f1Pct} · <strong>v2.2+v2.2=%${pDecomp.v22_ocr_plus_v22_pii.f1Pct}</strong>.</div>
+
+  <h2>Tablo 4B. Deney 4C: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc v2.2</h2>
+  ${renderHtmlTable(t4bHeaders, t4bRows, new Set([1, 2, 3, 4, 5, 6]), 'compact-app')}
+  <div class="note"><strong>WP9 Ortak OCR SHA-256:</strong> <code>${wp9Pres.sharedOcrCorpusSha256.slice(0, 18)}…</code> (parite ${wp9Pres.parityVsWp9Baseline.mismatches}/100 · 50 şablon kümesi · B=${wp9Pres.bootstrap.iterations}). <strong>Eşleştirilmiş Fark:</strong> <code>v2.2 − Presidio TR+Checksum</code> Esnek <strong>+${wp9DiffChk.entityF1.deltaPctPt} p</strong> [${wp9DiffChk.entityF1.ci95[0]}, ${wp9DiffChk.entityF1.ci95[1]}] (anlamlı), Katı ${wp9DiffChk.strictF1.deltaPctPt} p [${wp9DiffChk.strictF1.ci95[0]}, ${wp9DiffChk.strictF1.ci95[1]}]; <code>v2.2 − Presidio TR+Checksum+spaCy</code> Esnek <strong>+${wp9DiffSpacy.entityF1.deltaPctPt} p</strong> [${wp9DiffSpacy.entityF1.ci95[0]}, ${wp9DiffSpacy.entityF1.ci95[1]}]. Hazır <code>en_core_web_lg</code> NER <code>PERSON</code> duyarlılığını %${wp9PresMap.get('presidio_tr_regex_checksum_spacy').byCategory.PERSON.recallPct}'e çıkarırken ${wp9PresMap.get('presidio_tr_regex_checksum_spacy').entityLevel.fp} FP (boş kontrolde ${wp9PresMap.get('presidio_tr_regex_checksum_spacy').negativeControl.totalFp} FP) üreterek kullanılabilirliği çökertir.</div>
 
   <!-- SAYFA 4: Tablo 5 + Şekil 3 + Şekil 4 -->
   <div class="page-break"></div>
@@ -763,7 +799,7 @@ function main() {
     <li><strong>Kapalı Sözlük &amp; Ayrık Form Kutuları:</strong> Pilot-48 <code>Atölye kaydı</code> (${pilotAtolyeSummary}) ile WP9'daki 56 etiket kaçağı ve 5/6 ayrık 16-kutu <code>CREDIT_CARD</code> kaçağı, kural tabanlı motorların gelecekte hafif istemci içi NER/düzen farkındalığıyla desteklenmesi gerektiğini ve mevcut sürümün <em>insan onaylı yardımcı</em> rolünü doğrular.</li>
     <li><strong>Koşullu Model &amp; GA Sınırları:</strong> <code>P01_normal</code> üzerindeki ${wP01.measuredCrossoverExpA.mbps} Mbps eşiği tek 4,2 MB fotoğrafa aittir; %${valMapeM1} MAPE koşullu gecikme tahminidir; N=5 bootstrap aralıkları belge içi ölçüm değişkenliğini yansıtır ve M1 kalibrasyon katsayı belirsizliğini yaymaz.</li>
     <li><strong>Karma Sayfa Yönlendirmesi &amp; Hukuki Kapsam:</strong> <code>rg_18</code> 1. sayfası gibi dijital başlık + taranmış gövde karma sayfalarında CMap filtresi gövdeyi OCR'a geçirmez; deneyler teknik Türkçe PII tespiti ve piksel karartmasını ölçer, hukuki KVKK uyumluluğu kurumsal idari süreçleri de gerektirir.</li>
-    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (salt-okunur <code>src/</code> + 133 test + bütünlük + 34 dosya SHA-256 doğrulaması); <code>npm run paper:recompute</code> (<code>/tmp</code> önbelleksiz deterministik yeniden hesaplama); <code>npm run paper:reproduce</code> (Presidio dâhil tam yeniden üretim).</li>
+    <li><strong>Tek Komutla Tekrarlanabilirlik (WP10):</strong> <code>npm run paper:verify</code> (salt-okunur <code>src/</code> + 133 test + bütünlük + 36 dosya SHA-256 doğrulaması); <code>npm run paper:recompute</code> (<code>/tmp</code> önbelleksiz deterministik yeniden hesaplama); <code>npm run paper:reproduce</code> (Presidio dâhil tam yeniden üretim).</li>
   </ul>
 </body>
 </html>`;

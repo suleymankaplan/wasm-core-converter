@@ -2,7 +2,7 @@
 
 > **İngilizce Önerilen Başlık:** *WasmDoc: A Privacy-Preserving, Offline-First WebAssembly Architecture for Client-Side Document Processing and Turkish PII Redaction*
 
-- **Dondurulmuş Nihai Motor:** WasmDoc `v2.2` (`c203c24`, `src` ağaç özeti `21236d2c4571fb9e316f509a221df9c6d5fe0852`) · **Derleme Commit:** `3879b2b`
+- **Dondurulmuş Nihai Motor:** WasmDoc `v2.2` (`c203c24`, `src` ağaç özeti `21236d2c4571fb9e316f509a221df9c6d5fe0852`) · **Derleme Commit:** `0a45184`
 - **Ana Yapı:** 4 Araştırma Sorusu (`RQ1–RQ4`) · 8 Ana Tablo (`Tablo 1–8`, WP9 dış saha doğrulaması dâhil) · Sıralı 5 Vektörel Şekil (`Şekil 1–5`, [figures/](figures/)) · 3 Ek Bölüm (`Ek A–C`).
 
 ## Araştırma Soruları ve Temel Bilimsel Bulgular
@@ -70,7 +70,7 @@
 ## Şekil 2 — 12 Varyantlı PII Bileşen Ablasyonu ve Kategori Bazlı Görsel Kapsam İlerlemesi
 ![Şekil 2](figures/fig2_pii_ablation_and_categories.svg)
 
-## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A: Ortak Dondurulmuş OCR Girdisi + Deney 4B: Ayrıştırma)
+## Tablo 4 — Microsoft Presidio ve WasmDoc Karşılaştırması (Deney 4A/4B: iPhone-22 + Deney 4C: WP9 100 Foto)
 | Sistem (Deney 4A: Ortak v2.2 OCR Metni) | Ortam & Egress | TP / FP / FN | Prec / Rec (%) | Esnek F1 (%95 GA) | Katı F1 (%) | Neg. FP |
 | --- | --- | --- | --- | --- | --- | --- |
 | Presidio Default (Tüm Yerleşik) | Python + spaCy (~401 MB) | 33/467/89 | 6.6 / 27.05 | **10.61** [5.71, 16.05] | 9.97 | 124 (4/4) |
@@ -81,7 +81,18 @@
 | **WasmDoc v2 PII Motoru (56dfac3)** | Tarayıcı Wasm · **0 B** | 112/0/10 | 100 / 91.8 | **95.73** [91.95, 99.03] | 82.91 | 0 (0/4) |
 | **WasmDoc v2.2 PII Motoru (c203c24)** | Tarayıcı Wasm · **0 B** | 119/0/3 | 100 / 97.54 | **98.76** [97.05, 100] | 82.16 | 0 (0/4) |
 
-*Deney 4A Ortak OCR SHA-256 (`v2.2` token-korumalı): `5ac1060a45040c44b44336cebe101c0dd5191d2f94b9cb2250b10967e6b9d9c8` · `v2.2` geometrisiz salt-metin paritesi: `119/0/3` (birebir eşit). Eşleştirilmiş F1 Farkı (%95 GA, 11 temel belge, `B = 20000`): `v2.2 − Presidio TR+Checksum` Esnek F1 **`+21.37 p`** `[15.17, 29.6]`, Katı F1 `+4.77 p` `[-1.51, 12.99]` (sıfırı içerir); `v2.2 − v2` Esnek F1 **`+3.03 p`** `[0.78, 5.87]`, Katı F1 `-0.75 p` `[-3.68, 2.26]` (sıfırı içerir). Bu ayrım, `v2.2`'nin OCR bozulmasına toleranslı tespitte güçlü kazanç sağlarken tam metin eşleşmesinde istatistiksel üstünlük göstermediğini ve bu nedenle görsel karartma denetiminin zorunlu olduğunu ortaya koyar. Deney 4B Ayrıştırması (`v2` OCR SHA-256: `eaada779752aaca1ca5346f60b859c9d2700cd369da88a92ffe211e73d022cfc`, `3/22` foto farkı): `v2+v2=%95.28`, `v2+v2.2=%98.33` (yalnız PII), `v2.2+v2=%95.73` (yalnız OCR), `v2.2+v2.2=%98.76`, `Presidio TR+Checksum=%77.39`.*
+*Deney 4A Ortak OCR SHA-256 (`v2.2` token-korumalı): `5ac1060a45040c44b44336cebe101c0dd5191d2f94b9cb2250b10967e6b9d9c8` · `v2.2` geometrisiz salt-metin paritesi: `119/0/3` (birebir eşit). Eşleştirilmiş F1 Farkı (%95 GA, 11 temel belge, `B = 20000`): `v2.2 − Presidio TR+Checksum` Esnek F1 **`+21.37 p`** `[15.17, 29.6]`, Katı F1 `+4.77 p` `[-1.51, 12.99]` (sıfırı içerir); `v2.2 − v2` Esnek F1 **`+3.03 p`** `[0.78, 5.87]`, Katı F1 `-0.75 p` `[-3.68, 2.26]` (sıfırı içerir). Deney 4B Ayrıştırması (`v2` OCR SHA-256: `eaada779752aaca1ca5346f60b859c9d2700cd369da88a92ffe211e73d022cfc`, `3/22` foto farkı): `v2+v2=%95.28`, `v2+v2.2=%98.33` (yalnız PII), `v2.2+v2=%95.73` (yalnız OCR), `v2.2+v2.2=%98.76`, `Presidio TR+Checksum=%77.39`.*
+
+### Tablo 4B — Deney 4C: WP9 Dış Kurum (100 Foto · 50 Şablon) Ortak-OCR Presidio vs WasmDoc `v2.2`
+| Sistem (Deney 4C: WP9 100 Foto · Ortak v2.2 OCR) | TP / FP / FN | Prec / Rec (%) | Esnek F1 (%95 GA) | Katı F1 (%) | PERSON R / P (%) | Boş Kontrol FP |
+| --- | --- | --- | --- | --- | --- | --- |
+| Presidio Default (Tüm Yerleşik) | 67/3022/237 | 2.17 / 22.04 | **3.95** [2.89, 5.03] | 3.48 | 44.57 / 2.59 | 528 (20/20) |
+| Presidio + TR Regex + Checksum + spaCy NER | 146/1560/158 | 8.56 / 48.03 | **14.53** [11.53, 17.83] | 13.63 | 51.09 / 2.94 | 282 (20/20) |
+| Presidio + Yalnız TR Regex (Checksum Yok) | 112/39/192 | 74.17 / 36.84 | **49.23** [41.18, 56.43] | 47.91 | 14.13 / 65 | 11 (8/20) |
+| Presidio + TR Regex + Checksum (OCR Tol. Yok) | 112/19/192 | 85.5 / 36.84 | **51.49** [43.44, 58.67] | 50.11 | 14.13 / 65 | 7 (6/20) |
+| **WasmDoc v2.2 PII Motoru (c203c24)** | 155/49/149 | 75.98 / 50.99 | **61.02** [51.91, 68.81] | 45.28 | 16.3 / 46.88 | 6 (6/20) |
+
+*Deney 4C Ortak WP9 OCR SHA-256: `6018b4b9287022e36d25579842b981c084b0c2170918412d9928221012faa327` (parite farkı `0/100`, `B = 20000`, 50 şablon kümeli). Eşleştirilmiş Fark: `v2.2 − Presidio TR+Checksum` Esnek F1 **`+9.53 p`** `[5.24, 13.77]` (anlamlı), Katı F1 `-4.83 p` `[-8.77, -0.6]`; `v2.2 − Presidio TR+Checksum+spaCy NER` Esnek F1 **`+46.49 p`** `[38.99, 53.2]`. Hazır `en_core_web_lg` spaCy NER `PERSON` duyarlılığını `%51.09`'e yükseltse de `1560` yanlış pozitif (`PERSON` kesinliği `%2.94`, boş kontrollerde `282` FP) üreterek kullanılabilirliği çökertmektedir.*
 
 ## Tablo 5 — Bağımsız Görsel Karartma Denetimi, Harici OCR İçerik Sinyalleri ve Eşik/Mürekkep Duyarlılığı
 | Veri Kümesi & Motor Sürümü | Katı / Esnek F1 (%) | Ort. Kutu / Adaptif Mür. (%) | Belge ≥%95 (Kutu / Mür.) | Belge =%100 (Kutu / Mür.) | Harici OCR Sinyali (T+K) | Neg. FP / Gereksiz Alan |
@@ -174,7 +185,7 @@
 5. **Hukuki Kapsam:** Deneyler teknik olarak Türkçe kişisel veri tespiti ve piksel karartmasını ölçer; hukuki KVKK uyumluluğu kurumsal idari tedbirleri de gerektirir.
 
 ## Ek C — Tek Komutla Tekrarlanabilirlik
-- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 34 dosya SHA-256 doğrulaması): `npm run paper:verify`
+- Salt-okunur doğrulama (mevcut dosyaları değiştirmeden `src/` dondurma, birim testleri, bütünlük ve 36 dosya SHA-256 doğrulaması): `npm run paper:verify`
 - Önbelleksiz deterministik yeniden hesaplama (`/tmp` OCR önbelleği olmadan ham CSV kayıtlarından tüm istatistikler, 5 şekil ve PDF): `npm run paper:recompute`
 - Sıfırdan tam yeniden üretim (sentetik veri üretimi, OCR, PII ablasyonu, ortak-OCR Presidio `WASMDOC_PRESIDIO_PY`, pay/eşik, geometri ve ağ crossover): `npm run paper:reproduce` (temiz bir dış makinede uçtan uca koşu ayrıca doğrulanacaktır).
 - WP9 kurumsal dış doğrulama koşusu: `node --import ./benchmarks/step1/esm_loader.mjs benchmarks/paper_upgrades/external_validation/run_external_validation.mjs --data-dir <KLASOR>`

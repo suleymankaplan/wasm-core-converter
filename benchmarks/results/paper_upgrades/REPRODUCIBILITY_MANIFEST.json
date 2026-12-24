@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T15:11:01.225Z",
+  "generatedAt": "2026-12-24T15:31:41.011Z",
   "mode": "fast-recompute",
-  "gitCommit": "3879b2b",
+  "gitCommit": "0a45184",
   "nodeVersion": "v25.9.0",
   "srcFreeze": {
     "expected": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
@@ -51,9 +51,14 @@
       "name": "WP9 Dış Kurum Doğrulama & Piksel Parite",
       "pass": true,
       "detail": "captures=100, entityF1=61.02%, parity=0/100, exif=100%"
+    },
+    {
+      "name": "WP9 Ortak-OCR Presidio Parite & SHA-256",
+      "pass": true,
+      "detail": "sha=6018b4b92870, parity=0/100, deltaVsTrChk=+9.53p"
     }
   ],
-  "artifactCount": 34,
+  "artifactCount": 36,
   "artifacts": {
     "benchmarks/paper_upgrades/PROTOCOL_FREEZE.json": {
       "bytes": 5578,
@@ -85,7 +90,7 @@
     },
     "benchmarks/results/paper_upgrades/pii_ablation/person_propagation_stats.json": {
       "bytes": 2406,
-      "sha256": "c3c1da170fb44394183d42bc224fb67978866722cf1da490f7da9b99b0677815"
+      "sha256": "59c098edd2ef5eaaee9f1b5b3f63a2a05eb5b63b8b0da578aeb49d9666faa1bd"
     },
     "benchmarks/results/paper_upgrades/presidio_error/presidio_fair_common_ocr.json": {
       "bytes": 114837,
@@ -117,11 +122,11 @@
     },
     "benchmarks/results/paper_upgrades/ablation/paired_bootstrap_results.json": {
       "bytes": 71020,
-      "sha256": "f3c912f3030db8dc16da0928c2aeae82b55bfc95a0e284a5dbd6b6d6668766b3"
+      "sha256": "8a7e564ecd0704f01e69d1f2f0809411c0d8ab8fc493d9e49417f8a63b545c2f"
     },
     "benchmarks/results/paper_upgrades/ablation/mcnemar_results.json": {
       "bytes": 30306,
-      "sha256": "77fe69a77128f61bd314a18f53feb14c08e4def7ef2bb9a5f00b11855d761238"
+      "sha256": "b430d99c4e3a2b218245f7bdef95514e93509c2ac6c9833930cb56e657f52d17"
     },
     "benchmarks/results/paper_upgrades/network_crossover/crossover_raw_runs.csv": {
       "bytes": 63488,
@@ -137,7 +142,7 @@
     },
     "benchmarks/results/paper_upgrades/network_crossover/crossover_bootstrap_ci.json": {
       "bytes": 2448,
-      "sha256": "1e3c412687edacbdfd07ed10002e9821d45f53c4d24751c05e9509c95f5d3f2d"
+      "sha256": "06376ed8c65c1e6ea8e6267adb2547e0d8cba7d15440e32b4d387af4f7a6753d"
     },
     "benchmarks/results/paper_upgrades/external_validation/external_validation_results.json": {
       "bytes": 69110,
@@ -163,13 +168,21 @@
       "bytes": 36439,
       "sha256": "38eff8845344b53f2ed7f414b3e3e16e3e1f73c972733b095a1cc3d3de0420a5"
     },
+    "benchmarks/results/paper_upgrades/external_validation/wp9_presidio_common_ocr.json": {
+      "bytes": 21105,
+      "sha256": "bd4a808f3c46cef26d720c70338b52fb051940f8ce510b31da69910f2fcf42b6"
+    },
+    "benchmarks/results/paper_upgrades/external_validation/wp9_presidio_common_ocr.csv": {
+      "bytes": 1199,
+      "sha256": "b647ee2e28604b013532d91a7dc171bf11af2c8018fb80e6fea5c761c7607f7e"
+    },
     "benchmarks/results/paper_upgrades/manuscript_package/MANUSCRIPT_EVIDENCE_PACKAGE.md": {
-      "bytes": 29557,
-      "sha256": "7fc7a64d43b9dbf23b178dc2fc048eec80d1b5985575e0be5941251d93c94a7f"
+      "bytes": 30891,
+      "sha256": "8c800affde5bca9ec62c0395b1651a0fc0c874e7935f99d67a87e4871d36db9c"
     },
     "benchmarks/results/paper_upgrades/manuscript_package/WasmDoc_Bilimsel_Makale_Deney_Paketi.pdf": {
-      "bytes": 2152047,
-      "sha256": "3c7c22c04ad9e24686c4276ef4c82cdc3eee4ff3f2be98a5be98a879e0a1845e"
+      "bytes": 2259293,
+      "sha256": "8197a0779453e873bc5a8f657bd26654b92e08e1174b3886a4da37c3d08014c7"
     },
     "benchmarks/results/paper_upgrades/manuscript_package/figures/fig1_system_architecture.svg": {
       "bytes": 8749,

@@ -122,6 +122,16 @@ function verifyArtifactInvariants() {
     `captures=${wp9.counts?.totalCaptures}, entityF1=${wp9.entityLevel?.f1Pct}%, parity=${wp9Diag.parityVsBaselineRunner?.mismatches}/100, exif=${wp9.exifCleanRatePct}%`
   );
 
+  const wp9Pres = readJson('benchmarks/results/paper_upgrades/external_validation/wp9_presidio_common_ocr.json');
+  assertCheck(
+    'WP9 Ortak-OCR Presidio Parite & SHA-256',
+    wp9Pres.freezeVerification?.frozenVerified === true &&
+      wp9Pres.parityVsWp9Baseline?.mismatches === 0 &&
+      Boolean(wp9Pres.sharedOcrCorpusSha256) &&
+      wp9Pres.systems?.length === 7,
+    `sha=${wp9Pres.sharedOcrCorpusSha256?.slice(0, 12)}, parity=${wp9Pres.parityVsWp9Baseline?.mismatches}/100, deltaVsTrChk=+${wp9Pres.pairedDiffs?.v22_minus_presidio_tr_checksum?.entityF1?.deltaPctPt}p`
+  );
+
   return checks;
 }
 
@@ -180,6 +190,8 @@ function buildChecksumManifest(freezeCheck, testCheck, invariantChecks, mode) {
     'benchmarks/results/paper_upgrades/external_validation/wp9_fp_details.csv',
     'benchmarks/results/paper_upgrades/external_validation/wp9_fn_details.csv',
     'benchmarks/results/paper_upgrades/external_validation/wp9_occurrence_visual_audit.csv',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_presidio_common_ocr.json',
+    'benchmarks/results/paper_upgrades/external_validation/wp9_presidio_common_ocr.csv',
     'benchmarks/results/paper_upgrades/manuscript_package/MANUSCRIPT_EVIDENCE_PACKAGE.md',
     'benchmarks/results/paper_upgrades/manuscript_package/WasmDoc_Bilimsel_Makale_Deney_Paketi.pdf',
     'benchmarks/results/paper_upgrades/manuscript_package/figures/fig1_system_architecture.svg',

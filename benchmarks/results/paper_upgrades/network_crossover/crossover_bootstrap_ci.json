@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T15:10:57.960Z",
-  "gitCommit": "3879b2b",
+  "generatedAt": "2026-12-24T15:31:32.351Z",
+  "gitCommit": "0a45184",
   "bootstrapIterations": 5000,
   "bootstrapSeed": 20261217,
   "note": "Her belge için N=5 bağımsız ölçüm turu iadeli örneklenerek ölçülen geçiş eşiği (1/B interpolasyonu) ve analitik M1 B_critical için %95 bootstrap güven aralıkları hesaplanmıştır.",

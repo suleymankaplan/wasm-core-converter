@@ -20,8 +20,14 @@ const STATUS_LABELS = {
 
 let activeWorker = null;
 let activeLang = null;
+let activePsm = null;
 let workerInitPromise = null;
 let activeLoggerHandler = null;
+
+function resolvePsmCode(psmOption = 'auto') {
+  if (psmOption === 'single_block' || psmOption === '6' || psmOption === 6) return '6';
+  return '3'; // PSM.AUTO
+}
 
 function assertNotAborted(signal) {
   if (signal?.aborted) {
@@ -67,6 +73,7 @@ export async function cancelOcr() {
   const workerToKill = activeWorker;
   activeWorker = null;
   activeLang = null;
+  activePsm = null;
   workerInitPromise = null;
   if (workerToKill) {
     try {
@@ -92,11 +99,16 @@ function forwardLogger(message) {
  * Harici CDN kullanmadan yerel public/tesseract/ varlıklarıyla Tesseract.js Wasm SIMD
  * worker'ını başlatır veya mevcut worker'ı hedef dile yeniden başlatır.
  */
-export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal } = {}) {
+export async function ensureOcrEngineLoaded({ lang = 'tur', psm = 'auto', onProgress, signal } = {}) {
   assertNotAborted(signal);
   const safeLang = normalizeOcrLanguage(lang);
+  const targetPsm = resolvePsmCode(psm);
 
   if (activeWorker && activeLang === safeLang) {
+    if (activePsm !== targetPsm && typeof activeWorker.setParameters === 'function') {
+      await activeWorker.setParameters({ tessedit_pageseg_mode: targetPsm });
+      activePsm = targetPsm;
+    }
     if (onProgress) {
       onProgress({ status: 'ready', statusLabel: 'OCR motoru hazır', progress: 100 });
     }
@@ -106,6 +118,10 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
   if (workerInitPromise) {
     await workerInitPromise;
     if (activeWorker && activeLang === safeLang) {
+      if (activePsm !== targetPsm && typeof activeWorker.setParameters === 'function') {
+        await activeWorker.setParameters({ tessedit_pageseg_mode: targetPsm });
+        activePsm = targetPsm;
+      }
       return activeWorker;
     }
   }
@@ -124,7 +140,11 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
       if (activeWorker && activeLang !== safeLang) {
         await activeWorker.reinitialize(safeLang);
         assertNotAborted(signal);
+        if (typeof activeWorker.setParameters === 'function') {
+          await activeWorker.setParameters({ tessedit_pageseg_mode: targetPsm });
+        }
         activeLang = safeLang;
+        activePsm = targetPsm;
         return activeWorker;
       }
 
@@ -142,6 +162,10 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
         logger: forwardLogger,
       });
 
+      if (typeof worker.setParameters === 'function') {
+        await worker.setParameters({ tessedit_pageseg_mode: targetPsm });
+      }
+
       if (signal?.aborted) {
         try {
           await worker.terminate();
@@ -153,6 +177,7 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
 
       activeWorker = worker;
       activeLang = safeLang;
+      activePsm = targetPsm;
       return worker;
     } catch (err) {
       if (signal?.aborted || err?.name === 'AbortError') {
@@ -218,7 +243,7 @@ export function markPiiProtectedLineWordIndices(rawLineWords) {
     const isTldToken = PII_EMAIL_TLD_REGEX.test(t) && !PII_URL_PREFIX_REGEX.test(t);
     const hasAtOrGlyphEmail =
       !PII_URL_PREFIX_REGEX.test(t) &&
-      (t.includes('@') || (/[©®&]/.test(t) && t.includes('.')));
+      (t.includes('@') || (/[©®&ÖÜİ€(]/.test(t) && t.includes('.')));
 
     if (isTldToken || hasAtOrGlyphEmail) {
       protectedIndices.add(i);
@@ -256,6 +281,23 @@ export function markPiiProtectedLineWordIndices(rawLineWords) {
 
     // 3) Uzun sayisal/IBAN bloklari (TCKN, VKN, IBAN, Kredi Karti, Telefon)
     if (/^(?:TR[\dOoIl|]{2,}|\+?\d[\d\s.-]{8,}|[\dOoIl|]{10,16})$/i.test(t)) {
+      protectedIndices.add(i);
+      continue;
+    }
+
+    // 4) M5: OCR bozuk TR IBAN oneki ("TRS51" + "0003") ve telefon son 2 hanesi ("536 117 74 14")
+    if (/^TR[A-Z0-9]{1,3}$/i.test(t) && i + 1 < texts.length && /^\d{4}$/.test(texts[i + 1])) {
+      protectedIndices.add(i);
+      protectedIndices.add(i + 1);
+      continue;
+    }
+    if (
+      /^\d{2}$/.test(t) &&
+      i >= 3 &&
+      /^\d{2}$/.test(texts[i - 1]) &&
+      /^\d{3}$/.test(texts[i - 2]) &&
+      /^\(?5\d{2}\)?$/.test(texts[i - 3])
+    ) {
       protectedIndices.add(i);
     }
   }
@@ -592,11 +634,21 @@ export function rescaleNormalizedOcrResult(parsed, scaleX, scaleY, origWidth, or
         words: Array.isArray(line.words) ? line.words.map(mapWord) : [],
       }))
     : [];
+  const rawWords = Array.isArray(parsed.rawWords) ? parsed.rawWords.map(mapWord) : parsed.rawWords;
+  const rawLines = Array.isArray(parsed.rawLines)
+    ? parsed.rawLines.map((line) => ({
+        ...line,
+        bbox: scaleBox(line.bbox),
+        words: Array.isArray(line.words) ? line.words.map(mapWord) : [],
+      }))
+    : parsed.rawLines;
 
   return {
     ...parsed,
     words,
     lines,
+    ...(rawWords !== undefined ? { rawWords } : {}),
+    ...(rawLines !== undefined ? { rawLines } : {}),
   };
 }
 
@@ -752,7 +804,7 @@ function summarizePages(pages, language) {
  */
 export async function recognizeImageOcr(
   imageInput,
-  { lang = 'tur', maxEdge = DEFAULT_MAX_SCAN_EDGE } = {},
+  { lang = 'tur', maxEdge = DEFAULT_MAX_SCAN_EDGE, psm = 'auto' } = {},
   { onProgress, signal } = {}
 ) {
   assertNotAborted(signal);
@@ -761,7 +813,7 @@ export async function recognizeImageOcr(
   const prepared = await normalizeImageInputForOcr(imageInput, maxEdge, signal);
   assertNotAborted(signal);
 
-  const worker = await ensureOcrEngineLoaded({ lang: safeLang, onProgress, signal });
+  const worker = await ensureOcrEngineLoaded({ lang: safeLang, psm, onProgress, signal });
   assertNotAborted(signal);
 
   activeLoggerHandler = onProgress || null;
@@ -777,11 +829,10 @@ export async function recognizeImageOcr(
     const result = await worker.recognize(prepared.blob, {}, { text: true, blocks: true });
     assertNotAborted(signal);
 
-    const rawParsed = normalizeTesseractBlocks(
-      result?.data,
-      prepared.ocrWidth || prepared.width,
-      prepared.ocrHeight || prepared.height
-    );
+    const targetW = prepared.ocrWidth || prepared.width;
+    const targetH = prepared.ocrHeight || prepared.height;
+    const rawParsed = normalizeTesseractBlocks(result?.data, targetW, targetH);
+
     const parsed = rescaleNormalizedOcrResult(
       rawParsed,
       prepared.scaleX || 1,

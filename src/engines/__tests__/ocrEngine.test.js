@@ -283,6 +283,93 @@ describe('ocrEngine (Zero-CDN Local Tesseract.wasm SIMD)', () => {
     expect(parsed.rawWords).toHaveLength(8);
   });
 
+  it('M5: protects low-conf IBAN prefix, trailing phone digits, and Turkish OCR email tokens, and rescales rawWords/rawLines', () => {
+    const trData = {
+      text: 'TRS51 0003 2097 0913 8689 5880 07\n490 536 117 74 14\nleyla.demirelÖdev-ornek.com.tr\n| Yr . fi',
+      confidence: 45,
+      blocks: [
+        {
+          paragraphs: [
+            {
+              lines: [
+                {
+                  text: 'TRS51 0003 2097 0913 8689 5880 07',
+                  confidence: 65,
+                  bbox: { x0: 10, y0: 20, x1: 420, y1: 44 },
+                  words: [
+                    { text: 'TRS51', confidence: 15, bbox: { x0: 10, y0: 20, x1: 68, y1: 44 } },
+                    { text: '0003', confidence: 92, bbox: { x0: 74, y0: 20, x1: 120, y1: 44 } },
+                    { text: '2097', confidence: 92, bbox: { x0: 126, y0: 20, x1: 172, y1: 44 } },
+                    { text: '0913', confidence: 92, bbox: { x0: 178, y0: 20, x1: 224, y1: 44 } },
+                    { text: '8689', confidence: 92, bbox: { x0: 230, y0: 20, x1: 276, y1: 44 } },
+                    { text: '5880', confidence: 92, bbox: { x0: 282, y0: 20, x1: 328, y1: 44 } },
+                    { text: '07', confidence: 49, bbox: { x0: 334, y0: 20, x1: 360, y1: 44 } },
+                  ],
+                },
+                {
+                  text: '490 536 117 74 14',
+                  confidence: 70,
+                  bbox: { x0: 10, y0: 60, x1: 240, y1: 84 },
+                  words: [
+                    { text: '490', confidence: 85, bbox: { x0: 10, y0: 60, x1: 45, y1: 84 } },
+                    { text: '536', confidence: 90, bbox: { x0: 52, y0: 60, x1: 88, y1: 84 } },
+                    { text: '117', confidence: 90, bbox: { x0: 94, y0: 60, x1: 130, y1: 84 } },
+                    { text: '74', confidence: 88, bbox: { x0: 136, y0: 60, x1: 162, y1: 84 } },
+                    { text: '14', confidence: 30, bbox: { x0: 168, y0: 60, x1: 194, y1: 84 } },
+                  ],
+                },
+                {
+                  text: 'leyla.demirelÖdev-ornek.com.tr',
+                  confidence: 7,
+                  bbox: { x0: 10, y0: 100, x1: 320, y1: 124 },
+                  words: [
+                    { text: 'leyla.demirelÖdev-ornek.com.tr', confidence: 7, bbox: { x0: 10, y0: 100, x1: 320, y1: 124 } },
+                  ],
+                },
+                {
+                  text: '| Yr . fi',
+                  confidence: 20,
+                  bbox: { x0: 10, y0: 150, x1: 90, y1: 170 },
+                  words: [
+                    { text: '|', confidence: 80, bbox: { x0: 10, y0: 150, x1: 14, y1: 170 } },
+                    { text: 'Yr', confidence: 20, bbox: { x0: 20, y0: 150, x1: 40, y1: 170 } },
+                    { text: '.', confidence: 20, bbox: { x0: 44, y0: 150, x1: 48, y1: 170 } },
+                    { text: 'fi', confidence: 22, bbox: { x0: 54, y0: 150, x1: 72, y1: 170 } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const parsed = normalizeTesseractBlocks(trData, 500, 200);
+    const texts = parsed.words.map((w) => w.text);
+    expect(texts).toContain('TRS51');
+    expect(texts).toContain('14');
+    expect(texts).toContain('leyla.demirelÖdev-ornek.com.tr');
+    expect(texts).not.toContain('Yr');
+    expect(texts).not.toContain('fi');
+
+    const rescaled = rescaleNormalizedOcrResult(
+      {
+        text: 'A',
+        confidence: 90,
+        words: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }],
+        lines: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 }, words: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }] }],
+        rawWords: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }],
+        rawLines: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 }, words: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }] }],
+      },
+      2,
+      2,
+      250,
+      100
+    );
+    expect(rescaled.rawWords[0].bbox).toEqual({ x0: 10, y0: 20, x1: 30, y1: 40 });
+    expect(rescaled.rawLines[0].bbox).toEqual({ x0: 10, y0: 20, x1: 30, y1: 40 });
+  });
+
   it('runs real offline Tesseract.wasm recognition using local tur.traineddata.gz and returns word bboxes', async () => {
     const localLangDir = fileURLToPath(new URL('../../../public/tesseract/lang-data', import.meta.url));
     const { buffer, width, height } = renderTextToBmpBuffer('TEST BELGE', 8);

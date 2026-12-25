@@ -10,6 +10,25 @@
  */
 
 import { computeCumulativeCharWeights } from '../utils/pdfTextExtractor.js';
+import {
+  NER_MODEL_ID,
+  NER_MODEL_SHA256,
+  detectTurkishNerPersonsInPage,
+} from './turkishNerEngine.js';
+
+export const DEFAULT_NER_AUTO_SELECT_THRESHOLD = 0.90;
+export const DEFAULT_NER_REVIEW_THRESHOLD = 0.50;
+
+const NON_PERSON_NER_SUFFIX_REGEX =
+  /(?:mah\.?|mahallesi|cad\.?|caddesi|sok\.?|sk\.?|soka[gğ][ıi]|blv\.?|bulvar[ıi]?|belediye(?:si)?|bakanl[ıi][gğ][ıi]|m[üu]d[üu]rl[üu][gğ][üu]|ba[şs]kanl[ıi][gğ][ıi]|valili[gğ]i|kaymakaml[ıi][gğ][ıi]|hastane(?:si)?|[üu]niversite(?:si)?|fak[üu]lte(?:si)?|kamp[üu]s[üu]?|a\.?\s*[şs]\.?|ltd\.?\s*[şs]ti\.?|holding|anonim\s+[şs]irket(?:i)?)$/iu;
+
+const NON_PERSON_NER_STOP_WORDS_FOLDED = new Set([
+  'sayın', 'bay', 'bayan', 'dr', 'prof', 'doç', 'uzm', 'av', 'müh', 'sn',
+  'adı', 'soyadı', 'ad', 'soyad', 'müşteri', 'hasta', 'personel', 'yetkili',
+  'ilgili', 'alıcı', 'gönderen', 'başvuran', 'sigortalı', 'kiracı', 'taraf',
+  'belirtilmedi', 'yok', 'boş', 'tarih', 'adres', 'telefon', 'iban', 'tckn', 'vkn',
+  'e-posta', 'eposta', 'imza', 'not', 'toplam', 'sayfa', 'form', 'tablo', 'liste',
+]);
 
 export const PII_CATEGORIES = {
   TCKN: {
@@ -981,7 +1000,7 @@ export function detectPiiInText(rawText, options = {}) {
  * Bir sayfanın OCR satır/kelime listesinden karakter ofset indeksi üretir.
  * Satırlar '\n', aynı satırdaki kelimeler ' ' ile birleştirilir.
  */
-function buildPageTokenIndex(page) {
+export function buildPageTokenIndex(page) {
   const tokenIndex = [];
   const textParts = [];
   let cursor = 0;
@@ -1786,4 +1805,576 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
     totalFindings: findings.length,
     categoryCounts,
   };
+}
+
+function boxesOverlapArea(a, b) {
+  if (!a || !b) return 0;
+  const x0 = Math.max(a.x0, b.x0);
+  const y0 = Math.max(a.y0, b.y0);
+  const x1 = Math.min(a.x1, b.x1);
+  const y1 = Math.min(a.y1, b.y1);
+  if (x1 <= x0 || y1 <= y0) return 0;
+  return (x1 - x0) * (y1 - y0);
+}
+
+function boxListsOverlapRatio(listA, listB) {
+  if (!Array.isArray(listA) || !Array.isArray(listB) || !listA.length || !listB.length) {
+    return { iou: 0, recallA: 0, recallB: 0 };
+  }
+  const areaA = listA.reduce((s, b) => s + Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0), 0);
+  const areaB = listB.reduce((s, b) => s + Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0), 0);
+  if (areaA <= 0 || areaB <= 0) return { iou: 0, recallA: 0, recallB: 0 };
+  let inter = 0;
+  for (const ba of listA) {
+    for (const bb of listB) {
+      inter += boxesOverlapArea(ba, bb);
+    }
+  }
+  const union = areaA + areaB - inter;
+  return {
+    iou: union > 0 ? inter / union : 0,
+    recallA: inter / areaA,
+    recallB: inter / areaB,
+  };
+}
+
+/**
+ * Bir NER kişi adı aralığının kapsadığı token'ları sayfa içi büyük sütun/hücre boşluklarına
+ * veya alakasız satır kırılmalarına göre parçalara ayırır (ilgisiz hücreleri birleştirmez).
+ */
+function splitSpanByCellBoundaries(tokenIndex, matchStart, matchEnd) {
+  const overlapping = [];
+  for (const tok of tokenIndex) {
+    if (tok.end <= matchStart) continue;
+    if (tok.start >= matchEnd) break;
+    overlapping.push({
+      tok,
+      start: Math.max(tok.start, matchStart),
+      end: Math.min(tok.end, matchEnd),
+    });
+  }
+  if (overlapping.length <= 1) {
+    return [{ start: matchStart, end: matchEnd }];
+  }
+
+  const segments = [];
+  let curStart = overlapping[0].start;
+  let curEnd = overlapping[0].end;
+
+  for (let i = 1; i < overlapping.length; i += 1) {
+    const prev = overlapping[i - 1].tok;
+    const curr = overlapping[i].tok;
+    let shouldSplit = false;
+
+    if (prev.lineIdx !== curr.lineIdx) {
+      // Farklı satır: yalnızca normal satır aralığının belirgin şekilde dışındaysa veya yatayda hizasızsa böl
+      const pb = prev.word?.bbox;
+      const cb = curr.word?.bbox;
+      if (pb && cb) {
+        const lineH = Math.max(8, Math.max(pb.y1 - pb.y0, cb.y1 - cb.y0));
+        const vGap = cb.y0 - pb.y1;
+        if (vGap > lineH * 2.4 || vGap < -lineH * 1.5) {
+          shouldSplit = true;
+        }
+      }
+      // Farklı satırlarda büyük sütun/tablo kayması varsa da böl (doğal paragraf kırılması hariç)
+      if (!shouldSplit && pb && cb && cb.x0 > pb.x1 + Math.max(24, (pb.y1 - pb.y0) * 2.0)) {
+        shouldSplit = true;
+      }
+    } else {
+      const pb = prev.word?.bbox;
+      const cb = curr.word?.bbox;
+      if (pb && cb) {
+        const lineH = Math.max(8, Math.max(pb.y1 - pb.y0, cb.y1 - cb.y0));
+        const hGap = cb.x0 - pb.x1;
+        if (hGap >= Math.max(20, lineH * 1.85)) {
+          shouldSplit = true;
+        }
+      }
+    }
+
+    if (shouldSplit) {
+      segments.push({ start: curStart, end: curEnd });
+      curStart = overlapping[i].start;
+      curEnd = overlapping[i].end;
+    } else {
+      curEnd = Math.max(curEnd, overlapping[i].end);
+    }
+  }
+  segments.push({ start: curStart, end: curEnd });
+  return segments;
+}
+
+function isPlausibleNerPersonValue(rawValue) {
+  const val = String(rawValue || '').trim().replace(/\s+/g, ' ');
+  if (val.length < 2 || val.length > 65) return false;
+  if (/\d/.test(val)) return false;
+  if (/[@/:;<>]/.test(val)) return false;
+  if (!/[\p{L}]{2}/u.test(val)) return false;
+  if (isPlaceholderOrEmptyValue(val)) return false;
+  if (NON_PERSON_NER_SUFFIX_REGEX.test(val)) return false;
+  const folded = foldTurkishWithOffsets(val).folded;
+  if (NON_PERSON_NER_STOP_WORDS_FOLDED.has(folded)) return false;
+  // Note: do NOT call isLikelyOrganizationOrNonPerson() because its length < 4 check
+  // would discard valid 3-letter Turkish first names (e.g. Cem, Can, Ali, Ahu, Eda).
+  if (NON_PERSON_TERM_FOLDED_REGEX.test(folded)) return false;
+  const words = val.split(' ');
+  if (words.length === 1 && words[0].length < 3) return false;
+  if (words.length === 1 && words[0][0] === words[0][0].toLocaleLowerCase('tr-TR')) return false;
+  return true;
+}
+
+function makeFindingDedupeKey(pageNumber, category, boxes) {
+  const boxSig = (boxes || [])
+    .map((b) => `${Math.round(b.x0)}:${Math.round(b.y0)}:${Math.round(b.x1)}:${Math.round(b.y1)}`)
+    .join('|');
+  return `${pageNumber}:${category}:${boxSig}`;
+}
+
+/**
+ * Tek bir sayfanın kural bulguları ile Türkçe NER kişi adı aralıklarını tekilleştirip birleştirir.
+ * - Kişi dışı kural bulgularıyla (TCKN, IBAN, EMAIL, ADDRESS vb.) örtüşen NER adaylarını reddeder.
+ * - Kural PERSON bulgusuyla aynı fiziksel görünümü paylaşıyorsa `source: 'both'`, `sources: ['rule', 'ner']` yapar.
+ * - Geometrisi bulunamayan NER aralıkları için kutu uydurmaz; `unmappedFindings` listesine ekler.
+ * - Düşük güvenli NER önerileri `needsReview: true`, `enabled: false` olarak incelemeye ayrılır.
+ */
+export function mergeRuleAndNerPageFindings({
+  pageNumber = 1,
+  joinedText = '',
+  tokenIndex = [],
+  ruleFindings = [],
+  nerSpans = [],
+  autoSelectThreshold = DEFAULT_NER_AUTO_SELECT_THRESHOLD,
+  reviewThreshold = DEFAULT_NER_REVIEW_THRESHOLD,
+  seqStart = 0,
+  rejectedKeys = null,
+} = {}) {
+  let seq = seqStart;
+  const merged = ruleFindings.map((f) => ({
+    ...f,
+    source: f.source || 'rule',
+    sources: Array.isArray(f.sources) ? [...f.sources] : ['rule'],
+  }));
+  const unmappedFindings = [];
+  const personSpec = PII_CATEGORIES.PERSON;
+  const stats = {
+    nerRawSpans: Array.isArray(nerSpans) ? nerSpans.length : 0,
+    nerMatchedRulePerson: 0,
+    nerSkippedNonPersonOverlap: 0,
+    nerSkippedBelowReview: 0,
+    nerSkippedGuard: 0,
+    nerAddedAuto: 0,
+    nerAddedReview: 0,
+    nerUnmapped: 0,
+  };
+
+  const splitSegments = [];
+  for (const sp of nerSpans || []) {
+    if (!sp || sp.label !== 'PERSON') continue;
+    if (!Number.isFinite(sp.start) || !Number.isFinite(sp.end) || sp.end <= sp.start) continue;
+    const score = Number.isFinite(sp.score) ? sp.score : 0;
+    if (score < reviewThreshold) {
+      stats.nerSkippedBelowReview += 1;
+      continue;
+    }
+    const segs = splitSpanByCellBoundaries(tokenIndex, sp.start, sp.end);
+    for (const seg of segs) {
+      const segVal = joinedText.slice(seg.start, seg.end).trim();
+      if (!segVal) continue;
+      splitSegments.push({
+        start: seg.start,
+        end: seg.end,
+        value: segVal,
+        score: Math.round(score * 10000) / 10000,
+      });
+    }
+  }
+
+  for (const seg of splitSegments) {
+    const boxes = mapSpanToWordBoxes(tokenIndex, seg.start, seg.end);
+    if (!boxes.length) {
+      if (!isPlausibleNerPersonValue(seg.value)) {
+        stats.nerSkippedGuard += 1;
+        continue;
+      }
+      seq += 1;
+      stats.nerUnmapped += 1;
+      unmappedFindings.push({
+        id: `ner_unmapped_${pageNumber}_${seq}`,
+        pageNumber,
+        category: 'PERSON',
+        label: personSpec.label,
+        shortLabel: personSpec.shortLabel,
+        risk: personSpec.risk,
+        value: seg.value,
+        maskedValue: maskPiiPreview(seg.value, 'PERSON'),
+        confidence: seg.score,
+        nerScore: seg.score,
+        scoreKind: 'raw_model_score',
+        method: 'turkish_ner',
+        source: 'ner',
+        sources: ['ner'],
+        boxes: [],
+        start: seg.start,
+        end: seg.end,
+        enabled: false,
+        needsReview: true,
+        unmapped: true,
+        manual: false,
+      });
+      continue;
+    }
+
+    // 1) Mevcut kural bulgularıyla (aynı sayfa) fiziksel örtüşme denetimi
+    let matchedRulePerson = null;
+    let overlapsNonPersonRule = false;
+    for (const rf of merged) {
+      if ((Number(rf.pageNumber) || 1) !== pageNumber) continue;
+      const ov = boxListsOverlapRatio(boxes, rf.boxes);
+      if (rf.category === 'PERSON') {
+        if (ov.iou >= 0.3 || ov.recallA >= 0.6 || ov.recallB >= 0.6) {
+          matchedRulePerson = rf;
+          break;
+        }
+      } else if (ov.recallA >= 0.4 || ov.iou >= 0.25) {
+        overlapsNonPersonRule = true;
+      }
+    }
+
+    if (matchedRulePerson) {
+      if (!matchedRulePerson.sources.includes('ner')) {
+        matchedRulePerson.sources.push('ner');
+      }
+      matchedRulePerson.source = 'both';
+      matchedRulePerson.nerScore = Math.max(matchedRulePerson.nerScore || 0, seg.score);
+      matchedRulePerson.scoreKind = 'raw_model_score';
+      stats.nerMatchedRulePerson += 1;
+      continue;
+    }
+
+    if (overlapsNonPersonRule) {
+      stats.nerSkippedNonPersonOverlap += 1;
+      continue;
+    }
+
+    if (!isPlausibleNerPersonValue(seg.value)) {
+      stats.nerSkippedGuard += 1;
+      continue;
+    }
+
+    // Daha önce eklenen NER önerisiyle örtüşme tekilleştirme
+    const dupIdx = merged.findIndex(
+      (existing) =>
+        (Number(existing.pageNumber) || 1) === pageNumber &&
+        existing.category === 'PERSON' &&
+        existing.source === 'ner' &&
+        (() => {
+          const ov = boxListsOverlapRatio(boxes, existing.boxes);
+          return ov.iou >= 0.4 || ov.recallA >= 0.7 || ov.recallB >= 0.7;
+        })()
+    );
+    if (dupIdx >= 0) {
+      if (seg.score > (merged[dupIdx].nerScore || 0)) {
+        merged[dupIdx].nerScore = seg.score;
+        merged[dupIdx].confidence = seg.score;
+      }
+      continue;
+    }
+
+    const needsReview = seg.score < autoSelectThreshold;
+    const dedupeKey = makeFindingDedupeKey(pageNumber, 'PERSON', boxes);
+    const wasRejected = Boolean(rejectedKeys && rejectedKeys.has(dedupeKey));
+    const enabled = !needsReview && !wasRejected;
+
+    seq += 1;
+    if (needsReview) stats.nerAddedReview += 1;
+    else stats.nerAddedAuto += 1;
+
+    merged.push({
+      id: `ner_${pageNumber}_${seq}`,
+      pageNumber,
+      category: 'PERSON',
+      label: personSpec.label,
+      shortLabel: personSpec.shortLabel,
+      risk: personSpec.risk,
+      value: seg.value,
+      maskedValue: maskPiiPreview(seg.value, 'PERSON'),
+      confidence: seg.score,
+      nerScore: seg.score,
+      scoreKind: 'raw_model_score',
+      method: 'turkish_ner',
+      source: 'ner',
+      sources: ['ner'],
+      boxes,
+      start: seg.start,
+      end: seg.end,
+      enabled,
+      needsReview,
+      unmapped: false,
+      manual: false,
+    });
+  }
+
+  return {
+    findings: merged,
+    unmappedFindings,
+    nextSeq: seq,
+    stats,
+  };
+}
+
+function summarizeCategoryCounts(findings) {
+  const counts = {};
+  for (const f of findings) {
+    counts[f.category] = (counts[f.category] || 0) + 1;
+  }
+  return counts;
+}
+
+const NER_ERROR_MESSAGES_TR = {
+  MODEL_MISSING:
+    'Türkçe NER modeli bulunamadı veya çevrimdışı önbelleğe indirilmemiş. Yalnız kural tabanlı motor kullanıldı.',
+  MODEL_CORRUPTED:
+    'Türkçe NER model paketi bütünlük doğrulamasından (SHA-256) geçemedi. Yalnız kural tabanlı motor kullanıldı.',
+  VERSION_MISMATCH:
+    'Türkçe NER model sürümü uygulama ile uyuşmuyor. Yalnız kural tabanlı motor kullanıldı.',
+  TIMEOUT:
+    'Türkçe NER analizi zaman aşımına uğradı. Yalnız kural tabanlı motor kullanıldı.',
+  OUT_OF_MEMORY:
+    'Türkçe NER modeli için tarayıcı belleği yetersiz kaldı. Yalnız kural tabanlı motor kullanıldı.',
+  WORKER_UNSUPPORTED:
+    'Bu tarayıcı Web Worker desteklemiyor. Yalnız kural tabanlı motor kullanıldı.',
+};
+
+/**
+ * Tüm uygulamanın kullandığı ortak asenkron PII tespit işlevi:
+ * - `enableTurkishNer = false` (varsayılan): Mevcut senkron `detectPiiInOcrResult` ile %100 aynı
+ *   bulguları ve kutuları üretir.
+ * - `enableTurkishNer = true`: `buildPageTokenIndex` ile elde edilen aynı `joinedText` ve
+ *   `tokenIndex` üzerinde öğrenilmiş Türkçe NER Web Worker'ını çalıştırır ve hibrit birleştirme yapar.
+ * - `includeRules = false`: Yalnızca modelin PERSON önerilerini döndürür (Deney C).
+ * - Hata/eksik/bozuk/zaman aşımı durumunda kural sonuçlarını koruyarak `fallback_rule_only` döndürür.
+ */
+export async function detectPiiInOcrResultWithNer(ocrResult, options = {}) {
+  const enableTurkishNer = Boolean(options.enableTurkishNer);
+  const includeRules = options.includeRules !== false;
+  const autoSelectThreshold = Number.isFinite(options.autoSelectThreshold)
+    ? options.autoSelectThreshold
+    : DEFAULT_NER_AUTO_SELECT_THRESHOLD;
+  const reviewThreshold = Number.isFinite(options.reviewThreshold)
+    ? options.reviewThreshold
+    : DEFAULT_NER_REVIEW_THRESHOLD;
+  const signal = options.signal;
+  const onProgress = options.onProgress;
+  const nerRunner = options.nerRunner || detectTurkishNerPersonsInPage;
+  const rejectedKeys = options.rejectedKeys || null;
+
+  // 1) Kural tabanlı sonuç (Deney C hariç)
+  const baseResult = includeRules
+    ? detectPiiInOcrResult(ocrResult, options)
+    : { findings: [], totalFindings: 0, categoryCounts: {} };
+
+  if (!enableTurkishNer) {
+    return {
+      findings: baseResult.findings,
+      totalFindings: baseResult.totalFindings,
+      categoryCounts: baseResult.categoryCounts,
+      unmappedFindings: [],
+      nerMeta: {
+        enabled: false,
+        status: 'disabled',
+        message: 'Türkçe NER modeli kapalı (yalnız kural tabanlı motor).',
+        modelId: null,
+        modelSha256: null,
+        executionProvider: null,
+        inferenceCalls: 0,
+        windowCount: 0,
+        nerElapsedMs: 0,
+        loadMs: 0,
+        pagesProcessed: 0,
+        fallbackOccurred: false,
+        errorCode: null,
+        mergeStats: null,
+      },
+    };
+  }
+
+  const pages = Array.isArray(ocrResult?.pages) ? ocrResult.pages : [];
+  const findingsByPage = new Map();
+  for (const f of baseResult.findings) {
+    const pNum = Number(f.pageNumber) || 1;
+    if (!findingsByPage.has(pNum)) findingsByPage.set(pNum, []);
+    findingsByPage.get(pNum).push(f);
+  }
+
+  const mergedAll = [];
+  const unmappedAll = [];
+  let seq = baseResult.findings.length;
+  let inferenceCalls = 0;
+  let windowCount = 0;
+  let nerElapsedMs = 0;
+  let loadMs = 0;
+  let modelId = NER_MODEL_ID;
+  let modelSha256 = null;
+  let executionProvider = null;
+  let pagesProcessed = 0;
+  const aggStats = {
+    nerRawSpans: 0,
+    nerMatchedRulePerson: 0,
+    nerSkippedNonPersonOverlap: 0,
+    nerSkippedBelowReview: 0,
+    nerSkippedGuard: 0,
+    nerAddedAuto: 0,
+    nerAddedReview: 0,
+    nerUnmapped: 0,
+  };
+
+  try {
+    for (let i = 0; i < pages.length; i += 1) {
+      if (signal?.aborted) {
+        throw new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError');
+      }
+      const page = pages[i];
+      const pageNumber = Number(page?.pageNumber) || i + 1;
+      const { joinedText, tokenIndex } = buildPageTokenIndex(page);
+      const pageRuleFindings = findingsByPage.get(pageNumber) || [];
+
+      if (onProgress) {
+        onProgress({
+          stage: 'ner_running',
+          pageNumber,
+          totalPages: pages.length,
+          progress: Math.round((i / Math.max(1, pages.length)) * 100),
+        });
+      }
+
+      if (!joinedText.trim()) {
+        for (const rf of pageRuleFindings) {
+          mergedAll.push({
+            ...rf,
+            source: rf.source || 'rule',
+            sources: Array.isArray(rf.sources) ? [...rf.sources] : ['rule'],
+          });
+        }
+        continue;
+      }
+
+      const nerRes = await nerRunner(joinedText, {
+        minScore: 0.0,
+        maxContentTokens: options.maxContentTokens,
+        overlapTokens: options.overlapTokens,
+        modelBaseUrl: options.modelBaseUrl,
+        ortBaseUrl: options.ortBaseUrl,
+        expectedModelId: options.expectedModelId || NER_MODEL_ID,
+        expectedModelSha256: options.expectedModelSha256 || NER_MODEL_SHA256,
+        timeoutMs: options.timeoutMs,
+        numThreads: options.numThreads,
+        signal,
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError');
+      }
+
+      pagesProcessed += 1;
+      inferenceCalls += Number(nerRes?.inferenceCalls) || 0;
+      windowCount += Number(nerRes?.windowCount) || 0;
+      nerElapsedMs += Number(nerRes?.elapsedMs) || 0;
+      if (nerRes?.modelMeta) {
+        modelId = nerRes.modelMeta.modelId || modelId;
+        modelSha256 = nerRes.modelMeta.modelSha256 || modelSha256;
+        executionProvider = nerRes.modelMeta.executionProvider || executionProvider;
+        if (!loadMs && Number.isFinite(nerRes.modelMeta.loadMs)) {
+          loadMs = nerRes.modelMeta.loadMs;
+        }
+      }
+
+      const mergedPage = mergeRuleAndNerPageFindings({
+        pageNumber,
+        joinedText,
+        tokenIndex,
+        ruleFindings: pageRuleFindings,
+        nerSpans: nerRes?.spans || [],
+        autoSelectThreshold,
+        reviewThreshold,
+        seqStart: seq,
+        rejectedKeys,
+      });
+
+      seq = mergedPage.nextSeq;
+      mergedAll.push(...mergedPage.findings);
+      unmappedAll.push(...mergedPage.unmappedFindings);
+      for (const k of Object.keys(aggStats)) {
+        aggStats[k] += mergedPage.stats[k] || 0;
+      }
+    }
+
+    if (onProgress) {
+      onProgress({
+        stage: 'ner_done',
+        pageNumber: pages.length,
+        totalPages: pages.length,
+        progress: 100,
+      });
+    }
+
+    return {
+      findings: mergedAll,
+      totalFindings: mergedAll.length,
+      categoryCounts: summarizeCategoryCounts(mergedAll),
+      unmappedFindings: unmappedAll,
+      nerMeta: {
+        enabled: true,
+        status: 'active',
+        message: `Türkçe NER aktif (${pagesProcessed} sayfa, ${inferenceCalls} çıkarım, ${aggStats.nerAddedAuto + aggStats.nerAddedReview} ek kişi önerisi).`,
+        modelId,
+        modelSha256,
+        executionProvider: executionProvider || 'wasm',
+        inferenceCalls,
+        windowCount,
+        nerElapsedMs: Math.round(nerElapsedMs * 100) / 100,
+        loadMs: Math.round(loadMs * 100) / 100,
+        pagesProcessed,
+        fallbackOccurred: false,
+        errorCode: null,
+        autoSelectThreshold,
+        reviewThreshold,
+        mergeStats: aggStats,
+      },
+    };
+  } catch (err) {
+    if (err?.name === 'AbortError' || signal?.aborted) {
+      throw err;
+    }
+    const code = err?.code || 'NER_ERROR';
+    const fallbackMessage =
+      NER_ERROR_MESSAGES_TR[code] ||
+      'Türkçe NER çalıştırılamadı. Güvenli devam için yalnız kural tabanlı motor kullanıldı.';
+    return {
+      findings: baseResult.findings.map((rf) => ({
+        ...rf,
+        source: rf.source || 'rule',
+        sources: Array.isArray(rf.sources) ? [...rf.sources] : ['rule'],
+      })),
+      totalFindings: baseResult.totalFindings,
+      categoryCounts: baseResult.categoryCounts,
+      unmappedFindings: [],
+      nerMeta: {
+        enabled: true,
+        status: 'fallback_rule_only',
+        message: fallbackMessage,
+        modelId,
+        modelSha256,
+        executionProvider,
+        inferenceCalls,
+        windowCount,
+        nerElapsedMs: Math.round(nerElapsedMs * 100) / 100,
+        loadMs: Math.round(loadMs * 100) / 100,
+        pagesProcessed,
+        fallbackOccurred: true,
+        errorCode: code,
+        mergeStats: null,
+      },
+    };
+  }
 }

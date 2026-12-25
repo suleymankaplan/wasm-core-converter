@@ -33,6 +33,7 @@ import { captureMemorySnapshot } from '../utils/telemetry';
 import { cancelFFmpeg } from '../engines/ffmpegEngine';
 import { cancelScan } from '../engines/scanEngine';
 import { cancelOcr } from '../engines/ocrEngine';
+import { releaseTurkishNerWorker } from '../engines/turkishNerEngine';
 import './OfflineManager.css';
 
 const COI_RELOAD_KEY = 'wasm_coi_reloaded';
@@ -424,8 +425,9 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
     cancelFFmpeg();
     cancelScan();
     await cancelOcr();
+    releaseTurkishNerWorker();
     setMemorySnap(captureMemorySnapshot());
-    setActionNotice('Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR) serbest bırakıldı.');
+    setActionNotice('Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR, Türkçe NER) serbest bırakıldı.');
   }, []);
 
   const handleConfirmPurgeAll = useCallback(async () => {
@@ -437,6 +439,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
       cancelFFmpeg();
       cancelScan();
       await cancelOcr();
+      releaseTurkishNerWorker();
 
       try {
         window.sessionStorage.removeItem(COI_RELOAD_KEY);

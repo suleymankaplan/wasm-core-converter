@@ -42,7 +42,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico,json}'],
-        globIgnores: ['ffmpeg/**', 'opencv/**', 'tesseract/**'],
+        globIgnores: ['ffmpeg/**', 'opencv/**', 'tesseract/**', 'ner/**', 'ort/**', 'assets/ort-wasm-*.wasm'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globDirectory: 'dist',
       },
@@ -50,7 +50,7 @@ export default defineConfig({
   ],
   base: BASE_PATH,
   optimizeDeps: {
-    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
+    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'onnxruntime-web'],
   },
   build: {
     outDir: 'dist',
@@ -74,5 +74,12 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.venv/**',
+      '**/research/v24/work/**',
+      '**/research/v23/work/**',
+    ],
   },
 });

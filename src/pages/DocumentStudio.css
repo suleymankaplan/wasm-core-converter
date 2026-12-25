@@ -729,6 +729,42 @@
   margin-top: 6px;
 }
 
+.ner-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.ner-status-banner.is-busy,
+.ner-status-banner.is-info {
+  background-color: var(--bg-info);
+  border-color: var(--border-info);
+  color: var(--accent);
+}
+
+.ner-status-banner.is-active {
+  background-color: var(--bg-success);
+  border-color: var(--border-success);
+  color: var(--success-text);
+}
+
+.ner-unmapped-warning {
+  background-color: var(--bg-warning, #fef3c7);
+  border-color: var(--border-warning, #f59e0b);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+}
+
+.ner-review-chip {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 700;
+}
+
 @media (max-width: 720px) {
   .studio-container {
     padding: 22px 16px;

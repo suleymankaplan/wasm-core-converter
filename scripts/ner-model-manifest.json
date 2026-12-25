@@ -1,0 +1,85 @@
+{
+  "modelId": "bert-tr-cased-ner-int8-v1",
+  "displayName": "Türkçe BERT Kişi Adı Tanıma (INT8)",
+  "sourceRepo": "akdeniz27/bert-base-turkish-cased-ner",
+  "sourceRevision": "99995f7d2be4b3a28c74f0d36ee97f8c04ee0571",
+  "baseModel": "dbmdz/bert-base-turkish-cased",
+  "license": "MIT",
+  "quantization": {
+    "method": "onnxruntime.quantization.quantize_dynamic",
+    "weightType": "QUInt8",
+    "opTypesToQuantize": ["MatMul", "Gemm", "Gather"],
+    "pythonHashSeed": "0"
+  },
+  "runtime": {
+    "maxPositionEmbeddings": 512,
+    "defaultMaxContentTokens": 384,
+    "defaultOverlapTokens": 64,
+    "inputs": ["input_ids", "attention_mask", "token_type_ids"],
+    "inputType": "int64",
+    "output": "logits",
+    "outputType": "float32"
+  },
+  "id2label": {
+    "0": "O",
+    "1": "B-PER",
+    "2": "I-PER",
+    "3": "B-ORG",
+    "4": "I-ORG",
+    "5": "B-LOC",
+    "6": "I-LOC"
+  },
+  "specialTokens": {
+    "pad": { "token": "[PAD]", "id": 0 },
+    "unk": { "token": "[UNK]", "id": 1 },
+    "cls": { "token": "[CLS]", "id": 2 },
+    "sep": { "token": "[SEP]", "id": 3 },
+    "mask": { "token": "[MASK]", "id": 4 }
+  },
+  "sourceFiles": {
+    "config.json": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/config.json",
+      "bytes": 956,
+      "sha256": "3fbee7f6d361174e29cf8a5987bc324b9fc2572beba54704ebe3a26bfdb4e59e"
+    },
+    "vocab.txt": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/vocab.txt",
+      "bytes": 251003,
+      "sha256": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65"
+    },
+    "tokenizer.json": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/tokenizer.json",
+      "bytes": 497438,
+      "sha256": "9fe651b08086b38c51e2dece708586ecaadc8b7ad876eba6a6cccbcb24a9f95a"
+    },
+    "tokenizer_config.json": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/tokenizer_config.json",
+      "bytes": 373,
+      "sha256": "8be0ecb9d1145d71dcd7e339441ab3611cc3ee5c54d5efbfbb3544f8bb51f21c"
+    },
+    "special_tokens_map.json": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/special_tokens_map.json",
+      "bytes": 112,
+      "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3"
+    },
+    "README.md": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/README.md",
+      "bytes": 2063,
+      "sha256": "2640822f315acbb150da304d477007faba0b482a4c34f41123d8430dfed81d9c"
+    },
+    "model.onnx": {
+      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/model.onnx",
+      "bytes": 440394743,
+      "sha256": "a8f8a685d1a3dbf4a22a0c3ec9810f12a7035062fd61d79cadb759c24ace4482"
+    }
+  },
+  "quantizedModel": {
+    "fileName": "model.onnx",
+    "bytes": 110843381,
+    "sha256": "aec84ec5d4c5ab17da1ace91523309d8c13e9fdf10cd2a00035c661a22a7bd81"
+  },
+  "ortRuntimeFiles": [
+    "ort-wasm-simd-threaded.mjs",
+    "ort-wasm-simd-threaded.wasm"
+  ]
+}

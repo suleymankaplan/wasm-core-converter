@@ -32,3 +32,13 @@ benchmarks/step1_review/
 
 __pycache__/
 *.pyc
+# Python virtualenv and local research artifacts
+.venv/
+research/v24/work/
+research/v23/work/
+**/chrome-profile*/
+
+# Downloaded/quantized NER model weights and ORT runtime assets (reproducible via scripts/prepare-ner-model.mjs)
+public/ner/*.onnx
+public/ner/bert-tr-cased-ner-int8-v1/
+public/ort/

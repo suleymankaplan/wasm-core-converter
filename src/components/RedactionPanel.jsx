@@ -18,7 +18,16 @@ import { OutputVerificationPanel } from './MetadataAuditPanel';
 const METHOD_BADGES = {
   checksum: 'Checksum',
   regex: 'Regex',
-  context_ner: 'Bağlam NER',
+  context_ner: 'Bağlam Kural',
+  spatial_layout: 'Tablo/Düzen',
+  turkish_ner: 'Türkçe NER',
+  manual: 'Manuel',
+};
+
+const SOURCE_BADGES = {
+  rule: 'Kural',
+  ner: 'Türkçe NER',
+  both: 'Kural + NER',
   manual: 'Manuel',
 };
 
@@ -27,9 +36,16 @@ function RedactionPanel({
   ocrResult,
   previewUrl,
   findings = [],
+  unmappedFindings = [],
   onChangeFindings,
   includeContextual,
   onChangeIncludeContextual,
+  enableTurkishNer = false,
+  onChangeEnableTurkishNer,
+  piiBusy = false,
+  piiProgress = null,
+  nerStatus = null,
+  onCancelPii,
   redactionStyle,
   onChangeStyle,
   redactionFormat,
@@ -220,7 +236,7 @@ function RedactionPanel({
               className="privacy-checkbox"
               checked={includeContextual}
               onChange={(e) => onChangeIncludeContextual(e.target.checked)}
-              disabled={redactionBusy}
+              disabled={redactionBusy || piiBusy}
             />
             <span className="privacy-checkbox-text">
               <strong className="privacy-checkbox-title inline-icon-text">
@@ -234,6 +250,33 @@ function RedactionPanel({
             </span>
           </label>
         </div>
+
+        {typeof onChangeEnableTurkishNer === 'function' && (
+          <div className="option-row option-row-privacy">
+            <label htmlFor="pii-turkish-ner-checkbox" className="privacy-checkbox-label">
+              <input
+                id="pii-turkish-ner-checkbox"
+                type="checkbox"
+                className="privacy-checkbox"
+                checked={enableTurkishNer}
+                onChange={(e) => onChangeEnableTurkishNer(e.target.checked)}
+                disabled={redactionBusy || piiBusy}
+              />
+              <span className="privacy-checkbox-text">
+                <strong className="privacy-checkbox-title inline-icon-text">
+                  <Brain size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+                  <span>Deneysel Türkçe NER Modeli (Kişi Adları · Yerel WASM)</span>
+                </strong>
+                <small className="option-hint">
+                  İsteğe bağlı INT8 BERT modeliyle etiketsiz Türkçe kişi adlarını tarayıcı içinde
+                  tespit eder (~106 MB model + ~14 MB çalışma zamanı). Düşük skorlu öneriler
+                  inceleme için varsayılan olarak seçilmeden listelenir; skorlar kalibre olasılık
+                  değildir.
+                </small>
+              </span>
+            </label>
+          </div>
+        )}
 
         <div className="option-row">
           <label htmlFor="redaction-style-select" className="option-label">
@@ -273,6 +316,67 @@ function RedactionPanel({
           </div>
         )}
       </div>
+
+      {piiBusy && (
+        <div className="alert-banner ner-status-banner is-busy" role="status" aria-live="polite">
+          <span className="inline-icon-text">
+            <Loader2 size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>
+              Türkçe NER analizi çalışıyor
+              {piiProgress?.totalPages > 1
+                ? ` (Sayfa ${piiProgress.pageNumber || 1}/${piiProgress.totalPages})`
+                : ''}
+              ... Dışa aktarma analiz bitene kadar kilitlidir.
+            </span>
+          </span>
+          {typeof onCancelPii === 'function' && (
+            <button type="button" className="studio-tool-btn" onClick={onCancelPii}>
+              İptal
+            </button>
+          )}
+        </div>
+      )}
+
+      {!piiBusy && nerStatus && nerStatus.status && nerStatus.status !== 'disabled' && (
+        <div
+          className={`alert-banner ner-status-banner ${
+            nerStatus.status === 'fallback_rule_only'
+              ? 'alert-error'
+              : nerStatus.status === 'active'
+                ? 'is-active'
+                : 'is-info'
+          }`}
+          role={nerStatus.status === 'fallback_rule_only' ? 'alert' : 'status'}
+          data-ner-status={nerStatus.status}
+        >
+          <span className="inline-icon-text">
+            {nerStatus.status === 'fallback_rule_only' ? (
+              <AlertTriangle size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            ) : (
+              <Brain size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            )}
+            <span>{nerStatus.message}</span>
+          </span>
+          {nerStatus.executionProvider && nerStatus.status === 'active' && (
+            <span className="audit-stat-chip">
+              {nerStatus.modelId} · {nerStatus.executionProvider.toUpperCase()}
+            </span>
+          )}
+        </div>
+      )}
+
+      {unmappedFindings.length > 0 && (
+        <div className="alert-banner ner-unmapped-warning" role="status">
+          <span className="inline-icon-text">
+            <AlertTriangle size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
+            <span>
+              <strong>{unmappedFindings.length}</strong> Türkçe NER önerisi belge koordinatlarına
+              eşlenemedi (kutu uydurulmadı). Lütfen ilgili metni belge üzerinde kontrol edip
+              gerekiyorsa elle kutu çizin.
+            </span>
+          </span>
+        </div>
+      )}
 
       {/* Kategori özeti ve toplu seçim araç çubuğu */}
       <div className="redaction-summary-bar">
@@ -500,8 +604,16 @@ function RedactionPanel({
                     <span className="audit-stat-chip">S.{Number(item.pageNumber) || 1}</span>
                   ))}
                 <span className="audit-stat-chip">
-                  {METHOD_BADGES[item.method] || item.method} · %{Math.round((item.confidence || 0) * 100)}
+                  {SOURCE_BADGES[item.manual ? 'manual' : item.source] ||
+                    METHOD_BADGES[item.method] ||
+                    item.method}{' '}
+                  · {item.scoreKind === 'raw_model_score' ? 'Ham skor ' : '%'}
+                  {Math.round((item.confidence || 0) * 100)}
+                  {item.scoreKind === 'raw_model_score' ? '%' : ''}
                 </span>
+                {item.needsReview && (
+                  <span className="audit-stat-chip ner-review-chip">İnceleme Gerekli</span>
+                )}
                 {item.manual && (
                   <button
                     type="button"
@@ -532,12 +644,14 @@ function RedactionPanel({
       <div className="action-buttons">
         <button
           type="button"
-          className={`convert-button ${!redactionBusy && enabledBoxCount > 0 ? 'active' : 'disabled'}`}
+          className={`convert-button ${!redactionBusy && !piiBusy && enabledBoxCount > 0 ? 'active' : 'disabled'}`}
           onClick={onApplyRedaction}
-          disabled={redactionBusy || enabledBoxCount === 0}
+          disabled={redactionBusy || piiBusy || enabledBoxCount === 0}
         >
           {redactionBusy ? (
             `Kalıcı Karartma Uygulanıyor... %${redactionProgress || 0}`
+          ) : piiBusy ? (
+            'Türkçe NER Analizi Bekleniyor...'
           ) : (
             <span className="inline-icon-text">
               <Lock size={16} strokeWidth={2} aria-hidden="true" />

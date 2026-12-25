@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "paper:verify": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode verify",
     "paper:recompute": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode fast-recompute",
-    "paper:reproduce": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode full"
+    "paper:reproduce": "node benchmarks/paper_upgrades/run_paper_package.mjs --mode full",
+    "prepare:ner-model": "node scripts/prepare-ner-model.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.1",
@@ -25,6 +26,7 @@
     "@ffmpeg/util": "^0.12.2",
     "heic2any": "^0.0.4",
     "lucide-react": "^1.89.0",
+    "onnxruntime-web": "^1.31.1",
     "pdf-lib": "^1.17.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

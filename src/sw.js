@@ -12,6 +12,8 @@ const DIRECT_FETCH_HEADER = 'x-wasmdoc-direct-fetch';
 const FFMPEG_PREFIX = `${import.meta.env.BASE_URL}ffmpeg/`;
 const OPENCV_PREFIX = `${import.meta.env.BASE_URL}opencv/`;
 const TESSERACT_PREFIX = `${import.meta.env.BASE_URL}tesseract/`;
+const NER_PREFIX = `${import.meta.env.BASE_URL}ner/`;
+const ORT_PREFIX = `${import.meta.env.BASE_URL}ort/`;
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
 // Tüm önbellek silindiğinde aktif SW henüz sekmeden ayrılmamışken dahi
@@ -117,7 +119,9 @@ registerRoute(
     request.headers.get(DIRECT_FETCH_HEADER) !== '1' &&
     (url.pathname.startsWith(FFMPEG_PREFIX) ||
       url.pathname.startsWith(OPENCV_PREFIX) ||
-      url.pathname.startsWith(TESSERACT_PREFIX)),
+      url.pathname.startsWith(TESSERACT_PREFIX) ||
+      url.pathname.startsWith(NER_PREFIX) ||
+      url.pathname.startsWith(ORT_PREFIX)),
   new CacheFirst({
     cacheName: ENGINE_CACHE_NAME,
     plugins: [coiHeaderPlugin],

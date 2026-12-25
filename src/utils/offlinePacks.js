@@ -8,6 +8,7 @@ export const ENGINE_CACHE_NAME = 'wasm-engines-v1';
 export const OFFLINE_DISABLED_STORAGE_KEY = 'wasmdoc_offline_cache_disabled_v1';
 export const PURGE_COMPLETED_SESSION_KEY = 'wasmdoc_purge_completed_v1';
 export const DIRECT_FETCH_HEADER = 'X-WasmDoc-Direct-Fetch';
+export const NER_TR_PACK_VERSION = 'bert-tr-cased-ner-int8-v1';
 
 const OCR_INDEXED_DB_NAMES = ['keyval-store', 'tesseract'];
 const STATIC_CACHE_INDEXED_DB_NAMES = [
@@ -212,6 +213,26 @@ export function buildOfflinePacks(baseUrl = '/') {
         `${base}ffmpeg/st/ffmpeg-core.wasm`,
       ],
     },
+    {
+      id: 'ner_tr',
+      name: 'Türkçe NER Modeli (İsteğe Bağlı)',
+      description: `ONNX Runtime Web WASM + INT8 Türkçe BERT kişi adı tanıma (${NER_TR_PACK_VERSION})`,
+      category: 'ner',
+      optional: true,
+      version: NER_TR_PACK_VERSION,
+      estimatedBytes: Math.round(126.0 * 1024 * 1024),
+      removable: true,
+      assets: [
+        `${base}ner/${NER_TR_PACK_VERSION}/manifest.json`,
+        `${base}ner/${NER_TR_PACK_VERSION}/config.json`,
+        `${base}ner/${NER_TR_PACK_VERSION}/vocab.txt`,
+        `${base}ner/${NER_TR_PACK_VERSION}/tokenizer_config.json`,
+        `${base}ner/${NER_TR_PACK_VERSION}/special_tokens_map.json`,
+        `${base}ner/${NER_TR_PACK_VERSION}/model.onnx`,
+        `${base}ort/ort-wasm-simd-threaded.mjs`,
+        `${base}ort/ort-wasm-simd-threaded.wasm`,
+      ],
+    },
   ];
 }
 
@@ -402,21 +423,25 @@ export async function inspectOfflinePacks({
     };
   });
 
+  const corePacks = packs.filter((p) => !p.optional);
+  const missingCoreAssets = corePacks.flatMap((p) => p.missingAssets);
+  const coreTotalCount = corePacks.reduce((sum, p) => sum + p.totalCount, 0);
+  const coreCachedCount = coreTotalCount - missingCoreAssets.length;
   const missingEngineAssets = packs.flatMap((p) => p.missingAssets);
-  const engineTotalCount = packs.reduce((sum, p) => sum + p.totalCount, 0);
-  const engineCachedCount = engineTotalCount - missingEngineAssets.length;
   const documentSuiteReady = packs
     .filter((p) => p.category === 'document')
     .every((p) => p.ready);
+  const optionalPacksReady = packs.filter((p) => p.optional).every((p) => p.ready);
 
   return {
     shellReady: hasShellCached && hasController,
     hasShellCached,
     hasController,
     documentSuiteReady,
-    allEnginesReady: missingEngineAssets.length === 0,
-    engineCachedCount,
-    engineTotalCount,
+    allEnginesReady: missingCoreAssets.length === 0,
+    optionalPacksReady,
+    engineCachedCount: coreCachedCount,
+    engineTotalCount: coreTotalCount,
     missingEngineAssets,
     actualCacheBytes,
     cacheEntryCount,
@@ -538,10 +563,12 @@ export async function cacheOfflinePacks(
   const current = await inspectOfflinePacks({ baseUrl, cacheApi, nav });
   const targetPacks =
     targetId === 'all'
-      ? current.packs
-      : targetId === 'document_suite'
-        ? current.packs.filter((p) => p.category === 'document')
-        : current.packs.filter((p) => p.id === targetId);
+      ? current.packs.filter((p) => !p.optional)
+      : targetId === 'all_with_optional'
+        ? current.packs
+        : targetId === 'document_suite'
+          ? current.packs.filter((p) => p.category === 'document')
+          : current.packs.filter((p) => p.id === targetId);
 
   const assetsToCache = targetPacks.flatMap((p) => p.missingAssets);
   if (assetsToCache.length === 0) {

@@ -38,7 +38,8 @@ import {
   recognizePdfOcr,
   renderPdfPagePreview,
 } from '../engines/ocrEngine';
-import { detectPiiInOcrResult } from '../engines/piiDetector';
+import { detectPiiInOcrResultWithNer } from '../engines/piiDetector';
+import { releaseTurkishNerWorker } from '../engines/turkishNerEngine';
 import { redactImageDocument, redactPdfDocument } from '../engines/redactionEngine';
 import CornerEditor from '../components/CornerEditor';
 import { InputMetadataAudit, OutputVerificationPanel } from '../components/MetadataAuditPanel';
@@ -148,7 +149,13 @@ function DocumentStudio({ onStateChange }) {
 
   // Faz 4: Otomatik PII tespiti ve kalıcı redaksiyon durumu
   const [piiFindings, setPiiFindings] = useState([]);
+  const [unmappedPiiFindings, setUnmappedPiiFindings] = useState([]);
   const [includeContextualPii, setIncludeContextualPii] = useState(true);
+  // Deneysel Türkçe NER modeli başlangıçta KAPALI olarak gelir (v2.4 protokolü).
+  const [enableTurkishNer, setEnableTurkishNer] = useState(false);
+  const [piiBusy, setPiiBusy] = useState(false);
+  const [piiProgress, setPiiProgress] = useState(null);
+  const [nerStatus, setNerStatus] = useState(null);
   const [redactionStyle, setRedactionStyle] = useState('black');
   const [redactionFormat, setRedactionFormat] = useState('pdf');
   const [redactionBusy, setRedactionBusy] = useState(false);
@@ -161,9 +168,11 @@ function DocumentStudio({ onStateChange }) {
   const redactionSectionRef = useRef(null);
   const abortRef = useRef(null);
   const ocrAbortRef = useRef(null);
+  const piiAbortRef = useRef(null);
   const redactionAbortRef = useRef(null);
   const pagePreviewAbortRef = useRef(null);
   const pdfPagePreviewUrlsRef = useRef({});
+  const rejectedFindingKeysRef = useRef(new Set());
   const sessionTokenRef = useRef(0);
 
   const isPdfDoc = Boolean(sourceFile && isPdfFile(sourceFile));
@@ -185,6 +194,7 @@ function DocumentStudio({ onStateChange }) {
       sessionTokenRef.current += 1;
       abortRef.current?.abort();
       ocrAbortRef.current?.abort();
+      piiAbortRef.current?.abort();
       redactionAbortRef.current?.abort();
       pagePreviewAbortRef.current?.abort();
       for (const url of Object.values(pdfPagePreviewUrlsRef.current)) {
@@ -217,6 +227,141 @@ function DocumentStudio({ onStateChange }) {
       }
     };
   }, [scanResult]);
+
+  const makeFindingKey = useCallback((item) => {
+    const pageNum = Number(item?.pageNumber) || 1;
+    const cat = item?.category || 'OTHER';
+    const boxSig = (item?.boxes || [])
+      .map((b) => `${Math.round(b.x0)}:${Math.round(b.y0)}:${Math.round(b.x1)}:${Math.round(b.y1)}`)
+      .join('|');
+    return `${pageNum}:${cat}:${boxSig}`;
+  }, []);
+
+  const handleFindingsChange = useCallback(
+    (nextFindings) => {
+      // Kullanıcının elle kapattığı önerileri belge oturumu boyunca hatırla ki
+      // yeniden tarama veya anahtar değişiminde sessizce tekrar açılmasınlar.
+      const prevMap = new Map(piiFindings.map((it) => [it.id, it]));
+      for (const item of nextFindings) {
+        if (item.manual) continue;
+        const prev = prevMap.get(item.id);
+        const key = makeFindingKey(item);
+        if (prev && prev.enabled !== false && item.enabled === false) {
+          rejectedFindingKeysRef.current.add(key);
+        } else if (prev && prev.enabled === false && item.enabled !== false) {
+          rejectedFindingKeysRef.current.delete(key);
+        }
+      }
+      setPiiFindings(nextFindings);
+      setRedactionResult(null);
+    },
+    [makeFindingKey, piiFindings]
+  );
+
+  const runPiiDetection = useCallback(
+    async (
+      ocrOutput,
+      {
+        includeContextual = includeContextualPii,
+        enableNer = enableTurkishNer,
+        preserveManual = true,
+        token = sessionTokenRef.current,
+        externalSignal = null,
+      } = {}
+    ) => {
+      if (!ocrOutput) return null;
+
+      piiAbortRef.current?.abort();
+      const localController = new AbortController();
+      piiAbortRef.current = localController;
+
+      const onExternalAbort = () => localController.abort();
+      if (externalSignal) {
+        if (externalSignal.aborted) {
+          localController.abort();
+        } else {
+          externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+        }
+      }
+
+      if (enableNer) {
+        setPiiBusy(true);
+        setPiiProgress({ stage: 'ner_running', pageNumber: 1, totalPages: ocrOutput.pages?.length || 1, progress: 0 });
+        setNerStatus({
+          enabled: true,
+          status: 'loading',
+          message: 'Türkçe NER modeli yükleniyor ve belge yerel olarak analiz ediliyor...',
+          fallbackOccurred: false,
+        });
+      }
+
+      try {
+        const detected = await detectPiiInOcrResultWithNer(ocrOutput, {
+          includeContextual,
+          enableTurkishNer: enableNer,
+          rejectedKeys: rejectedFindingKeysRef.current,
+          signal: localController.signal,
+          onProgress: (info) => {
+            if (!localController.signal.aborted && sessionTokenRef.current === token) {
+              setPiiProgress(info);
+            }
+          },
+        });
+
+        if (localController.signal.aborted || sessionTokenRef.current !== token) {
+          return null;
+        }
+
+        const rejectedSet = rejectedFindingKeysRef.current;
+        const normalizedFindings = detected.findings.map((f) => {
+          const key = makeFindingKey(f);
+          if (rejectedSet.has(key)) {
+            return { ...f, enabled: false };
+          }
+          return f;
+        });
+
+        setPiiFindings((prev) => {
+          const manualItems = preserveManual ? prev.filter((item) => item.manual) : [];
+          return [...normalizedFindings, ...manualItems];
+        });
+        setUnmappedPiiFindings(detected.unmappedFindings || []);
+        setNerStatus(detected.nerMeta || null);
+        setRedactionResult(null);
+        return { ...detected, findings: normalizedFindings };
+      } catch (err) {
+        if (err?.name === 'AbortError' || localController.signal.aborted) {
+          return null;
+        }
+        throw err;
+      } finally {
+        if (externalSignal) {
+          externalSignal.removeEventListener('abort', onExternalAbort);
+        }
+        if (piiAbortRef.current === localController) {
+          piiAbortRef.current = null;
+        }
+        if (sessionTokenRef.current === token) {
+          setPiiBusy(false);
+          setPiiProgress(null);
+        }
+      }
+    },
+    [enableTurkishNer, includeContextualPii, makeFindingKey]
+  );
+
+  const handleCancelPii = useCallback(() => {
+    piiAbortRef.current?.abort();
+    releaseTurkishNerWorker();
+    setPiiBusy(false);
+    setPiiProgress(null);
+    setNerStatus({
+      enabled: enableTurkishNer,
+      status: 'cancelled',
+      message: 'Türkçe NER analizi iptal edildi. Kural tabanlı bulgular korundu.',
+      fallbackOccurred: false,
+    });
+  }, [enableTurkishNer]);
 
   const loadEngineIfNeeded = useCallback(async (signal) => {
     if (isScanEngineLoaded()) {
@@ -252,10 +397,12 @@ function DocumentStudio({ onStateChange }) {
 
       abortRef.current?.abort();
       ocrAbortRef.current?.abort();
+      piiAbortRef.current?.abort();
       redactionAbortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       const token = ++sessionTokenRef.current;
+      rejectedFindingKeysRef.current = new Set();
 
       setErrorMsg('');
       setScanResult(null);
@@ -268,6 +415,10 @@ function DocumentStudio({ onStateChange }) {
       setOcrProgress(null);
       setOcrBusy(false);
       setPiiFindings([]);
+      setUnmappedPiiFindings([]);
+      setPiiBusy(false);
+      setPiiProgress(null);
+      setNerStatus(null);
       setRedactionResult(null);
       setRedactionError('');
       setRedactionBusy(false);
@@ -416,6 +567,7 @@ function DocumentStudio({ onStateChange }) {
 
   const handleCancel = () => {
     abortRef.current?.abort();
+    piiAbortRef.current?.abort();
     cancelScan();
     if (busyStage === 'pipeline_scan' || busyStage === 'pipeline_ocr') {
       ocrAbortRef.current?.abort();
@@ -423,6 +575,8 @@ function DocumentStudio({ onStateChange }) {
       setOcrBusy(false);
       setOcrProgress(null);
     }
+    setPiiBusy(false);
+    setPiiProgress(null);
     setEngineReady(false);
     setEngineLoading(false);
     setBusyStage('');
@@ -451,7 +605,9 @@ function DocumentStudio({ onStateChange }) {
     if (redactionBusy) {
       handleCancelRedaction();
     }
+    piiAbortRef.current?.abort();
     sessionTokenRef.current += 1;
+    rejectedFindingKeysRef.current = new Set();
     setSourceFile(null);
     setPreparedDoc(null);
     setCorners(null);
@@ -465,6 +621,10 @@ function DocumentStudio({ onStateChange }) {
     setOcrError('');
     setOcrProgress(null);
     setPiiFindings([]);
+    setUnmappedPiiFindings([]);
+    setPiiBusy(false);
+    setPiiProgress(null);
+    setNerStatus(null);
     setRedactionResult(null);
     setRedactionError('');
     setRedactionProgress(0);
@@ -481,6 +641,7 @@ function DocumentStudio({ onStateChange }) {
     setOcrTarget('scanned');
     setForcePdfOcr(false);
     setIncludeContextualPii(true);
+    setEnableTurkishNer(false);
     setRedactionStyle('black');
     setRedactionFormat('pdf');
   };
@@ -630,6 +791,7 @@ function DocumentStudio({ onStateChange }) {
 
     abortRef.current?.abort();
     ocrAbortRef.current?.abort();
+    piiAbortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     ocrAbortRef.current = controller;
@@ -743,10 +905,19 @@ function DocumentStudio({ onStateChange }) {
       }
 
       const detectedPii = await telemetry.measureStage('pii_detect', () =>
-        detectPiiInOcrResult(ocrOutput, {
+        runPiiDetection(ocrOutput, {
           includeContextual: includeContextualPii,
+          enableNer: enableTurkishNer,
+          preserveManual: false,
+          token,
+          externalSignal: controller.signal,
         })
       );
+
+      if (!detectedPii || controller.signal.aborted || sessionTokenRef.current !== token) {
+        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
+        return;
+      }
 
       const telemetryRecord = telemetry.finalize({
         outputSize: exported.blob.size,
@@ -760,6 +931,7 @@ function DocumentStudio({ onStateChange }) {
           totalWords: ocrOutput.totalWords,
           averageConfidence: ocrOutput.averageConfidence,
           piiFindingCount: detectedPii.findings.length,
+          turkishNerStatus: detectedPii.nerMeta?.status || 'disabled',
         },
       });
 
@@ -789,7 +961,6 @@ function DocumentStudio({ onStateChange }) {
       setOcrResult(ocrOutput);
       setOcrResultSource('scanned');
       setOcrTelemetry(telemetryRecord);
-      setPiiFindings(detectedPii.findings);
 
       if (isHistoryEnabled()) {
         try {
@@ -866,6 +1037,7 @@ function DocumentStudio({ onStateChange }) {
     if (!sourceFile || ocrBusy) return;
 
     ocrAbortRef.current?.abort();
+    piiAbortRef.current?.abort();
     const controller = new AbortController();
     ocrAbortRef.current = controller;
     const token = sessionTokenRef.current;
@@ -948,14 +1120,17 @@ function DocumentStudio({ onStateChange }) {
       setOcrResult(result);
       setOcrResultSource(targetKind);
       setOcrTelemetry(telemetryRecord);
-
-      // OCR tamamlandığında otomatik olarak yerel PII tespiti çalıştır
-      const detectedPii = detectPiiInOcrResult(result, {
-        includeContextual: includeContextualPii,
-      });
-      setPiiFindings(detectedPii.findings);
       setRedactionResult(null);
       setRedactionError('');
+
+      // OCR tamamlandığında ortak işlev üzerinden yerel PII (+ isteğe bağlı Türkçe NER) çalıştır
+      await runPiiDetection(result, {
+        includeContextual: includeContextualPii,
+        enableNer: enableTurkishNer,
+        preserveManual: false,
+        token,
+        externalSignal: controller.signal,
+      });
 
       if (isHistoryEnabled()) {
         try {
@@ -1039,16 +1214,39 @@ function DocumentStudio({ onStateChange }) {
   const handleToggleContextualPii = (nextEnabled) => {
     setIncludeContextualPii(nextEnabled);
     if (!ocrResult) return;
-    const redetected = detectPiiInOcrResult(ocrResult, { includeContextual: nextEnabled });
-    setPiiFindings((prev) => {
-      const manualItems = prev.filter((item) => item.manual);
-      return [...redetected.findings, ...manualItems];
+    runPiiDetection(ocrResult, {
+      includeContextual: nextEnabled,
+      enableNer: enableTurkishNer,
+      preserveManual: true,
+      token: sessionTokenRef.current,
     });
-    setRedactionResult(null);
+  };
+
+  const handleToggleTurkishNer = (nextEnabled) => {
+    setEnableTurkishNer(nextEnabled);
+    if (!ocrResult) {
+      setNerStatus(
+        nextEnabled
+          ? {
+              enabled: true,
+              status: 'ready_pending',
+              message: 'Türkçe NER etkinleştirildi. OCR/metin çıkarımı tamamlandığında çalışacaktır.',
+              fallbackOccurred: false,
+            }
+          : null
+      );
+      return;
+    }
+    runPiiDetection(ocrResult, {
+      includeContextual: includeContextualPii,
+      enableNer: nextEnabled,
+      preserveManual: true,
+      token: sessionTokenRef.current,
+    });
   };
 
   const handleApplyRedaction = async () => {
-    if (!sourceFile || !ocrResult || redactionBusy) return;
+    if (!sourceFile || !ocrResult || redactionBusy || piiBusy) return;
 
     redactionAbortRef.current?.abort();
     const controller = new AbortController();
@@ -1265,6 +1463,15 @@ function DocumentStudio({ onStateChange }) {
       hasNumericProgress = true;
       completionLabel = 'Kalıcı redaksiyon tamamlandı';
       errorLabel = 'Redaksiyon başarısız oldu';
+    } else if (piiBusy) {
+      active = true;
+      activeKind = 'pii_ner';
+      stageLabel = 'Türkçe NER kişi adı analizi çalışıyor';
+      badge = 'Türkçe NER';
+      progress = Number.isFinite(piiProgress?.progress) ? piiProgress.progress : 0;
+      hasNumericProgress = true;
+      completionLabel = 'Türkçe NER analizi tamamlandı';
+      errorLabel = 'Türkçe NER başarısız oldu';
     } else if (busyStage === 'pipeline_ocr' || ocrBusy) {
       active = true;
       activeKind = busyStage === 'pipeline_ocr' ? 'pipeline_ocr' : 'ocr';
@@ -1346,6 +1553,8 @@ function DocumentStudio({ onStateChange }) {
     engineProgress,
     ocrBusy,
     ocrProgress,
+    piiBusy,
+    piiProgress,
     redactionBusy,
     redactionProgress,
     errorMsg,
@@ -1940,12 +2149,16 @@ function DocumentStudio({ onStateChange }) {
                 ocrResult={ocrResult}
                 previewUrl={ocrPreviewUrl}
                 findings={piiFindings}
-                onChangeFindings={(nextFindings) => {
-                  setPiiFindings(nextFindings);
-                  setRedactionResult(null);
-                }}
+                unmappedFindings={unmappedPiiFindings}
+                onChangeFindings={handleFindingsChange}
                 includeContextual={includeContextualPii}
                 onChangeIncludeContextual={handleToggleContextualPii}
+                enableTurkishNer={enableTurkishNer}
+                onChangeEnableTurkishNer={handleToggleTurkishNer}
+                piiBusy={piiBusy}
+                piiProgress={piiProgress}
+                nerStatus={nerStatus}
+                onCancelPii={handleCancelPii}
                 redactionStyle={redactionStyle}
                 onChangeStyle={setRedactionStyle}
                 redactionFormat={redactionFormat}

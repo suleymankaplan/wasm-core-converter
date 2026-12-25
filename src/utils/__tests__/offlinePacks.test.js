@@ -127,20 +127,24 @@ function createMockNavigator({
 }
 
 describe('offlinePacks', () => {
-  it('builds 4 modular packs with normalized base URLs and removable flags', () => {
+  it('builds 5 modular packs (including optional ner_tr) with normalized base URLs and removable flags', () => {
     const rootPacks = buildOfflinePacks('/');
-    expect(rootPacks.map((p) => p.id)).toEqual(['pdf', 'opencv', 'ocr', 'ffmpeg']);
+    expect(rootPacks.map((p) => p.id)).toEqual(['pdf', 'opencv', 'ocr', 'ffmpeg', 'ner_tr']);
     expect(rootPacks.find((p) => p.id === 'pdf').removable).toBe(false);
     expect(rootPacks.find((p) => p.id === 'opencv').removable).toBe(true);
     expect(rootPacks.find((p) => p.id === 'ocr').assets).toContain(
       '/tesseract/lang-data/tur.traineddata.gz'
     );
     expect(rootPacks.find((p) => p.id === 'ffmpeg').category).toBe('media');
+    expect(rootPacks.find((p) => p.id === 'ner_tr').optional).toBe(true);
+    expect(rootPacks.find((p) => p.id === 'ner_tr').removable).toBe(true);
+    expect(rootPacks.find((p) => p.id === 'ner_tr').category).toBe('ner');
 
     const subPathPacks = buildOfflinePacks('/wasmdoc');
     expect(subPathPacks.find((p) => p.id === 'opencv').assets).toEqual([
       '/wasmdoc/opencv/opencv.js',
     ]);
+    expect(subPathPacks.find((p) => p.id === 'ner_tr').assets.every((a) => a.startsWith('/wasmdoc/'))).toBe(true);
   });
 
   it('inspects precache, engine cache, document suite readiness and storage quota', async () => {
@@ -239,6 +243,7 @@ describe('offlinePacks', () => {
 
     expect(fetchedPaths).toHaveLength(7); // 1 opencv + 6 ocr (pdf already precached)
     expect(fetchedPaths.some((p) => p.includes('/ffmpeg/'))).toBe(false);
+    expect(fetchedPaths.some((p) => p.includes('/ner/') || p.includes('/ort/'))).toBe(false);
     expect(fetchInitCalls.every((init) => init?.cache === 'no-store')).toBe(true);
     expect(fetchInitCalls.every((init) => init?.headers?.[DIRECT_FETCH_HEADER] === '1')).toBe(true);
     expect(updated.documentSuiteReady).toBe(true);

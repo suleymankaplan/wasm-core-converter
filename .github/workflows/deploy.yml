@@ -38,6 +38,16 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Set up Python for the Turkish NER bundle
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare and verify local NER assets
+        run: |
+          python -m pip install numpy==2.5.5 onnx==1.24.0 onnxruntime==1.32.0 transformers==5.27.1 protobuf==7.37.1
+          npm run prepare:ner-model
+
       - name: Build
         run: npm run build
 

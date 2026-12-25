@@ -466,4 +466,327 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
     expect(detectPiiInText(text).filter(f=>f.category==='EMAIL').map(f=>f.value))
       .toEqual(['arslan@example.com']);
   });
+
+  it('M1: rejects empty-form placeholders and extracts newline-safe full addresses without absorbing labels', () => {
+    const emptyForm = [
+      'Adı Soyadı: ............................................................',
+      'T.C. Kimlik No: ............................................................',
+      'Açık Adres: ............................................................',
+      'Adı Soyadı: ____________________________',
+      'E-posta: Belirtilmedi',
+      'Adres: Yok',
+      'Doğum Tarihi: GG.AA.YYYY',
+      'IBAN: TR__ ____ ____ ____ ____ ____ __',
+    ].join('\n');
+    expect(detectPiiInText(emptyForm, { includeContextual: true })).toHaveLength(0);
+
+    const stackedAddr = [
+      'AÇIK ADRES',
+      'Cumhuriyet Mahallesi Mithatpaşa Caddesi No: 112',
+      'Kat: 4 Daire: 12 13248 Tepebaşı / Eskişehir',
+      '2. ÖDEME VE REFERANS BİLGİLERİ',
+    ].join('\n');
+    const stackedMatches = detectPiiInText(stackedAddr, { includeContextual: true });
+    const sAddr = stackedMatches.filter((m) => m.category === 'ADDRESS').map((m) => m.value);
+    expect(sAddr).toEqual([
+      'Cumhuriyet Mahallesi Mithatpaşa Caddesi No: 112\nKat: 4 Daire: 12 13248 Tepebaşı / Eskişehir',
+    ]);
+
+    const tableAddr = 'Tebligat Adresi Göztepe Mah. Lale Caddesi No: 97/20 Şişli, İstanbul';
+    const tMatches = detectPiiInText(tableAddr, { includeContextual: true });
+    expect(tMatches.filter((m) => m.category === 'ADDRESS').map((m) => m.value)).toEqual([
+      'Göztepe Mah. Lale Caddesi No: 97/20 Şişli, İstanbul',
+    ]);
+
+    // Karşı örnekler
+    const decoyText = 'Atatürk Üniversitesi Merkez Kampüsü\nE-posta: https://ornek.com';
+    expect(detectPiiInText(decoyText, { includeContextual: true })).toHaveLength(0);
+  });
+
+  it('M2: propagates Turkish ALL-CAPS/mixed-case PERSON across pages without stealing lowercase email fragments', () => {
+    const mkLine = (text, y) => ({
+      words: text.split(' ').map((w, i) => ({
+        text: w,
+        confidence: 95,
+        bbox: { x0: 40 + i * 110, y0: y, x1: 40 + i * 110 + 100, y1: y + 20 },
+      })),
+    });
+
+    const doc = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            mkLine('1. Taraf Adı Soyadı: İNCİ OCAK', 40),
+            mkLine('2. Taraf Adı Soyadı: HATİCE UYSAL', 80),
+            mkLine('3. Taraf Adı Soyadı: IŞIK DEMİR', 120),
+            mkLine('Aylık bedel İnci Ocak tarafından ödenir.', 160),
+            mkLine('Alıcı: Meryem Ocak', 200),
+            mkLine('E-posta: meryem ocak test-hizmet org', 240),
+            mkLine('Müşteri: Örnek Yazılım A.Ş.', 280),
+          ],
+        },
+        {
+          pageNumber: 2,
+          width: 1200,
+          height: 800,
+          lines: [
+            mkLine('İmza: Hatice Uysal ve Işık Demir', 40),
+            mkLine('Bildirim için İnci Ocak onay verdi.', 80),
+          ],
+        },
+      ],
+    };
+
+    const res = detectPiiInOcrResult(doc, { includeContextual: true });
+    const persons = res.findings.filter((f) => f.category === 'PERSON').map((f) => f.value);
+
+    expect(persons).toContain('İNCİ OCAK');
+    expect(persons).toContain('HATİCE UYSAL');
+    expect(persons).toContain('IŞIK DEMİR');
+    expect(persons.filter((p) => p === 'İnci Ocak')).toHaveLength(2);
+    expect(persons).toContain('Hatice Uysal');
+    expect(persons).toContain('Işık Demir');
+    expect(persons).toContain('Meryem Ocak');
+    // Küçük harfli e-posta yerel parçası PERSON olarak çalınmamalı
+    expect(persons).not.toContain('meryem ocak');
+    // Kurum adı yayılmamalı
+    expect(persons.some((p) => /Yazılım|Örnek/i.test(p))).toBe(false);
+  });
+
+  it('M3: detects post-value birth date and spatial KV tables, stacked forms, and multi-row roster columns without flagging decoys', () => {
+    // 1) Değer-sonrası doğum tarihi
+    const letter = 'Sayın Şule Akbaş, 15.06.1963 doğum tarihli hasta olarak 01.07.2025 tarihinde değerlendirildi.';
+    const letterMatches = detectPiiInText(letter, { includeContextual: true });
+    expect(letterMatches.filter((m) => m.category === 'BIRTH_DATE').map((m) => m.value)).toEqual(['15.06.1963']);
+
+    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
+
+    // 2) İki noktasız 2 sütunlu KV tablo
+    const kvTable = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            { words: [w('Başvuran', 90, 100, 170, 120), w('Adı', 176, 100, 206, 120), w('Soyadı', 212, 100, 276, 120), w('Meryem', 450, 100, 520, 120), w('Akbaş', 526, 100, 586, 120)] },
+            { words: [w('Poliçe', 90, 150, 150, 170), w('Referans', 156, 150, 236, 170), w('Kodu', 242, 150, 292, 170), w('10159632658', 450, 150, 570, 170)] },
+            { words: [w('Düzenleme', 90, 200, 185, 220), w('Tarihi', 191, 200, 245, 220), w('20.05.2025', 450, 200, 560, 220)] },
+          ],
+        },
+      ],
+    };
+    const kvRes = detectPiiInOcrResult(kvTable, { includeContextual: true });
+    expect(kvRes.findings.filter((f) => f.category === 'PERSON').map((f) => f.value)).toEqual(['Meryem Akbaş']);
+    expect(kvRes.findings.filter((f) => f.category === 'BIRTH_DATE')).toHaveLength(0);
+    expect(kvRes.findings.filter((f) => f.category === 'TCKN')).toHaveLength(0);
+
+    // 3) Üst-etiket / alt-değer 2 sütunlu kutulu form + boş yer tutucu karşı örneği
+    const stackedForm = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            { words: [w('AD', 90, 100, 118, 116), w('SOYAD', 124, 100, 184, 116), w('T.C.', 640, 100, 672, 116), w('KİMLİK', 678, 100, 740, 116), w('NUMARASI', 746, 100, 840, 116)] },
+            { words: [w('Leyla', 90, 128, 145, 148), w('Demirel', 151, 128, 225, 148), w('10000000146', 640, 128, 770, 148)] },
+            { words: [w('DOĞUM', 90, 190, 160, 206), w('TARİHİ', 166, 190, 228, 206), w('BAŞVURU', 640, 190, 725, 206), w('TARİHİ', 731, 190, 795, 206)] },
+            { words: [w('15.09.1985', 90, 218, 195, 238), w('10.06.2025', 640, 218, 745, 238)] },
+            { words: [w('AD', 90, 280, 118, 296), w('SOYAD', 124, 280, 184, 296)] },
+            { words: [w('....................', 90, 308, 250, 326)] },
+          ],
+        },
+      ],
+    };
+    const stRes = detectPiiInOcrResult(stackedForm, { includeContextual: true });
+    expect(stRes.findings.filter((f) => f.category === 'PERSON').map((f) => f.value)).toEqual(['Leyla Demirel']);
+    expect(stRes.findings.filter((f) => f.category === 'BIRTH_DATE').map((f) => f.value)).toEqual(['15.09.1985']);
+
+    // 4) Çok satırlı sütun başlıklı çizelge
+    const rosterTable = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            { words: [w('Ad', 80, 100, 104, 118), w('Soyad', 110, 100, 165, 118), w('T.C.', 310, 100, 342, 118), w('Kimlik', 348, 100, 405, 118), w('No', 411, 100, 436, 118), w('D.', 1020, 100, 1038, 118), w('Tarihi', 1044, 100, 1100, 118)] },
+            { words: [w('Çiğdem', 80, 150, 150, 168), w('Özcan', 156, 150, 214, 168), w('10000000146', 310, 150, 430, 168), w('04.10.1968', 1020, 150, 1120, 168)] },
+            { words: [w('Tarik', 80, 200, 128, 218), w('İnce', 134, 200, 174, 218), w('10000000146', 310, 200, 430, 218), w('03.11.1969', 1020, 200, 1120, 218)] },
+            { words: [w('TOPLAM', 80, 250, 155, 268), w('—', 310, 250, 330, 268), w('20.05.2026', 1020, 250, 1120, 268)] },
+          ],
+        },
+      ],
+    };
+    const rRes = detectPiiInOcrResult(rosterTable, { includeContextual: true });
+    expect(rRes.findings.filter((f) => f.category === 'PERSON').map((f) => f.value)).toEqual(['Çiğdem Özcan', 'Tarik İnce']);
+    expect(rRes.findings.filter((f) => f.category === 'BIRTH_DATE').map((f) => f.value)).toEqual(['04.10.1968', '03.11.1969']);
+  });
+
+  it('M4: catches OCR-corrupted Turkish email @ glyphs, phone formats, and checksum-guarded VKN while rejecting decoys', () => {
+    const validVkn = makeValidVkn('415152192');
+    const invalidVkn = '4151521924';
+    const text = [
+      'leyla.demirelÖdev-ornek.com.tr',
+      'sule.akbas(Ödev-ornek.com.tr',
+      'sami. bayram (İsentetik-iletisim.net.tr',
+      'zumrut erol(2ornek-katalog.com',
+      'cigdem ozcan(ornek-katalog.com',
+      'nazan. vural26€)deneme-posta.org.tr',
+      'E-posta: betul vural(Ddev-ornek.comtr',
+      'E-posta: meryem ocak test-hizmet org',
+      'Tel1: O (532) 992 51 65',
+      'Tel2: (532) 348 43 34',
+      'Tel3: 0 (532)466 5211',
+      'Tel4: 490 534 82047 76',
+      `VEN: ${validVkn}`,
+      `VEN: ${invalidVkn}`,
+      // Karşı örnekler
+      'Web: BILGIsistemleri.com, OpenPortal.org, ABCTeknoloji.com.tr',
+      'Link: www.ornek-platform.com https://destek.sentetik-kurum.org',
+      'E-posta: Belirtilmedi',
+      'E-posta: Bilgi için portal.org',
+      'Sipariş No: 7615398860 | Çağrı Merkezi: 0850 245 00 11 | Kısa Hat: 444 0 512',
+    ].join('\n');
+
+    const matches = detectPiiInText(text, { includeContextual: true });
+    const emails = matches.filter((m) => m.category === 'EMAIL').map((m) => m.value);
+    const phones = matches.filter((m) => m.category === 'PHONE').map((m) => m.value);
+    const vkns = matches.filter((m) => m.category === 'VKN').map((m) => m.value);
+
+    expect(emails).toContain('leyla.demirelÖdev-ornek.com.tr');
+    expect(emails).toContain('sule.akbas(Ödev-ornek.com.tr');
+    expect(emails.some((e) => e.includes('sami.') && e.includes('sentetik-iletisim.net.tr'))).toBe(true);
+    expect(emails.some((e) => e.includes('zumrut') && e.includes('ornek-katalog.com'))).toBe(true);
+    expect(emails.some((e) => e.includes('cigdem') && e.includes('ornek-katalog.com'))).toBe(true);
+    expect(emails.some((e) => e.includes('vural26') && e.includes('deneme-posta.org.tr'))).toBe(true);
+    expect(emails.some((e) => e.includes('betul') && e.includes('dev-ornek.comtr'))).toBe(true);
+    expect(emails.some((e) => e.includes('meryem') && e.includes('test-hizmet org'))).toBe(true);
+    expect(emails.some((e) => /BILGIsistemleri|OpenPortal|ABCTeknoloji|www\.|https:|Belirtilmedi|Bilgi/i.test(e))).toBe(false);
+
+    expect(phones).toEqual([
+      'O (532) 992 51 65',
+      '(532) 348 43 34',
+      '0 (532)466 5211',
+      '490 534 82047 76',
+    ]);
+    expect(vkns).toEqual([validVkn]);
+  });
+
+  it('2b-1: does not cross newline on empty address or person labels', () => {
+    const emptyForm = [
+      'Açık Adres:',
+      'IBAN (TR',
+      'Kredi Kartı Son 4 Hane:',
+      'Adı Soyadı:',
+      'T.C. Kimlik No:',
+    ].join('\n');
+
+    expect(detectPiiInText(emptyForm, { includeContextual: true })).toHaveLength(0);
+  });
+
+  it('2b-2: does not treat next horizontal KV row label as stacked ADDRESS value', () => {
+    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
+    const kvDoc = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            {
+              words: [
+                w('Tebligat', 90, 100, 165, 120),
+                w('Adresi', 171, 100, 232, 120),
+                w('Göztepe', 420, 100, 495, 120),
+                w('Mah.', 501, 100, 545, 120),
+                w('Lale', 551, 100, 592, 120),
+                w('Caddesi', 598, 100, 670, 120),
+                w('No:', 676, 100, 708, 120),
+                w('97/20', 714, 100, 768, 120),
+                w('Şişli,', 774, 100, 822, 120),
+                w('İstanbul', 828, 100, 902, 120),
+              ],
+            },
+            {
+              words: [
+                w('Poliçe', 90, 140, 148, 160),
+                w('Referans', 154, 140, 234, 160),
+                w('Kodu', 240, 140, 290, 160),
+                w('10159632658', 420, 140, 540, 160),
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const res = detectPiiInOcrResult(kvDoc, { includeContextual: true });
+    const addresses = res.findings.filter((f) => f.category === 'ADDRESS').map((f) => f.value);
+    expect(addresses).toEqual(['Göztepe Mah. Lale Caddesi No: 97/20 Şişli, İstanbul']);
+    expect(addresses.some((a) => /Poliçe|Referans|Kodu/i.test(a))).toBe(false);
+  });
+
+  it('2b-3: captures wrapped neighborhood word before Mah. and stops before Protokol/Laboratuvar continuation', () => {
+    const text =
+      'Sayın Hasta, ikamet ettiği Göztepe\nMah. Menekşe Sokak No: 68/11 Yıldırım, Bursa\nProtokol No: 30675300060 — Laboratuvar Barkod: 9294606502. Sistem bilgisi: OpenPortal.org.';
+    const matches = detectPiiInText(text, { includeContextual: true });
+    const addresses = matches.filter((m) => m.category === 'ADDRESS').map((m) => m.value);
+    expect(addresses).toEqual(['Göztepe\nMah. Menekşe Sokak No: 68/11 Yıldırım, Bursa']);
+  });
+
+  it('2b-4: filters Turkish uppercase heading/institution phrases via Turkish-folded non-person check', () => {
+    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
+    const doc = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            { words: [w('Ad', 90, 100, 114, 118), w('Soyad', 120, 100, 175, 118), w('T.C.', 360, 100, 392, 118), w('Kimlik', 398, 100, 456, 118), w('No', 462, 100, 488, 118)] },
+            { words: [w('Necati', 90, 130, 150, 148), w('Nacar', 156, 130, 212, 148), w('10000000146', 360, 130, 480, 148)] },
+            { words: [w('PERSONEL', 90, 160, 190, 178), w('LİSTESİ', 196, 160, 270, 178), w('TABLOSU', 276, 160, 360, 178)] },
+            { words: [w('İZMİR', 90, 190, 148, 208), w('İL', 154, 190, 176, 208), w('SAĞLIK', 182, 190, 256, 208)] },
+          ],
+        },
+      ],
+    };
+
+    const res = detectPiiInOcrResult(doc, { includeContextual: true });
+    const persons = res.findings.filter((f) => f.category === 'PERSON').map((f) => f.value);
+    expect(persons).toEqual(['Necati Nacar']);
+
+    // Also test direct label path
+    expect(
+      detectPiiInText('Kurum: İZMİR İL SAĞLIK\nPersonel: PERSONEL LİSTESİ TABLOSU', { includeContextual: true })
+        .filter((m) => m.category === 'PERSON')
+    ).toHaveLength(0);
+  });
+
+  it('2b-5: does not treat empty parenthesized field label prompt like "IBAN (TR" as stacked ADDRESS value', () => {
+    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
+    const doc = {
+      pages: [
+        {
+          pageNumber: 1,
+          width: 1200,
+          height: 800,
+          lines: [
+            { words: [w('Açık', 90, 100, 130, 118), w('Adres', 136, 100, 188, 118)] },
+            { words: [w('IBAN', 90, 130, 140, 148), w('(TR', 146, 130, 180, 148)] },
+            { words: [w('Telefon', 90, 170, 160, 188)] },
+            { words: [w('E-posta', 90, 200, 160, 218), w('(kurumsal)', 166, 200, 260, 218)] },
+          ],
+        },
+      ],
+    };
+
+    const res = detectPiiInOcrResult(doc, { includeContextual: true });
+    expect(res.findings).toHaveLength(0);
+  });
 });

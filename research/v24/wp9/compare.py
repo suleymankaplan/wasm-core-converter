@@ -141,7 +141,7 @@ R['ner']['templatesWithGain']=len(set(A[i]['baseTemplateId'] for i in pos if D[i
 R['ner']['FPmax']=max(D[i]['personFP'] for i in ids)
 R['ner']['nonPersonChanged']=sum({k:v for k,v in B[i]['cats'].items() if k!='PERSON'}!={k:v for k,v in D[i]['cats'].items() if k!='PERSON'} for i in ids)
 with (root/'paired.csv').open('w',newline='') as f:
- writer=csv.writer(f)
+ writer=csv.writer(f,lineterminator='\n')
  keys=['entTp','entFp','entFn','strictTp','strictFp','strictFn','personTP','personFP','personFN','person95','occ95','doc95','combined','leak']
  writer.writerow(['id','institution','group','condition','device','gtCount','occN','personN']+[v+'_'+k for v in versions for k in keys]+['nerMs','nerAuto','nerReview'])
  for i in ids:

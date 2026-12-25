@@ -1,0 +1,1663 @@
+diff --git a/src/engines/__tests__/ocrEngine.test.js b/src/engines/__tests__/ocrEngine.test.js
+index 0526ff5..d742b9e 100644
+--- a/src/engines/__tests__/ocrEngine.test.js
++++ b/src/engines/__tests__/ocrEngine.test.js
+@@ -283,6 +283,93 @@ describe('ocrEngine (Zero-CDN Local Tesseract.wasm SIMD)', () => {
+     expect(parsed.rawWords).toHaveLength(8);
+   });
+ 
++  it('M5: protects low-conf IBAN prefix, trailing phone digits, and Turkish OCR email tokens, and rescales rawWords/rawLines', () => {
++    const trData = {
++      text: 'TRS51 0003 2097 0913 8689 5880 07\n490 536 117 74 14\nleyla.demirelÖdev-ornek.com.tr\n| Yr . fi',
++      confidence: 45,
++      blocks: [
++        {
++          paragraphs: [
++            {
++              lines: [
++                {
++                  text: 'TRS51 0003 2097 0913 8689 5880 07',
++                  confidence: 65,
++                  bbox: { x0: 10, y0: 20, x1: 420, y1: 44 },
++                  words: [
++                    { text: 'TRS51', confidence: 15, bbox: { x0: 10, y0: 20, x1: 68, y1: 44 } },
++                    { text: '0003', confidence: 92, bbox: { x0: 74, y0: 20, x1: 120, y1: 44 } },
++                    { text: '2097', confidence: 92, bbox: { x0: 126, y0: 20, x1: 172, y1: 44 } },
++                    { text: '0913', confidence: 92, bbox: { x0: 178, y0: 20, x1: 224, y1: 44 } },
++                    { text: '8689', confidence: 92, bbox: { x0: 230, y0: 20, x1: 276, y1: 44 } },
++                    { text: '5880', confidence: 92, bbox: { x0: 282, y0: 20, x1: 328, y1: 44 } },
++                    { text: '07', confidence: 49, bbox: { x0: 334, y0: 20, x1: 360, y1: 44 } },
++                  ],
++                },
++                {
++                  text: '490 536 117 74 14',
++                  confidence: 70,
++                  bbox: { x0: 10, y0: 60, x1: 240, y1: 84 },
++                  words: [
++                    { text: '490', confidence: 85, bbox: { x0: 10, y0: 60, x1: 45, y1: 84 } },
++                    { text: '536', confidence: 90, bbox: { x0: 52, y0: 60, x1: 88, y1: 84 } },
++                    { text: '117', confidence: 90, bbox: { x0: 94, y0: 60, x1: 130, y1: 84 } },
++                    { text: '74', confidence: 88, bbox: { x0: 136, y0: 60, x1: 162, y1: 84 } },
++                    { text: '14', confidence: 30, bbox: { x0: 168, y0: 60, x1: 194, y1: 84 } },
++                  ],
++                },
++                {
++                  text: 'leyla.demirelÖdev-ornek.com.tr',
++                  confidence: 7,
++                  bbox: { x0: 10, y0: 100, x1: 320, y1: 124 },
++                  words: [
++                    { text: 'leyla.demirelÖdev-ornek.com.tr', confidence: 7, bbox: { x0: 10, y0: 100, x1: 320, y1: 124 } },
++                  ],
++                },
++                {
++                  text: '| Yr . fi',
++                  confidence: 20,
++                  bbox: { x0: 10, y0: 150, x1: 90, y1: 170 },
++                  words: [
++                    { text: '|', confidence: 80, bbox: { x0: 10, y0: 150, x1: 14, y1: 170 } },
++                    { text: 'Yr', confidence: 20, bbox: { x0: 20, y0: 150, x1: 40, y1: 170 } },
++                    { text: '.', confidence: 20, bbox: { x0: 44, y0: 150, x1: 48, y1: 170 } },
++                    { text: 'fi', confidence: 22, bbox: { x0: 54, y0: 150, x1: 72, y1: 170 } },
++                  ],
++                },
++              ],
++            },
++          ],
++        },
++      ],
++    };
++
++    const parsed = normalizeTesseractBlocks(trData, 500, 200);
++    const texts = parsed.words.map((w) => w.text);
++    expect(texts).toContain('TRS51');
++    expect(texts).toContain('14');
++    expect(texts).toContain('leyla.demirelÖdev-ornek.com.tr');
++    expect(texts).not.toContain('Yr');
++    expect(texts).not.toContain('fi');
++
++    const rescaled = rescaleNormalizedOcrResult(
++      {
++        text: 'A',
++        confidence: 90,
++        words: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }],
++        lines: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 }, words: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }] }],
++        rawWords: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }],
++        rawLines: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 }, words: [{ text: 'A', confidence: 90, bbox: { x0: 20, y0: 40, x1: 60, y1: 80 } }] }],
++      },
++      2,
++      2,
++      250,
++      100
++    );
++    expect(rescaled.rawWords[0].bbox).toEqual({ x0: 10, y0: 20, x1: 30, y1: 40 });
++    expect(rescaled.rawLines[0].bbox).toEqual({ x0: 10, y0: 20, x1: 30, y1: 40 });
++  });
++
+   it('runs real offline Tesseract.wasm recognition using local tur.traineddata.gz and returns word bboxes', async () => {
+     const localLangDir = fileURLToPath(new URL('../../../public/tesseract/lang-data', import.meta.url));
+     const { buffer, width, height } = renderTextToBmpBuffer('TEST BELGE', 8);
+diff --git a/src/engines/__tests__/piiDetector.test.js b/src/engines/__tests__/piiDetector.test.js
+index eacedb8..a151f60 100644
+--- a/src/engines/__tests__/piiDetector.test.js
++++ b/src/engines/__tests__/piiDetector.test.js
+@@ -466,4 +466,327 @@ describe('piiDetector (Zero-API Client-Side PII Detection)', () => {
+     expect(detectPiiInText(text).filter(f=>f.category==='EMAIL').map(f=>f.value))
+       .toEqual(['arslan@example.com']);
+   });
++
++  it('M1: rejects empty-form placeholders and extracts newline-safe full addresses without absorbing labels', () => {
++    const emptyForm = [
++      'Adı Soyadı: ............................................................',
++      'T.C. Kimlik No: ............................................................',
++      'Açık Adres: ............................................................',
++      'Adı Soyadı: ____________________________',
++      'E-posta: Belirtilmedi',
++      'Adres: Yok',
++      'Doğum Tarihi: GG.AA.YYYY',
++      'IBAN: TR__ ____ ____ ____ ____ ____ __',
++    ].join('\n');
++    expect(detectPiiInText(emptyForm, { includeContextual: true })).toHaveLength(0);
++
++    const stackedAddr = [
++      'AÇIK ADRES',
++      'Cumhuriyet Mahallesi Mithatpaşa Caddesi No: 112',
++      'Kat: 4 Daire: 12 13248 Tepebaşı / Eskişehir',
++      '2. ÖDEME VE REFERANS BİLGİLERİ',
++    ].join('\n');
++    const stackedMatches = detectPiiInText(stackedAddr, { includeContextual: true });
++    const sAddr = stackedMatches.filter((m) => m.category === 'ADDRESS').map((m) => m.value);
++    expect(sAddr).toEqual([
++      'Cumhuriyet Mahallesi Mithatpaşa Caddesi No: 112\nKat: 4 Daire: 12 13248 Tepebaşı / Eskişehir',
++    ]);
++
++    const tableAddr = 'Tebligat Adresi Göztepe Mah. Lale Caddesi No: 97/20 Şişli, İstanbul';
++    const tMatches = detectPiiInText(tableAddr, { includeContextual: true });
++    expect(tMatches.filter((m) => m.category === 'ADDRESS').map((m) => m.value)).toEqual([
++      'Göztepe Mah. Lale Caddesi No: 97/20 Şişli, İstanbul',
++    ]);
++
++    // Karşı örnekler
++    const decoyText = 'Atatürk Üniversitesi Merkez Kampüsü\nE-posta: https://ornek.com';
++    expect(detectPiiInText(decoyText, { includeContextual: true })).toHaveLength(0);
++  });
++
++  it('M2: propagates Turkish ALL-CAPS/mixed-case PERSON across pages without stealing lowercase email fragments', () => {
++    const mkLine = (text, y) => ({
++      words: text.split(' ').map((w, i) => ({
++        text: w,
++        confidence: 95,
++        bbox: { x0: 40 + i * 110, y0: y, x1: 40 + i * 110 + 100, y1: y + 20 },
++      })),
++    });
++
++    const doc = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            mkLine('1. Taraf Adı Soyadı: İNCİ OCAK', 40),
++            mkLine('2. Taraf Adı Soyadı: HATİCE UYSAL', 80),
++            mkLine('3. Taraf Adı Soyadı: IŞIK DEMİR', 120),
++            mkLine('Aylık bedel İnci Ocak tarafından ödenir.', 160),
++            mkLine('Alıcı: Meryem Ocak', 200),
++            mkLine('E-posta: meryem ocak test-hizmet org', 240),
++            mkLine('Müşteri: Örnek Yazılım A.Ş.', 280),
++          ],
++        },
++        {
++          pageNumber: 2,
++          width: 1200,
++          height: 800,
++          lines: [
++            mkLine('İmza: Hatice Uysal ve Işık Demir', 40),
++            mkLine('Bildirim için İnci Ocak onay verdi.', 80),
++          ],
++        },
++      ],
++    };
++
++    const res = detectPiiInOcrResult(doc, { includeContextual: true });
++    const persons = res.findings.filter((f) => f.category === 'PERSON').map((f) => f.value);
++
++    expect(persons).toContain('İNCİ OCAK');
++    expect(persons).toContain('HATİCE UYSAL');
++    expect(persons).toContain('IŞIK DEMİR');
++    expect(persons.filter((p) => p === 'İnci Ocak')).toHaveLength(2);
++    expect(persons).toContain('Hatice Uysal');
++    expect(persons).toContain('Işık Demir');
++    expect(persons).toContain('Meryem Ocak');
++    // Küçük harfli e-posta yerel parçası PERSON olarak çalınmamalı
++    expect(persons).not.toContain('meryem ocak');
++    // Kurum adı yayılmamalı
++    expect(persons.some((p) => /Yazılım|Örnek/i.test(p))).toBe(false);
++  });
++
++  it('M3: detects post-value birth date and spatial KV tables, stacked forms, and multi-row roster columns without flagging decoys', () => {
++    // 1) Değer-sonrası doğum tarihi
++    const letter = 'Sayın Şule Akbaş, 15.06.1963 doğum tarihli hasta olarak 01.07.2025 tarihinde değerlendirildi.';
++    const letterMatches = detectPiiInText(letter, { includeContextual: true });
++    expect(letterMatches.filter((m) => m.category === 'BIRTH_DATE').map((m) => m.value)).toEqual(['15.06.1963']);
++
++    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
++
++    // 2) İki noktasız 2 sütunlu KV tablo
++    const kvTable = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            { words: [w('Başvuran', 90, 100, 170, 120), w('Adı', 176, 100, 206, 120), w('Soyadı', 212, 100, 276, 120), w('Meryem', 450, 100, 520, 120), w('Akbaş', 526, 100, 586, 120)] },
++            { words: [w('Poliçe', 90, 150, 150, 170), w('Referans', 156, 150, 236, 170), w('Kodu', 242, 150, 292, 170), w('10159632658', 450, 150, 570, 170)] },
++            { words: [w('Düzenleme', 90, 200, 185, 220), w('Tarihi', 191, 200, 245, 220), w('20.05.2025', 450, 200, 560, 220)] },
++          ],
++        },
++      ],
++    };
++    const kvRes = detectPiiInOcrResult(kvTable, { includeContextual: true });
++    expect(kvRes.findings.filter((f) => f.category === 'PERSON').map((f) => f.value)).toEqual(['Meryem Akbaş']);
++    expect(kvRes.findings.filter((f) => f.category === 'BIRTH_DATE')).toHaveLength(0);
++    expect(kvRes.findings.filter((f) => f.category === 'TCKN')).toHaveLength(0);
++
++    // 3) Üst-etiket / alt-değer 2 sütunlu kutulu form + boş yer tutucu karşı örneği
++    const stackedForm = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            { words: [w('AD', 90, 100, 118, 116), w('SOYAD', 124, 100, 184, 116), w('T.C.', 640, 100, 672, 116), w('KİMLİK', 678, 100, 740, 116), w('NUMARASI', 746, 100, 840, 116)] },
++            { words: [w('Leyla', 90, 128, 145, 148), w('Demirel', 151, 128, 225, 148), w('10000000146', 640, 128, 770, 148)] },
++            { words: [w('DOĞUM', 90, 190, 160, 206), w('TARİHİ', 166, 190, 228, 206), w('BAŞVURU', 640, 190, 725, 206), w('TARİHİ', 731, 190, 795, 206)] },
++            { words: [w('15.09.1985', 90, 218, 195, 238), w('10.06.2025', 640, 218, 745, 238)] },
++            { words: [w('AD', 90, 280, 118, 296), w('SOYAD', 124, 280, 184, 296)] },
++            { words: [w('....................', 90, 308, 250, 326)] },
++          ],
++        },
++      ],
++    };
++    const stRes = detectPiiInOcrResult(stackedForm, { includeContextual: true });
++    expect(stRes.findings.filter((f) => f.category === 'PERSON').map((f) => f.value)).toEqual(['Leyla Demirel']);
++    expect(stRes.findings.filter((f) => f.category === 'BIRTH_DATE').map((f) => f.value)).toEqual(['15.09.1985']);
++
++    // 4) Çok satırlı sütun başlıklı çizelge
++    const rosterTable = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            { words: [w('Ad', 80, 100, 104, 118), w('Soyad', 110, 100, 165, 118), w('T.C.', 310, 100, 342, 118), w('Kimlik', 348, 100, 405, 118), w('No', 411, 100, 436, 118), w('D.', 1020, 100, 1038, 118), w('Tarihi', 1044, 100, 1100, 118)] },
++            { words: [w('Çiğdem', 80, 150, 150, 168), w('Özcan', 156, 150, 214, 168), w('10000000146', 310, 150, 430, 168), w('04.10.1968', 1020, 150, 1120, 168)] },
++            { words: [w('Tarik', 80, 200, 128, 218), w('İnce', 134, 200, 174, 218), w('10000000146', 310, 200, 430, 218), w('03.11.1969', 1020, 200, 1120, 218)] },
++            { words: [w('TOPLAM', 80, 250, 155, 268), w('—', 310, 250, 330, 268), w('20.05.2026', 1020, 250, 1120, 268)] },
++          ],
++        },
++      ],
++    };
++    const rRes = detectPiiInOcrResult(rosterTable, { includeContextual: true });
++    expect(rRes.findings.filter((f) => f.category === 'PERSON').map((f) => f.value)).toEqual(['Çiğdem Özcan', 'Tarik İnce']);
++    expect(rRes.findings.filter((f) => f.category === 'BIRTH_DATE').map((f) => f.value)).toEqual(['04.10.1968', '03.11.1969']);
++  });
++
++  it('M4: catches OCR-corrupted Turkish email @ glyphs, phone formats, and checksum-guarded VKN while rejecting decoys', () => {
++    const validVkn = makeValidVkn('415152192');
++    const invalidVkn = '4151521924';
++    const text = [
++      'leyla.demirelÖdev-ornek.com.tr',
++      'sule.akbas(Ödev-ornek.com.tr',
++      'sami. bayram (İsentetik-iletisim.net.tr',
++      'zumrut erol(2ornek-katalog.com',
++      'cigdem ozcan(ornek-katalog.com',
++      'nazan. vural26€)deneme-posta.org.tr',
++      'E-posta: betul vural(Ddev-ornek.comtr',
++      'E-posta: meryem ocak test-hizmet org',
++      'Tel1: O (532) 992 51 65',
++      'Tel2: (532) 348 43 34',
++      'Tel3: 0 (532)466 5211',
++      'Tel4: 490 534 82047 76',
++      `VEN: ${validVkn}`,
++      `VEN: ${invalidVkn}`,
++      // Karşı örnekler
++      'Web: BILGIsistemleri.com, OpenPortal.org, ABCTeknoloji.com.tr',
++      'Link: www.ornek-platform.com https://destek.sentetik-kurum.org',
++      'E-posta: Belirtilmedi',
++      'E-posta: Bilgi için portal.org',
++      'Sipariş No: 7615398860 | Çağrı Merkezi: 0850 245 00 11 | Kısa Hat: 444 0 512',
++    ].join('\n');
++
++    const matches = detectPiiInText(text, { includeContextual: true });
++    const emails = matches.filter((m) => m.category === 'EMAIL').map((m) => m.value);
++    const phones = matches.filter((m) => m.category === 'PHONE').map((m) => m.value);
++    const vkns = matches.filter((m) => m.category === 'VKN').map((m) => m.value);
++
++    expect(emails).toContain('leyla.demirelÖdev-ornek.com.tr');
++    expect(emails).toContain('sule.akbas(Ödev-ornek.com.tr');
++    expect(emails.some((e) => e.includes('sami.') && e.includes('sentetik-iletisim.net.tr'))).toBe(true);
++    expect(emails.some((e) => e.includes('zumrut') && e.includes('ornek-katalog.com'))).toBe(true);
++    expect(emails.some((e) => e.includes('cigdem') && e.includes('ornek-katalog.com'))).toBe(true);
++    expect(emails.some((e) => e.includes('vural26') && e.includes('deneme-posta.org.tr'))).toBe(true);
++    expect(emails.some((e) => e.includes('betul') && e.includes('dev-ornek.comtr'))).toBe(true);
++    expect(emails.some((e) => e.includes('meryem') && e.includes('test-hizmet org'))).toBe(true);
++    expect(emails.some((e) => /BILGIsistemleri|OpenPortal|ABCTeknoloji|www\.|https:|Belirtilmedi|Bilgi/i.test(e))).toBe(false);
++
++    expect(phones).toEqual([
++      'O (532) 992 51 65',
++      '(532) 348 43 34',
++      '0 (532)466 5211',
++      '490 534 82047 76',
++    ]);
++    expect(vkns).toEqual([validVkn]);
++  });
++
++  it('2b-1: does not cross newline on empty address or person labels', () => {
++    const emptyForm = [
++      'Açık Adres:',
++      'IBAN (TR',
++      'Kredi Kartı Son 4 Hane:',
++      'Adı Soyadı:',
++      'T.C. Kimlik No:',
++    ].join('\n');
++
++    expect(detectPiiInText(emptyForm, { includeContextual: true })).toHaveLength(0);
++  });
++
++  it('2b-2: does not treat next horizontal KV row label as stacked ADDRESS value', () => {
++    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
++    const kvDoc = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            {
++              words: [
++                w('Tebligat', 90, 100, 165, 120),
++                w('Adresi', 171, 100, 232, 120),
++                w('Göztepe', 420, 100, 495, 120),
++                w('Mah.', 501, 100, 545, 120),
++                w('Lale', 551, 100, 592, 120),
++                w('Caddesi', 598, 100, 670, 120),
++                w('No:', 676, 100, 708, 120),
++                w('97/20', 714, 100, 768, 120),
++                w('Şişli,', 774, 100, 822, 120),
++                w('İstanbul', 828, 100, 902, 120),
++              ],
++            },
++            {
++              words: [
++                w('Poliçe', 90, 140, 148, 160),
++                w('Referans', 154, 140, 234, 160),
++                w('Kodu', 240, 140, 290, 160),
++                w('10159632658', 420, 140, 540, 160),
++              ],
++            },
++          ],
++        },
++      ],
++    };
++
++    const res = detectPiiInOcrResult(kvDoc, { includeContextual: true });
++    const addresses = res.findings.filter((f) => f.category === 'ADDRESS').map((f) => f.value);
++    expect(addresses).toEqual(['Göztepe Mah. Lale Caddesi No: 97/20 Şişli, İstanbul']);
++    expect(addresses.some((a) => /Poliçe|Referans|Kodu/i.test(a))).toBe(false);
++  });
++
++  it('2b-3: captures wrapped neighborhood word before Mah. and stops before Protokol/Laboratuvar continuation', () => {
++    const text =
++      'Sayın Hasta, ikamet ettiği Göztepe\nMah. Menekşe Sokak No: 68/11 Yıldırım, Bursa\nProtokol No: 30675300060 — Laboratuvar Barkod: 9294606502. Sistem bilgisi: OpenPortal.org.';
++    const matches = detectPiiInText(text, { includeContextual: true });
++    const addresses = matches.filter((m) => m.category === 'ADDRESS').map((m) => m.value);
++    expect(addresses).toEqual(['Göztepe\nMah. Menekşe Sokak No: 68/11 Yıldırım, Bursa']);
++  });
++
++  it('2b-4: filters Turkish uppercase heading/institution phrases via Turkish-folded non-person check', () => {
++    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
++    const doc = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            { words: [w('Ad', 90, 100, 114, 118), w('Soyad', 120, 100, 175, 118), w('T.C.', 360, 100, 392, 118), w('Kimlik', 398, 100, 456, 118), w('No', 462, 100, 488, 118)] },
++            { words: [w('Necati', 90, 130, 150, 148), w('Nacar', 156, 130, 212, 148), w('10000000146', 360, 130, 480, 148)] },
++            { words: [w('PERSONEL', 90, 160, 190, 178), w('LİSTESİ', 196, 160, 270, 178), w('TABLOSU', 276, 160, 360, 178)] },
++            { words: [w('İZMİR', 90, 190, 148, 208), w('İL', 154, 190, 176, 208), w('SAĞLIK', 182, 190, 256, 208)] },
++          ],
++        },
++      ],
++    };
++
++    const res = detectPiiInOcrResult(doc, { includeContextual: true });
++    const persons = res.findings.filter((f) => f.category === 'PERSON').map((f) => f.value);
++    expect(persons).toEqual(['Necati Nacar']);
++
++    // Also test direct label path
++    expect(
++      detectPiiInText('Kurum: İZMİR İL SAĞLIK\nPersonel: PERSONEL LİSTESİ TABLOSU', { includeContextual: true })
++        .filter((m) => m.category === 'PERSON')
++    ).toHaveLength(0);
++  });
++
++  it('2b-5: does not treat empty parenthesized field label prompt like "IBAN (TR" as stacked ADDRESS value', () => {
++    const w = (text, x0, y0, x1, y1) => ({ text, confidence: 95, bbox: { x0, y0, x1, y1 } });
++    const doc = {
++      pages: [
++        {
++          pageNumber: 1,
++          width: 1200,
++          height: 800,
++          lines: [
++            { words: [w('Açık', 90, 100, 130, 118), w('Adres', 136, 100, 188, 118)] },
++            { words: [w('IBAN', 90, 130, 140, 148), w('(TR', 146, 130, 180, 148)] },
++            { words: [w('Telefon', 90, 170, 160, 188)] },
++            { words: [w('E-posta', 90, 200, 160, 218), w('(kurumsal)', 166, 200, 260, 218)] },
++          ],
++        },
++      ],
++    };
++
++    const res = detectPiiInOcrResult(doc, { includeContextual: true });
++    expect(res.findings).toHaveLength(0);
++  });
+ });
+diff --git a/src/engines/ocrEngine.js b/src/engines/ocrEngine.js
+index efba139..c2c29ae 100644
+--- a/src/engines/ocrEngine.js
++++ b/src/engines/ocrEngine.js
+@@ -20,9 +20,15 @@ const STATUS_LABELS = {
+ 
+ let activeWorker = null;
+ let activeLang = null;
++let activePsm = null;
+ let workerInitPromise = null;
+ let activeLoggerHandler = null;
+ 
++function resolvePsmCode(psmOption = 'auto') {
++  if (psmOption === 'single_block' || psmOption === '6' || psmOption === 6) return '6';
++  return '3'; // PSM.AUTO
++}
++
+ function assertNotAborted(signal) {
+   if (signal?.aborted) {
+     throw new DOMException('İşlem iptal edildi.', 'AbortError');
+@@ -67,6 +73,7 @@ export async function cancelOcr() {
+   const workerToKill = activeWorker;
+   activeWorker = null;
+   activeLang = null;
++  activePsm = null;
+   workerInitPromise = null;
+   if (workerToKill) {
+     try {
+@@ -92,11 +99,16 @@ function forwardLogger(message) {
+  * Harici CDN kullanmadan yerel public/tesseract/ varlıklarıyla Tesseract.js Wasm SIMD
+  * worker'ını başlatır veya mevcut worker'ı hedef dile yeniden başlatır.
+  */
+-export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal } = {}) {
++export async function ensureOcrEngineLoaded({ lang = 'tur', psm = 'auto', onProgress, signal } = {}) {
+   assertNotAborted(signal);
+   const safeLang = normalizeOcrLanguage(lang);
++  const targetPsm = resolvePsmCode(psm);
+ 
+   if (activeWorker && activeLang === safeLang) {
++    if (activePsm !== targetPsm && typeof activeWorker.setParameters === 'function') {
++      await activeWorker.setParameters({ tessedit_pageseg_mode: targetPsm });
++      activePsm = targetPsm;
++    }
+     if (onProgress) {
+       onProgress({ status: 'ready', statusLabel: 'OCR motoru hazır', progress: 100 });
+     }
+@@ -106,6 +118,10 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
+   if (workerInitPromise) {
+     await workerInitPromise;
+     if (activeWorker && activeLang === safeLang) {
++      if (activePsm !== targetPsm && typeof activeWorker.setParameters === 'function') {
++        await activeWorker.setParameters({ tessedit_pageseg_mode: targetPsm });
++        activePsm = targetPsm;
++      }
+       return activeWorker;
+     }
+   }
+@@ -124,7 +140,11 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
+       if (activeWorker && activeLang !== safeLang) {
+         await activeWorker.reinitialize(safeLang);
+         assertNotAborted(signal);
++        if (typeof activeWorker.setParameters === 'function') {
++          await activeWorker.setParameters({ tessedit_pageseg_mode: targetPsm });
++        }
+         activeLang = safeLang;
++        activePsm = targetPsm;
+         return activeWorker;
+       }
+ 
+@@ -142,6 +162,10 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
+         logger: forwardLogger,
+       });
+ 
++      if (typeof worker.setParameters === 'function') {
++        await worker.setParameters({ tessedit_pageseg_mode: targetPsm });
++      }
++
+       if (signal?.aborted) {
+         try {
+           await worker.terminate();
+@@ -153,6 +177,7 @@ export async function ensureOcrEngineLoaded({ lang = 'tur', onProgress, signal }
+ 
+       activeWorker = worker;
+       activeLang = safeLang;
++      activePsm = targetPsm;
+       return worker;
+     } catch (err) {
+       if (signal?.aborted || err?.name === 'AbortError') {
+@@ -218,7 +243,7 @@ export function markPiiProtectedLineWordIndices(rawLineWords) {
+     const isTldToken = PII_EMAIL_TLD_REGEX.test(t) && !PII_URL_PREFIX_REGEX.test(t);
+     const hasAtOrGlyphEmail =
+       !PII_URL_PREFIX_REGEX.test(t) &&
+-      (t.includes('@') || (/[©®&]/.test(t) && t.includes('.')));
++      (t.includes('@') || (/[©®&ÖÜİ€(]/.test(t) && t.includes('.')));
+ 
+     if (isTldToken || hasAtOrGlyphEmail) {
+       protectedIndices.add(i);
+@@ -257,6 +282,23 @@ export function markPiiProtectedLineWordIndices(rawLineWords) {
+     // 3) Uzun sayisal/IBAN bloklari (TCKN, VKN, IBAN, Kredi Karti, Telefon)
+     if (/^(?:TR[\dOoIl|]{2,}|\+?\d[\d\s.-]{8,}|[\dOoIl|]{10,16})$/i.test(t)) {
+       protectedIndices.add(i);
++      continue;
++    }
++
++    // 4) M5: OCR bozuk TR IBAN oneki ("TRS51" + "0003") ve telefon son 2 hanesi ("536 117 74 14")
++    if (/^TR[A-Z0-9]{1,3}$/i.test(t) && i + 1 < texts.length && /^\d{4}$/.test(texts[i + 1])) {
++      protectedIndices.add(i);
++      protectedIndices.add(i + 1);
++      continue;
++    }
++    if (
++      /^\d{2}$/.test(t) &&
++      i >= 3 &&
++      /^\d{2}$/.test(texts[i - 1]) &&
++      /^\d{3}$/.test(texts[i - 2]) &&
++      /^\(?5\d{2}\)?$/.test(texts[i - 3])
++    ) {
++      protectedIndices.add(i);
+     }
+   }
+ 
+@@ -592,11 +634,21 @@ export function rescaleNormalizedOcrResult(parsed, scaleX, scaleY, origWidth, or
+         words: Array.isArray(line.words) ? line.words.map(mapWord) : [],
+       }))
+     : [];
++  const rawWords = Array.isArray(parsed.rawWords) ? parsed.rawWords.map(mapWord) : parsed.rawWords;
++  const rawLines = Array.isArray(parsed.rawLines)
++    ? parsed.rawLines.map((line) => ({
++        ...line,
++        bbox: scaleBox(line.bbox),
++        words: Array.isArray(line.words) ? line.words.map(mapWord) : [],
++      }))
++    : parsed.rawLines;
+ 
+   return {
+     ...parsed,
+     words,
+     lines,
++    ...(rawWords !== undefined ? { rawWords } : {}),
++    ...(rawLines !== undefined ? { rawLines } : {}),
+   };
+ }
+ 
+@@ -752,7 +804,7 @@ function summarizePages(pages, language) {
+  */
+ export async function recognizeImageOcr(
+   imageInput,
+-  { lang = 'tur', maxEdge = DEFAULT_MAX_SCAN_EDGE } = {},
++  { lang = 'tur', maxEdge = DEFAULT_MAX_SCAN_EDGE, psm = 'auto' } = {},
+   { onProgress, signal } = {}
+ ) {
+   assertNotAborted(signal);
+@@ -761,7 +813,7 @@ export async function recognizeImageOcr(
+   const prepared = await normalizeImageInputForOcr(imageInput, maxEdge, signal);
+   assertNotAborted(signal);
+ 
+-  const worker = await ensureOcrEngineLoaded({ lang: safeLang, onProgress, signal });
++  const worker = await ensureOcrEngineLoaded({ lang: safeLang, psm, onProgress, signal });
+   assertNotAborted(signal);
+ 
+   activeLoggerHandler = onProgress || null;
+@@ -777,11 +829,10 @@ export async function recognizeImageOcr(
+     const result = await worker.recognize(prepared.blob, {}, { text: true, blocks: true });
+     assertNotAborted(signal);
+ 
+-    const rawParsed = normalizeTesseractBlocks(
+-      result?.data,
+-      prepared.ocrWidth || prepared.width,
+-      prepared.ocrHeight || prepared.height
+-    );
++    const targetW = prepared.ocrWidth || prepared.width;
++    const targetH = prepared.ocrHeight || prepared.height;
++    const rawParsed = normalizeTesseractBlocks(result?.data, targetW, targetH);
++
+     const parsed = rescaleNormalizedOcrResult(
+       rawParsed,
+       prepared.scaleX || 1,
+diff --git a/src/engines/piiDetector.js b/src/engines/piiDetector.js
+index b6c052e..fd569ae 100644
+--- a/src/engines/piiDetector.js
++++ b/src/engines/piiDetector.js
+@@ -224,16 +224,16 @@ function addCandidate(list, candidate) {
+   });
+ }
+ 
+-// Kurum, başlık, yer veya belge türü ifadelerini kişi adından ayıran genel Türkçe koruma filtresi
+-const NON_PERSON_TERM_REGEX =
+-  /(?:(?<![\p{L}])A\.\s*Ş\.?(?![\p{L}])|(?<![\p{L}])Ltd\.?(?![\p{L}])|(?<![\p{L}])Şti\.?(?![\p{L}])|(?<![\p{L}])Tic\.?(?![\p{L}])|(?<![\p{L}])San\.?(?![\p{L}])|Üniversite|Fakülte|Bölüm|Bakanlı[gğ]|Müdürlü[gğ]|Başkanlı[gğ]|Heyeti|Hastane|Sağlık|Merkezi|Banka|Bankacılık|Kurum|Kurumsal|Birim|Belediye|Mahkeme|Savcılı[gğ]|Şirket|Holding|Teknoloji|Danışmanlık|Endüstriyel|Lojistik|Taşımacılık|Ekipman|Yazılım|Finans|Destek|Katalog|Fatura|Sözleşme|Dilekçe|Özgeçmiş|Bilgi(?:ler)?i?|Raporu|Formu|Kartı|Özeti|Tarih|Sayfa|Toplam|Mahalle|Cadde|Bulvar|Sokak|Kampüs|Eğitim|Deneyim|Beceriler|Referans|Ekler|Konu|Merhaba|Saygılar|İyi\s+Çalışmalar|Aydınlatma|Onayı|Şartları|Hizmet|İşlemleri|Polikliniği|Müşteri|Hesap|Ödeme|Teslimat|Garanti|Standart|Kapsam|Vergi|Kimlik)/iu;
++// Kurum, başlık, yer veya belge türü ifadelerini kişi adından ayıran genel Türkçe koruma filtresi (Türkçe küçük harf katlama üzerinde çalışır)
++const NON_PERSON_TERM_FOLDED_REGEX =
++  /(?:(?<![\p{L}])a\.\s*ş\.?(?![\p{L}])|(?<![\p{L}])ltd\.?(?![\p{L}])|(?<![\p{L}])şti\.?(?![\p{L}])|(?<![\p{L}])tic\.?(?![\p{L}])|(?<![\p{L}])san\.?(?![\p{L}])|üniversite|fakülte|bölüm|bakanlı[gğ]|müdürlü[gğ]|başkanlı[gğ]|heyeti|hastane|sağlık|merkezi|banka|bankacılık|kurum|kurumsal|birim|belediye|mahkeme|savcılı[gğ]|şirket|holding|teknoloji|danışmanlık|endüstriyel|lojistik|taşımacılık|ekipman|yazılım|finans|destek|katalog|fatura|sözleşme|dilekçe|özgeçmiş|bilgi(?:ler)?i?|raporu|formu|kartı|özeti|tarih|sayfa|toplam|mahalle|cadde|bulvar|sokak|kampüs|eğitim|deneyim|beceriler|referans|ekler|konu|merhaba|saygılar|iyi\s+çalışmalar|aydınlatma|onayı|şartları|hizmet|işlemleri|polikliniği|müşteri|hesap|ödeme|teslimat|garanti|standart|kapsam|vergi|kimlik|liste(?:si)?|tablo(?:su)?|çizelge(?:si)?|duyuru|başlık|katılımcı|bireysel|idari|ilçe|bölge)/u;
+ 
+ // Adres disi yeni alan baslangiclari (No:/Kat:/Daire:/Blok:/Posta Kodu: gibi adres alt-etiketlerini HARIC tutar)
+ const NON_ADDRESS_FIELD_LABEL_REGEX =
+-  /\s+(?:T\.?C\.?(?:\s*Kimlik)?|TCKN|Tel(?:efon)?|GSM|Faks|Fax|E[\s-]?posta|E[\s-]?mail|Mail|IBAN|VKN|Vergi(?:\s*Kimlik|\s*Dairesi|\s*No)?|Ekstre(?:\s*(?:Referans|No|Tarihi))?|Referans(?:\s*No)?|M[üu][şs]teri(?:\s*(?:No|Ad[ıi]))?|Belge(?:\s*(?:No|Tarihi))?|Fatura(?:\s*(?:No|Tarihi))?|Hesap(?:\s*(?:No|Sahibi))?|Dosya(?:\s*No)?|Poli[çc]e(?:\s*No)?|Abone(?:\s*No)?|Sicil(?:\s*No)?|S[öo]zle[şs]me(?:\s*(?:No|Tarihi))?|Do[gğ]um\s*Tarihi|Ad[ıi]\s*Soyad[ıi]|Tarih)\s*[:-][\s\S]*$/i;
++  /\s+(?:T\.?C\.?(?:\s*Kimlik)?|TCKN|Tel(?:efon)?|GSM|Faks|Fax|E[\s-]?posta|E[\s-]?mail|Mail|IBAN|VKN|Vergi(?:\s*Kimlik|\s*Dairesi|\s*No)?|Ekstre(?:\s*(?:Referans|No|Tarihi))?|Referans(?:\s*No)?|M[üu][şs]teri(?:\s*(?:No|Ad[ıi]))?|Belge(?:\s*(?:No|Tarihi))?|Fatura(?:\s*(?:No|Tarihi))?|Hesap(?:\s*(?:No|Sahibi))?|Dosya(?:\s*No)?|Poli[çc]e(?:\s*No)?|Abone(?:\s*No)?|Sicil(?:\s*No)?|S[öo]zle[şs]me(?:\s*(?:No|Tarihi))?|Protokol(?:\s*(?:No|Kodu))?|Barkod(?:\s*(?:No|Kodu))?|Laboratuvar(?:\s*(?:No|Barkod))?|Ar[şs]iv(?:\s*(?:No|Kodu))?|Sipari[şs](?:\s*(?:No|Kodu|Tarihi))?|Form(?:\s*(?:No|Kodu|Tarihi))?|Seri(?:\s*(?:No|Kodu))?|Kay[ıi]t(?:\s*(?:No|Kodu|Tarihi))?|Sistem(?:\s*(?:Bilgisi|No|Kodu))?|Do[gğ]um\s*Tarihi|Ad[ıi]\s*Soyad[ıi]|Tarih)\s*[:-][\s\S]*$/i;
+ 
+ const LINE_STARTS_WITH_NON_ADDRESS_LABEL_REGEX =
+-  /^(?:T\.?C\.?(?:\s*Kimlik)?|TCKN|Tel(?:efon)?|GSM|Faks|Fax|E[\s-]?posta|E[\s-]?mail|Mail|IBAN|VKN|Vergi(?:\s*Kimlik|\s*Dairesi|\s*No)?|Ekstre(?:\s*(?:Referans|No|Tarihi))?|Referans(?:\s*No)?|M[üu][şs]teri(?:\s*(?:No|Ad[ıi]))?|Belge(?:\s*(?:No|Tarihi))?|Fatura(?:\s*(?:No|Tarihi))?|Hesap(?:\s*(?:No|Sahibi))?|Dosya(?:\s*No)?|Poli[çc]e(?:\s*No)?|Abone(?:\s*No)?|Sicil(?:\s*No)?|S[öo]zle[şs]me(?:\s*(?:No|Tarihi))?|Do[gğ]um\s*Tarihi|Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|Tarih|Konu|Sayg[ıi]lar[ıi]mla|İmza|Not|Açıklama)\s*[:-]?/i;
++  /^(?:T\.?C\.?(?:\s*Kimlik)?|TCKN|Tel(?:efon)?|GSM|Faks|Fax|E[\s-]?posta|E[\s-]?mail|Mail|IBAN|VKN|Vergi(?:\s*Kimlik|\s*Dairesi|\s*No)?|Ekstre(?:\s*(?:Referans|No|Tarihi))?|Referans(?:\s*No)?|M[üu][şs]teri(?:\s*(?:No|Ad[ıi]))?|Belge(?:\s*(?:No|Tarihi))?|Fatura(?:\s*(?:No|Tarihi))?|Hesap(?:\s*(?:No|Sahibi))?|Dosya(?:\s*No)?|Poli[çc]e(?:\s*No)?|Abone(?:\s*No)?|Sicil(?:\s*No)?|S[öo]zle[şs]me(?:\s*(?:No|Tarihi))?|Protokol(?:\s*(?:No|Kodu))?|Barkod(?:\s*(?:No|Kodu))?|Laboratuvar(?:\s*(?:No|Barkod))?|Ar[şs]iv(?:\s*(?:No|Kodu))?|Sipari[şs](?:\s*(?:No|Kodu|Tarihi))?|Form(?:\s*(?:No|Kodu|Tarihi))?|Seri(?:\s*(?:No|Kodu))?|Kay[ıi]t(?:\s*(?:No|Kodu|Tarihi))?|Sistem(?:\s*(?:Bilgisi|No|Kodu))?|Do[gğ]um\s*Tarihi|Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|Tarih|Konu|Sayg[ıi]lar[ıi]mla|İmza|Not|Açıklama)\s*[:-]?/i;
+ 
+ const ADDRESS_CONTINUATION_CUE_REGEX =
+   /(?:\b(?:Kat|Daire|Blok|No|İç\s*Kap[ıi]|D[ıi][şs]\s*Kap[ıi]|Kap[ıi]\s*No|Posta\s*Kodu|PK|Apt\.?|Sitesi|Mah\.?|Mahallesi|Mahalle|Cad\.?|Caddesi|Cadde|Sok\.?|Sk\.?|Soka[gğ][ıi]|Sokak|Blv\.?|Bulvar[ıi]?)\b|\b[0-8]\d{4}\b|[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,18}\s*[/,]\s*[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,18})/u;
+@@ -246,6 +246,62 @@ function isAddressContinuationText(rawLine) {
+   return ADDRESS_CONTINUATION_CUE_REGEX.test(trimmed);
+ }
+ 
++const PLACEHOLDER_EXACT_REGEX =
++  /^(?:belirtilmedi|yok|boş|bos|girilmedi|mevcut\s*de[gğ]il|bulunmamaktad[ıi]r|n\/?a|none|null|-+|gg[./-]aa[./-]y{2,4}|dd[./-]mm[./-]y{2,4}|tr[\s_-]+)$/iu;
++
++/**
++ * Boş form doldurma çizgilerini (".....", "____"), yer tutucuları ("Belirtilmedi",
++ * "GG.AA.YYYY", "TR__ ____") ve yetersiz alfasayısal içerikli değerleri reddeder.
++ */
++function isPlaceholderOrEmptyValue(val) {
++  const trimmed = String(val || '').trim();
++  if (!trimmed) return true;
++  if (PLACEHOLDER_EXACT_REGEX.test(trimmed)) return true;
++  const alnumCount = (trimmed.match(/[\p{L}\p{N}]/gu) || []).length;
++  if (alnumCount < 3) return true;
++  const fillerCount = (trimmed.match(/[._\-•·…]/g) || []).length;
++  if (fillerCount / trimmed.length >= 0.5) return true;
++  return false;
++}
++
++const WRAPPER_PUNCT_REGEX = /^[()[\]<>,;:.]+$/;
++
++function foldTurkishWithOffsets(text) {
++  const src = String(text || '');
++  const out = [];
++  const origStarts = [];
++  const origEnds = [];
++
++  for (let i = 0; i < src.length; i += 1) {
++    const ch = src[i];
++    // Birleşik noktalı küçük i (i + U+0307) -> tekil 'i'
++    if (ch === 'i' && src[i + 1] === '\u0307') {
++      out.push('i');
++      origStarts.push(i);
++      origEnds.push(i + 2);
++      i += 1;
++      continue;
++    }
++    let mapped;
++    if (ch === 'İ') mapped = 'i';
++    else if (ch === 'I') mapped = 'ı';
++    else mapped = ch.toLocaleLowerCase('tr-TR');
++
++    // Nadiren 1->N genişleyen karakterlerde güvenli ofset eşlemesi
++    for (let k = 0; k < mapped.length; k += 1) {
++      out.push(mapped[k]);
++      origStarts.push(i);
++      origEnds.push(i + 1);
++    }
++  }
++
++  return {
++    folded: out.join(''),
++    origStarts,
++    origEnds,
++  };
++}
++
+ function escapeRegExp(str) {
+   return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+ }
+@@ -255,7 +311,8 @@ function isLikelyOrganizationOrNonPerson(val) {
+   const trimmed = val.trim();
+   if (trimmed.length < 4 || trimmed.length > 55) return true;
+   if (/\d/.test(trimmed)) return true;
+-  if (NON_PERSON_TERM_REGEX.test(trimmed)) return true;
++  const folded = foldTurkishWithOffsets(trimmed).folded;
++  if (NON_PERSON_TERM_FOLDED_REGEX.test(folded)) return true;
+   return false;
+ }
+ 
+@@ -307,6 +364,9 @@ export function detectPiiInText(rawText, options = {}) {
+   const text = rawText;
+   const includeContextual = options.includeContextual !== false;
+   const includeAllDates = Boolean(options.includeAllDates);
++  const enableM1 = options.enableM1AddressAndEmptyGuard !== false;
++  const enableM3 = options.enableM3SpatialLayout !== false;
++  const enableM4 = options.enableM4OcrResilience !== false;
+   const candidates = [];
+ 
+   // 1. E-POSTA ADRESİ (Tier 1 — Standart deterministik '@')
+@@ -393,8 +453,9 @@ export function detectPiiInText(rawText, options = {}) {
+   }
+ 
+   // 5. TELEFON NUMARASI (Türkiye GSM/Sabit, uluslararası ve OCR bozulmuş +90 önekleri)
+-  const phoneRegex =
+-    /(?<!\d)(?:(?:\+\s*|00\s*|4\s*-\s*|\*\s*|±\s*|†\s*|‡\s*|(?<![A-Za-zÇĞİÖŞÜçğıöşü])[tT])90|\(\s*(?:\+|00|4-|\*|±)\s*90\s*\))[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:4?90)[\s.-]\(?\s*[2-5]\d{2}\s*\)?[\s.-]\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)0[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:\(\s*5\d{2}\s*\)|5\d{2}[\s.-])\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)/g;
++  const phoneRegex = enableM4
++    ? /(?<!\d)(?:(?:\+\s*|00\s*|4\s*-\s*|\*\s*|±\s*|†\s*|‡\s*|(?<![A-Za-zÇĞİÖŞÜçğıöşü])[tT])90|\(\s*(?:\+|00|4-|\*|±)\s*90\s*\))[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?(?:\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|\d{5}[\s.-]\d{2})(?!\d)|(?<!\d)(?:4?90)[\s.-]\(?\s*[2-5]\d{2}\s*\)?[\s.-]?(?:\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|\d{5}[\s.-]\d{2})(?!\d)|(?<![\p{L}\d])[0O][\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?(?:\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|\d{5}[\s.-]\d{2})(?!\d)|(?<!\d)(?:\(\s*5\d{2}\s*\)[\s.-]?|5\d{2}[\s.-])(?:\d{3}[\s.-]?\d{2}[\s.-]?\d{2}|\d{5}[\s.-]\d{2})(?!\d)/gu
++    : /(?<!\d)(?:(?:\+\s*|00\s*|4\s*-\s*|\*\s*|±\s*|†\s*|‡\s*|(?<![A-Za-zÇĞİÖŞÜçğıöşü])[tT])90|\(\s*(?:\+|00|4-|\*|±)\s*90\s*\))[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:4?90)[\s.-]\(?\s*[2-5]\d{2}\s*\)?[\s.-]\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)0[\s.-]?\(?\s*[2-5]\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d)|(?<!\d)(?:\(\s*5\d{2}\s*\)|5\d{2}[\s.-])\d{3}[\s.-]\d{2}[\s.-]\d{2}(?!\d)/g;
+   while ((match = phoneRegex.exec(text)) !== null) {
+     const raw = match[0].trim();
+     const trimLead = match[0].indexOf(raw);
+@@ -411,9 +472,10 @@ export function detectPiiInText(rawText, options = {}) {
+     }
+   }
+ 
+-  // 6. VERGİ KİMLİK NUMARASI (VKN bağlamı — parantezli biçimler dahil + 10 haneli VKN checksum)
+-  const vknContextRegex =
+-    /(?:(?:\(\s*)?V\.?\s*K\.?\s*N\.?(?:\s*\))?|Vergi\s*(?:Kimlik\s*)?(?:No(?:\.?|su)?|Numaras[ıi])(?:\s*\(\s*V\.?\s*K\.?\s*N\.?\s*\))?)\s*[:-]?\s*(\d{10})\b/gi;
++  // 6. VERGİ KİMLİK NUMARASI (VKN bağlamı — parantezli biçimler ve OCR VEN/VKN dahil + 10 haneli VKN checksum)
++  const vknContextRegex = enableM4
++    ? /(?:(?:\(\s*)?V\.?\s*[KRNE]\.?\s*N\.?(?:\s*\))?|Vergi\s*(?:Kimlik\s*)?(?:No(?:\.?|su)?|Numaras[ıi])(?:\s*\(\s*V\.?\s*[KRNE]\.?\s*N\.?\s*\))?)\s*[:-]?\s*(\d{10})\b/gi
++    : /(?:(?:\(\s*)?V\.?\s*K\.?\s*N\.?(?:\s*\))?|Vergi\s*(?:Kimlik\s*)?(?:No(?:\.?|su)?|Numaras[ıi])(?:\s*\(\s*V\.?\s*K\.?\s*N\.?\s*\))?)\s*[:-]?\s*(\d{10})\b/gi;
+   while ((match = vknContextRegex.exec(text)) !== null) {
+     const num = match[1];
+     const valueOffset = match[0].lastIndexOf(num);
+@@ -445,6 +507,22 @@ export function detectPiiInText(rawText, options = {}) {
+     });
+   }
+ 
++  if (enableM3) {
++    const postBirthDateRegex =
++      /(?<![\p{L}\d])((?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2})[ \t]+do[gğ]um(?:lu|[ \t]+tarih(?:li|i|inde))(?![\p{L}\d])/giu;
++    while ((match = postBirthDateRegex.exec(text)) !== null) {
++      const dateStr = match[1];
++      addCandidate(candidates, {
++        category: 'BIRTH_DATE',
++        value: dateStr,
++        start: match.index,
++        end: match.index + dateStr.length,
++        confidence: 0.92,
++        method: 'context_ner',
++      });
++    }
++  }
++
+   if (includeAllDates) {
+     const anyDateRegex = /\b(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}\b/g;
+     while ((match = anyDateRegex.exec(text)) !== null) {
+@@ -461,12 +539,17 @@ export function detectPiiInText(rawText, options = {}) {
+ 
+   // --- KATMAN B: BAĞLAMSAL TÜRKÇE KİŞİ ADI, ADRES VE KADEMELİ OCR-DAYANIKLI E-POSTA TESPİTİ ---
+   if (includeContextual) {
+-    // 7a-i. Tier 2 — Yüksek özgüllüklü OCR '@' glifleri (©, ®, (D, (O, (0, (Q, (&, yapışık &)
++    // 7a-i. Tier 2 — Yüksek özgüllüklü OCR '@' glifleri (©, ®, €), (D, (O, (0, (Q, (Ö, (Ü, (İ, (2, (&, yapışık &)
+     // Tüm eşleşmeler özgün `text` üzerinde yapılır; start/end ofsetleri OCR boşluklarında dahi %100 korunur.
+-    const ocrGlyphEmailRegex = new RegExp(
+-      `(?<![A-Za-z0-9._%+-])([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]*(?:\\.[ \\t]?[A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]+)*)(?:[ \\t]*(?:©|®|\\([DOQ0aAoO&]\\)?|[a@8]\\))[ \\t]*|&)[A-Za-z0-9-]+(?:[ \\t]?\\.[ \\t]?[A-Za-z0-9-]+)*[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC}(?![A-Za-z0-9-])`,
+-      'gi'
+-    );
++    const ocrGlyphEmailRegex = enableM4
++      ? new RegExp(
++          `(?<![A-Za-z0-9._%+-])([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]*(?:\\.[ \\t]?[A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]+)*)(?:[ \\t]*(?:©|®|€\\)|\\([DOQ0aAoO&ÖÜİ2]\\)?|[a@8]\\))[ \\t]*|&)[A-Za-z0-9-]+(?:[ \\t]?\\.[ \\t]?[A-Za-z0-9-]+)*[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC}(?![A-Za-z0-9-])`,
++          'gi'
++        )
++      : new RegExp(
++          `(?<![A-Za-z0-9._%+-])([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]*(?:\\.[ \\t]?[A-Za-z0-9ÇĞİÖŞÜçğıöşü_%+-]+)*)(?:[ \\t]*(?:©|®|\\([DOQ0aAoO&]\\)?|[a@8]\\))[ \\t]*|&)[A-Za-z0-9-]+(?:[ \\t]?\\.[ \\t]?[A-Za-z0-9-]+)*[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC}(?![A-Za-z0-9-])`,
++          'gi'
++        );
+     while ((match = ocrGlyphEmailRegex.exec(text)) !== null) {
+       const val = match[0].trim();
+       if (!val || isUrlOrWebAddress(val)) continue;
+@@ -483,6 +566,27 @@ export function detectPiiInText(rawText, options = {}) {
+       });
+     }
+ 
++    // 7a-ib. M4 — Küçük harfli yerel parça (boşluk/nokta ayrılmış olabilir) + yüksek özgüllüklü OCR '@' ('(', '(Ö', '(İ', '(2', '€)') + küçük harf alan adı
++    if (enableM4) {
++      const m4LowerOcrEmailRegex = new RegExp(
++        `(?<![A-Za-z0-9._%+-])([a-zçğıöşü][a-z0-9çğıöşü_%+-]{1,22}(?:(?:\\.[ \\t]?|[ \\t])[a-z0-9çğıöşü_%+-]{2,24})?)[ \\t]*(?:€\\)|\\([DOQ0aAoO&ÖÜİ2]\\)?|\\()[ \\t]*([a-z][a-z0-9-]{2,32}(?:[ \\t]?\\.[ \\t]?[a-z0-9-]{2,20})*[ \\t]?(?:\\.${KNOWN_EMAIL_TLD_SRC}|(?:comtr|orgtr|nettr)))(?![A-Za-z0-9-])`,
++        'g'
++      );
++      while ((match = m4LowerOcrEmailRegex.exec(text)) !== null) {
++        const val = match[0].trim();
++        if (!val || isUrlOrWebAddress(val)) continue;
++        const trimLead = match[0].indexOf(val);
++        addCandidate(candidates, {
++          category: 'EMAIL',
++          value: val,
++          start: match.index + trimLead,
++          end: match.index + trimLead + val.length,
++          confidence: 0.92,
++          method: 'ocr_email',
++        });
++      }
++    }
++
+     // 7a-ii. Tier 3 — RFC 5322 açılı parantez '<...>' içindeki OCR bozulmuş e-postalar
+     const angleBracketEmailRegex = new RegExp(
+       `<[ \\t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+\\s()&©®@\\[\\]-]{4,90}[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC})[ \\t]*>`,
+@@ -503,20 +607,35 @@ export function detectPiiInText(rawText, options = {}) {
+     }
+ 
+     // 7b. Tier 4 — OCR-dayanıklı bağlamsal E-posta (etiket sonrası boşluk parçalanması ve '@' glif bozulmaları dahil)
+-    const contextualOcrEmailRegex = new RegExp(
+-      `(?:E[ \\t-]?posta(?:[ \\t]*Adresi)?|Elektronik[ \\t]*Posta|E[ \\t-]?mail(?:[ \\t]*Adresi)?|Mail(?:[ \\t]*Adresi)?)[ \\t]*[:;-][ \\t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+\\s()&©®@\\[\\]-]{3,85}?[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
+-      'gi'
+-    );
++    const contextualOcrEmailRegex = enableM4
++      ? new RegExp(
++          `(?:E[ \\t-]?posta(?:[ \\t]*Adresi)?|Elektronik[ \\t]*Posta|E[ \\t-]?mail(?:[ \\t]*Adresi)?|Mail(?:[ \\t]*Adresi)?)[ \\t]*[:;-][ \\t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+\\s()&©®€@\\[\\]-]{3,85}?(?:[ \\t]?\\.(?:${KNOWN_EMAIL_TLD_SRC}|comtr|orgtr|nettr)|[ \\t]+(?:com|org|net|tr|edu|gov)(?![A-Za-z0-9-])))(?![A-Za-z0-9-])`,
++          'gi'
++        )
++      : new RegExp(
++          `(?:E[ \\t-]?posta(?:[ \\t]*Adresi)?|Elektronik[ \\t]*Posta|E[ \\t-]?mail(?:[ \\t]*Adresi)?|Mail(?:[ \\t]*Adresi)?)[ \\t]*[:;-][ \\t]*([A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+\\s()&©®@\\[\\]-]{3,85}?[ \\t]?\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
++          'gi'
++        );
+     while ((match = contextualOcrEmailRegex.exec(text)) !== null) {
+       let val = match[1].trim();
+       // Aynı satırda başka bir alan etiketi başlıyorsa veya satır atladıysa reddet
+       if (!val || /\r|\n/.test(val) || isUrlOrWebAddress(val)) continue;
+-      // Etiket sonrası birden fazla normal kelime cümlesi yerine gerçek e-posta parçası (en fazla 3 boşluk) olsun
++      // Etiket sonrası birden fazla normal kelime cümlesi yerine gerçek e-posta parçası (en fazla 4 boşluk) olsun
+       const spaceCount = (val.match(/[ \t]+/g) || []).length;
+       if (spaceCount > 4) continue;
+       // Başta kalan açılı parantez/tırnak gibi ayraçları temizle
+       val = val.replace(/^[<("']+/, '').replace(/[>)"',;]+$/, '').trim();
+-      if (!val || isUrlOrWebAddress(val)) continue;
++      if (!val || isUrlOrWebAddress(val) || (enableM1 && isPlaceholderOrEmptyValue(val))) continue;
++      // M4: "E-posta: Bilgi için portal.org" gibi normal Türkçe cümleleri e-posta sanma
++      if (enableM4) {
++        const hasGlyphOrAt = /[@©®&€(]/.test(val);
++        const hasLowerMultiTokenDomain =
++          /^[a-zçğıöşü][a-z0-9çğıöşü._-]*[ \t]+[a-z0-9çğıöşü._-]+[ \t]+[a-z0-9-]+(?:[ \t.]+(?:com|org|net|tr|edu|gov|comtr|orgtr|nettr))$/i.test(val) &&
++          !/[A-ZÇĞİÖŞÜ]/.test(val);
++        if (!hasGlyphOrAt && !hasLowerMultiTokenDomain && !/[._]/.test(val.split(/[ \t]+/)[0] || '')) {
++          continue;
++        }
++      }
+       const valueOffset = match[0].lastIndexOf(val);
+       if (valueOffset < 0) continue;
+       addCandidate(candidates, {
+@@ -529,12 +648,17 @@ export function detectPiiInText(rawText, options = {}) {
+       });
+     }
+ 
+-    // 7c. Tier 5 — Etiketsiz fakat yüksek yapısal kanıtlı küçük-harf noktalı yerel kısım + [GBQDO08] OCR '@' + küçük-harf alan adı
++    // 7c. Tier 5 — Etiketsiz fakat yüksek yapısal kanıtlı küçük-harf noktalı yerel kısım + OCR '@' + küçük-harf alan adı
+     // CamelCase kurum/alan adlarını ("BILGIsistemleri.com", "ABCGlobal.com", "OpenData.org", "TeknolojiGrubu.com.tr") kesin olarak reddeder.
+-    const strictUnlabeledOcrEmailRegex = new RegExp(
+-      `(?<![A-Za-z0-9._%+-])([a-zçğıöşü][a-z0-9çğıöşü_-]{1,22}(?:\\.[ \\t]?|_)[a-z0-9çğıöşü._-]{2,26})[ \\t]?[GBQDO08][ \\t]?([a-z][a-z0-9-]{2,32}(?:\\.[a-z0-9-]{2,20})*\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
+-      'g'
+-    );
++    const strictUnlabeledOcrEmailRegex = enableM4
++      ? new RegExp(
++          `(?<![A-Za-z0-9._%+-])([a-zçğıöşü][a-z0-9çğıöşü_-]{1,22}(?:\\.[ \\t]?|_)[a-z0-9çğıöşü._-]{2,26})[ \\t]?[GBQDO08ÖÜ][ \\t]?([a-z][a-z0-9-]{2,32}(?:\\.[a-z0-9-]{2,20})*\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
++          'g'
++        )
++      : new RegExp(
++          `(?<![A-Za-z0-9._%+-])([a-zçğıöşü][a-z0-9çğıöşü_-]{1,22}(?:\\.[ \\t]?|_)[a-z0-9çğıöşü._-]{2,26})[ \\t]?[GBQDO08][ \\t]?([a-z][a-z0-9-]{2,32}(?:\\.[a-z0-9-]{2,20})*\\.${KNOWN_EMAIL_TLD_SRC})(?![A-Za-z0-9-])`,
++          'g'
++        );
+     while ((match = strictUnlabeledOcrEmailRegex.exec(text)) !== null) {
+       const val = match[0].trim();
+       if (!val || isUrlOrWebAddress(val)) continue;
+@@ -550,8 +674,9 @@ export function detectPiiInText(rawText, options = {}) {
+     }
+ 
+     // 8. Etiketli Kişi Adı (satır sonuna veya sonraki alana kadar sadece değer kısmını yakala)
+-    const personLabelRegex =
+-      /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri(?:\s*Ad[ıi])?|Hasta(?:\s*Ad[ıi]?(?:\s*Soyad[ıi])?)?|G[öo]nderen|Al[ıi]c[ıi]|Ba[şs]vuran|Dilek[çc]e\s*Sahibi|Hesap\s*Sahibi|Sigortal[ıi]|T[üu]ketici|Personel|[ÇC]al[ıi][şs]an|[ÖO][ğg]renci|Yetkili(?:\s*Ki[şs]i)?|[İI]lgili\s*Ki[şs]i|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,80})/gi;
++    const personLabelRegex = enableM1
++      ? /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri(?:\s*Ad[ıi])?|Hasta(?:\s*Ad[ıi]?(?:\s*Soyad[ıi])?)?|G[öo]nderen|Al[ıi]c[ıi]|Ba[şs]vuran|Dilek[çc]e\s*Sahibi|Hesap\s*Sahibi|Sigortal[ıi]|T[üu]ketici|Personel|[ÇC]al[ıi][şs]an|[ÖO][ğg]renci|Yetkili(?:\s*Ki[şs]i)?|[İI]lgili\s*Ki[şs]i|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)[ \t]*[:-][ \t]*([^\n\r|,;]{2,80})/gi
++      : /(?:Ad[ıi]\s*Soyad[ıi]|Ad\s*Soyad|M[üu][şs]teri(?:\s*Ad[ıi])?|Hasta(?:\s*Ad[ıi]?(?:\s*Soyad[ıi])?)?|G[öo]nderen|Al[ıi]c[ıi]|Ba[şs]vuran|Dilek[çc]e\s*Sahibi|Hesap\s*Sahibi|Sigortal[ıi]|T[üu]ketici|Personel|[ÇC]al[ıi][şs]an|[ÖO][ğg]renci|Yetkili(?:\s*Ki[şs]i)?|[İI]lgili\s*Ki[şs]i|Kirac[ıi]|Kiraya\s*Veren|Bor[çc]lu|Alacakl[ıi]|Veli\s*Ad[ıi]|Anne\s*Ad[ıi]|Baba\s*Ad[ıi]|Name)\s*[:-]\s*([^\n\r|,;]{2,80})/gi;
+     while ((match = personLabelRegex.exec(text)) !== null) {
+       let val = match[1].trim();
+       // Aynı satırda başka alan etiketi (ör. "Ekstre Referans:", "Müşteri No:"), e-posta açılı parantezi (<...>) veya kurum/ünvan parantezi başlıyorsa kes
+@@ -576,6 +701,7 @@ export function detectPiiInText(rawText, options = {}) {
+         val.length >= 2 &&
+         /[\p{L}]{2}/u.test(val) &&
+         !/^\d+$/.test(val) &&
++        !(enableM1 && isPlaceholderOrEmptyValue(val)) &&
+         !isLikelyOrganizationOrNonPerson(val)
+       ) {
+         const valueOffset = match[0].indexOf(val);
+@@ -715,14 +841,15 @@ export function detectPiiInText(rawText, options = {}) {
+     // 9. Etiketli Açık Adres ("Adres: ...", "İkametgah: ...", "Tebligat Adresi: ...")
+     // Adres alt-etiketlerini (No:, Kat:, Daire:, Blok:, Posta Kodu:) korur; adres dışı yeni alanlarda keser;
+     // takip eden en fazla 2 devam satırını (yeni alan etiketiyle başlamıyorsa ve adres sinyali taşıyorsa) kapsar.
+-    const addressLabelRegex =
+-      /(?:A[çc][ıi]k\s*Adres|Tebligat\s*Adresi|[İI]kametg[aâ]h(?:\s*Adresi)?|Fatura\s*Adresi|Teslimat\s*Adresi|Adres|Address)\s*[:-]\s*([^\n\r]{6,160})/gi;
++    const addressLabelRegex = enableM1
++      ? /(?:A[çc][ıi]k\s*Adres|Tebligat\s*Adresi|[İI]kametg[aâ]h(?:\s*Adresi)?|Fatura\s*Adresi|Teslimat\s*Adresi|Adres|Address)[ \t]*[:-][ \t]*([^\n\r]{6,160})/gi
++      : /(?:A[çc][ıi]k\s*Adres|Tebligat\s*Adresi|[İI]kametg[aâ]h(?:\s*Adresi)?|Fatura\s*Adresi|Teslimat\s*Adresi|Adres|Address)\s*[:-]\s*([^\n\r]{6,160})/gi;
+     while ((match = addressLabelRegex.exec(text)) !== null) {
+       let line1Val = match[1].trim();
+       const line1Truncated = line1Val.replace(NON_ADDRESS_FIELD_LABEL_REGEX, '').trim();
+       const hadRightColumnOnLine1 = line1Truncated.length < line1Val.length;
+       line1Val = line1Truncated;
+-      if (line1Val.length < 6) continue;
++      if (line1Val.length < 6 || (enableM1 && isPlaceholderOrEmptyValue(line1Val))) continue;
+ 
+       const valueOffset = match[0].indexOf(line1Val);
+       if (valueOffset < 0) continue;
+@@ -764,29 +891,82 @@ export function detectPiiInText(rawText, options = {}) {
+     // 9b. Unicode-güvenli etiketsiz Türkçe açık adres kalıbı
+     // (JS '\b' Türkçe 'ı/ğ/ş/ç/ö/ü' harflerinde kırıldığı için (?<![\p{L}\p{N}]) sınırları kullanılır;
+     // kurum/kampüs adlarıyla karışmaması için cadde/bulvar/mahalle + kapı/bina numarası ('No:') koşulu aranır.)
+-    const streetPatternRegex =
+-      /(?<![\p{L}\p{N}])(?:(?:Organize\s+Sanayi\s+B[öo]lgesi|(?:[A-ZÇĞİÖŞÜ][\p{L}\d.]{1,22}\s+){1,3}(?:Mah\.|Mahallesi|Mahalle|Cad\.|Caddesi|Cadde|Blv\.|Bulv\.|Bulvar[ıi]|Bulvar|Sok\.|Sk\.|Soka[gğ][ıi]|Sokak))(?:\s+(?:[\p{L}\d./-]+)){0,6}\s+No\s*[:.]?\s*\d+(?:[/-]\d+)?(?:\s*(?:Kat|Daire|D)\s*[:.]?\s*\d+)?(?:\s+[A-ZÇĞİÖŞÜ][\p{L}]{1,20}(?:\s*[,/]\s*[A-ZÇĞİÖŞÜ][\p{L}]{1,20})?)?)(?![\p{L}\p{N}])/gu;
++    const streetPatternRegex = enableM1
++      ? /(?<![\p{L}\p{N}])(?:(?:Organize[ \t]+Sanayi[ \t]+B[öo]lgesi|(?:[A-ZÇĞİÖŞÜ][\p{L}\d.]{1,22}[ \t]+){1,4}(?:Mah\.|Mahallesi|Mahalle|Cad\.|Caddesi|Cadde|Blv\.|Bulv\.|Bulvar[ıi]|Bulvar|Sok\.|Sk\.|Soka[gğ][ıi]|Sokak))(?:[ \t]+(?:[\p{L}\d./-]+)){0,6}[ \t]+No[ \t]*[:.]?[ \t]*\d+(?:[/-]\d+)?(?:[ \t]*(?:Kat|Daire|Blok|D)[ \t]*[:.]?[ \t]*[\p{L}\d]+){0,3}(?:[ \t]+[0-8]\d{4})?(?:[ \t]+[A-ZÇĞİÖŞÜ][\p{L}]{1,20}(?:[ \t]*[,/][ \t]*[A-ZÇĞİÖŞÜ][\p{L}]{1,20})?)?)(?![\p{L}\p{N}])/gu
++      : /(?<![\p{L}\p{N}])(?:(?:Organize\s+Sanayi\s+B[öo]lgesi|(?:[A-ZÇĞİÖŞÜ][\p{L}\d.]{1,22}\s+){1,3}(?:Mah\.|Mahallesi|Mahalle|Cad\.|Caddesi|Cadde|Blv\.|Bulv\.|Bulvar[ıi]|Bulvar|Sok\.|Sk\.|Soka[gğ][ıi]|Sokak))(?:\s+(?:[\p{L}\d./-]+)){0,6}\s+No\s*[:.]?\s*\d+(?:[/-]\d+)?(?:\s*(?:Kat|Daire|D)\s*[:.]?\s*\d+)?(?:\s+[A-ZÇĞİÖŞÜ][\p{L}]{1,20}(?:\s*[,/]\s*[A-ZÇĞİÖŞÜ][\p{L}]{1,20})?)?)(?![\p{L}\p{N}])/gu;
++    const ADDRESS_PREFIX_LABEL_STRIP_REGEX =
++      /^(?:(?:A[çc][ıi]k[ \t]+Adres|Tebligat[ \t]+Adresi|[İI]kametg[aâ]h(?:[ \t]+Adresi)?|Fatura[ \t]+Adresi|Teslimat[ \t]+Adresi|Ev[ \t]+Adresi|[İI][şs][ \t]+Adresi|Adres)[ \t]*[:-]?[ \t]+)+/iu;
++    const BARE_STREET_HEAD_REGEX =
++      /^(?:Mah\.|Mahallesi|Mahalle|Cad\.|Caddesi|Cadde|Blv\.|Bulv\.|Bulvar[ıi]?|Sok\.|Sk\.|Soka[gğ][ıi]|Sokak)(?![\p{L}\p{N}])/u;
++    const WRAPPED_NEIGHBORHOOD_STOP_SET = new Set([
++      'adres', 'adresi', 'tebligat', 'ikametgah', 'fatura', 'teslimat',
++      'yeni', 'ilgili', 'resmi', 'sayın', 'beyan', 'hasta', 'kişi',
++      'taraf', 'kurum', 'tüm', 'olarak', 'bulunan', 'kaydedilen', 'ait',
++      'göre', 'kadar', 'olan', 'ile',
++    ]);
+     while ((match = streetPatternRegex.exec(text)) !== null) {
+       let val = match[0].trim();
+       let leadShift = 0;
++      if (enableM1) {
++        const lineEndIdx = text.indexOf('\n', match.index);
++        const rawRestOfLine = text.slice(match.index, lineEndIdx === -1 ? text.length : lineEndIdx);
++        const truncatedRest = rawRestOfLine.replace(NON_ADDRESS_FIELD_LABEL_REGEX, '').trim();
++        if (truncatedRest.length < val.length) {
++          val = truncatedRest;
++        }
++        const strippedLabel = val.replace(ADDRESS_PREFIX_LABEL_STRIP_REGEX, '');
++        if (strippedLabel.length >= 10 && strippedLabel !== val) {
++          leadShift += val.length - strippedLabel.length;
++          val = strippedLabel;
++        }
++      }
+       const cleanedLead = val.replace(
+-        /^(?:(?:Yeni|[İI]lgili|T[üu]m|Resmi|[\p{L}]{4,}(?:lar[ıi]n|lerin))\s+)+/iu,
++        /^(?:(?:Yeni|[İI]lgili|T[üu]m|Resmi|[\p{L}]{4,}(?:lar[ıi]n|lerin))[ \t]+)+/iu,
+         ''
+       );
+       if (cleanedLead.length >= 10 && cleanedLead !== val) {
+-        leadShift = val.length - cleanedLead.length;
++        leadShift += val.length - cleanedLead.length;
+         val = cleanedLead;
+       }
+       val = val
+-        .replace(/\s+(?:adresine|adresinde|adresindeki|gönderilmesini|bulunan|yer\s+alan)\b[\s\S]*$/i, '')
+-        .replace(/\s+(?:Tel|Telefon|GSM|E-?posta|Mail|TCKN|IBAN|VKN)\s*[:-][\s\S]*$/i, '')
++        .replace(/[ \t]+(?:adresine|adresinde|adresindeki|gönderilmesini|bulunan|yer[ \t]+alan)\b[\s\S]*$/i, '')
++        .replace(/[ \t]+(?:Tel|Telefon|GSM|E-?posta|Mail|TCKN|IBAN|VKN)[ \t]*[:-][\s\S]*$/i, '')
+         .trim();
+-      if (val.length >= 10) {
++      if (val.length >= 10 && !(enableM1 && isPlaceholderOrEmptyValue(val))) {
++        let addrStart = match.index + leadShift;
++        let addrEnd = addrStart + val.length;
++        if (enableM1 && BARE_STREET_HEAD_REGEX.test(val)) {
++          const before = text.slice(0, addrStart);
++          const prevLineWord = before.match(/(?:^|[\s,(;])([A-ZÇĞİÖŞÜ][\p{L}]{2,22})[ \t]*\r?\n$/u);
++          if (prevLineWord) {
++            const candidateWord = prevLineWord[1];
++            const foldedWord = foldTurkishWithOffsets(candidateWord).folded;
++            if (!WRAPPED_NEIGHBORHOOD_STOP_SET.has(foldedWord) && !NON_PERSON_TERM_FOLDED_REGEX.test(foldedWord)) {
++              addrStart = before.length - prevLineWord[0].length + prevLineWord[0].indexOf(candidateWord);
++            }
++          }
++        }
++        if (enableM1) {
++          let scanPos = addrEnd;
++          for (let contIdx = 0; contIdx < 2; contIdx += 1) {
++            const nlMatch = text.slice(scanPos).match(/^\r?\n([^\n\r]+)/);
++            if (!nlMatch) break;
++            const nextRawLine = nlMatch[1];
++            const nextTrimmed = nextRawLine.replace(NON_ADDRESS_FIELD_LABEL_REGEX, '').trim();
++            if (nextTrimmed.length < nextRawLine.trim().length) break;
++            if (!isAddressContinuationText(nextTrimmed)) break;
++            const lineStartInText = scanPos + nlMatch[0].indexOf(nextRawLine);
++            const trimmedLead = nextRawLine.indexOf(nextTrimmed);
++            addrEnd = lineStartInText + trimmedLead + nextTrimmed.length;
++            scanPos += nlMatch[0].length;
++          }
++        }
++        const fullVal = text.slice(addrStart, addrEnd).trim();
+         addCandidate(candidates, {
+           category: 'ADDRESS',
+-          value: val,
+-          start: match.index + leadShift,
+-          end: match.index + leadShift + val.length,
++          value: fullVal,
++          start: addrStart,
++          end: addrStart + fullVal.length,
+           confidence: 0.83,
+           method: 'context_ner',
+         });
+@@ -904,8 +1084,10 @@ function sliceSubWordBbox(token, matchStart, matchEnd) {
+   }
+ 
+   const fullW = Math.max(1, bbox.x1 - bbox.x0);
+-  const x0 = Math.floor(bbox.x0 + leftRatio * fullW);
+-  const x1 = Math.max(x0 + 1, Math.ceil(bbox.x0 + rightRatio * fullW));
++  const padLeft = relStart > 0 && WRAPPER_PUNCT_REGEX.test(tokenText.slice(0, relStart)) ? 1 : 0;
++  const padRight = relEnd < tokenText.length && WRAPPER_PUNCT_REGEX.test(tokenText.slice(relEnd)) ? 1 : 0;
++  const x0 = Math.max(Math.round(bbox.x0), Math.floor(bbox.x0 + leftRatio * fullW) - padLeft);
++  const x1 = Math.min(Math.max(Math.round(bbox.x0) + 1, Math.round(bbox.x1)), Math.max(x0 + 1, Math.ceil(bbox.x0 + rightRatio * fullW) + padRight));
+ 
+   return {
+     x0,
+@@ -950,7 +1132,7 @@ export function mapSpanToWordBoxes(tokenIndex, matchStart, matchEnd) {
+  * + OCR kelime bbox geometrisi (ayni sutun x-hizasi, normal dikey satir araligi,
+  * yatay sutun boslugunda durma) ile birlestirerek sag sutunu karartmadan tam kapsar.
+  */
+-function extendAddressWithBboxGeometry(match, boxes, tokenIndex, existingSpans) {
++function extendAddressWithBboxGeometry(match, boxes, tokenIndex, existingSpans, enableM1 = true) {
+   if (!boxes || boxes.length === 0 || !tokenIndex || tokenIndex.length === 0) {
+     return { value: match.value, boxes };
+   }
+@@ -978,8 +1160,8 @@ function extendAddressWithBboxGeometry(match, boxes, tokenIndex, existingSpans)
+   const firstBox = outBoxes[0];
+   let prevBox = outBoxes[outBoxes.length - 1];
+   const lineH = Math.max(8, prevBox.y1 - prevBox.y0);
+-  const colMinX = Math.max(0, firstBox.x0 - lineH * 4.5);
+-  const colMaxXStart = firstBox.x0 + lineH * 6.0;
++  const colMinX = Math.max(0, firstBox.x0 - lineH * (enableM1 ? 5.5 : 4.5));
++  const colMaxXStart = firstBox.x0 + lineH * (enableM1 ? 6.5 : 6.0);
+ 
+   for (let step = 1; step <= 2; step += 1) {
+     const nextLineIdx = lastLineIdx + step;
+@@ -992,8 +1174,13 @@ function extendAddressWithBboxGeometry(match, boxes, tokenIndex, existingSpans)
+       const bb = tk.word?.bbox;
+       if (!bb) continue;
+       // Zaten baska bir PII eslesmesiyle ortusuyorsa bu satiri alma
++      // (etiketsiz alt-adres devamlarinin enableM1 ile tekil Adres blogunda birlestirilmesine izin ver)
+       const overlapsOther = existingSpans.some(
+-        (sp) => sp !== match && tk.start < sp.end && tk.end > sp.start
++        (sp) =>
++          sp !== match &&
++          !(enableM1 && match.category === 'ADDRESS' && sp.category === 'ADDRESS' && sp.confidence <= match.confidence) &&
++          tk.start < sp.end &&
++          tk.end > sp.start
+       );
+       if (overlapsOther) break;
+ 
+@@ -1052,6 +1239,322 @@ function extendAddressWithBboxGeometry(match, boxes, tokenIndex, existingSpans)
+   };
+ }
+ 
++const SPATIAL_FIELD_LABELS = [
++  ['PERSON', new Set([
++    'ad soyad', 'adı soyadı', 'adi soyadi', 'ad ve soyad', 'ad ve soyadı', 'adı ve soyadı',
++    'isim soyisim', 'başvuran', 'basvuran', 'başvuran adı soyadı', 'basvuran adi soyadi',
++    'müşteri', 'musteri', 'müşteri adı', 'musteri adi', 'müşteri adı soyadı', 'musteri adi soyadi',
++    'hasta', 'hasta adı', 'hasta adi', 'hasta adı soyadı', 'hasta adi soyadi',
++    'personel', 'personel adı soyadı', 'personel adi soyadi', 'çalışan', 'calisan',
++    'sigortalı', 'sigortali', 'alıcı', 'alici', 'gönderen', 'gonderen',
++    'hesap sahibi', 'öğrenci', 'ogrenci', 'yetkili kişi', 'yetkili kisi',
++    'ilgili kişi', 'ilgili kisi', 'taraf adı soyadı', 'taraf adi soyadi',
++    'kiracı', 'kiraci', 'kiraya veren', 'katılımcı', 'katilimci',
++    '1. taraf adı soyadı', '2. taraf adı soyadı',
++  ])],
++  ['BIRTH_DATE', new Set([
++    'doğum tarihi', 'dogum tarihi', 'd. tarihi', 'd.tarihi', 'd tarihi', 'birth date', 'dob',
++  ])],
++  ['VKN', new Set([
++    'vergi kimlik no', 'vergi kimlik numarası', 'vergi kimlik numarasi', 'vergi no',
++    'vkn', 'v.k.n', 'gönderici vkn', 'gonderici vkn', 'alıcı vkn', 'alici vkn', 'satıcı vkn', 'satici vkn',
++  ])],
++  ['ADDRESS', new Set([
++    'adres', 'açık adres', 'acik adres', 'tebligat adresi', 'fatura adresi',
++    'teslimat adresi', 'ikametgah', 'ikametgah adresi', 'ev adresi', 'iş adresi', 'is adresi',
++  ])],
++  ['EMAIL', new Set([
++    'e-posta', 'e-posta adresi', 'eposta', 'e posta', 'e posta adresi',
++    'elektronik posta', 'e-mail', 'e-mail adresi', 'mail', 'mail adresi',
++    'bildirim e-posta', 'iletişim mail', 'iletisim mail',
++  ])],
++  ['TCKN', new Set([
++    't.c. kimlik no', 't.c kimlik no', 'tc kimlik no', 't.c. kimlik numarası',
++    't.c. kimlik numarasi', 'tc kimlik numarası', 'tckn', 'kimlik no', 'kimlik numarası',
++    'alıcı tckn', 'alici tckn',
++  ])],
++  ['PHONE', new Set([
++    'telefon', 'telefon numarası', 'telefon numarasi', 'cep telefonu', 'gsm', 'tel',
++    'teslimat telefon', 'iletişim telefonu',
++  ])],
++  ['IBAN', new Set([
++    'iban', 'iban hesap no', 'iban no', 'tahsilat iban', 'ödeme iban', 'odeme iban',
++  ])],
++  ['CREDIT_CARD', new Set([
++    'kredi kartı', 'kredi karti', 'kredi kartı no', 'kredi karti no', 'kredi / banka kartı',
++    'kart numarası', 'kart numarasi', 'kart no', 'masraf kartı', 'kayıtlı kart',
++  ])],
++];
++
++const SPATIAL_EXTRACTED_CATEGORIES = new Set(['PERSON', 'BIRTH_DATE', 'VKN', 'ADDRESS', 'EMAIL']);
++const SPATIAL_NAME_WORD_REGEX = /^[A-ZÇĞİÖŞÜ][\p{L}'’-]{1,22}$/u;
++const SPATIAL_DATE_EXACT_REGEX = /^(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}$/;
++const SPATIAL_EMAIL_LIKE_REGEX =
++  /[A-Za-z0-9ÇĞİÖŞÜçğıöşü._%+-].*(?:@|©|®|€\)|\([DOQ0aAoO&ÖÜİ2]?|\.)[A-Za-z0-9-].*(?:\.[a-z]{2,4}|\b(?:comtr|orgtr|nettr|com|org|net|tr|edu|gov))$/i;
++
++function classifyTurkishFieldLabel(rawText) {
++  const cleaned = String(rawText || '')
++    .trim()
++    .replace(/^[\s|•·]+|[\s|:;,.-]+$/g, '')
++    .replace(/\s+/g, ' ');
++  if (!cleaned || cleaned.length > 36) return null;
++  const lowered = foldTurkishWithOffsets(cleaned).folded;
++  const dotlessNorm = lowered.replace(/ı/g, 'i');
++  for (const [cat, labelSet] of SPATIAL_FIELD_LABELS) {
++    if (labelSet.has(lowered) || labelSet.has(dotlessNorm)) return cat;
++  }
++  return null;
++}
++
++function validateSpatialCellValue(category, rawText, enableM1 = true) {
++  const text = String(rawText || '').trim();
++  if (!text) return false;
++  if (enableM1 && isPlaceholderOrEmptyValue(text)) return false;
++  const baseWithoutParen = text.replace(/\s*\([^)]*\)?$/, '').trim();
++  if (classifyTurkishFieldLabel(text) || (baseWithoutParen && classifyTurkishFieldLabel(baseWithoutParen))) {
++    return false;
++  }
++
++  if (category === 'PERSON') {
++    if (/\d/.test(text) || /[@/:;()]/.test(text)) return false;
++    if (isLikelyOrganizationOrNonPerson(text)) return false;
++    const words = text.split(/\s+/);
++    if (words.length < 2 || words.length > 3) return false;
++    return words.every((w) => {
++      if (!SPATIAL_NAME_WORD_REGEX.test(w)) return false;
++      const tail = w.slice(1);
++      // Baş Harf Büyük (Leyla) veya TAM BÜYÜK (LEYLA) — Rastgele cümle başı küçük/büyük kelimeleri ayır
++      return tail === tail.toLocaleLowerCase('tr-TR') || tail === tail.toLocaleUpperCase('tr-TR');
++    });
++  }
++  if (category === 'BIRTH_DATE') {
++    return SPATIAL_DATE_EXACT_REGEX.test(text);
++  }
++  if (category === 'VKN') {
++    const digits = text.replace(/\D/g, '');
++    return digits.length === 10 && isValidTurkishVkn(digits);
++  }
++  if (category === 'ADDRESS') {
++    if (text.length < 8 || isUrlOrWebAddress(text) || /@/.test(text) || !/[\p{L}]{3}/u.test(text)) {
++      return false;
++    }
++    if (!/\d/.test(text)) {
++      const folded = foldTurkishWithOffsets(text).folded;
++      if (/(?:kodu|no|numarası|referans|tarihi|bilgisi|toplam|imza|özeti)$/.test(folded)) {
++        return false;
++      }
++    }
++    return true;
++  }
++  if (category === 'EMAIL') {
++    return text.length >= 6 && !isUrlOrWebAddress(text) && SPATIAL_EMAIL_LIKE_REGEX.test(text);
++  }
++  return false;
++}
++
++function splitLineIntoCells(tokens, lineH) {
++  const cells = [];
++  const gapThr = Math.max(14, lineH * 1.35);
++  for (const tk of tokens) {
++    const bb = tk.word?.bbox;
++    if (!bb) continue;
++    const last = cells[cells.length - 1];
++    if (!last || bb.x0 - last.x1 >= gapThr) {
++      cells.push({ tokens: [tk], x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1 });
++    } else {
++      last.tokens.push(tk);
++      last.x0 = Math.min(last.x0, bb.x0);
++      last.y0 = Math.min(last.y0, bb.y0);
++      last.x1 = Math.max(last.x1, bb.x1);
++      last.y1 = Math.max(last.y1, bb.y1);
++    }
++  }
++  for (const c of cells) {
++    c.text = c.tokens.map((t) => t.text).join(' ').trim();
++    c.start = c.tokens[0].start;
++    c.end = c.tokens[c.tokens.length - 1].end;
++  }
++  return cells;
++}
++
++function makeSpatialSpanBox(tokens) {
++  return {
++    x0: Math.round(Math.min(...tokens.map((t) => t.word.bbox.x0))),
++    y0: Math.round(Math.min(...tokens.map((t) => t.word.bbox.y0))),
++    x1: Math.round(Math.max(...tokens.map((t) => t.word.bbox.x1))),
++    y1: Math.round(Math.max(...tokens.map((t) => t.word.bbox.y1))),
++  };
++}
++
++/**
++ * Geometri tabanlı genel Türkçe düzen çıkarıcı (M3):
++ * - 3a) İki noktasız 2 sütunlu KV tablosu (sol hücre etiket | sağ hücre değer)
++ * - 3b) Sütun başlıklı çok satırlı çizelge (>= 2 sütun başlığı + aşağı doğru bant eşlemesi)
++ * - 3c) Üst-etiket / alt-değer kutulu form (etiketin hemen altındaki hizalı hücre)
++ */
++function detectSpatialLayoutPiiInPage(tokenIndex, existingSpans, enableM1 = true) {
++  if (!Array.isArray(tokenIndex) || tokenIndex.length === 0) return [];
++
++  const lineMap = new Map();
++  for (const tk of tokenIndex) {
++    if (!tk.word?.bbox) continue;
++    if (!lineMap.has(tk.lineIdx)) lineMap.set(tk.lineIdx, []);
++    lineMap.get(tk.lineIdx).push(tk);
++  }
++  const lineEntries = Array.from(lineMap.entries())
++    .sort((a, b) => a[0] - b[0])
++    .map(([lineIdx, tokens]) => {
++      const sorted = [...tokens].sort((a, b) => a.word.bbox.x0 - b.word.bbox.x0);
++      const y0 = Math.min(...sorted.map((t) => t.word.bbox.y0));
++      const y1 = Math.max(...sorted.map((t) => t.word.bbox.y1));
++      const lineH = Math.max(10, y1 - y0);
++      return { lineIdx, tokens: sorted, cells: splitLineIntoCells(sorted, lineH), y0, y1, lineH };
++    });
++
++  const results = [];
++  const localSpans = [...existingSpans];
++  const isCovered = (start, end) => localSpans.some((sp) => start < sp.end && end > sp.start);
++
++  const emitCell = (category, cellTokens, text, confidence = 0.84, allowExtendAddress = false) => {
++    if (!cellTokens || cellTokens.length === 0) return false;
++    const start = cellTokens[0].start;
++    const end = cellTokens[cellTokens.length - 1].end;
++    if (isCovered(start, end)) return false;
++
++    let boxes = [makeSpatialSpanBox(cellTokens)];
++    let finalValue = text;
++    if (allowExtendAddress && category === 'ADDRESS') {
++      const ext = extendAddressWithBboxGeometry(
++        { category: 'ADDRESS', value: text, start, end, confidence },
++        boxes,
++        tokenIndex,
++        existingSpans,
++        enableM1
++      );
++      finalValue = ext.value;
++      boxes = ext.boxes;
++    }
++
++    localSpans.push({ start, end, category, confidence });
++    results.push({ category, value: finalValue, start, end, boxes, confidence, method: 'spatial_layout' });
++    return true;
++  };
++
++  // 3a) İki noktasız 2 hücreli KV satırları
++  const horizontalKvLines = new Set();
++  for (const ln of lineEntries) {
++    if (ln.cells.length < 2) continue;
++    const first = ln.cells[0];
++    const lblCat = classifyTurkishFieldLabel(first.text);
++    if (!lblCat || !SPATIAL_EXTRACTED_CATEGORIES.has(lblCat)) continue;
++    if (ln.cells.length === 2) {
++      const valCell = ln.cells[1];
++      if (!classifyTurkishFieldLabel(valCell.text) && validateSpatialCellValue(lblCat, valCell.text, enableM1)) {
++        horizontalKvLines.add(ln.lineIdx);
++        emitCell(lblCat, valCell.tokens, valCell.text, 0.85, true);
++      }
++    }
++  }
++
++  // 3b) Çok satırlı sütun başlıklı tablo (>= 3 başlık veya >= 2 başlık + 2 veri satırı)
++  for (let i = 0; i < lineEntries.length; i += 1) {
++    const hdrLine = lineEntries[i];
++    const labeledCells = hdrLine.cells
++      .map((cell) => ({ cell, cat: classifyTurkishFieldLabel(cell.text) }))
++      .filter((x) => Boolean(x.cat));
++
++    if (labeledCells.length < 2) continue;
++
++    // Yatay sütun bantları (sağ sınır bir sonraki başlığın başlangıcına kadar)
++    const columns = labeledCells.map((lc, ci) => {
++      const nextLbl = labeledCells[ci + 1];
++      return {
++        cat: lc.cat,
++        x0: lc.cell.x0 - 14,
++        x1: nextLbl ? nextLbl.cell.x0 - 6 : Infinity,
++      };
++    });
++
++    const isLikelyTableHeader = labeledCells.length >= 3;
++    const candidateRows = [];
++    let prevY1 = hdrLine.y1;
++    for (let j = i + 1; j < lineEntries.length; j += 1) {
++      const row = lineEntries[j];
++      const vGap = row.y0 - prevY1;
++      if (vGap < -row.lineH * 0.4 || vGap > Math.max(72, Math.max(hdrLine.lineH, row.lineH) * 4.2)) break;
++
++      const firstTokText = row.tokens[0]?.text || '';
++      if (/^(?:toplam|genel|ara|not|bilgi|sayfa|açıklama)\b/iu.test(firstTokText)) break;
++      // Başka bir etiket satırı ise tablo bitti
++      const rowLblCount = row.cells.filter((c) => Boolean(classifyTurkishFieldLabel(c.text))).length;
++      if (rowLblCount >= 2) break;
++
++      const rowMatches = [];
++      for (const col of columns) {
++        if (!SPATIAL_EXTRACTED_CATEGORIES.has(col.cat)) continue;
++        const bandTokens = row.tokens.filter((tk) => {
++          const midX = (tk.word.bbox.x0 + tk.word.bbox.x1) / 2;
++          return midX >= col.x0 && midX < col.x1;
++        });
++        if (bandTokens.length === 0) continue;
++        const bandText = bandTokens.map((t) => t.text).join(' ').trim();
++        if (validateSpatialCellValue(col.cat, bandText, enableM1)) {
++          rowMatches.push({ cat: col.cat, tokens: bandTokens, text: bandText });
++        }
++      }
++
++      if (rowMatches.length === 0) break;
++      candidateRows.push(rowMatches);
++      prevY1 = row.y1;
++    }
++
++    if (isLikelyTableHeader || candidateRows.length >= 2) {
++      for (const rm of candidateRows) {
++        for (const item of rm) {
++          emitCell(item.cat, item.tokens, item.text, 0.84, false);
++        }
++      }
++    }
++  }
++
++  // 3c) Üst-etiket / alt-değer kutulu formlar
++  for (let i = 0; i < lineEntries.length - 1; i += 1) {
++    const lblLine = lineEntries[i];
++    if (horizontalKvLines.has(lblLine.lineIdx)) continue;
++    const valLine = lineEntries[i + 1];
++    const vGap = valLine.y0 - lblLine.y1;
++    if (vGap < -4 || vGap > Math.max(64, lblLine.lineH * 3.4)) continue;
++
++    // Etiket satırındaki her hücreyi kendi sütun aralığına eşle
++    for (let ci = 0; ci < lblLine.cells.length; ci += 1) {
++      const lblCell = lblLine.cells[ci];
++      const lblCat = classifyTurkishFieldLabel(lblCell.text);
++      if (!lblCat || !SPATIAL_EXTRACTED_CATEGORIES.has(lblCat)) continue;
++
++      const prevCell = lblLine.cells[ci - 1];
++      const nextCell = lblLine.cells[ci + 1];
++      const bandX0 = prevCell ? (prevCell.x1 + lblCell.x0) / 2 : lblCell.x0 - Math.max(40, lblLine.lineH * 2.5);
++      const bandX1 = nextCell ? nextCell.x0 - 6 : Infinity;
++
++      const belowTokens = valLine.tokens.filter((tk) => {
++        const midX = (tk.word.bbox.x0 + tk.word.bbox.x1) / 2;
++        return midX >= bandX0 && midX < bandX1;
++      });
++      if (belowTokens.length === 0) continue;
++
++      // Alt hücrenin sol kenarı etiket hücresine makul yakınlıkta olmalı
++      if (Math.abs(belowTokens[0].word.bbox.x0 - lblCell.x0) > Math.max(70, lblLine.lineH * 4.0)) continue;
++
++      const valText = belowTokens.map((t) => t.text).join(' ').trim();
++      if (validateSpatialCellValue(lblCat, valText, enableM1)) {
++        emitCell(lblCat, belowTokens, valText, 0.84, true);
++      }
++    }
++  }
++
++  return results;
++}
++
+ /**
+  * OCR sonucundaki tüm sayfaları (ocrEngine recognizeImageOcr / recognizePdfOcr çıktısı)
+  * tarayarak koordinatlı (bbox) PII bulgularını üretir.
+@@ -1074,15 +1577,35 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
+     const coveredSpans = matches.map((m) => ({ start: m.start, end: m.end }));
+     pageContexts.push({ pageNumber, joinedText, tokenIndex, coveredSpans });
+ 
+-    for (const m of matches) {
++    const absorbedMatchIndices = new Set();
++    for (let mIdx = 0; mIdx < matches.length; mIdx += 1) {
++      if (absorbedMatchIndices.has(mIdx)) continue;
++      const m = matches[mIdx];
+       let boxes = mapSpanToWordBoxes(tokenIndex, m.start, m.end);
+       if (boxes.length === 0) continue;
+       let finalValue = m.value;
+ 
+       if (includeContextual && m.category === 'ADDRESS') {
+-        const extended = extendAddressWithBboxGeometry(m, boxes, tokenIndex, matches);
++        const enableM1 = options.enableM1AddressAndEmptyGuard !== false;
++        const extended = extendAddressWithBboxGeometry(m, boxes, tokenIndex, matches, enableM1);
+         finalValue = extended.value;
+         boxes = extended.boxes;
++        if (enableM1) {
++          // Birlestirilen adres kutularinin tamamen icinde kalan sonraki alt-oncelikli ADDRESS eslesmelerini tekillestir
++          for (let j = mIdx + 1; j < matches.length; j += 1) {
++            const other = matches[j];
++            if (other.category !== 'ADDRESS') continue;
++            const otherBoxes = mapSpanToWordBoxes(tokenIndex, other.start, other.end);
++            if (
++              otherBoxes.length > 0 &&
++              otherBoxes.every((ob) =>
++                boxes.some((bb) => ob.x0 >= bb.x0 - 2 && ob.x1 <= bb.x1 + 2 && ob.y0 >= bb.y0 - 2 && ob.y1 <= bb.y1 + 2)
++              )
++            ) {
++              absorbedMatchIndices.add(j);
++            }
++          }
++        }
+       }
+ 
+       seq += 1;
+@@ -1112,11 +1635,45 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
+         manual: false,
+       });
+     }
++
++    // M3: Geometri tabanlı KV tablo, çok satırlı çizelge ve üst-etiketli kutulu form çıkarımı
++    if (includeContextual && options.enableM3SpatialLayout !== false) {
++      const enableM1 = options.enableM1AddressAndEmptyGuard !== false;
++      const spatialHits = detectSpatialLayoutPiiInPage(tokenIndex, coveredSpans, enableM1);
++      for (const sh of spatialHits) {
++        coveredSpans.push({ start: sh.start, end: sh.end });
++        seq += 1;
++        const catSpec = PII_CATEGORIES[sh.category] || {
++          id: sh.category,
++          label: sh.category,
++          shortLabel: sh.category,
++          risk: 'R2',
++          defaultEnabled: true,
++        };
++        categoryCounts[sh.category] = (categoryCounts[sh.category] || 0) + 1;
++        findings.push({
++          id: `pii_${pageNumber}_${seq}`,
++          pageNumber,
++          category: sh.category,
++          label: catSpec.label,
++          shortLabel: catSpec.shortLabel,
++          risk: catSpec.risk,
++          value: sh.value,
++          maskedValue: maskPiiPreview(sh.value, sh.category),
++          confidence: sh.confidence,
++          method: sh.method,
++          boxes: sh.boxes,
++          enabled: catSpec.defaultEnabled,
++          manual: false,
++        });
++      }
++    }
+   }
+ 
+   // Belge-geneli dogrulanmis PERSON yayilimi: ayni belgede baglamsal olarak dogrulanmis
+   // cok kelimeli kisi adlarinin etiketsiz 2./3. gecislerini de tum sayfalarda yakala.
+   if (includeContextual && pageContexts.length > 0) {
++    const enableM2 = options.enableM2TurkishPropagation !== false;
+     const confirmedNames = new Map();
+     for (const f of findings) {
+       if (f.category !== 'PERSON') continue;
+@@ -1129,39 +1686,96 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
+     }
+ 
+     const personSpec = PII_CATEGORIES.PERSON;
+-    for (const name of confirmedNames.values()) {
+-      const namePattern = name.split(' ').map(escapeRegExp).join('[ \\t]+');
+-      const re = new RegExp(`(?<![\\p{L}\\p{N}])${namePattern}(?![\\p{L}\\p{N}])`, 'giu');
+-      for (const ctx of pageContexts) {
+-        re.lastIndex = 0;
+-        let m;
+-        while ((m = re.exec(ctx.joinedText)) !== null) {
+-          const start = m.index;
+-          const end = start + m[0].length;
+-          const alreadyCovered = ctx.coveredSpans.some((sp) => start < sp.end && end > sp.start);
+-          if (alreadyCovered) continue;
+-
+-          const boxes = mapSpanToWordBoxes(ctx.tokenIndex, start, end);
+-          if (boxes.length === 0) continue;
+-
+-          ctx.coveredSpans.push({ start, end });
+-          seq += 1;
+-          categoryCounts.PERSON = (categoryCounts.PERSON || 0) + 1;
+-          findings.push({
+-            id: `pii_${ctx.pageNumber}_${seq}`,
+-            pageNumber: ctx.pageNumber,
+-            category: 'PERSON',
+-            label: personSpec.label,
+-            shortLabel: personSpec.shortLabel,
+-            risk: personSpec.risk,
+-            value: m[0],
+-            maskedValue: maskPiiPreview(m[0], 'PERSON'),
+-            confidence: 0.85,
+-            method: 'context_ner',
+-            boxes,
+-            enabled: personSpec.defaultEnabled,
+-            manual: false,
+-          });
++    const isBoundaryChar = (ch) => !ch || !/[\p{L}\p{N}]/u.test(ch);
++
++    if (enableM2) {
++      const foldedContexts = pageContexts.map((ctx) => ({
++        ctx,
++        ...foldTurkishWithOffsets(ctx.joinedText),
++      }));
++
++      for (const name of confirmedNames.values()) {
++        const foldedName = foldTurkishWithOffsets(name).folded;
++        const namePattern = foldedName.split(/\s+/).map(escapeRegExp).join('[ \\t]+');
++        const re = new RegExp(namePattern, 'gu');
++        for (const { ctx, folded, origStarts, origEnds } of foldedContexts) {
++          re.lastIndex = 0;
++          let m;
++          while ((m = re.exec(folded)) !== null) {
++            const fStart = m.index;
++            const fEnd = fStart + m[0].length;
++            if (fEnd === fStart) continue;
++            const start = origStarts[fStart];
++            const end = origEnds[fEnd - 1];
++            // Özgün metin üzerinde Unicode harf/rakam sınırı doğrulaması
++            if (!isBoundaryChar(ctx.joinedText[start - 1]) || !isBoundaryChar(ctx.joinedText[end])) {
++              continue;
++            }
++            const origSlice = ctx.joinedText.slice(start, end);
++            // Küçük harfli e-posta yerel parçalarını ("meryem ocak test-hizmet org") PERSON olarak çalma
++            if (!/\p{Lu}/u.test(origSlice)) continue;
++            const alreadyCovered = ctx.coveredSpans.some((sp) => start < sp.end && end > sp.start);
++            if (alreadyCovered) continue;
++
++            const boxes = mapSpanToWordBoxes(ctx.tokenIndex, start, end);
++            if (boxes.length === 0) continue;
++
++            ctx.coveredSpans.push({ start, end });
++            seq += 1;
++            categoryCounts.PERSON = (categoryCounts.PERSON || 0) + 1;
++            findings.push({
++              id: `pii_${ctx.pageNumber}_${seq}`,
++              pageNumber: ctx.pageNumber,
++              category: 'PERSON',
++              label: personSpec.label,
++              shortLabel: personSpec.shortLabel,
++              risk: personSpec.risk,
++              value: origSlice,
++              maskedValue: maskPiiPreview(origSlice, 'PERSON'),
++              confidence: 0.85,
++              method: 'context_ner',
++              boxes,
++              enabled: personSpec.defaultEnabled,
++              manual: false,
++            });
++          }
++        }
++      }
++    } else {
++      for (const name of confirmedNames.values()) {
++        const namePattern = name.split(' ').map(escapeRegExp).join('[ \\t]+');
++        const re = new RegExp(`(?<![\\p{L}\\p{N}])${namePattern}(?![\\p{L}\\p{N}])`, 'giu');
++        for (const ctx of pageContexts) {
++          re.lastIndex = 0;
++          let m;
++          while ((m = re.exec(ctx.joinedText)) !== null) {
++            const start = m.index;
++            const end = start + m[0].length;
++            const alreadyCovered = ctx.coveredSpans.some((sp) => start < sp.end && end > sp.start);
++            if (alreadyCovered) continue;
++
++            const boxes = mapSpanToWordBoxes(ctx.tokenIndex, start, end);
++            if (boxes.length === 0) continue;
++
++            ctx.coveredSpans.push({ start, end });
++            seq += 1;
++            categoryCounts.PERSON = (categoryCounts.PERSON || 0) + 1;
++            findings.push({
++              id: `pii_${ctx.pageNumber}_${seq}`,
++              pageNumber: ctx.pageNumber,
++              category: 'PERSON',
++              label: personSpec.label,
++              shortLabel: personSpec.shortLabel,
++              risk: personSpec.risk,
++              value: m[0],
++              maskedValue: maskPiiPreview(m[0], 'PERSON'),
++              confidence: 0.85,
++              method: 'context_ner',
++              boxes,
++              enabled: personSpec.defaultEnabled,
++              manual: false,
++            });
++          }
+         }
+       }
+     }
+diff --git a/src/utils/__tests__/pdfTextExtractor.test.js b/src/utils/__tests__/pdfTextExtractor.test.js
+index 6b5544a..7350467 100644
+--- a/src/utils/__tests__/pdfTextExtractor.test.js
++++ b/src/utils/__tests__/pdfTextExtractor.test.js
+@@ -249,4 +249,18 @@ describe('pdfTextExtractor (Hybrid Digital PDF bbox extractor)', () => {
+     expect(q.hasUsableTextLayer).toBe(false);
+     expect(q.alnumRatio).toBe(0);
+   });
++
++  it('flags CMap control-character corruption cleanly via code-point check', () => {
++    const clean = evaluatePdfTextLayerQuality(
++      [{ text: 'TCKN:' }, { text: '10000000146' }],
++      'TCKN: 10000000146'
++    );
++    expect(clean.corruptedRatio).toBe(0);
++    expect(clean.hasUsableTextLayer).toBe(true);
++
++    const corruptedText = '\u0000\u0007\u000b\u000c\u001f\ufffd\ue001 ABCD';
++    const corrupted = evaluatePdfTextLayerQuality([{ text: 'ABCD' }], corruptedText);
++    expect(corrupted.corruptedRatio).toBeGreaterThan(0.15);
++    expect(corrupted.hasUsableTextLayer).toBe(false);
++  });
+ });
+diff --git a/src/utils/pdfTextExtractor.js b/src/utils/pdfTextExtractor.js
+index d7ac869..53c19bd 100644
+--- a/src/utils/pdfTextExtractor.js
++++ b/src/utils/pdfTextExtractor.js
+@@ -245,8 +245,26 @@ export function groupWordsIntoLines(words) {
+   };
+ }
+ 
+-const CORRUPTED_CMAP_CHAR_REGEX =
+-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/gu;
++function isCorruptedCmapCode(code) {
++  return (
++    (code >= 0x00 && code <= 0x08) ||
++    code === 0x0b ||
++    code === 0x0c ||
++    (code >= 0x0e && code <= 0x1f) ||
++    (code >= 0x7f && code <= 0x9f) ||
++    code === 0xfffd ||
++    (code >= 0xe000 && code <= 0xf8ff)
++  );
++}
++
++function countCorruptedCmapChars(str) {
++  let count = 0;
++  for (let i = 0; i < str.length; i += 1) {
++    if (isCorruptedCmapCode(str.charCodeAt(i))) count += 1;
++  }
++  return count;
++}
++
+ const READABLE_ALNUM_CHAR_REGEX = /[\p{L}\p{N}]/gu;
+ const PAGE_NUMBER_ONLY_REGEX =
+   /^[-–—|•.()\s]*(?:(?:sayfa|page|s\.|p\.)\s*)?\d{1,4}(?:\s*[/|-]\s*\d{1,4})?[-–—|•.()\s]*$/i;
+@@ -262,7 +280,7 @@ export function evaluatePdfTextLayerQuality(words = [], fullText = '') {
+   const trimmed = safeText.trim();
+   const nonSpaceChars = safeText.replace(/\s+/g, '').length;
+   const alnumChars = (safeText.match(READABLE_ALNUM_CHAR_REGEX) || []).length;
+-  const corruptedChars = (safeText.match(CORRUPTED_CMAP_CHAR_REGEX) || []).length;
++  const corruptedChars = countCorruptedCmapChars(safeText);
+   const alnumRatio = nonSpaceChars > 0 ? alnumChars / nonSpaceChars : 0;
+   const corruptedRatio = nonSpaceChars > 0 ? corruptedChars / nonSpaceChars : 0;
+   const hasReadableToken = (words || []).some((w) => /[\p{L}\p{N}]{3,}/u.test(w?.text || ''));

@@ -1,0 +1,91 @@
+--- benchmarks/paper_upgrades/external_validation/run_external_validation.mjs	2026-12-24 19:10:02
++++ benchmarks/paper_upgrades/external_validation/compare_v23.mjs	2026-12-25 15:23:58
+@@ -15,6 +15,7 @@
+   writeCsv,
+ } from '../../step1/common.mjs';
+ import {
++  buildRedactionBinaryMask, computeEntityVisualCoverage, computeDocumentPixelOverRedaction,
+   calcPrf,
+   checkExternalOcrEntityLeak,
+   deduplicatePredictions,
+@@ -38,10 +39,9 @@
+   'src/utils/scanGeometry.js'
+ );
+ 
+-const PROTOCOL_FREEZE = JSON.parse(
+-  fs.readFileSync(path.join(REPO_ROOT, 'benchmarks/paper_upgrades/PROTOCOL_FREEZE.json'), 'utf8')
+-);
+-const FROZEN_SRC_TREE_SHA = PROTOCOL_FREEZE.engines.v2_2?.srcTreeSha || PROTOCOL_FREEZE.engines['v2.2'].srcTreeSha;
++const FREEZE=JSON.parse(fs.readFileSync(path.join(REPO_ROOT,'FREEZE.json')));
++const FROZEN_SRC_TREE_SHA=FREEZE.candidate.srcTree;
++const shard=Number(process.env.SHARD||0), shards=Number(process.env.SHARDS||1);
+ const DEFAULT_DATA_DIR = path.join(EXTERNAL_DIR, 'external_institutional_v2_2');
+ const DEFAULT_OUT_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/external_validation');
+ const BOOTSTRAP_B = 5000;
+@@ -312,6 +312,9 @@
+ 
+   ensureDir(outDir);
+   const gtManifest = JSON.parse(fs.readFileSync(gtPath, 'utf8'));
++  const reg=args.selfTest ? [] : JSON.parse(fs.readFileSync(path.join(dataDir,'registration.json'))).rows;
++  const regs=new Map(reg.map(r=>[r.id,r.work]));
++  let idx=0;
+   const cv = await loadLocalOpenCv();
+   const worker = await createWorker('tur', 1, {
+     langPath: path.join(REPO_ROOT, 'public/tesseract/lang-data'),
+@@ -319,6 +322,7 @@
+     gzip: true,
+   });
+ 
++  await worker.setParameters({tessedit_pageseg_mode:'3'});
+   const perCaptureRows = [];
+   const fileHashes = {};
+ 
+@@ -328,6 +332,7 @@
+       const hardNegs = Array.isArray(docSpec.hardNegatives) ? docSpec.hardNegatives : [];
+ 
+       for (const cap of docSpec.captures || []) {
++        if (idx++ % shards !== shard) continue;
+         const imgPath = path.join(dataDir, cap.imageFile);
+         if (!fs.existsSync(imgPath)) {
+           throw new Error(`Eksik dış doğrulama görüntüsü: ${imgPath}`);
+@@ -402,6 +407,24 @@
+ 
+         const exif = checkExifClean(redactedPng);
+ 
++        if (!args.selfTest){
++          const work=regs.get(cap.id);
++          if(workW!==work.size[0]||workH!==work.size[1]) throw Error('geometry mismatch');
++          const {mask}=buildRedactionBinaryMask(workW,workH,scaledBoxes,{paddingPx:3});
++          const fields=work.fields||[];
++          const polys=f=>f.parts.map(p=>p.polygon);
++          const occ=fields.map(f=>{
++            const b=computeEntityVisualCoverage(polys(f),workW,workH,mask,redactedRgba);
++            return [f.entityId,b.coveragePct,b.coveredPixels,b.verifiedBlackPixels];
++          });
++          const cats={};
++          for(const category of new Set([...gtPii,...dedupPreds].map(x=>x.category))){
++            const {tp,fp,fn}=evaluateEntityLevelPii(gtPii.filter(x=>x.category===category),dedupPreds.filter(x=>x.category===category));
++            cats[category]=[tp,fp,fn];
++          }
++          const area=computeDocumentPixelOverRedaction(fields.flatMap(polys),workW,workH,mask);
++          fs.appendFileSync(path.join(outDir,'coverage.jsonl'),JSON.stringify({id:cap.id,occ,cats,area})+'\n');
++        }
+         perCaptureRows.push({
+           id: cap.id,
+           baseTemplateId: docSpec.baseTemplateId,
+@@ -426,6 +449,7 @@
+           exifClean: exif.clean === true ? 1 : 0,
+         });
+ 
++        fs.appendFileSync(path.join(outDir,'counts.jsonl'),JSON.stringify(perCaptureRows.at(-1))+'\n');
+         fs.rmSync(unredactedPng, { force: true });
+         fs.rmSync(ocrInPng, { force: true });
+         fs.rmSync(redactedPng, { force: true });
+@@ -445,6 +469,7 @@
+   const strictBoot = clusteredBootstrapF1(perCaptureRows, 'strictTp', 'strictFp', 'strictFn');
+ 
+   const summary = {
++    candidate: FREEZE.candidate.commit, psm:3,shard,shards,
+     generatedAt: new Date().toISOString(),
+     gitCommit: getGitCommitHash(),
+     freezeVerification: freezeInfo,

@@ -2,6 +2,16 @@
 
 **WasmDoc**, hassas belgelerin ve medya dosyalarının uzak sunuculara yüklenmeden doğrudan kullanıcının tarayıcısında işlenmesini sağlayan, sıfır veri çıkışlı (zero-upload), harici CDN bağımlılığı olmayan ve çevrimdışı (offline-first) WebAssembly uygulamasıdır.
 
+## v2.3 araştırma adayı
+
+[İç deneyler](research/v23/REPORT.md) · [WP9 karşılaştırması](research/v23/wp9/Sonuclar.md) · [Yöntem](research/v23/wp9/Yontem.md)
+
+Python 3 ve NumPy ile depo kökünde `python3 research/v23/verify.py` çalıştırın. Komut dondurulmuş kaynak ağacını ve dosya özetlerini denetler, WP9 sayılarını ham fotoğraflara erişmeden yeniden hesaplar. WP9 geriye dönük bir karşılaştırmadır. Karartma önerilerini paylaşmadan önce gözden geçirin.
+
+v2.3 motoru `d131a45` commit'inde, izole deneydeki `7f6c8c3` ile aynı kaynak ağacına sahiptir. Arşivdeki yerel commit kimlikleri ana depoya ait değildir. Depo manifestinde yerel yolları kaldırılan protokol ve makale komutlarını içeren package.json için özetler ayrıca güncellendi. Özgün manifest [WP9 paketinde](research/v23/wp9/FREEZE.json) korundu. `legacy-paths.patch` yalnızca eski sentetik üreticilerin çalışma klasörünü deney ortamıyla eşleştirmek içindir.
+
+`npm run paper:verify` ve eski makale koşuları dondurulmuş v2.2 motoruna özeldir. Bunları `git worktree add --detach ../wasmdoc-paper-v22 02862cf` ile ayrı bir çalışma dizininde, `npm ci --legacy-peer-deps` sonrasında çalıştırın.
+
 ## Canlı Kullanım
 
 Uygulamayı kurulum yapmadan doğrudan tarayıcınızda kullanabilirsiniz:

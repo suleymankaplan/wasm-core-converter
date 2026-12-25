@@ -2,11 +2,30 @@
 
 **WasmDoc**, hassas belgelerin ve medya dosyalarının uzak sunuculara yüklenmeden doğrudan kullanıcının tarayıcısında işlenmesini sağlayan, sıfır veri çıkışlı (zero-upload), harici CDN bağımlılığı olmayan ve çevrimdışı (offline-first) WebAssembly uygulamasıdır.
 
-## v2.3 araştırma adayı
+## v2.4 · İsteğe bağlı Türkçe kişi adı tanıma
+
+[Model ve kurulum](research/v24/MODEL.md) · [İç kontrol](research/v24/REPORT.md) · [WP9 üç sürüm karşılaştırması](research/v24/wp9/Sonuclar.md) · [Yöntem](research/v24/wp9/Yontem.md)
+
+NER başlangıçta kapalıdır. Model açıkken WP9’da ad duyarlılığı %38,04’ten %75’e çıktı. Yanlış ad bulguları 18’den 41’e yükseldi. İki denetimi birlikte geçen çekimler 11/80’den 20/80’e çıktı. Paylaşmadan önce belgeleri elle denetleyin.
+
+Node ve Python 3.12 ile depo kökünde yerel model paketini hazırlayın.
+
+```sh
+npm ci --legacy-peer-deps
+python3 -m venv .venv
+.venv/bin/python -m pip install -r research/v24/requirements-venv.txt
+npm run prepare:ner-model
+npm run build
+python3 research/v24/verify.py
+```
+
+Ağırlıklar Git dışında kalır. Pages derlemesi de sabit revizyondan modeli hazırlar. WP9 hesapları ham görüntü olmadan tekrarlanır. Dondurulmuş deney kimlikleri ayrı geliştirme deposuna aittir. Ana depodaki package.json eski makale komutlarını, .gitignore önceki dışlamaları da korur. İzole başlangıca yönelik engine.patch ana depoya tekrar uygulanmamalıdır.
+
+## v2.3 araştırma adayı (d197a37)
 
 [İç deneyler](research/v23/REPORT.md) · [WP9 karşılaştırması](research/v23/wp9/Sonuclar.md) · [Yöntem](research/v23/wp9/Yontem.md)
 
-Python 3 ve NumPy ile depo kökünde `python3 research/v23/verify.py` çalıştırın. Komut dondurulmuş kaynak ağacını ve dosya özetlerini denetler, WP9 sayılarını ham fotoğraflara erişmeden yeniden hesaplar. WP9 geriye dönük bir karşılaştırmadır. Karartma önerilerini paylaşmadan önce gözden geçirin.
+Python 3 ve NumPy ile d197a37 sürümünün ayrı çalışma dizininde `python3 research/v23/verify.py` çalıştırın. Komut dondurulmuş kaynak ağacını ve dosya özetlerini denetler, WP9 sayılarını ham fotoğraflara erişmeden yeniden hesaplar. WP9 geriye dönük bir karşılaştırmadır. Karartma önerilerini paylaşmadan önce gözden geçirin.
 
 v2.3 motoru `d131a45` commit'inde, izole deneydeki `7f6c8c3` ile aynı kaynak ağacına sahiptir. Arşivdeki yerel commit kimlikleri ana depoya ait değildir. Depo manifestinde yerel yolları kaldırılan protokol ve makale komutlarını içeren package.json için özetler ayrıca güncellendi. Özgün manifest [WP9 paketinde](research/v23/wp9/FREEZE.json) korundu. `legacy-paths.patch` yalnızca eski sentetik üreticilerin çalışma klasörünü deney ortamıyla eşleştirmek içindir.
 

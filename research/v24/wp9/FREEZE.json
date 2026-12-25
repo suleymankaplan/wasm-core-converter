@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "wasmdoc-v24-freeze-1",
+  "generatedAt": "2026-12-25T13:37:00.603Z",
+  "commits": {
+    "baseV23Local": "452d2367b157080fe96c1e9861c67226ac8abcf3",
+    "sourceV23Reference": "7f6c8c33080aadf67838abe51629556a8e5bdcc2",
+    "sourceV23SrcTree": "d108711ea6f0368701ca9a84625969ef5a18e762",
+    "sourceV23PublicTree": "2f6c42ffdb1552e6f7bbad996f570d7f9f8f0f3a",
+    "protocolCommit": "21aa1e7",
+    "candidateFreeze": "4ba216d3d35890264564b767d3f92190d5a1cef5"
+  },
+  "thresholds": {
+    "defaultEnableTurkishNer": false,
+    "autoSelectThreshold": 0.9,
+    "reviewThreshold": 0.5,
+    "maxContentTokens": 384,
+    "overlapTokens": 64
+  },
+  "model": {
+    "modelId": "bert-tr-cased-ner-int8-v1",
+    "sourceRepo": "akdeniz27/bert-base-turkish-cased-ner",
+    "sourceRevision": "99995f7d2be4b3a28c74f0d36ee97f8c04ee0571",
+    "license": "MIT",
+    "quantizedModelSha256": "aec84ec5d4c5ab17da1ace91523309d8c13e9fdf10cd2a00035c661a22a7bd81",
+    "quantizedModelBytes": 110843381
+  },
+  "seeds": {
+    "dev": 20262411,
+    "cal": 20262412,
+    "locked_control": 20262413,
+    "pairedBootstrap": 20262401,
+    "pairedBootstrapB": 5000,
+    "pythonHashSeed": "0"
+  },
+  "corpusManifests": {
+    "dev": {
+      "path": "research/v24/work/v24_corpus/dev_manifest.json",
+      "bytes": 684492,
+      "sha256": "8b2d6ce2c239592dc9f93eb4f572a0c377c6fb55a7b165f89dfb93b56fe34758"
+    },
+    "cal": {
+      "path": "research/v24/work/v24_corpus/cal_manifest.json",
+      "bytes": 483838,
+      "sha256": "d865b8232fa20b87930e036518fa7f3a542363e0c4d1269dec99ded2b88ccd92"
+    },
+    "locked_control": {
+      "path": "research/v24/work/v24_corpus/locked_control_manifest.json",
+      "bytes": 1095491,
+      "sha256": "290e86a6b72a1577c4ce969e633bea0422c072027dacfd64ec9b0bca5afcb921"
+    }
+  },
+  "toolVersions": {
+    "node": "v25.9.0",
+    "npm": "11.12.1",
+    "python": "Python 3.12.6",
+    "git": "git version 2.51.0",
+    "chrome": "Google Chrome 159.0.8154.113",
+    "tesseract": "tesseract 5.5.5",
+    "pdftoppm": "pdftoppm version 26.12.0",
+    "pdftotext": "pdftotext version 26.12.0",
+    "os": "macOS 27.3 (arm64)",
+    "vite": "8.0.8",
+    "vitePluginPwa": "1.2.0"
+  },
+  "files": {
+    "package.json": {
+      "bytes": 1282,
+      "sha256": "4bc0559322c67c1b61dbe71160b110bd322deac1a9e5638cf395bdf49a44a5e4"
+    },
+    "package-lock.json": {
+      "bytes": 347901,
+      "sha256": "ab3feca156bb574d096885f79a5ac27772d43c5740c27d877638c8199f911753"
+    },
+    "vite.config.js": {
+      "bytes": 2274,
+      "sha256": "ba6edd8874ef8ca58353ca4765fa58fdc72fc617f34998908bc71fc320d22ee6"
+    },
+    "eslint.config.js": {
+      "bytes": 1374,
+      "sha256": "6c09c60ff859e1772cfac5b3c8e834ac9cca247d7837a32cc84919332650351b"
+    },
+    ".gitignore": {
+      "bytes": 658,
+      "sha256": "e1bc21395a12b4c2909efc441b6dba9e124c34d60debbbf81dc68ba02a812200"
+    },
+    "scripts/ner-model-manifest.json": {
+      "bytes": 3348,
+      "sha256": "48c7bebd876a2ca88731bd0b22eec022b77a8465f5cf04ecc207c3560dff12b3"
+    },
+    "scripts/prepare-ner-model.mjs": {
+      "bytes": 9691,
+      "sha256": "72a8016fad4971acf023044ea92fc6f4a08b9e6a94ec6dc0a86c75439cf8a9fa"
+    },
+    "scripts/quantize_ner_model.py": {
+      "bytes": 10664,
+      "sha256": "8988c7c7fcedd4795db1837e50e6b64c46265fa08f9b67c9904d75181590f483"
+    },
+    "src/engines/bertWordPieceTokenizer.js": {
+      "bytes": 19071,
+      "sha256": "aa76c55327df9ad15009d75d99681d43285119d618013fb4312541c195e94845"
+    },
+    "src/engines/turkishNerEngine.js": {
+      "bytes": 6338,
+      "sha256": "71d588c19ef855360c5319910dfceef34d1d5aaab4f11a2a03a6aa1fbcf323da"
+    },
+    "src/workers/turkishNerWorker.js": {
+      "bytes": 12350,
+      "sha256": "1634965c115cfe5c1296f2985e50d996b9c4b6971ed8fb94a8282740e78283bb"
+    },
+    "src/engines/piiDetector.js": {
+      "bytes": 96984,
+      "sha256": "45eeb1a22c86e43ed8d0de9e210d3e87c06f9a373532e1ccd60dc4e0f6162075"
+    },
+    "src/pages/DocumentStudio.jsx": {
+      "bytes": 77058,
+      "sha256": "b13f8d38c8f99a29d748990e63a60945932d1189771dd4b857f1c4f83f1bdd25"
+    },
+    "src/pages/DocumentStudio.css": {
+      "bytes": 14915,
+      "sha256": "6504cfe78b21d22c02ddc87653c21acc364b1d51584b6c52bf48b94c5e2c36b2"
+    },
+    "src/components/RedactionPanel.jsx": {
+      "bytes": 27993,
+      "sha256": "2bf2eaf63153eef0df2a1d2b0a803458afef6328e3d0939cb56955879a3fe994"
+    },
+    "src/components/OfflineManager.jsx": {
+      "bytes": 37693,
+      "sha256": "c306e28866052be325f58590a7e958b8b2543f56d9f7e755812438c3cd26048e"
+    },
+    "src/utils/offlinePacks.js": {
+      "bytes": 23542,
+      "sha256": "1c0e81acde596ef80eac5a9221563074d69109cdca610a676dbee5fcd7b81726"
+    },
+    "src/sw.js": {
+      "bytes": 4407,
+      "sha256": "944046d63ba98825231cf34d9eadda12b94bea79c105f859a980699b602c7d06"
+    },
+    "src/engines/__tests__/bertWordPieceTokenizer.test.js": {
+      "bytes": 9737,
+      "sha256": "4e6d76ae990fe34c7cfa408b1f2ab9643033bd466f07b6049bbb5794479ce709"
+    },
+    "src/engines/__tests__/piiDetectorNer.test.js": {
+      "bytes": 9478,
+      "sha256": "602740fe2ba3ccb5990d4ebcd2f5e99274082672e92056c5a37fc862526e9535"
+    },
+    "src/utils/__tests__/offlinePacks.test.js": {
+      "bytes": 15287,
+      "sha256": "7f587e39a7f068a88a75b47d2eaff1fc44590af34919841e34b733f782e3d89d"
+    },
+    "research/v24/PROTOCOL.md": {
+      "bytes": 9335,
+      "sha256": "b9547801514f1115dff1ba106bf60caac5e67f296eb99db15ff9a788f772da54"
+    },
+    "research/v24/MODEL.md": {
+      "bytes": 5809,
+      "sha256": "ff9fd191e684752b1fd79e3d110d4bc991584caf71499447a3f686089aabae9d"
+    },
+    "research/v24/REPORT.md": {
+      "bytes": 21697,
+      "sha256": "a8c11d199e338b1383dc7f651ec80b1ce30114ad023e10e6de70a73b10bb8702"
+    },
+    "research/v24/results.json": {
+      "bytes": 422322,
+      "sha256": "e26e76373c0df0d7101fdd4673bfd7bb2bddc249ac425fab212ddbec0185c28e"
+    },
+    "research/v24/engine.patch": {
+      "bytes": 150238,
+      "sha256": "1197988601412ea8abbb1ca36b66a19f2a99328fe1c7a75a5b8c31ab99815311"
+    },
+    "research/v24/generate_v24_corpus.py": {
+      "bytes": 41660,
+      "sha256": "55bfed6fb9a8c3a3872ecde65d8b1de44a84d0ddc8947762707d915306bd6dc3"
+    },
+    "research/v24/check_splits.py": {
+      "bytes": 4808,
+      "sha256": "7c7ec8fbec1158cac4f24eba0e8ae1b882305c5711a0c6351d293a4bef920f51"
+    },
+    "research/v24/pixel_verify_v24.py": {
+      "bytes": 5505,
+      "sha256": "bf954c6b42b4bcff8463a27e545c66b9bf30def2909fafcf3449bd78d792b878"
+    },
+    "research/v24/evaluator_v24.mjs": {
+      "bytes": 17843,
+      "sha256": "edf9b362a62e6e1fdd1af2afff80fcde11e010c7ba563b75b21d3d0eac6a60f1"
+    },
+    "research/v24/cdp_runner_v24.mjs": {
+      "bytes": 32913,
+      "sha256": "065136cc36830c13fe7c84775e07291ee4299627cfaf28dcb77e4edbed9cb4c7"
+    },
+    "research/v24/ui_smoke_v24.mjs": {
+      "bytes": 32924,
+      "sha256": "c298428dd3dd7afb9b326bb1c0d4f489ecf8018793c77865fc98283fbfa626a7"
+    },
+    "research/v24/compile_results.mjs": {
+      "bytes": 7740,
+      "sha256": "e3e40a6180c4b618d1cdb6eb152282069cbdc6e68c6b04d5bb10c0de0c2e5e53"
+    },
+    "research/v24/verify_tokenizer_parity.py": {
+      "bytes": 4508,
+      "sha256": "dc68e2ad3aea3dff2118aabf449ba7114863c725453806595e8be526c42a9d10"
+    },
+    "research/v24/browser_ner_smoke.mjs": {
+      "bytes": 9859,
+      "sha256": "33bbf309d810c539ecffc454b7d021602abe68c51844c38f11bf02a67734dfa0"
+    },
+    "research/v24/requirements-venv.txt": {
+      "bytes": 736,
+      "sha256": "6a5f2df7c3208b9cf1f530c5d53af1731965b44e96524d41e960892b2d8594d3"
+    }
+  },
+  "modelAssets": {
+    "public/ner/bert-tr-cased-ner-int8-v1/README.md": {
+      "bytes": 2063,
+      "sha256": "2640822f315acbb150da304d477007faba0b482a4c34f41123d8430dfed81d9c"
+    },
+    "public/ner/bert-tr-cased-ner-int8-v1/config.json": {
+      "bytes": 956,
+      "sha256": "3fbee7f6d361174e29cf8a5987bc324b9fc2572beba54704ebe3a26bfdb4e59e"
+    },
+    "public/ner/bert-tr-cased-ner-int8-v1/manifest.json": {
+      "bytes": 2409,
+      "sha256": "c1b83c4625ee9161e2193e7d0fec8e7670e0a175c016d4d04380f09410e14fba"
+    },
+    "public/ner/bert-tr-cased-ner-int8-v1/model.onnx": {
+      "bytes": 110843381,
+      "sha256": "aec84ec5d4c5ab17da1ace91523309d8c13e9fdf10cd2a00035c661a22a7bd81"
+    },
+    "public/ner/bert-tr-cased-ner-int8-v1/special_tokens_map.json": {
+      "bytes": 112,
+      "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3"
+    },
+    "public/ner/bert-tr-cased-ner-int8-v1/tokenizer_config.json": {
+      "bytes": 373,
+      "sha256": "8be0ecb9d1145d71dcd7e339441ab3611cc3ee5c54d5efbfbb3544f8bb51f21c"
+    },
+    "public/ner/bert-tr-cased-ner-int8-v1/vocab.txt": {
+      "bytes": 251003,
+      "sha256": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65"
+    },
+    "public/ort/ort-wasm-simd-threaded.mjs": {
+      "bytes": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    "public/ort/ort-wasm-simd-threaded.wasm": {
+      "bytes": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    }
+  }
+}

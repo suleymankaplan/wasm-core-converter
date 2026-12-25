@@ -1,0 +1,35 @@
+id,baseTemplateId,institutionId,institutionCategory,device,condition,isNegativeControl,geomMethod,gtCount,detectedCount,entTp,entFp,entFn,strictTp,strictFp,strictFn,preExtOcrReadable,postExtOcrFullLeaks,postExtOcrPartialLeaks,zeroPostLeakDoc,exifClean
+EXT_001_egik_014,EXT_001,INST_01,universite,POCO F5 Pro,egik,0,border_contrast,2,3,2,0,0,2,0,0,2,0,0,1,1
+EXT_002_normal_052,EXT_002,INST_02,universite,iPhone 13,normal,0,canny_dp,1,2,1,1,0,1,1,0,1,0,0,1,1
+EXT_004_golge_035,EXT_004,INST_02,universite,POCO F5 Pro,golge,0,canny_dp,2,3,0,2,2,0,2,2,2,0,2,0,1
+EXT_005_normal_055,EXT_005,INST_02,universite,iPhone 13,normal,0,canny_dp,1,2,1,0,0,1,0,0,1,0,0,1,1
+EXT_007_golge_036,EXT_007,INST_03,universite,POCO F5 Pro,golge,0,canny_dp,3,3,1,1,2,0,2,3,3,0,1,0,1
+EXT_008_normal_058,EXT_008,INST_03,universite,iPhone 13,normal,0,chroma_contrast,5,6,5,0,0,4,1,1,5,0,0,1,1
+EXT_010_kirisik_049,EXT_010,INST_04,universite,POCO F5 Pro,kirisik,1,canny_dp,0,0,0,0,0,0,0,0,0,0,0,1,1
+EXT_011_normal_061,EXT_011,INST_05,kamu,iPhone 13,normal,0,chroma_contrast,3,3,2,1,1,2,1,1,3,1,0,0,1
+EXT_013_egik_019,EXT_013,INST_06,kamu,POCO F5 Pro,egik,1,canny_dp,0,0,0,0,0,0,0,0,0,0,0,1,1
+EXT_014_normal_064,EXT_014,INST_07,kamu,iPhone 13,normal,1,canny_dp,0,0,0,0,0,0,0,0,0,0,0,1,1
+EXT_016_egik_020,EXT_016,INST_07,kamu,POCO F5 Pro,egik,0,hsv_fallback,6,1,1,0,5,1,0,5,6,4,2,0,1
+EXT_017_normal_067,EXT_017,INST_07,kamu,iPhone 13,normal,0,canny_dp,4,7,4,2,0,4,2,0,4,0,0,1,1
+EXT_019_golge_033,EXT_019,INST_08,kamu,LG-H930,golge,0,canny_dp,5,6,3,3,2,2,4,3,5,0,1,0,1
+EXT_020_normal_086,EXT_020,INST_09,kamu,POCO F5 Pro,normal,0,border_contrast,5,6,4,2,1,4,2,1,5,0,0,1,1
+EXT_022_golge_032,EXT_022,INST_11,finans,LG-H930,golge,0,hsv_fallback,6,6,5,0,1,3,2,3,6,1,0,0,1
+EXT_023_normal_089,EXT_023,INST_11,finans,POCO F5 Pro,normal,1,border_contrast,0,0,0,0,0,0,0,0,0,0,0,1,1
+EXT_025_kirisik_045,EXT_025,INST_13,finans,LG-H930,kirisik,0,canny_dp,3,3,1,2,2,1,2,2,3,0,0,1,1
+EXT_026_normal_092,EXT_026,INST_14,finans,POCO F5 Pro,normal,0,hsv_fallback,3,5,3,2,0,2,3,1,3,0,0,1,1
+EXT_028_egik_008,EXT_028,INST_16,finans,LG-H930,egik,0,canny_dp,3,4,2,2,1,1,3,2,3,2,0,0,1
+EXT_029_normal_095,EXT_029,INST_17,finans,POCO F5 Pro,normal,0,hsv_fallback,1,4,1,2,0,1,2,0,1,0,0,1,1
+EXT_031_egik_009,EXT_031,INST_18,sigorta,LG-H930,egik,0,canny_dp,5,6,5,1,0,4,2,1,5,0,0,1,1
+EXT_032_normal_098,EXT_032,INST_18,sigorta,POCO F5 Pro,normal,1,border_contrast,0,1,0,1,0,0,1,0,0,0,0,1,1
+EXT_034_golge_027,EXT_034,INST_18,sigorta,LG-H930,golge,0,hsv_fallback,6,6,4,2,2,3,3,3,6,1,1,0,1
+EXT_035_normal_068,EXT_035,INST_19,sigorta,LG-H930,normal,0,canny_dp,6,7,5,0,1,5,0,1,6,1,1,0,1
+EXT_037_golge_021,EXT_037,INST_20,sigorta,iPhone 13,golge,0,canny_dp,3,6,3,1,0,3,1,0,3,0,0,1,1
+EXT_038_normal_071,EXT_038,INST_21,sigorta,LG-H930,normal,0,hsv_fallback,5,5,3,2,2,2,3,3,5,2,0,0,1
+EXT_040_kirisik_042,EXT_040,INST_23,sigorta,iPhone 13,kirisik,0,border_contrast,5,3,0,3,5,0,3,5,2,2,0,0,1
+EXT_041_normal_074,EXT_041,INST_24,ik,LG-H930,normal,0,chroma_contrast,3,4,3,0,0,1,2,2,3,0,1,0,1
+EXT_043_egik_006,EXT_043,INST_26,ik,iPhone 13,egik,0,hsv_fallback,4,3,3,0,1,3,0,1,4,1,0,0,1
+EXT_044_normal_077,EXT_044,INST_27,ik,LG-H930,normal,0,canny_dp,5,6,4,1,1,4,1,1,5,1,0,0,1
+EXT_046_egik_005,EXT_046,INST_29,ik,iPhone 13,egik,1,border_contrast,0,0,0,0,0,0,0,0,0,0,0,1,1
+EXT_047_normal_080,EXT_047,INST_30,ik,LG-H930,normal,0,hsv_fallback,6,7,6,0,0,6,0,0,6,0,0,1,1
+EXT_049_golge_022,EXT_049,INST_32,ik,iPhone 13,golge,0,border_contrast,1,2,1,0,0,1,0,0,1,0,1,0,1
+EXT_050_normal_083,EXT_050,INST_32,ik,LG-H930,normal,0,canny_dp,1,2,1,0,0,1,0,0,1,0,0,1,1

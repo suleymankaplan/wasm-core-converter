@@ -245,8 +245,26 @@ export function groupWordsIntoLines(words) {
   };
 }
 
-const CORRUPTED_CMAP_CHAR_REGEX =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/gu;
+function isCorruptedCmapCode(code) {
+  return (
+    (code >= 0x00 && code <= 0x08) ||
+    code === 0x0b ||
+    code === 0x0c ||
+    (code >= 0x0e && code <= 0x1f) ||
+    (code >= 0x7f && code <= 0x9f) ||
+    code === 0xfffd ||
+    (code >= 0xe000 && code <= 0xf8ff)
+  );
+}
+
+function countCorruptedCmapChars(str) {
+  let count = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    if (isCorruptedCmapCode(str.charCodeAt(i))) count += 1;
+  }
+  return count;
+}
+
 const READABLE_ALNUM_CHAR_REGEX = /[\p{L}\p{N}]/gu;
 const PAGE_NUMBER_ONLY_REGEX =
   /^[-–—|•.()\s]*(?:(?:sayfa|page|s\.|p\.)\s*)?\d{1,4}(?:\s*[/|-]\s*\d{1,4})?[-–—|•.()\s]*$/i;
@@ -262,7 +280,7 @@ export function evaluatePdfTextLayerQuality(words = [], fullText = '') {
   const trimmed = safeText.trim();
   const nonSpaceChars = safeText.replace(/\s+/g, '').length;
   const alnumChars = (safeText.match(READABLE_ALNUM_CHAR_REGEX) || []).length;
-  const corruptedChars = (safeText.match(CORRUPTED_CMAP_CHAR_REGEX) || []).length;
+  const corruptedChars = countCorruptedCmapChars(safeText);
   const alnumRatio = nonSpaceChars > 0 ? alnumChars / nonSpaceChars : 0;
   const corruptedRatio = nonSpaceChars > 0 ? corruptedChars / nonSpaceChars : 0;
   const hasReadableToken = (words || []).some((w) => /[\p{L}\p{N}]{3,}/u.test(w?.text || ''));

@@ -249,4 +249,18 @@ describe('pdfTextExtractor (Hybrid Digital PDF bbox extractor)', () => {
     expect(q.hasUsableTextLayer).toBe(false);
     expect(q.alnumRatio).toBe(0);
   });
+
+  it('flags CMap control-character corruption cleanly via code-point check', () => {
+    const clean = evaluatePdfTextLayerQuality(
+      [{ text: 'TCKN:' }, { text: '10000000146' }],
+      'TCKN: 10000000146'
+    );
+    expect(clean.corruptedRatio).toBe(0);
+    expect(clean.hasUsableTextLayer).toBe(true);
+
+    const corruptedText = '\u0000\u0007\u000b\u000c\u001f\ufffd\ue001 ABCD';
+    const corrupted = evaluatePdfTextLayerQuality([{ text: 'ABCD' }], corruptedText);
+    expect(corrupted.corruptedRatio).toBeGreaterThan(0.15);
+    expect(corrupted.hasUsableTextLayer).toBe(false);
+  });
 });

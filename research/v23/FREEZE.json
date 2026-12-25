@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "wasmdoc-v23-freeze-1",
+  "frozenAt": "2026-12-25T12:17:15.647Z",
+  "note": "This manifest intentionally excludes its own SHA-256 hash.",
+  "baseline": {
+    "referenceV22Commit": "c203c24f0acca9a5d3b5be7ed952ad458597b180",
+    "referenceV22SrcTree": "21236d2c4571fb9e316f509a221df9c6d5fe0852",
+    "localBaselineCommit": "59baa768784a00a8f17c951fc9318986e1e9ced6",
+    "localBaselineSrcTree": "21236d2c4571fb9e316f509a221df9c6d5fe0852"
+  },
+  "candidate": {
+    "commit": "7f6c8c33080aadf67838abe51629556a8e5bdcc2",
+    "srcTree": "d108711ea6f0368701ca9a84625969ef5a18e762",
+    "modifiedSrcFiles": [
+      "src/engines/__tests__/ocrEngine.test.js",
+      "src/engines/__tests__/piiDetector.test.js",
+      "src/engines/ocrEngine.js",
+      "src/engines/piiDetector.js",
+      "src/utils/__tests__/pdfTextExtractor.test.js",
+      "src/utils/pdfTextExtractor.js"
+    ],
+    "defaultOptions": {
+      "piiDetector.includeContextual": true,
+      "piiDetector.enableM1AddressAndEmptyGuard": true,
+      "piiDetector.enableM2TurkishPropagation": true,
+      "piiDetector.enableM3SpatialLayout": true,
+      "piiDetector.enableM4OcrResilience": true,
+      "ocrEngine.lang": "tur",
+      "ocrEngine.psm": "auto (PSM 3)",
+      "redactionEngine.paddingPx": 3,
+      "redactionEngine.pdfScale": 2
+    },
+    "prunedAfterDevAblation": [
+      {
+        "feature": "enableAdaptivePsmFallback",
+        "reason": "0 gain on DEV clean PNG & degraded, +65.66 ms degraded warm median latency, +1 FP"
+      },
+      {
+        "feature": "enableM6FontMetrics (geometry branching)",
+        "reason": "0.00 delta across all 45 DEV PDFs / 395 occurrences; kept isCorruptedCmapCode lint fix"
+      }
+    ]
+  },
+  "environment": {
+    "os": "macOS 27.3 (Build 26C62)",
+    "node": "v25.9.0",
+    "npm": "11.12.1",
+    "pythonVenv": "Python 3.12.6",
+    "chrome": "Google Chrome 159.0.8154.113",
+    "tesseractCli": "tesseract 5.5.5",
+    "pdftotext": "26.12.0",
+    "npmInstallCommand": "npm ci --legacy-peer-deps",
+    "npmInstallNote": "Pre-existing peer conflict in package-lock.json between vite-plugin-pwa@1.2.0 and vite@8.0.8; package.json and package-lock.json were not modified."
+  },
+  "dependencies": {
+    "python": {
+      "reportlab": "5.2.0",
+      "pillow": "13.0.0",
+      "numpy": "2.4.4"
+    }
+  },
+  "seeds": {
+    "devCorpus": 20262301,
+    "internalLockedCorpus": 20262302,
+    "legacySynthKvkk": 20261216,
+    "legacyHoldoutKvkk": 20261220,
+    "pairedFamilyBootstrap": 20261225,
+    "bootstrapIterations": 5000
+  },
+  "splits": {
+    "legacySynthKvkk": {
+      "docs": 160,
+      "role": "development regression (text-level)"
+    },
+    "legacyHoldoutKvkk": {
+      "docs": 120,
+      "negativeControls": 24,
+      "role": "development regression (text-level, NOT independent holdout)"
+    },
+    "dev": {
+      "families": 9,
+      "positiveFamilies": 7,
+      "negativeFamilies": 2,
+      "docs": 45,
+      "pages": 50,
+      "degradedCopies": 18
+    },
+    "internalLocked": {
+      "families": 5,
+      "positiveFamilies": 4,
+      "negativeFamilies": 1,
+      "docs": 25,
+      "pages": 30,
+      "degradedCopies": 10,
+      "role": "one-shot synthetic internal check (NOT external validation)"
+    },
+    "wp9": "NOT accessed, NOT searched, NOT executed"
+  },
+  "verification": {
+    "unitTests": "19/19 files, 144/144 passed",
+    "lint": "0 errors, 0 warnings",
+    "build": {
+      "ok": true,
+      "ocrEngineJsKb": 29.28,
+      "ocrEngineGzipKb": 10.77,
+      "documentStudioJsKb": 114.4,
+      "documentStudioGzipKb": 33.96,
+      "rawJsDeltaVsV22Kb": 16.25,
+      "pwaPrecacheEntries": 35,
+      "pwaPrecacheKib": 3891.99
+    },
+    "uiSmoke": {
+      "allPassed": true,
+      "externalRequests": 0,
+      "pageErrors": 0,
+      "flows": {
+        "cleanPng": {
+          "passed": true,
+          "beforeStats": {
+            "findings": 8,
+            "svgRects": 9
+          },
+          "toggleOk": true,
+          "outBytes": 114066,
+          "badgeText": "111.39 KB · 9 kutu kalıcı karartıldı",
+          "reopenFindings": 0
+        },
+        "singlePdf": {
+          "passed": true,
+          "beforeStats": {
+            "findings": 9,
+            "svgRects": 9
+          },
+          "outBytes": 108695,
+          "residualChars": 0,
+          "pages": 1,
+          "reopenFindings": 0
+        },
+        "multiPagePdf": {
+          "passed": true,
+          "totalFindings": 20,
+          "page1Rects": 11,
+          "page2Rects": 10,
+          "outBytes": 165251,
+          "pages": 2,
+          "residualChars": 0,
+          "reopenFindings": 1,
+          "reopenFindingLabels": [
+            "AD SOYAD **** S.1 Bağlam NER · %86"
+          ],
+          "reopenZeroStrictNote": "black-box OCR hallucination after reopen (0 text-layer leak, visually verified)"
+        },
+        "emptyControls": {
+          "passed": true,
+          "negPdfFindings": 0,
+          "negPdfBtnDisabled": true,
+          "negPngFindings": 0,
+          "negPngBtnDisabled": true
+        }
+      }
+    },
+    "enginePatch": {
+      "path": "research/v23/engine.patch",
+      "bytes": 85941,
+      "cleanApplyOnLocalBaseline": true,
+      "srcDiffEmptyAfterApply": true
+    },
+    "devTrackBCombinedDocCov95Pct": 77.14,
+    "devTrackBCombinedNegFp": "0/20",
+    "lockedTrackBCombinedDocCov95Pct": 57.5,
+    "lockedTrackBCombinedNegFp": "0/10",
+    "lockedExternalRequests": 0
+  },
+  "sha256": {
+    "src/engines/__tests__/ocrEngine.test.js": "8b7c7c9f15bcdd4c628f057203f173e8d77cb24cc6cdd89d5eccb65635662690",
+    "src/engines/__tests__/piiDetector.test.js": "6a940c843f039bc3288dde76b777d52513514a54c65b4819574eda34a2d221a5",
+    "src/engines/ocrEngine.js": "aa986fe555cdb5e70ebb3b295d7d09a3424a4b85201587f6d57f1265d7db769c",
+    "src/engines/piiDetector.js": "935b8bdc1773ee3fc5a65aa9771b8b64bd083bb13318bddabe9470969d0a6306",
+    "src/utils/__tests__/pdfTextExtractor.test.js": "a345dd7622c3a7f28d664ff1f7fc3b6aa020294faea80fa2ce1257052bcab893",
+    "src/utils/pdfTextExtractor.js": "bc4d0ef65300aa61cacc00b513eedd4c2e6cd4a219b3317031e52cdbc4634aa3",
+    "research/v23/PROTOCOL.md": "a8b4e2dddd35a483cdaac7cdbf1da771cf99a879e3d7c70d5f0b09dd7bd2dcac",
+    "research/v23/generate_v23_corpus.py": "fdacc50b6bfa1b110dc2f54d996b90bbb51062ce109e61885de672eec400a6b2",
+    "research/v23/evaluator.mjs": "ab4ed702ea937b1b0ff66b8c9d462d316b7661f23879b4632483bb39718798fb",
+    "research/v23/pixel_verify.py": "eb874f5564974668463677f50144f0c09331c78f32bc75e04d9d31a208679afa",
+    "research/v23/cdp_runner.mjs": "f6009cf30119699a576bae770e3e78c87fd70bebb4e76c41bb4e40325a30c154",
+    "research/v23/ui_smoke.mjs": "fbd0217db6b9efd38917a467cf71d2f3656958c8d7520031380474425ca0181a",
+    "research/v23/engine.patch": "33ca4ba74237e15a3b45601b1294a1b9c5ddea98c5cb841d88cee89943f9d029",
+    "package.json": "36fa10340018818b156a93ed70f994937745fc9009e0551115a2060edcebbd82",
+    "package-lock.json": "01fd8e175796380035897ec9881492fd6528546ccc46456b859a3de280a2e176"
+  },
+  "localDataManifestSha256": {
+    "research/v23/work/legacy_corpus_hashes.json": "994db6b20006d81b924b081fbc4bc9ec05ca64daacef11a9fbb55a27a019f783",
+    "research/v23/work/v23_corpus/dev_manifest.json": "d61c25b537b72d2395e94386f20fea1d9caced7d19658804839f34a30bf48d81",
+    "research/v23/work/v23_corpus/internal_locked_manifest.json": "184dc902020a9471c28894a4852d7bc5dfab083a2bdff3c0aac6d4fbb1a2282f"
+  },
+  "reproductionCommands": [
+    "python3 research/v23/verify.py",
+    "npm ci --legacy-peer-deps && npm test && npm run lint && npm run build",
+    ".venv/bin/python research/v23/generate_v23_corpus.py",
+    "node research/v23/cdp_runner.mjs --split dev --label v23_cand --track B --include-degraded --out-dir research/v23/work/v23_dev_B",
+    "node research/v23/cdp_runner.mjs --split internal_locked --label v23 --track B --include-degraded --out-dir research/v23/work/v23_locked_B",
+    "node research/v23/ui_smoke.mjs"
+  ],
+  "isolatedOnly": {
+    "BASELINE.json": "82a78633bb1f23e5b3313e86f03ed0cc9f74800517312617f27936718161d92a",
+    "verify_baseline.py": "7ad3e5102e1b3fac259c5f0f2dc47d2e6b64fa52de4576399497cb5f5f9deadb",
+    "package.json": "a1a10f2c977046e92ce1e8120d88525062d61d35af40a5fa39720a8d11994dab"
+  },
+  "originalProtocolSha256": "8c176d75b165d19e616f9e3418373b3131bf5affcae1bebd72a443c8d0b8e2d4"
+}

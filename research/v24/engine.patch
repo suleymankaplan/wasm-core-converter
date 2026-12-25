@@ -1,0 +1,4069 @@
+diff --git a/.gitignore b/.gitignore
+index 900656e..c97d028 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -29,3 +29,14 @@ AGENTS.md
+ benchmarks/external/
+ benchmarks/benchmarks/
+ benchmarks/step1_review/
++
++# Python virtualenv and local research artifacts
++.venv/
++research/v24/work/
++research/v23/work/
++**/chrome-profile*/
++
++# Downloaded/quantized NER model weights and ORT runtime assets (reproducible via scripts/prepare-ner-model.mjs)
++public/ner/*.onnx
++public/ner/bert-tr-cased-ner-int8-v1/
++public/ort/
+diff --git a/eslint.config.js b/eslint.config.js
+index 9626a7e..3dca254 100644
+--- a/eslint.config.js
++++ b/eslint.config.js
+@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
+ import { defineConfig, globalIgnores } from 'eslint/config';
+ 
+ export default defineConfig([
+-  globalIgnores(['dist', 'docs', 'public']),
++  globalIgnores(['dist', 'docs', 'public', '.venv', 'research/v24/work', 'research/v23/work']),
+   {
+     files: ['**/*.{js,jsx}'],
+     ignores: ['src/sw.js', 'src/workers/**/*.js'],
+diff --git a/package-lock.json b/package-lock.json
+index 94764c4..94fbcc2 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -19,6 +19,7 @@
+         "@ffmpeg/util": "^0.12.2",
+         "heic2any": "^0.0.4",
+         "lucide-react": "^1.89.0",
++        "onnxruntime-web": "^1.31.1",
+         "pdf-lib": "^1.17.1",
+         "react": "^19.2.4",
+         "react-dom": "^19.2.4",
+@@ -2672,6 +2673,63 @@
+         "pako": "^1.0.10"
+       }
+     },
++    "node_modules/@protobufjs/aspromise": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/aspromise/-/aspromise-1.1.2.tgz",
++      "integrity": "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/base64": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz",
++      "integrity": "sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/codegen": {
++      "version": "2.0.5",
++      "resolved": "https://registry.npmjs.org/@protobufjs/codegen/-/codegen-2.0.5.tgz",
++      "integrity": "sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/eventemitter": {
++      "version": "1.1.1",
++      "resolved": "https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz",
++      "integrity": "sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/fetch": {
++      "version": "1.1.1",
++      "resolved": "https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz",
++      "integrity": "sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==",
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "@protobufjs/aspromise": "^1.1.1"
++      }
++    },
++    "node_modules/@protobufjs/float": {
++      "version": "1.0.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/float/-/float-1.0.2.tgz",
++      "integrity": "sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/path": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/path/-/path-1.1.2.tgz",
++      "integrity": "sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/pool": {
++      "version": "1.1.0",
++      "resolved": "https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz",
++      "integrity": "sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==",
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/@protobufjs/utf8": {
++      "version": "1.1.2",
++      "resolved": "https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz",
++      "integrity": "sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==",
++      "license": "BSD-3-Clause"
++    },
+     "node_modules/@rolldown/binding-android-arm64": {
+       "version": "1.0.0-rc.15",
+       "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.0.0-rc.15.tgz",
+@@ -5150,6 +5208,12 @@
+         "node": ">=16"
+       }
+     },
++    "node_modules/flatbuffers": {
++      "version": "25.9.23",
++      "resolved": "https://registry.npmjs.org/flatbuffers/-/flatbuffers-25.9.23.tgz",
++      "integrity": "sha512-MI1qs7Lo4Syw0EOzUl0xjs2lsoeqFku44KpngfIduHBYvzm8h2+7K8YMQh1JtVVVrUvhLpNwqVi4DERegUJhPQ==",
++      "license": "Apache-2.0"
++    },
+     "node_modules/flatted": {
+       "version": "3.4.2",
+       "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.4.2.tgz",
+@@ -5472,6 +5536,12 @@
+       "integrity": "sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==",
+       "license": "ISC"
+     },
++    "node_modules/guid-typescript": {
++      "version": "1.0.9",
++      "resolved": "https://registry.npmjs.org/guid-typescript/-/guid-typescript-1.0.9.tgz",
++      "integrity": "sha512-Y8T4vYhEfwJOTbouREvG+3XDsjr8E3kIr7uf+JZ0BYloFsttiHU0WfvANVsR7TxNUJa/WpCnw/Ino/p+DeBhBQ==",
++      "license": "ISC"
++    },
+     "node_modules/has-bigints": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/has-bigints/-/has-bigints-1.1.0.tgz",
+@@ -6617,6 +6687,12 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/long": {
++      "version": "5.3.2",
++      "resolved": "https://registry.npmjs.org/long/-/long-5.3.2.tgz",
++      "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==",
++      "license": "Apache-2.0"
++    },
+     "node_modules/loupe": {
+       "version": "3.2.1",
+       "resolved": "https://registry.npmjs.org/loupe/-/loupe-3.2.1.tgz",
+@@ -6853,6 +6929,26 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/onnxruntime-common": {
++      "version": "1.31.1",
++      "resolved": "https://registry.npmjs.org/onnxruntime-common/-/onnxruntime-common-1.31.1.tgz",
++      "integrity": "sha512-F+nnYNiQtmNJ95V6R/isBJqiVpdANCrsMEg1OaF+Bkbl3GAtzWLR7Ng17Ld0QtYtYJyotOHPJzOQn1Y6PLZjpg==",
++      "license": "MIT"
++    },
++    "node_modules/onnxruntime-web": {
++      "version": "1.31.1",
++      "resolved": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz",
++      "integrity": "sha512-5GeH+bWQ+HxM10z7erGlsWqryrwMbSvm/1tkIsKTT48g0fI19VXVVC435t4t7VsPdSQeS7NmuZPXrQ73k82URw==",
++      "license": "MIT",
++      "dependencies": {
++        "flatbuffers": "^25.1.24",
++        "guid-typescript": "^1.0.9",
++        "long": "^5.2.3",
++        "onnxruntime-common": "1.31.1",
++        "platform": "^1.3.6",
++        "protobufjs": "^7.2.4"
++      }
++    },
+     "node_modules/open": {
+       "version": "8.4.2",
+       "resolved": "https://registry.npmjs.org/open/-/open-8.4.2.tgz",
+@@ -7084,6 +7180,12 @@
+         "url": "https://github.com/sponsors/jonschlinkert"
+       }
+     },
++    "node_modules/platform": {
++      "version": "1.3.6",
++      "resolved": "https://registry.npmjs.org/platform/-/platform-1.3.6.tgz",
++      "integrity": "sha512-fnWVljUchTro6RiCFvCXBbNhJc2NijN7oIQxbwsyL0buWJPG85v81ehlHI9fXrJsMNgTofEoWIQeClKpgxFLrg==",
++      "license": "MIT"
++    },
+     "node_modules/plist": {
+       "version": "3.1.0",
+       "resolved": "https://registry.npmjs.org/plist/-/plist-3.1.0.tgz",
+@@ -7192,6 +7294,29 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/protobufjs": {
++      "version": "7.6.6",
++      "resolved": "https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz",
++      "integrity": "sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==",
++      "hasInstallScript": true,
++      "license": "BSD-3-Clause",
++      "dependencies": {
++        "@protobufjs/aspromise": "^1.1.2",
++        "@protobufjs/base64": "^1.1.2",
++        "@protobufjs/codegen": "^2.0.5",
++        "@protobufjs/eventemitter": "^1.1.1",
++        "@protobufjs/fetch": "^1.1.1",
++        "@protobufjs/float": "^1.0.2",
++        "@protobufjs/path": "^1.1.2",
++        "@protobufjs/pool": "^1.1.0",
++        "@protobufjs/utf8": "^1.1.1",
++        "@types/node": ">=13.7.0",
++        "long": "^5.3.2"
++      },
++      "engines": {
++        "node": ">=12.0.0"
++      }
++    },
+     "node_modules/punycode": {
+       "version": "2.3.1",
+       "resolved": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+diff --git a/package.json b/package.json
+index 60a1a28..dd9ed37 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,8 @@
+     "build": "vite build",
+     "lint": "eslint .",
+     "test": "vitest run",
+-    "preview": "vite preview"
++    "preview": "vite preview",
++    "prepare:ner-model": "node scripts/prepare-ner-model.mjs"
+   },
+   "dependencies": {
+     "@capacitor/android": "^8.3.1",
+@@ -22,6 +23,7 @@
+     "@ffmpeg/util": "^0.12.2",
+     "heic2any": "^0.0.4",
+     "lucide-react": "^1.89.0",
++    "onnxruntime-web": "^1.31.1",
+     "pdf-lib": "^1.17.1",
+     "react": "^19.2.4",
+     "react-dom": "^19.2.4",
+diff --git a/scripts/ner-model-manifest.json b/scripts/ner-model-manifest.json
+new file mode 100644
+index 0000000..67f3066
+--- /dev/null
++++ b/scripts/ner-model-manifest.json
+@@ -0,0 +1,85 @@
++{
++  "modelId": "bert-tr-cased-ner-int8-v1",
++  "displayName": "Türkçe BERT Kişi Adı Tanıma (INT8)",
++  "sourceRepo": "akdeniz27/bert-base-turkish-cased-ner",
++  "sourceRevision": "99995f7d2be4b3a28c74f0d36ee97f8c04ee0571",
++  "baseModel": "dbmdz/bert-base-turkish-cased",
++  "license": "MIT",
++  "quantization": {
++    "method": "onnxruntime.quantization.quantize_dynamic",
++    "weightType": "QUInt8",
++    "opTypesToQuantize": ["MatMul", "Gemm", "Gather"],
++    "pythonHashSeed": "0"
++  },
++  "runtime": {
++    "maxPositionEmbeddings": 512,
++    "defaultMaxContentTokens": 384,
++    "defaultOverlapTokens": 64,
++    "inputs": ["input_ids", "attention_mask", "token_type_ids"],
++    "inputType": "int64",
++    "output": "logits",
++    "outputType": "float32"
++  },
++  "id2label": {
++    "0": "O",
++    "1": "B-PER",
++    "2": "I-PER",
++    "3": "B-ORG",
++    "4": "I-ORG",
++    "5": "B-LOC",
++    "6": "I-LOC"
++  },
++  "specialTokens": {
++    "pad": { "token": "[PAD]", "id": 0 },
++    "unk": { "token": "[UNK]", "id": 1 },
++    "cls": { "token": "[CLS]", "id": 2 },
++    "sep": { "token": "[SEP]", "id": 3 },
++    "mask": { "token": "[MASK]", "id": 4 }
++  },
++  "sourceFiles": {
++    "config.json": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/config.json",
++      "bytes": 956,
++      "sha256": "3fbee7f6d361174e29cf8a5987bc324b9fc2572beba54704ebe3a26bfdb4e59e"
++    },
++    "vocab.txt": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/vocab.txt",
++      "bytes": 251003,
++      "sha256": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65"
++    },
++    "tokenizer.json": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/tokenizer.json",
++      "bytes": 497438,
++      "sha256": "9fe651b08086b38c51e2dece708586ecaadc8b7ad876eba6a6cccbcb24a9f95a"
++    },
++    "tokenizer_config.json": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/tokenizer_config.json",
++      "bytes": 373,
++      "sha256": "8be0ecb9d1145d71dcd7e339441ab3611cc3ee5c54d5efbfbb3544f8bb51f21c"
++    },
++    "special_tokens_map.json": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/special_tokens_map.json",
++      "bytes": 112,
++      "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3"
++    },
++    "README.md": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/README.md",
++      "bytes": 2063,
++      "sha256": "2640822f315acbb150da304d477007faba0b482a4c34f41123d8430dfed81d9c"
++    },
++    "model.onnx": {
++      "url": "https://huggingface.co/akdeniz27/bert-base-turkish-cased-ner/resolve/99995f7d2be4b3a28c74f0d36ee97f8c04ee0571/model.onnx",
++      "bytes": 440394743,
++      "sha256": "a8f8a685d1a3dbf4a22a0c3ec9810f12a7035062fd61d79cadb759c24ace4482"
++    }
++  },
++  "quantizedModel": {
++    "fileName": "model.onnx",
++    "bytes": 110843381,
++    "sha256": "aec84ec5d4c5ab17da1ace91523309d8c13e9fdf10cd2a00035c661a22a7bd81"
++  },
++  "ortRuntimeFiles": [
++    "ort-wasm-simd-threaded.mjs",
++    "ort-wasm-simd-threaded.wasm"
++  ]
++}
+diff --git a/scripts/prepare-ner-model.mjs b/scripts/prepare-ner-model.mjs
+new file mode 100644
+index 0000000..e7f9b32
+--- /dev/null
++++ b/scripts/prepare-ner-model.mjs
+@@ -0,0 +1,241 @@
++#!/usr/bin/env node
++/**
++ * Tek komutla yerel Türkçe NER modelini ve ONNX Runtime Web WASM varlıklarını hazırlar:
++ *   npm run prepare:ner-model
++ *
++ * Özellikler:
++ * - Tüm kaynak dosyaları sabit Hugging Face revizyonundan indirir ve SHA-256 doğrular.
++ * - Yerel .venv/bin/python ile deterministik INT8 dinamik nicemleme (QUInt8) uygular.
++ * - Geçici konumda SHA-256 doğrulamasından sonra atomik olarak public/ner/<modelId>/ içine taşır.
++ * - onnxruntime-web WASM/MJS dosyalarını node_modules/onnxruntime-web/dist/ -> public/ort/ kopyalar.
++ * - İkinci çalıştırmada doğrulanmış dosyaları tekrar indirmez veya yeniden nicemlemez.
++ */
++import crypto from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import { execFileSync } from 'node:child_process';
++import { fileURLToPath } from 'node:url';
++
++const __filename = fileURLToPath(import.meta.url);
++const __dirname = path.dirname(__filename);
++const REPO_ROOT = path.resolve(__dirname, '..');
++const MANIFEST_PATH = path.join(__dirname, 'ner-model-manifest.json');
++const QUANT_SCRIPT = path.join(__dirname, 'quantize_ner_model.py');
++
++function sha256File(filePath) {
++  const hash = crypto.createHash('sha256');
++  const fd = fs.openSync(filePath, 'r');
++  try {
++    const buf = Buffer.allocUnsafe(1024 * 1024);
++    while (true) {
++      const bytesRead = fs.readSync(fd, buf, 0, buf.length, null);
++      if (bytesRead === 0) break;
++      hash.update(bytesRead === buf.length ? buf : buf.subarray(0, bytesRead));
++    }
++  } finally {
++    fs.closeSync(fd);
++  }
++  return hash.digest('hex');
++}
++
++function fileMatches(filePath, expectedBytes, expectedSha) {
++  if (!fs.existsSync(filePath)) return false;
++  const stat = fs.statSync(filePath);
++  if (expectedBytes && stat.size !== expectedBytes) return false;
++  return sha256File(filePath) === expectedSha;
++}
++
++async function downloadFileVerified(url, destPath, expectedBytes, expectedSha) {
++  const tmpPath = `${destPath}.tmp-${process.pid}`;
++  try {
++    const res = await fetch(url);
++    if (!res.ok) {
++      throw new Error(`İndirme başarısız: ${url} (HTTP ${res.status})`);
++    }
++    const buf = Buffer.from(await res.arrayBuffer());
++    if (expectedBytes && buf.length !== expectedBytes) {
++      throw new Error(`Boyut uyuşmazlığı (${path.basename(destPath)}): beklenen=${expectedBytes}, gelen=${buf.length}`);
++    }
++    const actualSha = crypto.createHash('sha256').update(buf).digest('hex');
++    if (actualSha !== expectedSha) {
++      throw new Error(`SHA-256 uyuşmazlığı (${path.basename(destPath)}): beklenen=${expectedSha}, gelen=${actualSha}`);
++    }
++    fs.mkdirSync(path.dirname(destPath), { recursive: true });
++    fs.writeFileSync(tmpPath, buf);
++    fs.renameSync(tmpPath, destPath);
++  } catch (err) {
++    if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
++    throw err;
++  }
++}
++
++function copyOrtRuntime(manifest) {
++  const ortDist = path.join(REPO_ROOT, 'node_modules/onnxruntime-web/dist');
++  const ortOut = path.join(REPO_ROOT, 'public/ort');
++  if (!fs.existsSync(ortDist)) {
++    throw new Error('node_modules/onnxruntime-web/dist bulunamadı. Önce npm ci --legacy-peer-deps çalıştırın.');
++  }
++  fs.mkdirSync(ortOut, { recursive: true });
++  const ortAssets = {};
++  for (const name of manifest.ortRuntimeFiles) {
++    const src = path.join(ortDist, name);
++    const dst = path.join(ortOut, name);
++    if (!fs.existsSync(src)) {
++      throw new Error(`ORT çalışma zamanı dosyası eksik: ${src}`);
++    }
++    const srcSha = sha256File(src);
++    const srcSize = fs.statSync(src).size;
++    if (!fileMatches(dst, srcSize, srcSha)) {
++      const tmp = `${dst}.tmp-${process.pid}`;
++      fs.copyFileSync(src, tmp);
++      if (sha256File(tmp) !== srcSha) {
++        fs.unlinkSync(tmp);
++        throw new Error(`ORT kopyalama SHA-256 hatası: ${name}`);
++      }
++      fs.renameSync(tmp, dst);
++      console.log(`[prepare-ner-model] Kopyalandı: public/ort/${name} (${srcSize} bayt)`);
++    } else {
++      console.log(`[prepare-ner-model] Doğrulandı (önbellekten): public/ort/${name}`);
++    }
++    ortAssets[name] = { bytes: srcSize, sha256: srcSha };
++  }
++  return ortAssets;
++}
++
++function resolvePythonBin() {
++  const venvPy = path.join(REPO_ROOT, '.venv/bin/python');
++  if (fs.existsSync(venvPy)) return venvPy;
++  return 'python3';
++}
++
++async function main() {
++  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
++  const targetDir = path.join(REPO_ROOT, 'public/ner', manifest.modelId);
++  const cacheDir = path.join(REPO_ROOT, 'research/v24/work/model_cache', manifest.modelId);
++  const runtimeFiles = ['config.json', 'vocab.txt', 'tokenizer_config.json', 'special_tokens_map.json', 'README.md'];
++
++  fs.mkdirSync(targetDir, { recursive: true });
++  const ortAssets = copyOrtRuntime(manifest);
++
++  // 1) Check if target bundle is already complete and verified
++  let allTargetReady = true;
++  for (const fn of runtimeFiles) {
++    const spec = manifest.sourceFiles[fn];
++    if (!fileMatches(path.join(targetDir, fn), spec.bytes, spec.sha256)) {
++      allTargetReady = false;
++      break;
++    }
++  }
++  const targetModelPath = path.join(targetDir, manifest.quantizedModel.fileName);
++  if (!fileMatches(targetModelPath, manifest.quantizedModel.bytes, manifest.quantizedModel.sha256)) {
++    allTargetReady = false;
++  }
++
++  const runtimeManifestPath = path.join(targetDir, 'manifest.json');
++  const writeRuntimeManifest = () => {
++    const files = {};
++    for (const fn of runtimeFiles) {
++      const spec = manifest.sourceFiles[fn];
++      files[fn] = { bytes: spec.bytes, sha256: spec.sha256 };
++    }
++    files[manifest.quantizedModel.fileName] = {
++      bytes: manifest.quantizedModel.bytes,
++      sha256: manifest.quantizedModel.sha256,
++    };
++    const payload = {
++      modelId: manifest.modelId,
++      displayName: manifest.displayName,
++      sourceRepo: manifest.sourceRepo,
++      sourceRevision: manifest.sourceRevision,
++      baseModel: manifest.baseModel,
++      license: manifest.license,
++      quantization: manifest.quantization,
++      runtime: manifest.runtime,
++      id2label: manifest.id2label,
++      specialTokens: manifest.specialTokens,
++      files,
++      ortAssets,
++    };
++    const tmp = `${runtimeManifestPath}.tmp-${process.pid}`;
++    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2));
++    fs.renameSync(tmp, runtimeManifestPath);
++  };
++
++  if (allTargetReady) {
++    writeRuntimeManifest();
++    console.log(`[prepare-ner-model] Hazır: public/ner/${manifest.modelId}/ tüm dosyaları SHA-256 ile doğrulandı; yeniden indirme yapılmadı.`);
++    return;
++  }
++
++  // 2) Ensure source files exist in local cache (check legacy akdeniz27-99995f7d cache too)
++  const altCacheDir = path.join(REPO_ROOT, 'research/v24/work/model_cache/akdeniz27-99995f7d');
++  fs.mkdirSync(cacheDir, { recursive: true });
++  for (const [fn, spec] of Object.entries(manifest.sourceFiles)) {
++    const cached = path.join(cacheDir, fn);
++    const alt = path.join(altCacheDir, fn);
++    if (fileMatches(cached, spec.bytes, spec.sha256)) {
++      continue;
++    }
++    if (fileMatches(alt, spec.bytes, spec.sha256)) {
++      fs.copyFileSync(alt, cached);
++      console.log(`[prepare-ner-model] Yerel önbellekten kopyalandı: ${fn}`);
++      continue;
++    }
++    console.log(`[prepare-ner-model] İndiriliyor: ${fn} (${spec.bytes} bayt)...`);
++    await downloadFileVerified(spec.url, cached, spec.bytes, spec.sha256);
++    console.log(`[prepare-ner-model] Doğrulandı: ${fn}`);
++  }
++
++  // 3) Copy verified metadata/vocab files into targetDir atomically
++  for (const fn of runtimeFiles) {
++    const src = path.join(cacheDir, fn);
++    const dst = path.join(targetDir, fn);
++    const spec = manifest.sourceFiles[fn];
++    if (!fileMatches(dst, spec.bytes, spec.sha256)) {
++      const tmp = `${dst}.tmp-${process.pid}`;
++      fs.copyFileSync(src, tmp);
++      if (sha256File(tmp) !== spec.sha256) {
++        fs.unlinkSync(tmp);
++        throw new Error(`Kopyalama SHA-256 uyuşmazlığı: ${fn}`);
++      }
++      fs.renameSync(tmp, dst);
++    }
++  }
++
++  // 4) Quantize (or reuse verified pre-quantized file in local quant_bench)
++  const preQuant = path.join(REPO_ROOT, 'research/v24/work/quant_bench/model_q_full.onnx');
++  const tmpModel = `${targetModelPath}.tmp-${process.pid}`;
++  try {
++    if (fileMatches(preQuant, manifest.quantizedModel.bytes, manifest.quantizedModel.sha256)) {
++      console.log('[prepare-ner-model] Doğrulanmış nicemlenmiş model kopyalanıyor...');
++      fs.copyFileSync(preQuant, tmpModel);
++    } else {
++      console.log('[prepare-ner-model] INT8 dinamik nicemleme çalıştırılıyor...');
++      const py = resolvePythonBin();
++      execFileSync(
++        py,
++        [QUANT_SCRIPT, '--src-dir', cacheDir, '--out-dir', path.dirname(tmpModel), '--mode', 'q_full', '--single-out', tmpModel],
++        { stdio: 'inherit', env: { ...process.env, PYTHONHASHSEED: '0' } }
++      );
++    }
++    const actualSha = sha256File(tmpModel);
++    const actualSize = fs.statSync(tmpModel).size;
++    if (actualSize !== manifest.quantizedModel.bytes || actualSha !== manifest.quantizedModel.sha256) {
++      throw new Error(
++        `Nicemlenmiş model SHA-256/boyut uyuşmazlığı! beklenen=(${manifest.quantizedModel.bytes}, ${manifest.quantizedModel.sha256}), gelen=(${actualSize}, ${actualSha})`
++      );
++    }
++    fs.renameSync(tmpModel, targetModelPath);
++  } catch (err) {
++    if (fs.existsSync(tmpModel)) fs.unlinkSync(tmpModel);
++    throw err;
++  }
++
++  writeRuntimeManifest();
++  console.log(`[prepare-ner-model] TAMAM: public/ner/${manifest.modelId}/ (${manifest.quantizedModel.bytes} bayt, sha256=${manifest.quantizedModel.sha256})`);
++}
++
++main().catch((err) => {
++  console.error('[prepare-ner-model] HATA:', err.message);
++  process.exit(1);
++});
+diff --git a/scripts/quantize_ner_model.py b/scripts/quantize_ner_model.py
+new file mode 100644
+index 0000000..a5761fb
+--- /dev/null
++++ b/scripts/quantize_ner_model.py
+@@ -0,0 +1,267 @@
++#!/usr/bin/env python3
++"""
++Deterministic INT8 dynamic quantization & FP32-vs-INT8 parity benchmark
++for akdeniz27/bert-base-turkish-cased-ner.
++
++Generates two candidate quantized ONNX models:
++  - Q_full:   QUInt8 dynamic quantization on ['MatMul', 'Gemm', 'Gather'] (~111 MB)
++  - Q_matmul: QUInt8 dynamic quantization on ['MatMul', 'Gemm'] (~185 MB)
++
++Compares token-level argmax agreement, B-PER/I-PER span agreement, file sizes,
++and CPU latency against FP32 model.onnx on 24 diverse Turkish sentences.
++"""
++import argparse
++import hashlib
++import json
++import os
++import sys
++import time
++from pathlib import Path
++
++os.environ["PYTHONHASHSEED"] = "0"
++
++import numpy as np
++import onnx
++import onnxruntime as ort
++from onnxruntime.quantization import QuantType, quantize_dynamic
++from transformers import AutoTokenizer
++
++TEST_SENTENCES = [
++    "Mustafa Kemal Atatürk 19 Mayıs 1919'da Samsun'a çıktı.",
++    "Sayın Ahmet Yılmaz, yarın sabah Ankara şubesinde toplantıya katılacak.",
++    "Bu raporu Doç. Dr. Zeynep Kaya ile Prof. Dr. Mehmet Demir birlikte hazırladı.",
++    "Sözleşme imzaları Kerem'in ofisinde, Ayşe'ye teslim edilecek şekilde atıldı.",
++    "İzmir'deki şube müdürü İsmail Özdemir, Fatma-Nur Çelik'e bilgi verdi.",
++    "Toplantı katılımcıları: Elif Arslan, Murat Şahin, Deniz Aksoy, Tarık Güneş.",
++    "A. R. Korkmaz tarafından gönderilen belge M. Ali Aydın'a ulaştı.",
++    "YILMAZ KAYA VE İNCİ ÖZKAN DÜN İSTANBUL'DAN DÖNDÜ.",
++    "Hastanın yakını Selin Yılmazer'den telefon numarası talep edildi.",
++    "Bursa Büyükşehir Belediyesi ile Kuzey Anadolu Yazılım A.Ş. protokol imzaladı.",
++    "Atatürk Bulvarı No: 42 Çankaya / Ankara adresindeki mağaza açıldı.",
++    "Demir ve çelik fiyatları bu ay %12 arttı; çiçek siparişi yarın teslim edilecek.",
++    "Güneş enerjisi panelleri, yıldız şeklindeki çatı üzerine yerleştirildi.",
++    "Deniz manzaralı daire için barış ve güven içinde yaşanabilir yorumu yapıldı.",
++    "Başak, toprak ve yağmur temalı fotoğraf sergisi bahar ayında açılacak.",
++    "Kartal ve şahin gibi yırtıcı kuşlar bulutların üstünde süzülüyordu.",
++    "İpek kumaş üretimi için zafer kazanıldı; umut verici sonuçlar elde edildi.",
++    "Uzm. Dr. Hakan Yıldırım'ın muayenesi 14.05.2026 tarihine ertelendi.",
++    "Dilekçe sahibi: Gülsüm Tekin\nVekil: Av. Burak Çetin",
++    "E-posta: leyla.demir@ornek.com.tr — İletişim: 0532 111 22 33",
++    "T.C. Kimlik No: ........................................\nAdı Soyadı: Belirtilmedi",
++    "Örnek Lojistik Ltd. Şti. deposu Adana Organize Sanayi Bölgesi'nde yer alıyor.",
++    "Sinemaya Canan-Gül Erdoğan ile gideceğini söyleyen Oğuz Karaca geç kaldı.",
++    "Türkiye Cumhuriyet Merkez Bankası faiz kararını İstanbul Finans Merkezi'nde açıkladı.",
++]
++
++
++def sha256_file(path: Path) -> str:
++    h = hashlib.sha256()
++    with open(path, "rb") as f:
++        for chunk in iter(lambda: f.read(1 << 20), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def extract_per_spans(logits, attention_mask, offset_mapping, id2label):
++    preds = np.argmax(logits, axis=-1)[0]
++    mask = attention_mask[0]
++    offsets = offset_mapping[0]
++    spans = []
++    cur = None
++    for idx in range(len(preds)):
++        if mask[idx] == 0:
++            continue
++        start, end = int(offsets[idx][0]), int(offsets[idx][1])
++        if end <= start:
++            continue
++        label = id2label[str(int(preds[idx]))]
++        if label == "B-PER":
++            if cur is not None:
++                spans.append(cur)
++            cur = [start, end]
++        elif label == "I-PER":
++            if cur is not None and start <= cur[1] + 1:
++                cur[1] = max(cur[1], end)
++            else:
++                if cur is not None:
++                    spans.append(cur)
++                cur = [start, end]
++        else:
++            if cur is not None:
++                spans.append(cur)
++                cur = None
++    if cur is not None:
++        spans.append(cur)
++    return [tuple(s) for s in spans]
++
++
++def inspect_onnx(model_path: Path):
++    model = onnx.load(str(model_path))
++    inputs = [
++        {
++            "name": inp.name,
++            "elem_type": onnx.TensorProto.DataType.Name(inp.type.tensor_type.elem_type),
++            "shape": [d.dim_param or d.dim_value for d in inp.type.tensor_type.shape.dim],
++        }
++        for inp in model.graph.input
++    ]
++    outputs = [
++        {
++            "name": out.name,
++            "elem_type": onnx.TensorProto.DataType.Name(out.type.tensor_type.elem_type),
++            "shape": [d.dim_param or d.dim_value for d in out.type.tensor_type.shape.dim],
++        }
++        for out in model.graph.output
++    ]
++    return {"opset": [(o.domain, o.version) for o in model.opset_import], "inputs": inputs, "outputs": outputs}
++
++
++def eval_session(model_path: Path, tokenizer, id2label, encs):
++    opts = ort.SessionOptions()
++    opts.intra_op_num_threads = 2
++    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
++    t0 = time.perf_counter()
++    sess = ort.InferenceSession(str(model_path), sess_options=opts, providers=["CPUExecutionProvider"])
++    load_ms = (time.perf_counter() - t0) * 1000.0
++    input_names = {i.name for i in sess.get_inputs()}
++
++    all_preds = []
++    all_per_spans = []
++    times = []
++    for enc in encs:
++        feeds = {k: v for k, v in enc["feeds"].items() if k in input_names}
++        t1 = time.perf_counter()
++        logits = sess.run(None, feeds)[0]
++        times.append((time.perf_counter() - t1) * 1000.0)
++        preds = np.argmax(logits, axis=-1)[0]
++        mask = enc["feeds"]["attention_mask"][0].astype(bool)
++        all_preds.append(preds[mask])
++        all_per_spans.append(extract_per_spans(logits, enc["feeds"]["attention_mask"], enc["offsets"], id2label))
++
++    return {
++        "load_ms": round(load_ms, 2),
++        "median_ms": round(float(np.median(times)), 2),
++        "p95_ms": round(float(np.percentile(times, 95)), 2),
++        "preds": all_preds,
++        "per_spans": all_per_spans,
++    }
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--src-dir", required=True)
++    ap.add_argument("--out-dir", required=True)
++    ap.add_argument("--mode", choices=["both", "q_full", "q_matmul"], default="both")
++    ap.add_argument("--single-out", default="")
++    args = ap.parse_args()
++
++    src_dir = Path(args.src_dir)
++    out_dir = Path(args.out_dir)
++    out_dir.mkdir(parents=True, exist_ok=True)
++    fp32_path = src_dir / "model.onnx"
++    cfg = json.loads((src_dir / "config.json").read_text(encoding="utf-8"))
++    id2label = cfg["id2label"]
++
++    if args.single_out:
++        out_path = Path(args.single_out)
++        out_path.parent.mkdir(parents=True, exist_ok=True)
++        ops = ["MatMul", "Gemm", "Gather"] if args.mode == "q_full" else ["MatMul", "Gemm"]
++        quantize_dynamic(
++            model_input=str(fp32_path),
++            model_output=str(out_path),
++            weight_type=QuantType.QUInt8,
++            op_types_to_quantize=ops,
++        )
++        print(json.dumps({
++            "mode": args.mode,
++            "path": str(out_path),
++            "bytes": out_path.stat().st_size,
++            "sha256": sha256_file(out_path),
++        }))
++        return
++
++    schema = inspect_onnx(fp32_path)
++    tokenizer = AutoTokenizer.from_pretrained(str(src_dir), use_fast=True)
++
++    encs = []
++    for text in TEST_SENTENCES:
++        tok = tokenizer(text, return_tensors="np", return_offsets_mapping=True, truncation=True, max_length=512)
++        offsets = tok.pop("offset_mapping")
++        feeds = {k: v.astype(np.int64) for k, v in tok.items()}
++        encs.append({"text": text, "feeds": feeds, "offsets": offsets})
++
++    report = {
++        "schema": schema,
++        "id2label": id2label,
++        "max_position_embeddings": cfg.get("max_position_embeddings"),
++        "fp32": {
++            "bytes": fp32_path.stat().st_size,
++            "sha256": sha256_file(fp32_path),
++        },
++        "candidates": {},
++    }
++
++    fp32_res = eval_session(fp32_path, tokenizer, id2label, encs)
++    report["fp32"].update({
++        "load_ms": fp32_res["load_ms"],
++        "median_ms": fp32_res["median_ms"],
++        "p95_ms": fp32_res["p95_ms"],
++        "per_span_count": sum(len(s) for s in fp32_res["per_spans"]),
++    })
++
++    targets = []
++    if args.mode in ("both", "q_full"):
++        targets.append(("q_full", ["MatMul", "Gemm", "Gather"], out_dir / "model_q_full.onnx"))
++    if args.mode in ("both", "q_matmul"):
++        targets.append(("q_matmul", ["MatMul", "Gemm"], out_dir / "model_q_matmul.onnx"))
++
++    for name, ops, q_path in targets:
++        quantize_dynamic(
++            model_input=str(fp32_path),
++            model_output=str(q_path),
++            weight_type=QuantType.QUInt8,
++            op_types_to_quantize=ops,
++        )
++        q_res = eval_session(q_path, tokenizer, id2label, encs)
++
++        total_tokens = sum(len(p) for p in fp32_res["preds"])
++        match_tokens = sum(int((a == b).sum()) for a, b in zip(fp32_res["preds"], q_res["preds"]))
++        tp = fp = fn = 0
++        span_mismatches = []
++        for idx, (ref_s, q_s) in enumerate(zip(fp32_res["per_spans"], q_res["per_spans"])):
++            rs, qs = set(ref_s), set(q_s)
++            tp += len(rs & qs)
++            fp += len(qs - rs)
++            fn += len(rs - qs)
++            if rs != qs:
++                span_mismatches.append({"sent_idx": idx, "fp32": sorted(rs), "q": sorted(qs)})
++
++        prec = tp / (tp + fp) if (tp + fp) else 1.0
++        rec = tp / (tp + fn) if (tp + fn) else 1.0
++        f1 = (2 * tp) / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 1.0
++
++        report["candidates"][name] = {
++            "ops": ops,
++            "path": str(q_path),
++            "bytes": q_path.stat().st_size,
++            "size_ratio_vs_fp32": round(q_path.stat().st_size / fp32_path.stat().st_size, 4),
++            "sha256": sha256_file(q_path),
++            "load_ms": q_res["load_ms"],
++            "median_ms": q_res["median_ms"],
++            "p95_ms": q_res["p95_ms"],
++            "token_agreement_pct": round(100.0 * match_tokens / max(1, total_tokens), 4),
++            "per_span_tp": tp,
++            "per_span_fp": fp,
++            "per_span_fn": fn,
++            "per_span_precision_pct": round(100.0 * prec, 2),
++            "per_span_recall_pct": round(100.0 * rec, 2),
++            "per_span_f1_pct": round(100.0 * f1, 2),
++            "span_mismatches": span_mismatches,
++        }
++
++    (out_dir / "quant_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
++    print(json.dumps(report, indent=2, ensure_ascii=False))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/components/OfflineManager.jsx b/src/components/OfflineManager.jsx
+index 165b30e..ac1700c 100644
+--- a/src/components/OfflineManager.jsx
++++ b/src/components/OfflineManager.jsx
+@@ -33,6 +33,7 @@ import { captureMemorySnapshot } from '../utils/telemetry';
+ import { cancelFFmpeg } from '../engines/ffmpegEngine';
+ import { cancelScan } from '../engines/scanEngine';
+ import { cancelOcr } from '../engines/ocrEngine';
++import { releaseTurkishNerWorker } from '../engines/turkishNerEngine';
+ import './OfflineManager.css';
+ 
+ const COI_RELOAD_KEY = 'wasm_coi_reloaded';
+@@ -424,8 +425,9 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
+     cancelFFmpeg();
+     cancelScan();
+     await cancelOcr();
++    releaseTurkishNerWorker();
+     setMemorySnap(captureMemorySnapshot());
+-    setActionNotice('Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR) serbest bırakıldı.');
++    setActionNotice('Aktif Wasm worker bellekleri (FFmpeg, OpenCV, OCR, Türkçe NER) serbest bırakıldı.');
+   }, []);
+ 
+   const handleConfirmPurgeAll = useCallback(async () => {
+@@ -437,6 +439,7 @@ function OfflineManager({ onStatusChange, panelOpen = false, onTogglePanel }) {
+       cancelFFmpeg();
+       cancelScan();
+       await cancelOcr();
++      releaseTurkishNerWorker();
+ 
+       try {
+         window.sessionStorage.removeItem(COI_RELOAD_KEY);
+diff --git a/src/components/RedactionPanel.jsx b/src/components/RedactionPanel.jsx
+index fbc89cf..1d08beb 100644
+--- a/src/components/RedactionPanel.jsx
++++ b/src/components/RedactionPanel.jsx
+@@ -18,7 +18,16 @@ import { OutputVerificationPanel } from './MetadataAuditPanel';
+ const METHOD_BADGES = {
+   checksum: 'Checksum',
+   regex: 'Regex',
+-  context_ner: 'Bağlam NER',
++  context_ner: 'Bağlam Kural',
++  spatial_layout: 'Tablo/Düzen',
++  turkish_ner: 'Türkçe NER',
++  manual: 'Manuel',
++};
++
++const SOURCE_BADGES = {
++  rule: 'Kural',
++  ner: 'Türkçe NER',
++  both: 'Kural + NER',
+   manual: 'Manuel',
+ };
+ 
+@@ -27,9 +36,16 @@ function RedactionPanel({
+   ocrResult,
+   previewUrl,
+   findings = [],
++  unmappedFindings = [],
+   onChangeFindings,
+   includeContextual,
+   onChangeIncludeContextual,
++  enableTurkishNer = false,
++  onChangeEnableTurkishNer,
++  piiBusy = false,
++  piiProgress = null,
++  nerStatus = null,
++  onCancelPii,
+   redactionStyle,
+   onChangeStyle,
+   redactionFormat,
+@@ -220,7 +236,7 @@ function RedactionPanel({
+               className="privacy-checkbox"
+               checked={includeContextual}
+               onChange={(e) => onChangeIncludeContextual(e.target.checked)}
+-              disabled={redactionBusy}
++              disabled={redactionBusy || piiBusy}
+             />
+             <span className="privacy-checkbox-text">
+               <strong className="privacy-checkbox-title inline-icon-text">
+@@ -235,6 +251,33 @@ function RedactionPanel({
+           </label>
+         </div>
+ 
++        {typeof onChangeEnableTurkishNer === 'function' && (
++          <div className="option-row option-row-privacy">
++            <label htmlFor="pii-turkish-ner-checkbox" className="privacy-checkbox-label">
++              <input
++                id="pii-turkish-ner-checkbox"
++                type="checkbox"
++                className="privacy-checkbox"
++                checked={enableTurkishNer}
++                onChange={(e) => onChangeEnableTurkishNer(e.target.checked)}
++                disabled={redactionBusy || piiBusy}
++              />
++              <span className="privacy-checkbox-text">
++                <strong className="privacy-checkbox-title inline-icon-text">
++                  <Brain size={14} strokeWidth={2} className="ui-icon" aria-hidden="true" />
++                  <span>Deneysel Türkçe NER Modeli (Kişi Adları · Yerel WASM)</span>
++                </strong>
++                <small className="option-hint">
++                  İsteğe bağlı INT8 BERT modeliyle etiketsiz Türkçe kişi adlarını tarayıcı içinde
++                  tespit eder (~106 MB model + ~14 MB çalışma zamanı). Düşük skorlu öneriler
++                  inceleme için varsayılan olarak seçilmeden listelenir; skorlar kalibre olasılık
++                  değildir.
++                </small>
++              </span>
++            </label>
++          </div>
++        )}
++
+         <div className="option-row">
+           <label htmlFor="redaction-style-select" className="option-label">
+             Maskeleme Stili
+@@ -274,6 +317,67 @@ function RedactionPanel({
+         )}
+       </div>
+ 
++      {piiBusy && (
++        <div className="alert-banner ner-status-banner is-busy" role="status" aria-live="polite">
++          <span className="inline-icon-text">
++            <Loader2 size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
++            <span>
++              Türkçe NER analizi çalışıyor
++              {piiProgress?.totalPages > 1
++                ? ` (Sayfa ${piiProgress.pageNumber || 1}/${piiProgress.totalPages})`
++                : ''}
++              ... Dışa aktarma analiz bitene kadar kilitlidir.
++            </span>
++          </span>
++          {typeof onCancelPii === 'function' && (
++            <button type="button" className="studio-tool-btn" onClick={onCancelPii}>
++              İptal
++            </button>
++          )}
++        </div>
++      )}
++
++      {!piiBusy && nerStatus && nerStatus.status && nerStatus.status !== 'disabled' && (
++        <div
++          className={`alert-banner ner-status-banner ${
++            nerStatus.status === 'fallback_rule_only'
++              ? 'alert-error'
++              : nerStatus.status === 'active'
++                ? 'is-active'
++                : 'is-info'
++          }`}
++          role={nerStatus.status === 'fallback_rule_only' ? 'alert' : 'status'}
++          data-ner-status={nerStatus.status}
++        >
++          <span className="inline-icon-text">
++            {nerStatus.status === 'fallback_rule_only' ? (
++              <AlertTriangle size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
++            ) : (
++              <Brain size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
++            )}
++            <span>{nerStatus.message}</span>
++          </span>
++          {nerStatus.executionProvider && nerStatus.status === 'active' && (
++            <span className="audit-stat-chip">
++              {nerStatus.modelId} · {nerStatus.executionProvider.toUpperCase()}
++            </span>
++          )}
++        </div>
++      )}
++
++      {unmappedFindings.length > 0 && (
++        <div className="alert-banner ner-unmapped-warning" role="status">
++          <span className="inline-icon-text">
++            <AlertTriangle size={15} strokeWidth={2} className="ui-icon" aria-hidden="true" />
++            <span>
++              <strong>{unmappedFindings.length}</strong> Türkçe NER önerisi belge koordinatlarına
++              eşlenemedi (kutu uydurulmadı). Lütfen ilgili metni belge üzerinde kontrol edip
++              gerekiyorsa elle kutu çizin.
++            </span>
++          </span>
++        </div>
++      )}
++
+       {/* Kategori özeti ve toplu seçim araç çubuğu */}
+       <div className="redaction-summary-bar">
+         <div className="redaction-category-chips">
+@@ -500,8 +604,16 @@ function RedactionPanel({
+                     <span className="audit-stat-chip">S.{Number(item.pageNumber) || 1}</span>
+                   ))}
+                 <span className="audit-stat-chip">
+-                  {METHOD_BADGES[item.method] || item.method} · %{Math.round((item.confidence || 0) * 100)}
++                  {SOURCE_BADGES[item.manual ? 'manual' : item.source] ||
++                    METHOD_BADGES[item.method] ||
++                    item.method}{' '}
++                  · {item.scoreKind === 'raw_model_score' ? 'Ham skor ' : '%'}
++                  {Math.round((item.confidence || 0) * 100)}
++                  {item.scoreKind === 'raw_model_score' ? '%' : ''}
+                 </span>
++                {item.needsReview && (
++                  <span className="audit-stat-chip ner-review-chip">İnceleme Gerekli</span>
++                )}
+                 {item.manual && (
+                   <button
+                     type="button"
+@@ -532,12 +644,14 @@ function RedactionPanel({
+       <div className="action-buttons">
+         <button
+           type="button"
+-          className={`convert-button ${!redactionBusy && enabledBoxCount > 0 ? 'active' : 'disabled'}`}
++          className={`convert-button ${!redactionBusy && !piiBusy && enabledBoxCount > 0 ? 'active' : 'disabled'}`}
+           onClick={onApplyRedaction}
+-          disabled={redactionBusy || enabledBoxCount === 0}
++          disabled={redactionBusy || piiBusy || enabledBoxCount === 0}
+         >
+           {redactionBusy ? (
+             `Kalıcı Karartma Uygulanıyor... %${redactionProgress || 0}`
++          ) : piiBusy ? (
++            'Türkçe NER Analizi Bekleniyor...'
+           ) : (
+             <span className="inline-icon-text">
+               <Lock size={16} strokeWidth={2} aria-hidden="true" />
+diff --git a/src/engines/__tests__/bertWordPieceTokenizer.test.js b/src/engines/__tests__/bertWordPieceTokenizer.test.js
+new file mode 100644
+index 0000000..c8d0045
+--- /dev/null
++++ b/src/engines/__tests__/bertWordPieceTokenizer.test.js
+@@ -0,0 +1,212 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { describe, expect, it } from 'vitest';
++import {
++  buildTokenWindows,
++  collectWindowPredictions,
++  decodePerEntitiesFromPredictions,
++  parseVocabTxt,
++  preTokenizeWithOffsets,
++  tokenizeText,
++} from '../bertWordPieceTokenizer';
++
++const __filename = fileURLToPath(import.meta.url);
++const __dirname = path.dirname(__filename);
++const VOCAB_PATH = path.resolve(
++  __dirname,
++  '../../../public/ner/bert-tr-cased-ner-int8-v1/vocab.txt'
++);
++
++// Self-contained minimal vocabulary so unit tests pass cleanly even before running prepare:ner-model.
++function buildMinimalVocab() {
++  const tokens = [
++    '[PAD]', '[UNK]', '[CLS]', '[SEP]', '[MASK]',
++    'Mustafa', 'Kemal', 'Atatürk', '19', 'Mayıs', '1919', "'", 'da', 'Samsun', 'a', 'çıktı', '.',
++    'İsmail', 'Özdemir', 've', 'Işık', 'Demir',
++    'Ahmet', 'Yılmaz', 'Ayşe', 'Kaya', 'Mehmet', 'Kerem', 'in',
++    'ofisi', 'Ankara', 'şubesinde', ',', 'Kuzey', 'Anadolu', 'A', 'Ş', 'için', 'açıldı',
++    'Belge', 'R', 'Korkmaz', 'tarafından', 'iletildi',
++    'geldi', 'Sonra', 'gitti', 'Zeynep', '🚀', '📄', '🎉',
++    'Fatma', '-', 'Nur', 'Doç', 'Dr', '(', ')', 'kelime', '##0', '##1', '##2', '##3',
++  ];
++  const map = new Map();
++  tokens.forEach((tok, idx) => map.set(tok, idx));
++  return map;
++}
++
++const vocab = fs.existsSync(VOCAB_PATH)
++  ? parseVocabTxt(fs.readFileSync(VOCAB_PATH, 'utf8'))
++  : buildMinimalVocab();
++
++describe('bertWordPieceTokenizer (UTF-16 offsets & Turkish edge cases)', () => {
++  it('preserves exact UTF-16 half-open [start, end) offsets across Turkish İ/ı/I/i, NFD marks, emojis, apostrophes, hyphens, and newlines', () => {
++    const samples = [
++      "Mustafa Kemal Atatürk 19 Mayıs 1919'da Samsun'a çıktı.",
++      'İsmail Özdemir ve Işık Demir',
++      'i\u0307stanbul I\u0307zmir g\u0306u\u0308nes\u0327',
++      '🚀 Ahmet Yılmaz 📄 Ayşe Kaya 🎉',
++      'Fatma-Nur Kaya-Demir (Doç. Dr.)\nMehmet Demir',
++      "Ahmet Yılmaz'ın belgesi, Ahmet Yılmaz tarafından imzalandı.",
++    ];
++
++    for (const text of samples) {
++      const { words, tokens } = tokenizeText(text, vocab);
++      expect(words.length).toBeGreaterThan(0);
++      expect(tokens.length).toBeGreaterThan(0);
++      for (const w of words) {
++        expect(w.start).toBeGreaterThanOrEqual(0);
++        expect(w.end).toBeGreaterThan(w.start);
++        expect(w.end).toBeLessThanOrEqual(text.length);
++        expect(text.slice(w.start, w.end)).toBe(w.raw);
++      }
++      for (const t of tokens) {
++        expect(t.start).toBeGreaterThanOrEqual(0);
++        expect(t.end).toBeGreaterThan(t.start);
++        expect(t.end).toBeLessThanOrEqual(text.length);
++      }
++    }
++  });
++
++  it('handles emoji surrogate pairs without shifting subsequent entity offsets', () => {
++    const text = '🚀 Ahmet Yılmaz 🎉';
++    const tokenized = tokenizeText(text, vocab);
++    const preds = tokenized.tokens.map(() => ({ labelId: 0, score: 0.99 }));
++    const ahmetIdx = tokenized.words.find((w) => w.raw === 'Ahmet').firstTokenIdx;
++    const yilmazIdx = tokenized.words.find((w) => w.raw === 'Yılmaz').firstTokenIdx;
++    preds[ahmetIdx] = { labelId: 1, score: 0.98 }; // B-PER
++    preds[yilmazIdx] = { labelId: 2, score: 0.97 }; // I-PER
++
++    const ents = decodePerEntitiesFromPredictions(text, tokenized, preds);
++    expect(ents).toHaveLength(1);
++    expect(ents[0].text).toBe('Ahmet Yılmaz');
++    expect(text.slice(ents[0].start, ents[0].end)).toBe('Ahmet Yılmaz');
++  });
++
++  it('keeps duplicate name occurrences distinct with their own exact spans', () => {
++    const text = 'Ahmet Yılmaz geldi. Sonra Ahmet Yılmaz gitti.';
++    const tokenized = tokenizeText(text, vocab);
++    const preds = tokenized.tokens.map(() => ({ labelId: 0, score: 0.99 }));
++    const ahmetWords = tokenized.words.filter((w) => w.raw === 'Ahmet');
++    const yilmazWords = tokenized.words.filter((w) => w.raw === 'Yılmaz');
++    expect(ahmetWords).toHaveLength(2);
++
++    for (let i = 0; i < 2; i += 1) {
++      preds[ahmetWords[i].firstTokenIdx] = { labelId: 1, score: 0.99 };
++      preds[yilmazWords[i].firstTokenIdx] = { labelId: 2, score: 0.98 };
++    }
++
++    const ents = decodePerEntitiesFromPredictions(text, tokenized, preds);
++    expect(ents).toHaveLength(2);
++    expect(ents[0].start).toBe(0);
++    expect(ents[0].end).toBe(12);
++    expect(ents[1].start).toBe(text.lastIndexOf('Ahmet Yılmaz'));
++    expect(ents[1].end).toBe(ents[1].start + 12);
++  });
++
++  it('strips Turkish apostrophe inflection suffixes and ignores ORG/LOC labels', () => {
++    const text = "Kerem'in ofisi Ankara şubesinde, Kuzey Anadolu A.Ş. için açıldı.";
++    const tokenized = tokenizeText(text, vocab);
++    const preds = tokenized.tokens.map(() => ({ labelId: 0, score: 0.99 }));
++
++    const keremW = tokenized.words.find((w) => w.raw === 'Kerem');
++    const aposW = tokenized.words.find((w) => w.raw === "'");
++    const inW = tokenized.words.find((w) => w.raw === 'in');
++    const ankaraW = tokenized.words.find((w) => w.raw === 'Ankara');
++    const kuzeyW = tokenized.words.find((w) => w.raw === 'Kuzey');
++    const anadoluW = tokenized.words.find((w) => w.raw === 'Anadolu');
++
++    preds[keremW.firstTokenIdx] = { labelId: 1, score: 0.99 }; // B-PER
++    preds[aposW.firstTokenIdx] = { labelId: 2, score: 0.85 }; // I-PER
++    preds[inW.firstTokenIdx] = { labelId: 2, score: 0.80 }; // I-PER suffix
++    preds[ankaraW.firstTokenIdx] = { labelId: 5, score: 0.99 }; // B-LOC (ignored)
++    preds[kuzeyW.firstTokenIdx] = { labelId: 3, score: 0.99 }; // B-ORG (ignored)
++    preds[anadoluW.firstTokenIdx] = { labelId: 4, score: 0.99 }; // I-ORG (ignored)
++
++    const ents = decodePerEntitiesFromPredictions(text, tokenized, preds);
++    expect(ents).toHaveLength(1);
++    expect(ents[0].text).toBe('Kerem');
++    expect(ents[0].label).toBe('PERSON');
++  });
++
++  it('recovers initial letter preceding stray dot (e.g. A. R. Korkmaz)', () => {
++    const text = 'Belge A. R. Korkmaz tarafından iletildi.';
++    const tokenized = tokenizeText(text, vocab);
++    const preds = tokenized.tokens.map(() => ({ labelId: 0, score: 0.99 }));
++    const dot1 = tokenized.words.find((w) => w.raw === '.');
++    const rW = tokenized.words.find((w) => w.raw === 'R');
++    const dot2 = tokenized.words.filter((w) => w.raw === '.')[1];
++    const kW = tokenized.words.find((w) => w.raw === 'Korkmaz');
++    preds[dot1.firstTokenIdx] = { labelId: 1, score: 0.99 };
++    preds[rW.firstTokenIdx] = { labelId: 2, score: 0.99 };
++    preds[dot2.firstTokenIdx] = { labelId: 2, score: 0.99 };
++    preds[kW.firstTokenIdx] = { labelId: 2, score: 0.99 };
++
++    const ents = decodePerEntitiesFromPredictions(text, tokenized, preds);
++    expect(ents).toHaveLength(1);
++    expect(ents[0].text).toBe('A. R. Korkmaz');
++  });
++
++  it('splits long documents into overlapping windows and preserves entities crossing the boundary without duplicates', () => {
++    const filler = Array.from({ length: 120 }, (_, i) => `kelime${i}`).join(' ');
++    const text = `${filler} Zeynep Kaya ${filler} Mehmet Demir ${filler}`;
++    const tokenized = tokenizeText(text, vocab);
++    expect(tokenized.tokens.length).toBeGreaterThan(384);
++
++    const windows = buildTokenWindows(tokenized, { maxContentTokens: 160, overlapTokens: 40 });
++    expect(windows.length).toBeGreaterThan(1);
++
++    // Every token must be owned by EXACTLY one window keepRange
++    const owned = new Array(tokenized.tokens.length).fill(0);
++    for (const w of windows) {
++      expect(w.seqLen).toBeLessThanOrEqual(162);
++      expect(Number(w.inputIds[0])).toBe(2); // [CLS]
++      expect(Number(w.inputIds[w.seqLen - 1])).toBe(3); // [SEP]
++      for (let t = w.keepStart; t < w.keepEnd; t += 1) {
++        owned[t] += 1;
++      }
++    }
++    expect(owned.every((c) => c === 1)).toBe(true);
++
++    // Simulate logits predicting Zeynep Kaya and Mehmet Demir
++    const targetPreds = new Array(tokenized.tokens.length);
++    const labelMap = new Map();
++    for (const w of tokenized.words) {
++      if (w.raw === 'Zeynep' || w.raw === 'Mehmet') labelMap.set(w.firstTokenIdx, 1);
++      if (w.raw === 'Kaya' || w.raw === 'Demir') labelMap.set(w.firstTokenIdx, 2);
++    }
++    for (const win of windows) {
++      const logits = new Float32Array(win.seqLen * 7);
++      for (let pos = 0; pos < win.seqLen; pos += 1) {
++        logits[pos * 7 + 0] = 5.0; // default O
++      }
++      for (let t = win.tokenStart; t < win.tokenEnd; t += 1) {
++        const lid = labelMap.get(t);
++        if (lid !== undefined) {
++          const pos = t - win.tokenStart + 1;
++          logits[pos * 7 + 0] = 0.0;
++          logits[pos * 7 + lid] = 6.0;
++        }
++      }
++      collectWindowPredictions(logits, 7, win, targetPreds);
++    }
++
++    const ents = decodePerEntitiesFromPredictions(text, tokenized, targetPreds);
++    expect(ents.map((e) => e.text)).toEqual(['Zeynep Kaya', 'Mehmet Demir']);
++  });
++
++  it('keeps line breaks out of cross-line entity merging', () => {
++    const text = 'Ahmet Yılmaz\nMehmet Demir';
++    const words = preTokenizeWithOffsets(text);
++    expect(words.map((w) => w.raw)).toEqual(['Ahmet', 'Yılmaz', 'Mehmet', 'Demir']);
++    const tokenized = tokenizeText(text, vocab);
++    const preds = tokenized.tokens.map(() => ({ labelId: 0, score: 0.99 }));
++    preds[tokenized.words[0].firstTokenIdx] = { labelId: 1, score: 0.99 };
++    preds[tokenized.words[1].firstTokenIdx] = { labelId: 2, score: 0.99 };
++    preds[tokenized.words[2].firstTokenIdx] = { labelId: 2, score: 0.99 };
++    preds[tokenized.words[3].firstTokenIdx] = { labelId: 2, score: 0.99 };
++
++    const ents = decodePerEntitiesFromPredictions(text, tokenized, preds, { stopAtNewline: true });
++    expect(ents.map((e) => e.text)).toEqual(['Ahmet Yılmaz', 'Mehmet Demir']);
++  });
++});
+diff --git a/src/engines/__tests__/piiDetectorNer.test.js b/src/engines/__tests__/piiDetectorNer.test.js
+new file mode 100644
+index 0000000..50c7891
+--- /dev/null
++++ b/src/engines/__tests__/piiDetectorNer.test.js
+@@ -0,0 +1,251 @@
++import { describe, expect, it, vi } from 'vitest';
++import {
++  buildPageTokenIndex,
++  detectPiiInOcrResult,
++  detectPiiInOcrResultWithNer,
++  mergeRuleAndNerPageFindings,
++} from '../piiDetector';
++
++function mkWord(text, x0, y0, x1, y1, confidence = 96) {
++  return { text, confidence, bbox: { x0, y0, x1, y1 } };
++}
++
++function makeSampleOcr() {
++  return {
++    pages: [
++      {
++        pageNumber: 1,
++        width: 1200,
++        height: 800,
++        lines: [
++          {
++            words: [
++              mkWord('Adı', 40, 40, 80, 62),
++              mkWord('Soyadı:', 86, 40, 155, 62),
++              mkWord('Ahmet', 165, 40, 230, 62),
++              mkWord('Yılmaz', 238, 40, 305, 62),
++            ],
++          },
++          {
++            words: [
++              mkWord('Toplantıda', 40, 100, 150, 122),
++              mkWord('Zeynep', 158, 100, 230, 122),
++              mkWord('Kaya', 238, 100, 290, 122),
++              mkWord('onay', 298, 100, 348, 122),
++              mkWord('verdi.', 356, 100, 412, 122),
++            ],
++          },
++          {
++            words: [
++              mkWord('Düşük', 40, 150, 105, 172),
++              mkWord('skor:', 112, 150, 165, 172),
++              mkWord('Kerem', 174, 150, 240, 172),
++              mkWord('Aydın', 248, 150, 310, 172),
++            ],
++          },
++          {
++            words: [
++              mkWord('Adres:', 40, 210, 105, 232),
++              mkWord('Atatürk', 115, 210, 195, 232),
++              mkWord('Mahallesi', 202, 210, 300, 232),
++              mkWord('No:', 308, 210, 345, 232),
++              mkWord('12', 352, 210, 380, 232),
++              mkWord('Ankara', 388, 210, 460, 232),
++            ],
++          },
++        ],
++      },
++      {
++        pageNumber: 2,
++        width: 1200,
++        height: 800,
++        lines: [
++          {
++            words: [
++              mkWord('İkinci', 40, 60, 105, 82),
++              mkWord('sayfada', 112, 60, 195, 82),
++              mkWord('Zeynep', 202, 60, 274, 82),
++              mkWord('Kaya', 282, 60, 334, 82),
++              mkWord('yoktur.', 342, 60, 410, 82),
++            ],
++          },
++        ],
++      },
++    ],
++  };
++}
++
++describe('detectPiiInOcrResultWithNer (hybrid rule + Turkish NER)', () => {
++  it('guarantees exact finding and box parity with sync detectPiiInOcrResult when NER is disabled', async () => {
++    const ocr = makeSampleOcr();
++    const syncRes = detectPiiInOcrResult(ocr, { includeContextual: true });
++    const asyncRes = await detectPiiInOcrResultWithNer(ocr, {
++      includeContextual: true,
++      enableTurkishNer: false,
++    });
++
++    expect(asyncRes.totalFindings).toBe(syncRes.totalFindings);
++    expect(asyncRes.findings).toEqual(syncRes.findings);
++    expect(asyncRes.categoryCounts).toEqual(syncRes.categoryCounts);
++    expect(asyncRes.unmappedFindings).toEqual([]);
++    expect(asyncRes.nerMeta.status).toBe('disabled');
++  });
++
++  it('merges rule and NER findings cleanly (rule, ner, both), guards ADDRESS overlap, separates low-score review items, and does not propagate NER names', async () => {
++    const ocr = makeSampleOcr();
++    const p1Text = buildPageTokenIndex(ocr.pages[0]).joinedText;
++
++    const nerRunner = vi.fn(async (text) => {
++      if (text.includes('Adı Soyadı')) {
++        const idxAhmet = text.indexOf('Ahmet Yılmaz');
++        const idxZeynep = text.indexOf('Zeynep Kaya');
++        const idxKerem = text.indexOf('Kerem Aydın');
++        const idxAtaturk = text.indexOf('Atatürk');
++        return {
++          spans: [
++            { start: idxAhmet, end: idxAhmet + 12, text: 'Ahmet Yılmaz', label: 'PERSON', score: 0.99 },
++            { start: idxZeynep, end: idxZeynep + 11, text: 'Zeynep Kaya', label: 'PERSON', score: 0.96 },
++            { start: idxKerem, end: idxKerem + 11, text: 'Kerem Aydın', label: 'PERSON', score: 0.62 },
++            // Adres içindeki "Atatürk" PERSON adayı -> ADDRESS çakışma korumasıyla reddedilmeli
++            { start: idxAtaturk, end: idxAtaturk + 7, text: 'Atatürk', label: 'PERSON', score: 0.91 },
++          ],
++          windowCount: 1,
++          inferenceCalls: 1,
++          elapsedMs: 42,
++          modelMeta: { modelId: 'bert-tr-cased-ner-int8-v1', modelSha256: 'abc', executionProvider: 'wasm', loadMs: 100 },
++        };
++      }
++      // Sayfa 2'de NER hiçbir şey döndürmesin -> sayfa 1 NER adı ("Zeynep Kaya") kontrolsüz yayılmamalı!
++      return {
++        spans: [],
++        windowCount: 1,
++        inferenceCalls: 1,
++        elapsedMs: 20,
++        modelMeta: { modelId: 'bert-tr-cased-ner-int8-v1', modelSha256: 'abc', executionProvider: 'wasm', loadMs: 100 },
++      };
++    });
++
++    const res = await detectPiiInOcrResultWithNer(ocr, {
++      includeContextual: true,
++      enableTurkishNer: true,
++      autoSelectThreshold: 0.75,
++      reviewThreshold: 0.5,
++      nerRunner,
++    });
++
++    expect(nerRunner).toHaveBeenCalledTimes(2);
++    expect(nerRunner.mock.calls[0][0]).toBe(p1Text);
++    expect(res.nerMeta.status).toBe('active');
++    expect(res.nerMeta.inferenceCalls).toBe(2);
++
++    const ahmet = res.findings.find((f) => f.value === 'Ahmet Yılmaz');
++    expect(ahmet?.source).toBe('both');
++    expect(ahmet?.sources).toEqual(['rule', 'ner']);
++    expect(ahmet?.enabled).toBe(true);
++
++    const zeynepAll = res.findings.filter((f) => f.value === 'Zeynep Kaya');
++    expect(zeynepAll).toHaveLength(1); // Sayfa 2'ye kontrolsüz yayılmadı!
++    expect(zeynepAll[0].source).toBe('ner');
++    expect(zeynepAll[0].enabled).toBe(true);
++    expect(zeynepAll[0].needsReview).toBe(false);
++
++    const kerem = res.findings.find((f) => f.value === 'Kerem Aydın');
++    expect(kerem?.source).toBe('ner');
++    expect(kerem?.needsReview).toBe(true);
++    expect(kerem?.enabled).toBe(false);
++    expect(kerem?.scoreKind).toBe('raw_model_score');
++
++    expect(res.findings.some((f) => f.category === 'PERSON' && f.value === 'Atatürk')).toBe(false);
++  });
++
++  it('supports Experiment C (includeRules: false) returning ONLY model PERSON findings', async () => {
++    const ocr = makeSampleOcr();
++    const res = await detectPiiInOcrResultWithNer(ocr, {
++      includeRules: false,
++      enableTurkishNer: true,
++      nerRunner: async (text) => {
++        const idx = text.indexOf('Zeynep Kaya');
++        return {
++          spans: idx >= 0 ? [{ start: idx, end: idx + 11, text: 'Zeynep Kaya', label: 'PERSON', score: 0.95 }] : [],
++          windowCount: 1,
++          inferenceCalls: 1,
++          elapsedMs: 10,
++          modelMeta: { modelId: 'bert-tr-cased-ner-int8-v1', modelSha256: 'abc', executionProvider: 'wasm', loadMs: 50 },
++        };
++      },
++    });
++
++    expect(res.findings.every((f) => f.category === 'PERSON' && f.source === 'ner')).toBe(true);
++    expect(res.findings).toHaveLength(2);
++  });
++
++  it('does not fabricate boxes for unmapped NER spans and records them in unmappedFindings', () => {
++    const { joinedText, tokenIndex } = buildPageTokenIndex({
++      lines: [{ words: [mkWord('Merhaba', 10, 10, 80, 30)] }],
++    });
++    const merged = mergeRuleAndNerPageFindings({
++      pageNumber: 1,
++      joinedText: `${joinedText} Hayali İsim`,
++      tokenIndex,
++      ruleFindings: [],
++      nerSpans: [{ start: joinedText.length + 1, end: joinedText.length + 12, text: 'Hayali İsim', label: 'PERSON', score: 0.95 }],
++    });
++
++    expect(merged.findings).toHaveLength(0);
++    expect(merged.unmappedFindings).toHaveLength(1);
++    expect(merged.unmappedFindings[0].unmapped).toBe(true);
++    expect(merged.unmappedFindings[0].boxes).toEqual([]);
++    expect(merged.unmappedFindings[0].enabled).toBe(false);
++  });
++
++  it('splits NER spans across wide table column cell boundaries instead of merging unrelated columns', () => {
++    const page = {
++      lines: [
++        {
++          words: [
++            mkWord('Ahmet', 40, 100, 110, 122),
++            mkWord('Yılmaz', 118, 100, 185, 122),
++            // Wide horizontal gap -> separate table cell
++            mkWord('Mehmet', 500, 100, 580, 122),
++            mkWord('Demir', 588, 100, 650, 122),
++          ],
++        },
++      ],
++    };
++    const { joinedText, tokenIndex } = buildPageTokenIndex(page);
++    const merged = mergeRuleAndNerPageFindings({
++      pageNumber: 1,
++      joinedText,
++      tokenIndex,
++      ruleFindings: [],
++      nerSpans: [{ start: 0, end: joinedText.length, text: joinedText, label: 'PERSON', score: 0.95 }],
++    });
++
++    expect(merged.findings.map((f) => f.value)).toEqual(['Ahmet Yılmaz', 'Mehmet Demir']);
++    expect(merged.findings[0].boxes[0].x1).toBeLessThan(200);
++    expect(merged.findings[1].boxes[0].x0).toBeGreaterThan(490);
++  });
++
++  it('falls back cleanly to rule-only findings with Turkish status message when model is missing or corrupted', async () => {
++    const ocr = makeSampleOcr();
++    const syncRes = detectPiiInOcrResult(ocr, { includeContextual: true });
++
++    for (const code of ['MODEL_MISSING', 'MODEL_CORRUPTED', 'VERSION_MISMATCH', 'TIMEOUT', 'OUT_OF_MEMORY']) {
++      const res = await detectPiiInOcrResultWithNer(ocr, {
++        includeContextual: true,
++        enableTurkishNer: true,
++        nerRunner: async () => {
++          const err = new Error('internal detail');
++          err.code = code;
++          throw err;
++        },
++      });
++
++      expect(res.nerMeta.status).toBe('fallback_rule_only');
++      expect(res.nerMeta.fallbackOccurred).toBe(true);
++      expect(res.nerMeta.errorCode).toBe(code);
++      expect(res.nerMeta.message).toMatch(/Yalnız kural tabanlı motor kullanıldı/i);
++      expect(res.totalFindings).toBe(syncRes.totalFindings);
++    }
++  });
++});
+diff --git a/src/engines/bertWordPieceTokenizer.js b/src/engines/bertWordPieceTokenizer.js
+new file mode 100644
+index 0000000..a797002
+--- /dev/null
++++ b/src/engines/bertWordPieceTokenizer.js
+@@ -0,0 +1,605 @@
++/**
++ * Pure JavaScript WordPiece tokenizer & BIO entity decoder matching
++ * akdeniz27/bert-base-turkish-cased-ner (dbmdz/bert-base-turkish-cased).
++ *
++ * Offset contract:
++ * - All character offsets are JavaScript UTF-16 code-unit half-open intervals [start, end),
++ *   where `start` is inclusive and `end` is exclusive (`text.slice(start, end)`).
++ * - Astral Unicode characters (e.g. emojis) are iterated as full code points while preserving
++ *   exact UTF-16 offsets (+2 per surrogate pair).
++ * - NFD decomposed Turkish/Latin letters (e.g. `i\u0307`, `I\u0307`, `g\u0306`, `s\u0327`) are
++ *   normalized via NFC at the word level while preserving the original UTF-16 [start, end) bounds.
++ * - Model-specific tokenizer configuration:
++ *     BertNormalizer(clean_text=true, handle_chinese_chars=true, strip_accents=null, lowercase=false)
++ *     BertPreTokenizer
++ *     WordPiece(continuing_subword_prefix='##', max_input_chars_per_word=100)
++ *     Special tokens: [PAD]=0, [UNK]=1, [CLS]=2, [SEP]=3, [MASK]=4
++ */
++
++export const DEFAULT_SPECIAL_TOKENS = {
++  PAD: { token: '[PAD]', id: 0 },
++  UNK: { token: '[UNK]', id: 1 },
++  CLS: { token: '[CLS]', id: 2 },
++  SEP: { token: '[SEP]', id: 3 },
++  MASK: { token: '[MASK]', id: 4 },
++};
++
++export const DEFAULT_ID2LABEL = {
++  0: 'O',
++  1: 'B-PER',
++  2: 'I-PER',
++  3: 'B-ORG',
++  4: 'I-ORG',
++  5: 'B-LOC',
++  6: 'I-LOC',
++};
++
++const PUNCT_CLASS_REGEX = /\p{P}/u;
++const WS_CLASS_REGEX = /\s/u;
++
++function isAsciiPunct(cp) {
++  return (
++    (cp >= 33 && cp <= 47) ||
++    (cp >= 58 && cp <= 64) ||
++    (cp >= 91 && cp <= 96) ||
++    (cp >= 123 && cp <= 126)
++  );
++}
++
++function isPunctuation(ch, cp) {
++  if (isAsciiPunct(cp)) return true;
++  return PUNCT_CLASS_REGEX.test(ch);
++}
++
++function isWhitespace(ch, cp) {
++  // Match HuggingFace BertNormalizer clean_text + BertPreTokenizer whitespace handling
++  if (cp === 0x20 || cp === 0x09 || cp === 0x0a || cp === 0x0d || cp === 0x0b || cp === 0x0c) {
++    return true;
++  }
++  return WS_CLASS_REGEX.test(ch);
++}
++
++function isControl(cp) {
++  if (cp === 0x09 || cp === 0x0a || cp === 0x0d) return false;
++  // Match HuggingFace BertNormalizer clean_text: 0x00, 0xfffd, C0 (<0x20 including \x0b/\x0c), C1 (0x7f..0x9f) are dropped
++  if (cp === 0 || cp === 0xfffd) return true;
++  if (cp < 0x20 || (cp >= 0x7f && cp <= 0x9f)) return true;
++  return false;
++}
++
++function isChineseChar(cp) {
++  return (
++    (cp >= 0x4e00 && cp <= 0x9fff) ||
++    (cp >= 0x3400 && cp <= 0x4dbf) ||
++    (cp >= 0x20000 && cp <= 0x2a6df) ||
++    (cp >= 0x2a700 && cp <= 0x2b73f) ||
++    (cp >= 0x2b740 && cp <= 0x2b81f) ||
++    (cp >= 0x2b820 && cp <= 0x2ceaf) ||
++    (cp >= 0xf900 && cp <= 0xfaff) ||
++    (cp >= 0x2f800 && cp <= 0x2fa1f)
++  );
++}
++
++function isCombiningMark(ch) {
++  return /^\p{M}$/u.test(ch);
++}
++
++/**
++ * Parses `vocab.txt` content into a Map<string, number>.
++ */
++export function parseVocabTxt(vocabText) {
++  const vocab = new Map();
++  const lines = String(vocabText || '').split(/\r?\n/);
++  let id = 0;
++  for (const rawLine of lines) {
++    if (rawLine.length === 0 && id > 0) {
++      // Preserve trailing empty line skip
++      continue;
++    }
++    const token = rawLine;
++    if (!vocab.has(token)) {
++      vocab.set(token, id);
++    }
++    id += 1;
++  }
++  return vocab;
++}
++
++/**
++ * Splits raw text into pre-tokenized word units with exact original UTF-16 [start, end) offsets.
++ * Combining marks stay attached to their base character so NFD sequences like `I\u0307` or `i\u0307`
++ * are never split away from the word.
++ */
++export function preTokenizeWithOffsets(text) {
++  const src = String(text || '');
++  const words = [];
++  let i = 0;
++  let curText = '';
++  let curStart = -1;
++  let curEnd = -1;
++
++  const flush = () => {
++    if (curText.length > 0 && curStart >= 0 && curEnd > curStart) {
++      words.push({
++        raw: curText,
++        text: curText,
++        start: curStart,
++        end: curEnd,
++      });
++    }
++    curText = '';
++    curStart = -1;
++    curEnd = -1;
++  };
++
++  while (i < src.length) {
++    const cp = src.codePointAt(i);
++    const charLen = cp > 0xffff ? 2 : 1;
++    const ch = src.slice(i, i + charLen);
++    const nextIdx = i + charLen;
++
++    if (isControl(cp)) {
++      // Match HuggingFace BertNormalizer clean_text: control chars are dropped in-place
++      // while preserving exact original UTF-16 [start, end) word bounds.
++      i = nextIdx;
++      continue;
++    }
++
++    if (isWhitespace(ch, cp)) {
++      flush();
++      i = nextIdx;
++      continue;
++    }
++
++    if (isChineseChar(cp)) {
++      flush();
++      words.push({ raw: ch, text: ch, start: i, end: nextIdx });
++      i = nextIdx;
++      continue;
++    }
++
++    if (isCombiningMark(ch)) {
++      if (curText.length > 0) {
++        curText += ch;
++        curEnd = nextIdx;
++      } else {
++        words.push({ raw: ch, text: ch, start: i, end: nextIdx });
++      }
++      i = nextIdx;
++      continue;
++    }
++
++    if (isPunctuation(ch, cp)) {
++      flush();
++      words.push({ raw: ch, text: ch, start: i, end: nextIdx });
++      i = nextIdx;
++      continue;
++    }
++
++    if (curStart < 0) curStart = i;
++    curText += ch;
++    curEnd = nextIdx;
++    i = nextIdx;
++  }
++  flush();
++
++  return words;
++}
++
++/**
++ * Splits a single pre-tokenized word into WordPiece subword tokens using greedy longest-match-first.
++ * Tracks subword UTF-16 [start, end) offsets when NFC length equals raw length; otherwise maps
++ * subwords cleanly to the word's original [start, end) range.
++ */
++function wordPieceEncodeWord(wordObj, vocab, { unkId = 1, maxInputCharsPerWord = 100 } = {}) {
++  const { text, raw, start, end } = wordObj;
++  const codePoints = Array.from(text);
++  if (text.length > maxInputCharsPerWord) {
++    return [{ id: unkId, token: '[UNK]', start, end, isFirstSubword: true, isContinuation: false }];
++  }
++
++  const preserveExactSubOffsets = text.length === raw.length;
++  const tokens = [];
++  let cpStart = 0;
++  let utf16Start = 0;
++
++  // Build prefix UTF-16 offsets for code points
++  const cpOffsets = new Array(codePoints.length + 1);
++  cpOffsets[0] = 0;
++  for (let k = 0; k < codePoints.length; k += 1) {
++    cpOffsets[k + 1] = cpOffsets[k] + codePoints[k].length;
++  }
++
++  while (cpStart < codePoints.length) {
++    let cpEnd = codePoints.length;
++    let foundToken = null;
++    let foundId = -1;
++
++    while (cpStart < cpEnd) {
++      let substr = codePoints.slice(cpStart, cpEnd).join('');
++      if (cpStart > 0) substr = `##${substr}`;
++      const hit = vocab.get(substr);
++      if (hit !== undefined) {
++        foundToken = substr;
++        foundId = hit;
++        break;
++      }
++      cpEnd -= 1;
++    }
++
++    if (foundId === -1) {
++      return [{ id: unkId, token: '[UNK]', start, end, isFirstSubword: true, isContinuation: false }];
++    }
++
++    const subStart = preserveExactSubOffsets ? start + cpOffsets[cpStart] : start;
++    const subEnd = preserveExactSubOffsets ? start + cpOffsets[cpEnd] : end;
++    tokens.push({
++      id: foundId,
++      token: foundToken,
++      start: subStart,
++      end: subEnd,
++      isFirstSubword: cpStart === 0,
++      isContinuation: cpStart > 0,
++    });
++    cpStart = cpEnd;
++    utf16Start = cpOffsets[cpEnd];
++  }
++
++  void utf16Start;
++  return tokens;
++}
++
++/**
++ * Tokenizes raw text into pre-tokenized words and WordPiece subwords.
++ * Returns { words, tokens } where each token includes its `wordIdx` and UTF-16 [start, end).
++ */
++export function tokenizeText(text, vocab, options = {}) {
++  const unkId = options.unkId ?? DEFAULT_SPECIAL_TOKENS.UNK.id;
++  const maxInputCharsPerWord = options.maxInputCharsPerWord ?? 100;
++  const rawWords = preTokenizeWithOffsets(text);
++  const words = [];
++  const tokens = [];
++
++  for (let wIdx = 0; wIdx < rawWords.length; wIdx += 1) {
++    const w = rawWords[wIdx];
++    const subwords = wordPieceEncodeWord(w, vocab, { unkId, maxInputCharsPerWord });
++    const firstTokenIdx = tokens.length;
++    for (const sw of subwords) {
++      tokens.push({
++        ...sw,
++        wordIdx: wIdx,
++      });
++    }
++    words.push({
++      index: wIdx,
++      text: w.text,
++      raw: w.raw,
++      start: w.start,
++      end: w.end,
++      firstTokenIdx,
++      tokenCount: subwords.length,
++    });
++  }
++
++  return { words, tokens };
++}
++
++/**
++ * Builds overlapping token windows respecting word boundaries and model maxLength.
++ * Each window includes:
++ *   - inputIds: [CLS, ...subwordIds, SEP]
++ *   - attentionMask: all 1s
++ *   - tokenTypeIds: all 0s
++ *   - tokenRange: [startTokenIdx, endTokenIdx) in `tokens`
++ *   - keepRange: [keepStartIdx, keepEndIdx) — center-owned slice to deduplicate overlap safely
++ */
++export function buildTokenWindows(
++  tokenized,
++  {
++    maxContentTokens = 384,
++    overlapTokens = 64,
++    clsId = DEFAULT_SPECIAL_TOKENS.CLS.id,
++    sepId = DEFAULT_SPECIAL_TOKENS.SEP.id,
++  } = {}
++) {
++  const { words, tokens } = tokenized;
++  if (!tokens || tokens.length === 0) return [];
++
++  const safeMax = Math.max(16, Math.min(510, Math.floor(maxContentTokens)));
++  const safeOverlap = Math.max(0, Math.min(Math.floor(safeMax / 2), Math.floor(overlapTokens)));
++
++  if (tokens.length <= safeMax) {
++    const seqLen = tokens.length + 2;
++    const inputIds = new BigInt64Array(seqLen);
++    const attentionMask = new BigInt64Array(seqLen);
++    const tokenTypeIds = new BigInt64Array(seqLen);
++    inputIds[0] = BigInt(clsId);
++    attentionMask[0] = 1n;
++    for (let i = 0; i < tokens.length; i += 1) {
++      inputIds[i + 1] = BigInt(tokens[i].id);
++      attentionMask[i + 1] = 1n;
++    }
++    inputIds[seqLen - 1] = BigInt(sepId);
++    attentionMask[seqLen - 1] = 1n;
++    return [
++      {
++        inputIds,
++        attentionMask,
++        tokenTypeIds,
++        seqLen,
++        tokenStart: 0,
++        tokenEnd: tokens.length,
++        keepStart: 0,
++        keepEnd: tokens.length,
++      },
++    ];
++  }
++
++  const rawWindows = [];
++  let startWordIdx = 0;
++
++  while (startWordIdx < words.length) {
++    const tokenStart = words[startWordIdx].firstTokenIdx;
++    let endWordIdx = startWordIdx;
++    let tokenEnd = tokenStart;
++
++    while (endWordIdx < words.length) {
++      const wEnd = words[endWordIdx].firstTokenIdx + words[endWordIdx].tokenCount;
++      if (wEnd - tokenStart > safeMax && endWordIdx > startWordIdx) break;
++      if (wEnd - tokenStart > safeMax) {
++        // Single pathological word exceeding safeMax: cap inside word
++        tokenEnd = tokenStart + safeMax;
++        endWordIdx += 1;
++        break;
++      }
++      tokenEnd = wEnd;
++      endWordIdx += 1;
++    }
++
++    rawWindows.push({ startWordIdx, endWordIdx, tokenStart, tokenEnd });
++    if (endWordIdx >= words.length) break;
++
++    // Back up by ~overlapTokens along word boundaries
++    const targetBack = tokenEnd - safeOverlap;
++    let nextStartWordIdx = endWordIdx;
++    while (
++      nextStartWordIdx > startWordIdx + 1 &&
++      words[nextStartWordIdx - 1].firstTokenIdx >= targetBack
++    ) {
++      nextStartWordIdx -= 1;
++    }
++    if (nextStartWordIdx === startWordIdx) nextStartWordIdx = startWordIdx + 1;
++    startWordIdx = nextStartWordIdx;
++  }
++
++  // Compute non-overlapping center-owned keep ranges (splits each overlap at its midpoint)
++  return rawWindows.map((win, idx) => {
++    const prev = idx > 0 ? rawWindows[idx - 1] : null;
++    const next = idx < rawWindows.length - 1 ? rawWindows[idx + 1] : null;
++    const keepStart = prev ? Math.floor((prev.tokenEnd + win.tokenStart) / 2) : win.tokenStart;
++    const keepEnd = next ? Math.floor((win.tokenEnd + next.tokenStart) / 2) : win.tokenEnd;
++
++    const contentLen = win.tokenEnd - win.tokenStart;
++    const seqLen = contentLen + 2;
++    const inputIds = new BigInt64Array(seqLen);
++    const attentionMask = new BigInt64Array(seqLen);
++    const tokenTypeIds = new BigInt64Array(seqLen);
++    inputIds[0] = BigInt(clsId);
++    attentionMask[0] = 1n;
++    for (let i = 0; i < contentLen; i += 1) {
++      inputIds[i + 1] = BigInt(tokens[win.tokenStart + i].id);
++      attentionMask[i + 1] = 1n;
++    }
++    inputIds[seqLen - 1] = BigInt(sepId);
++    attentionMask[seqLen - 1] = 1n;
++
++    return {
++      inputIds,
++      attentionMask,
++      tokenTypeIds,
++      seqLen,
++      tokenStart: win.tokenStart,
++      tokenEnd: win.tokenEnd,
++      keepStart,
++      keepEnd,
++    };
++  });
++}
++
++function softmaxAt(logits, offset, numLabels) {
++  let maxLogit = -Infinity;
++  for (let c = 0; c < numLabels; c += 1) {
++    const v = logits[offset + c];
++    if (v > maxLogit) maxLogit = v;
++  }
++  let sumExp = 0;
++  let bestId = 0;
++  let bestVal = -Infinity;
++  for (let c = 0; c < numLabels; c += 1) {
++    const v = logits[offset + c];
++    if (v > bestVal) {
++      bestVal = v;
++      bestId = c;
++    }
++    sumExp += Math.exp(v - maxLogit);
++  }
++  const bestProb = sumExp > 0 ? Math.exp(bestVal - maxLogit) / sumExp : 0;
++  return { bestId, bestProb };
++}
++
++const TURKISH_APOSTROPHE_CHARS = new Set(["'", '’', 'ʼ', '`']);
++
++/**
++ * Assigns each word its first-subword prediction from window outputs,
++ * then merges BIO tags strictly for `PER` (`B-PER`, `I-PER`) while keeping `ORG` and `LOC` ignored.
++ *
++ * Returns array of `{ start, end, text, label: 'PERSON', score, tokenCount, rawScoreNote }`
++ * where `text === originalText.slice(start, end)`.
++ * Note: `score` is the raw softmax average over entity word heads — NOT a calibrated probability.
++ */
++export function decodePerEntitiesFromPredictions(
++  originalText,
++  tokenized,
++  tokenPredictions,
++  { id2label = DEFAULT_ID2LABEL, minScore = 0.0, stopAtNewline = true } = {}
++) {
++  const src = String(originalText || '');
++  const { words, tokens } = tokenized;
++  if (!words.length || !tokens.length || !tokenPredictions.length) return [];
++
++  // Map each word to its first-subword prediction (aggregation_strategy="first")
++  const wordPreds = new Array(words.length).fill(null);
++  for (let wIdx = 0; wIdx < words.length; wIdx += 1) {
++    const tokIdx = words[wIdx].firstTokenIdx;
++    const pred = tokenPredictions[tokIdx];
++    if (!pred) continue;
++    const label = id2label[pred.labelId] ?? id2label[String(pred.labelId)] ?? 'O';
++    wordPreds[wIdx] = { label, score: pred.score };
++  }
++
++  const rawSpans = [];
++  let cur = null;
++
++  const flush = () => {
++    if (!cur) return;
++    const avgScore = cur.scores.reduce((s, v) => s + v, 0) / Math.max(1, cur.scores.length);
++    if (avgScore >= minScore) {
++      rawSpans.push({
++        start: cur.start,
++        end: cur.end,
++        score: Math.round(avgScore * 10000) / 10000,
++        wordCount: cur.wordCount,
++      });
++    }
++    cur = null;
++  };
++
++  for (let wIdx = 0; wIdx < words.length; wIdx += 1) {
++    const w = words[wIdx];
++    const p = wordPreds[wIdx];
++    if (!p) {
++      flush();
++      continue;
++    }
++
++    const gapText = cur ? src.slice(cur.end, w.start) : '';
++    const hasNewlineGap = cur && stopAtNewline && /[\r\n]/.test(gapText);
++    const hasWideSepGap = cur && /[|;!?]/.test(gapText);
++    const prevW = wIdx > 0 ? words[wIdx - 1] : null;
++    // Handle hyphenated compound names (e.g. "Kaan-Taner Akın-Dinç"): BERT often tags `-` and
++    // the right-hand part as B-PER or O/I-PER tightly adjacent with zero whitespace.
++    const isTightHyphenJoin =
++      cur &&
++      !hasNewlineGap &&
++      !hasWideSepGap &&
++      prevW &&
++      (w.raw === '-' && w.start === cur.end ||
++        (prevW.raw === '-' && w.start === prevW.end && w.raw !== '-'));
++
++    if (p.label === 'B-PER') {
++      if (isTightHyphenJoin && (w.raw !== '-' || (words[wIdx + 1] && wordPreds[wIdx + 1]?.label?.endsWith('-PER')))) {
++        cur.end = w.end;
++        cur.scores.push(p.score);
++        cur.wordCount += 1;
++      } else {
++        flush();
++        cur = { start: w.start, end: w.end, scores: [p.score], wordCount: 1 };
++      }
++    } else if (p.label === 'O' && isTightHyphenJoin && w.raw === '-' && words[wIdx + 1] && wordPreds[wIdx + 1]?.label?.endsWith('-PER')) {
++      // Keep hyphen bridging two adjacent PER tokens inside the same compound name
++      cur.end = w.end;
++    } else if (p.label === 'I-PER') {
++      if (cur && !hasNewlineGap && !hasWideSepGap) {
++        // Handle Turkish apostrophe suffix inside entity: stop before `'in`, `'e`, `'den`, etc.
++        if (TURKISH_APOSTROPHE_CHARS.has(w.raw)) {
++          // Peek next word: if it looks like a short lowercase Turkish inflectional suffix, end entity here
++          const nextW = words[wIdx + 1];
++          const isSuffix =
++            nextW &&
++            nextW.start === w.end &&
++            nextW.raw.length <= 5 &&
++            /^[a-zçğıöşü]+$/u.test(nextW.raw);
++          if (isSuffix) {
++            flush();
++            // Skip apostrophe + suffix tokens
++            wIdx += 1;
++            continue;
++          }
++        }
++        const prevW = words[wIdx - 1];
++        if (
++          prevW &&
++          TURKISH_APOSTROPHE_CHARS.has(prevW.raw) &&
++          w.start === prevW.end &&
++          w.raw.length <= 5 &&
++          /^[a-zçğıöşü]+$/u.test(w.raw)
++        ) {
++          // Do not absorb apostrophe suffix
++          flush();
++          continue;
++        }
++        cur.end = w.end;
++        cur.scores.push(p.score);
++        cur.wordCount += 1;
++      } else {
++        // Orphan I-PER (or after newline): start a fresh entity only if it's a plausible word token
++        flush();
++        if (!TURKISH_APOSTROPHE_CHARS.has(w.raw)) {
++          cur = { start: w.start, end: w.end, scores: [p.score], wordCount: 1 };
++        }
++      }
++    } else {
++      flush();
++    }
++  }
++  flush();
++
++  // Trim stray leading/trailing punctuation (keep inner hyphens, dots for initials like "A. R.")
++  const cleaned = [];
++  for (const sp of rawSpans) {
++    let start = sp.start;
++    let end = sp.end;
++    while (start < end && /^[\s,;:()[\]{}"'’“”«»•–—/-]$/u.test(src[start])) start += 1;
++    // Recover initial letter immediately preceding a stray leading dot (e.g. ". R. Korkmaz" -> "A. R. Korkmaz")
++    if (src[start] === '.' && start >= 1 && /^[A-ZÇĞİÖŞÜ]$/u.test(src[start - 1])) {
++      const before = src[start - 2];
++      if (!before || /[\s,;:(["'’“”«»•–—/-]/u.test(before)) {
++        start -= 1;
++      }
++    }
++    while (end > start && /^[\s,;:()[\]{}"'’“”«»•–—/-]$/u.test(src[end - 1])) end -= 1;
++    // Strip trailing Turkish apostrophe suffix if attached inside span
++    const slice = src.slice(start, end);
++    const suffixMatch = slice.match(/['’ʼ`][a-zçğıöşü]{1,6}$/u);
++    if (suffixMatch) {
++      end -= suffixMatch[0].length;
++    }
++    if (end <= start) continue;
++    const text = src.slice(start, end);
++    if (!/[\p{L}]{2}/u.test(text)) continue;
++    cleaned.push({
++      start,
++      end,
++      text,
++      label: 'PERSON',
++      score: sp.score,
++      wordCount: sp.wordCount,
++    });
++  }
++
++  return cleaned;
++}
++
++/**
++ * Extracts predictions from a window's raw logits tensor ([1, seqLen, numLabels])
++ * and writes center-owned token predictions into `targetPredictions`.
++ */
++export function collectWindowPredictions(logitsData, numLabels, window, targetPredictions) {
++  const { tokenStart, keepStart, keepEnd } = window;
++  for (let tokIdx = keepStart; tokIdx < keepEnd; tokIdx += 1) {
++    const posInSeq = tokIdx - tokenStart + 1; // +1 skips [CLS]
++    const offset = posInSeq * numLabels;
++    const { bestId, bestProb } = softmaxAt(logitsData, offset, numLabels);
++    targetPredictions[tokIdx] = { labelId: bestId, score: bestProb };
++  }
++}
+diff --git a/src/engines/piiDetector.js b/src/engines/piiDetector.js
+index fd569ae..7c8ad83 100644
+--- a/src/engines/piiDetector.js
++++ b/src/engines/piiDetector.js
+@@ -10,6 +10,25 @@
+  */
+ 
+ import { computeCumulativeCharWeights } from '../utils/pdfTextExtractor.js';
++import {
++  NER_MODEL_ID,
++  NER_MODEL_SHA256,
++  detectTurkishNerPersonsInPage,
++} from './turkishNerEngine.js';
++
++export const DEFAULT_NER_AUTO_SELECT_THRESHOLD = 0.90;
++export const DEFAULT_NER_REVIEW_THRESHOLD = 0.50;
++
++const NON_PERSON_NER_SUFFIX_REGEX =
++  /(?:mah\.?|mahallesi|cad\.?|caddesi|sok\.?|sk\.?|soka[gğ][ıi]|blv\.?|bulvar[ıi]?|belediye(?:si)?|bakanl[ıi][gğ][ıi]|m[üu]d[üu]rl[üu][gğ][üu]|ba[şs]kanl[ıi][gğ][ıi]|valili[gğ]i|kaymakaml[ıi][gğ][ıi]|hastane(?:si)?|[üu]niversite(?:si)?|fak[üu]lte(?:si)?|kamp[üu]s[üu]?|a\.?\s*[şs]\.?|ltd\.?\s*[şs]ti\.?|holding|anonim\s+[şs]irket(?:i)?)$/iu;
++
++const NON_PERSON_NER_STOP_WORDS_FOLDED = new Set([
++  'sayın', 'bay', 'bayan', 'dr', 'prof', 'doç', 'uzm', 'av', 'müh', 'sn',
++  'adı', 'soyadı', 'ad', 'soyad', 'müşteri', 'hasta', 'personel', 'yetkili',
++  'ilgili', 'alıcı', 'gönderen', 'başvuran', 'sigortalı', 'kiracı', 'taraf',
++  'belirtilmedi', 'yok', 'boş', 'tarih', 'adres', 'telefon', 'iban', 'tckn', 'vkn',
++  'e-posta', 'eposta', 'imza', 'not', 'toplam', 'sayfa', 'form', 'tablo', 'liste',
++]);
+ 
+ export const PII_CATEGORIES = {
+   TCKN: {
+@@ -981,7 +1000,7 @@ export function detectPiiInText(rawText, options = {}) {
+  * Bir sayfanın OCR satır/kelime listesinden karakter ofset indeksi üretir.
+  * Satırlar '\n', aynı satırdaki kelimeler ' ' ile birleştirilir.
+  */
+-function buildPageTokenIndex(page) {
++export function buildPageTokenIndex(page) {
+   const tokenIndex = [];
+   const textParts = [];
+   let cursor = 0;
+@@ -1787,3 +1806,575 @@ export function detectPiiInOcrResult(ocrResult, options = {}) {
+     categoryCounts,
+   };
+ }
++
++function boxesOverlapArea(a, b) {
++  if (!a || !b) return 0;
++  const x0 = Math.max(a.x0, b.x0);
++  const y0 = Math.max(a.y0, b.y0);
++  const x1 = Math.min(a.x1, b.x1);
++  const y1 = Math.min(a.y1, b.y1);
++  if (x1 <= x0 || y1 <= y0) return 0;
++  return (x1 - x0) * (y1 - y0);
++}
++
++function boxListsOverlapRatio(listA, listB) {
++  if (!Array.isArray(listA) || !Array.isArray(listB) || !listA.length || !listB.length) {
++    return { iou: 0, recallA: 0, recallB: 0 };
++  }
++  const areaA = listA.reduce((s, b) => s + Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0), 0);
++  const areaB = listB.reduce((s, b) => s + Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0), 0);
++  if (areaA <= 0 || areaB <= 0) return { iou: 0, recallA: 0, recallB: 0 };
++  let inter = 0;
++  for (const ba of listA) {
++    for (const bb of listB) {
++      inter += boxesOverlapArea(ba, bb);
++    }
++  }
++  const union = areaA + areaB - inter;
++  return {
++    iou: union > 0 ? inter / union : 0,
++    recallA: inter / areaA,
++    recallB: inter / areaB,
++  };
++}
++
++/**
++ * Bir NER kişi adı aralığının kapsadığı token'ları sayfa içi büyük sütun/hücre boşluklarına
++ * veya alakasız satır kırılmalarına göre parçalara ayırır (ilgisiz hücreleri birleştirmez).
++ */
++function splitSpanByCellBoundaries(tokenIndex, matchStart, matchEnd) {
++  const overlapping = [];
++  for (const tok of tokenIndex) {
++    if (tok.end <= matchStart) continue;
++    if (tok.start >= matchEnd) break;
++    overlapping.push({
++      tok,
++      start: Math.max(tok.start, matchStart),
++      end: Math.min(tok.end, matchEnd),
++    });
++  }
++  if (overlapping.length <= 1) {
++    return [{ start: matchStart, end: matchEnd }];
++  }
++
++  const segments = [];
++  let curStart = overlapping[0].start;
++  let curEnd = overlapping[0].end;
++
++  for (let i = 1; i < overlapping.length; i += 1) {
++    const prev = overlapping[i - 1].tok;
++    const curr = overlapping[i].tok;
++    let shouldSplit = false;
++
++    if (prev.lineIdx !== curr.lineIdx) {
++      // Farklı satır: yalnızca normal satır aralığının belirgin şekilde dışındaysa veya yatayda hizasızsa böl
++      const pb = prev.word?.bbox;
++      const cb = curr.word?.bbox;
++      if (pb && cb) {
++        const lineH = Math.max(8, Math.max(pb.y1 - pb.y0, cb.y1 - cb.y0));
++        const vGap = cb.y0 - pb.y1;
++        if (vGap > lineH * 2.4 || vGap < -lineH * 1.5) {
++          shouldSplit = true;
++        }
++      }
++      // Farklı satırlarda büyük sütun/tablo kayması varsa da böl (doğal paragraf kırılması hariç)
++      if (!shouldSplit && pb && cb && cb.x0 > pb.x1 + Math.max(24, (pb.y1 - pb.y0) * 2.0)) {
++        shouldSplit = true;
++      }
++    } else {
++      const pb = prev.word?.bbox;
++      const cb = curr.word?.bbox;
++      if (pb && cb) {
++        const lineH = Math.max(8, Math.max(pb.y1 - pb.y0, cb.y1 - cb.y0));
++        const hGap = cb.x0 - pb.x1;
++        if (hGap >= Math.max(20, lineH * 1.85)) {
++          shouldSplit = true;
++        }
++      }
++    }
++
++    if (shouldSplit) {
++      segments.push({ start: curStart, end: curEnd });
++      curStart = overlapping[i].start;
++      curEnd = overlapping[i].end;
++    } else {
++      curEnd = Math.max(curEnd, overlapping[i].end);
++    }
++  }
++  segments.push({ start: curStart, end: curEnd });
++  return segments;
++}
++
++function isPlausibleNerPersonValue(rawValue) {
++  const val = String(rawValue || '').trim().replace(/\s+/g, ' ');
++  if (val.length < 2 || val.length > 65) return false;
++  if (/\d/.test(val)) return false;
++  if (/[@/:;<>]/.test(val)) return false;
++  if (!/[\p{L}]{2}/u.test(val)) return false;
++  if (isPlaceholderOrEmptyValue(val)) return false;
++  if (NON_PERSON_NER_SUFFIX_REGEX.test(val)) return false;
++  const folded = foldTurkishWithOffsets(val).folded;
++  if (NON_PERSON_NER_STOP_WORDS_FOLDED.has(folded)) return false;
++  // Note: do NOT call isLikelyOrganizationOrNonPerson() because its length < 4 check
++  // would discard valid 3-letter Turkish first names (e.g. Cem, Can, Ali, Ahu, Eda).
++  if (NON_PERSON_TERM_FOLDED_REGEX.test(folded)) return false;
++  const words = val.split(' ');
++  if (words.length === 1 && words[0].length < 3) return false;
++  if (words.length === 1 && words[0][0] === words[0][0].toLocaleLowerCase('tr-TR')) return false;
++  return true;
++}
++
++function makeFindingDedupeKey(pageNumber, category, boxes) {
++  const boxSig = (boxes || [])
++    .map((b) => `${Math.round(b.x0)}:${Math.round(b.y0)}:${Math.round(b.x1)}:${Math.round(b.y1)}`)
++    .join('|');
++  return `${pageNumber}:${category}:${boxSig}`;
++}
++
++/**
++ * Tek bir sayfanın kural bulguları ile Türkçe NER kişi adı aralıklarını tekilleştirip birleştirir.
++ * - Kişi dışı kural bulgularıyla (TCKN, IBAN, EMAIL, ADDRESS vb.) örtüşen NER adaylarını reddeder.
++ * - Kural PERSON bulgusuyla aynı fiziksel görünümü paylaşıyorsa `source: 'both'`, `sources: ['rule', 'ner']` yapar.
++ * - Geometrisi bulunamayan NER aralıkları için kutu uydurmaz; `unmappedFindings` listesine ekler.
++ * - Düşük güvenli NER önerileri `needsReview: true`, `enabled: false` olarak incelemeye ayrılır.
++ */
++export function mergeRuleAndNerPageFindings({
++  pageNumber = 1,
++  joinedText = '',
++  tokenIndex = [],
++  ruleFindings = [],
++  nerSpans = [],
++  autoSelectThreshold = DEFAULT_NER_AUTO_SELECT_THRESHOLD,
++  reviewThreshold = DEFAULT_NER_REVIEW_THRESHOLD,
++  seqStart = 0,
++  rejectedKeys = null,
++} = {}) {
++  let seq = seqStart;
++  const merged = ruleFindings.map((f) => ({
++    ...f,
++    source: f.source || 'rule',
++    sources: Array.isArray(f.sources) ? [...f.sources] : ['rule'],
++  }));
++  const unmappedFindings = [];
++  const personSpec = PII_CATEGORIES.PERSON;
++  const stats = {
++    nerRawSpans: Array.isArray(nerSpans) ? nerSpans.length : 0,
++    nerMatchedRulePerson: 0,
++    nerSkippedNonPersonOverlap: 0,
++    nerSkippedBelowReview: 0,
++    nerSkippedGuard: 0,
++    nerAddedAuto: 0,
++    nerAddedReview: 0,
++    nerUnmapped: 0,
++  };
++
++  const splitSegments = [];
++  for (const sp of nerSpans || []) {
++    if (!sp || sp.label !== 'PERSON') continue;
++    if (!Number.isFinite(sp.start) || !Number.isFinite(sp.end) || sp.end <= sp.start) continue;
++    const score = Number.isFinite(sp.score) ? sp.score : 0;
++    if (score < reviewThreshold) {
++      stats.nerSkippedBelowReview += 1;
++      continue;
++    }
++    const segs = splitSpanByCellBoundaries(tokenIndex, sp.start, sp.end);
++    for (const seg of segs) {
++      const segVal = joinedText.slice(seg.start, seg.end).trim();
++      if (!segVal) continue;
++      splitSegments.push({
++        start: seg.start,
++        end: seg.end,
++        value: segVal,
++        score: Math.round(score * 10000) / 10000,
++      });
++    }
++  }
++
++  for (const seg of splitSegments) {
++    const boxes = mapSpanToWordBoxes(tokenIndex, seg.start, seg.end);
++    if (!boxes.length) {
++      if (!isPlausibleNerPersonValue(seg.value)) {
++        stats.nerSkippedGuard += 1;
++        continue;
++      }
++      seq += 1;
++      stats.nerUnmapped += 1;
++      unmappedFindings.push({
++        id: `ner_unmapped_${pageNumber}_${seq}`,
++        pageNumber,
++        category: 'PERSON',
++        label: personSpec.label,
++        shortLabel: personSpec.shortLabel,
++        risk: personSpec.risk,
++        value: seg.value,
++        maskedValue: maskPiiPreview(seg.value, 'PERSON'),
++        confidence: seg.score,
++        nerScore: seg.score,
++        scoreKind: 'raw_model_score',
++        method: 'turkish_ner',
++        source: 'ner',
++        sources: ['ner'],
++        boxes: [],
++        start: seg.start,
++        end: seg.end,
++        enabled: false,
++        needsReview: true,
++        unmapped: true,
++        manual: false,
++      });
++      continue;
++    }
++
++    // 1) Mevcut kural bulgularıyla (aynı sayfa) fiziksel örtüşme denetimi
++    let matchedRulePerson = null;
++    let overlapsNonPersonRule = false;
++    for (const rf of merged) {
++      if ((Number(rf.pageNumber) || 1) !== pageNumber) continue;
++      const ov = boxListsOverlapRatio(boxes, rf.boxes);
++      if (rf.category === 'PERSON') {
++        if (ov.iou >= 0.3 || ov.recallA >= 0.6 || ov.recallB >= 0.6) {
++          matchedRulePerson = rf;
++          break;
++        }
++      } else if (ov.recallA >= 0.4 || ov.iou >= 0.25) {
++        overlapsNonPersonRule = true;
++      }
++    }
++
++    if (matchedRulePerson) {
++      if (!matchedRulePerson.sources.includes('ner')) {
++        matchedRulePerson.sources.push('ner');
++      }
++      matchedRulePerson.source = 'both';
++      matchedRulePerson.nerScore = Math.max(matchedRulePerson.nerScore || 0, seg.score);
++      matchedRulePerson.scoreKind = 'raw_model_score';
++      stats.nerMatchedRulePerson += 1;
++      continue;
++    }
++
++    if (overlapsNonPersonRule) {
++      stats.nerSkippedNonPersonOverlap += 1;
++      continue;
++    }
++
++    if (!isPlausibleNerPersonValue(seg.value)) {
++      stats.nerSkippedGuard += 1;
++      continue;
++    }
++
++    // Daha önce eklenen NER önerisiyle örtüşme tekilleştirme
++    const dupIdx = merged.findIndex(
++      (existing) =>
++        (Number(existing.pageNumber) || 1) === pageNumber &&
++        existing.category === 'PERSON' &&
++        existing.source === 'ner' &&
++        (() => {
++          const ov = boxListsOverlapRatio(boxes, existing.boxes);
++          return ov.iou >= 0.4 || ov.recallA >= 0.7 || ov.recallB >= 0.7;
++        })()
++    );
++    if (dupIdx >= 0) {
++      if (seg.score > (merged[dupIdx].nerScore || 0)) {
++        merged[dupIdx].nerScore = seg.score;
++        merged[dupIdx].confidence = seg.score;
++      }
++      continue;
++    }
++
++    const needsReview = seg.score < autoSelectThreshold;
++    const dedupeKey = makeFindingDedupeKey(pageNumber, 'PERSON', boxes);
++    const wasRejected = Boolean(rejectedKeys && rejectedKeys.has(dedupeKey));
++    const enabled = !needsReview && !wasRejected;
++
++    seq += 1;
++    if (needsReview) stats.nerAddedReview += 1;
++    else stats.nerAddedAuto += 1;
++
++    merged.push({
++      id: `ner_${pageNumber}_${seq}`,
++      pageNumber,
++      category: 'PERSON',
++      label: personSpec.label,
++      shortLabel: personSpec.shortLabel,
++      risk: personSpec.risk,
++      value: seg.value,
++      maskedValue: maskPiiPreview(seg.value, 'PERSON'),
++      confidence: seg.score,
++      nerScore: seg.score,
++      scoreKind: 'raw_model_score',
++      method: 'turkish_ner',
++      source: 'ner',
++      sources: ['ner'],
++      boxes,
++      start: seg.start,
++      end: seg.end,
++      enabled,
++      needsReview,
++      unmapped: false,
++      manual: false,
++    });
++  }
++
++  return {
++    findings: merged,
++    unmappedFindings,
++    nextSeq: seq,
++    stats,
++  };
++}
++
++function summarizeCategoryCounts(findings) {
++  const counts = {};
++  for (const f of findings) {
++    counts[f.category] = (counts[f.category] || 0) + 1;
++  }
++  return counts;
++}
++
++const NER_ERROR_MESSAGES_TR = {
++  MODEL_MISSING:
++    'Türkçe NER modeli bulunamadı veya çevrimdışı önbelleğe indirilmemiş. Yalnız kural tabanlı motor kullanıldı.',
++  MODEL_CORRUPTED:
++    'Türkçe NER model paketi bütünlük doğrulamasından (SHA-256) geçemedi. Yalnız kural tabanlı motor kullanıldı.',
++  VERSION_MISMATCH:
++    'Türkçe NER model sürümü uygulama ile uyuşmuyor. Yalnız kural tabanlı motor kullanıldı.',
++  TIMEOUT:
++    'Türkçe NER analizi zaman aşımına uğradı. Yalnız kural tabanlı motor kullanıldı.',
++  OUT_OF_MEMORY:
++    'Türkçe NER modeli için tarayıcı belleği yetersiz kaldı. Yalnız kural tabanlı motor kullanıldı.',
++  WORKER_UNSUPPORTED:
++    'Bu tarayıcı Web Worker desteklemiyor. Yalnız kural tabanlı motor kullanıldı.',
++};
++
++/**
++ * Tüm uygulamanın kullandığı ortak asenkron PII tespit işlevi:
++ * - `enableTurkishNer = false` (varsayılan): Mevcut senkron `detectPiiInOcrResult` ile %100 aynı
++ *   bulguları ve kutuları üretir.
++ * - `enableTurkishNer = true`: `buildPageTokenIndex` ile elde edilen aynı `joinedText` ve
++ *   `tokenIndex` üzerinde öğrenilmiş Türkçe NER Web Worker'ını çalıştırır ve hibrit birleştirme yapar.
++ * - `includeRules = false`: Yalnızca modelin PERSON önerilerini döndürür (Deney C).
++ * - Hata/eksik/bozuk/zaman aşımı durumunda kural sonuçlarını koruyarak `fallback_rule_only` döndürür.
++ */
++export async function detectPiiInOcrResultWithNer(ocrResult, options = {}) {
++  const enableTurkishNer = Boolean(options.enableTurkishNer);
++  const includeRules = options.includeRules !== false;
++  const autoSelectThreshold = Number.isFinite(options.autoSelectThreshold)
++    ? options.autoSelectThreshold
++    : DEFAULT_NER_AUTO_SELECT_THRESHOLD;
++  const reviewThreshold = Number.isFinite(options.reviewThreshold)
++    ? options.reviewThreshold
++    : DEFAULT_NER_REVIEW_THRESHOLD;
++  const signal = options.signal;
++  const onProgress = options.onProgress;
++  const nerRunner = options.nerRunner || detectTurkishNerPersonsInPage;
++  const rejectedKeys = options.rejectedKeys || null;
++
++  // 1) Kural tabanlı sonuç (Deney C hariç)
++  const baseResult = includeRules
++    ? detectPiiInOcrResult(ocrResult, options)
++    : { findings: [], totalFindings: 0, categoryCounts: {} };
++
++  if (!enableTurkishNer) {
++    return {
++      findings: baseResult.findings,
++      totalFindings: baseResult.totalFindings,
++      categoryCounts: baseResult.categoryCounts,
++      unmappedFindings: [],
++      nerMeta: {
++        enabled: false,
++        status: 'disabled',
++        message: 'Türkçe NER modeli kapalı (yalnız kural tabanlı motor).',
++        modelId: null,
++        modelSha256: null,
++        executionProvider: null,
++        inferenceCalls: 0,
++        windowCount: 0,
++        nerElapsedMs: 0,
++        loadMs: 0,
++        pagesProcessed: 0,
++        fallbackOccurred: false,
++        errorCode: null,
++        mergeStats: null,
++      },
++    };
++  }
++
++  const pages = Array.isArray(ocrResult?.pages) ? ocrResult.pages : [];
++  const findingsByPage = new Map();
++  for (const f of baseResult.findings) {
++    const pNum = Number(f.pageNumber) || 1;
++    if (!findingsByPage.has(pNum)) findingsByPage.set(pNum, []);
++    findingsByPage.get(pNum).push(f);
++  }
++
++  const mergedAll = [];
++  const unmappedAll = [];
++  let seq = baseResult.findings.length;
++  let inferenceCalls = 0;
++  let windowCount = 0;
++  let nerElapsedMs = 0;
++  let loadMs = 0;
++  let modelId = NER_MODEL_ID;
++  let modelSha256 = null;
++  let executionProvider = null;
++  let pagesProcessed = 0;
++  const aggStats = {
++    nerRawSpans: 0,
++    nerMatchedRulePerson: 0,
++    nerSkippedNonPersonOverlap: 0,
++    nerSkippedBelowReview: 0,
++    nerSkippedGuard: 0,
++    nerAddedAuto: 0,
++    nerAddedReview: 0,
++    nerUnmapped: 0,
++  };
++
++  try {
++    for (let i = 0; i < pages.length; i += 1) {
++      if (signal?.aborted) {
++        throw new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError');
++      }
++      const page = pages[i];
++      const pageNumber = Number(page?.pageNumber) || i + 1;
++      const { joinedText, tokenIndex } = buildPageTokenIndex(page);
++      const pageRuleFindings = findingsByPage.get(pageNumber) || [];
++
++      if (onProgress) {
++        onProgress({
++          stage: 'ner_running',
++          pageNumber,
++          totalPages: pages.length,
++          progress: Math.round((i / Math.max(1, pages.length)) * 100),
++        });
++      }
++
++      if (!joinedText.trim()) {
++        for (const rf of pageRuleFindings) {
++          mergedAll.push({
++            ...rf,
++            source: rf.source || 'rule',
++            sources: Array.isArray(rf.sources) ? [...rf.sources] : ['rule'],
++          });
++        }
++        continue;
++      }
++
++      const nerRes = await nerRunner(joinedText, {
++        minScore: 0.0,
++        maxContentTokens: options.maxContentTokens,
++        overlapTokens: options.overlapTokens,
++        modelBaseUrl: options.modelBaseUrl,
++        ortBaseUrl: options.ortBaseUrl,
++        expectedModelId: options.expectedModelId || NER_MODEL_ID,
++        expectedModelSha256: options.expectedModelSha256 || NER_MODEL_SHA256,
++        timeoutMs: options.timeoutMs,
++        numThreads: options.numThreads,
++        signal,
++      });
++
++      if (signal?.aborted) {
++        throw new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError');
++      }
++
++      pagesProcessed += 1;
++      inferenceCalls += Number(nerRes?.inferenceCalls) || 0;
++      windowCount += Number(nerRes?.windowCount) || 0;
++      nerElapsedMs += Number(nerRes?.elapsedMs) || 0;
++      if (nerRes?.modelMeta) {
++        modelId = nerRes.modelMeta.modelId || modelId;
++        modelSha256 = nerRes.modelMeta.modelSha256 || modelSha256;
++        executionProvider = nerRes.modelMeta.executionProvider || executionProvider;
++        if (!loadMs && Number.isFinite(nerRes.modelMeta.loadMs)) {
++          loadMs = nerRes.modelMeta.loadMs;
++        }
++      }
++
++      const mergedPage = mergeRuleAndNerPageFindings({
++        pageNumber,
++        joinedText,
++        tokenIndex,
++        ruleFindings: pageRuleFindings,
++        nerSpans: nerRes?.spans || [],
++        autoSelectThreshold,
++        reviewThreshold,
++        seqStart: seq,
++        rejectedKeys,
++      });
++
++      seq = mergedPage.nextSeq;
++      mergedAll.push(...mergedPage.findings);
++      unmappedAll.push(...mergedPage.unmappedFindings);
++      for (const k of Object.keys(aggStats)) {
++        aggStats[k] += mergedPage.stats[k] || 0;
++      }
++    }
++
++    if (onProgress) {
++      onProgress({
++        stage: 'ner_done',
++        pageNumber: pages.length,
++        totalPages: pages.length,
++        progress: 100,
++      });
++    }
++
++    return {
++      findings: mergedAll,
++      totalFindings: mergedAll.length,
++      categoryCounts: summarizeCategoryCounts(mergedAll),
++      unmappedFindings: unmappedAll,
++      nerMeta: {
++        enabled: true,
++        status: 'active',
++        message: `Türkçe NER aktif (${pagesProcessed} sayfa, ${inferenceCalls} çıkarım, ${aggStats.nerAddedAuto + aggStats.nerAddedReview} ek kişi önerisi).`,
++        modelId,
++        modelSha256,
++        executionProvider: executionProvider || 'wasm',
++        inferenceCalls,
++        windowCount,
++        nerElapsedMs: Math.round(nerElapsedMs * 100) / 100,
++        loadMs: Math.round(loadMs * 100) / 100,
++        pagesProcessed,
++        fallbackOccurred: false,
++        errorCode: null,
++        autoSelectThreshold,
++        reviewThreshold,
++        mergeStats: aggStats,
++      },
++    };
++  } catch (err) {
++    if (err?.name === 'AbortError' || signal?.aborted) {
++      throw err;
++    }
++    const code = err?.code || 'NER_ERROR';
++    const fallbackMessage =
++      NER_ERROR_MESSAGES_TR[code] ||
++      'Türkçe NER çalıştırılamadı. Güvenli devam için yalnız kural tabanlı motor kullanıldı.';
++    return {
++      findings: baseResult.findings.map((rf) => ({
++        ...rf,
++        source: rf.source || 'rule',
++        sources: Array.isArray(rf.sources) ? [...rf.sources] : ['rule'],
++      })),
++      totalFindings: baseResult.totalFindings,
++      categoryCounts: baseResult.categoryCounts,
++      unmappedFindings: [],
++      nerMeta: {
++        enabled: true,
++        status: 'fallback_rule_only',
++        message: fallbackMessage,
++        modelId,
++        modelSha256,
++        executionProvider,
++        inferenceCalls,
++        windowCount,
++        nerElapsedMs: Math.round(nerElapsedMs * 100) / 100,
++        loadMs: Math.round(loadMs * 100) / 100,
++        pagesProcessed,
++        fallbackOccurred: true,
++        errorCode: code,
++        mergeStats: null,
++      },
++    };
++  }
++}
+diff --git a/src/engines/turkishNerEngine.js b/src/engines/turkishNerEngine.js
+new file mode 100644
+index 0000000..db8eef3
+--- /dev/null
++++ b/src/engines/turkishNerEngine.js
+@@ -0,0 +1,241 @@
++/**
++ * Tarayıcıda tamamen yerel ve çevrimdışı çalışan Türkçe NER (akdeniz27/bert-base-turkish-cased-ner, INT8)
++ * Web Worker yöneticisi.
++ *
++ * - Tekil Worker örneği ve sıralı istek yürütme.
++ * - AbortSignal ile anında iptal ve Worker sonlandırma.
++ * - Yükleme / çıkarım zaman aşımı koruması.
++ * - Belge içeriği veya ham kişi adı hiçbir hata mesajına veya günlüğe yazılmaz.
++ */
++
++export const NER_MODEL_ID = 'bert-tr-cased-ner-int8-v1';
++export const NER_MODEL_SHA256 = 'aec84ec5d4c5ab17da1ace91523309d8c13e9fdf10cd2a00035c661a22a7bd81';
++
++const DEFAULT_LOAD_TIMEOUT_MS = 60000;
++const DEFAULT_INFER_TIMEOUT_MS = 25000;
++
++let workerInstance = null;
++let loadedMeta = null;
++let requestCounter = 0;
++const pendingRequests = new Map();
++
++function createNerError(code, message) {
++  const err = new Error(message);
++  err.code = code;
++  return err;
++}
++
++function assertNotAborted(signal) {
++  if (signal?.aborted) {
++    throw new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError');
++  }
++}
++
++export function getTurkishNerLocalPaths() {
++  const basePath = import.meta.env?.BASE_URL || '/wasm-core-converter/';
++  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
++  const resolveUrl = (p) =>
++    typeof window !== 'undefined' && window.location?.origin
++      ? new URL(p, window.location.origin).href
++      : p;
++
++  return {
++    modelBaseUrl: resolveUrl(`${normalizedBase}ner/${NER_MODEL_ID}/`),
++    ortBaseUrl: resolveUrl(`${normalizedBase}ort/`),
++  };
++}
++
++function rejectAllPending(error) {
++  for (const [, entry] of pendingRequests) {
++    entry.cleanup();
++    entry.reject(error);
++  }
++  pendingRequests.clear();
++}
++
++export function releaseTurkishNerWorker(reasonError) {
++  if (workerInstance) {
++    try {
++      workerInstance.terminate();
++    } catch {
++      // yoksay
++    }
++  }
++  workerInstance = null;
++  loadedMeta = null;
++  if (reasonError) {
++    rejectAllPending(reasonError);
++  } else {
++    rejectAllPending(createNerError('WORKER_RELEASED', 'Türkçe NER belleği temizlendi.'));
++  }
++}
++
++export function isTurkishNerLoaded() {
++  return Boolean(workerInstance && loadedMeta);
++}
++
++export function getLoadedTurkishNerMeta() {
++  return loadedMeta;
++}
++
++function getOrCreateWorker() {
++  if (workerInstance) return workerInstance;
++
++  if (typeof Worker === 'undefined') {
++    throw createNerError(
++      'WORKER_UNSUPPORTED',
++      'Bu ortam Web Worker desteklemediği için Türkçe NER çalıştırılamadı.'
++    );
++  }
++
++  const worker = new Worker(new URL('../workers/turkishNerWorker.js', import.meta.url), {
++    type: 'module',
++  });
++
++  worker.onmessage = (event) => {
++    const { id, type, data, error, code } = event.data || {};
++    const entry = pendingRequests.get(id);
++    if (!entry) return;
++
++    pendingRequests.delete(id);
++    entry.cleanup();
++
++    if (type === 'result') {
++      if (data?.modelId) loadedMeta = data;
++      else if (data?.modelMeta) loadedMeta = data.modelMeta;
++      entry.resolve(data);
++    } else {
++      entry.reject(createNerError(code || 'NER_ERROR', error || 'Türkçe NER başarısız oldu.'));
++    }
++  };
++
++  worker.onerror = () => {
++    releaseTurkishNerWorker(
++      createNerError('WORKER_CRASHED', 'Türkçe NER Web Worker beklenmedik şekilde sonlandı.')
++    );
++  };
++
++  workerInstance = worker;
++  return worker;
++}
++
++function postNerRequest(type, payload, { timeoutMs, signal } = {}) {
++  assertNotAborted(signal);
++
++  return new Promise((resolve, reject) => {
++    let worker;
++    try {
++      worker = getOrCreateWorker();
++    } catch (err) {
++      reject(err);
++      return;
++    }
++
++    const id = ++requestCounter;
++    let timer = null;
++
++    const cleanup = () => {
++      if (timer) {
++        clearTimeout(timer);
++        timer = null;
++      }
++      if (signal) {
++        signal.removeEventListener('abort', onAbort);
++      }
++    };
++
++    const onAbort = () => {
++      pendingRequests.delete(id);
++      cleanup();
++      releaseTurkishNerWorker(new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError'));
++      reject(new DOMException('Türkçe NER işlemi iptal edildi.', 'AbortError'));
++    };
++
++    if (signal) {
++      signal.addEventListener('abort', onAbort, { once: true });
++    }
++
++    if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
++      timer = setTimeout(() => {
++        pendingRequests.delete(id);
++        cleanup();
++        releaseTurkishNerWorker(
++          createNerError('TIMEOUT', 'Türkçe NER işlemi zaman aşımına uğradı.')
++        );
++        reject(createNerError('TIMEOUT', 'Türkçe NER işlemi zaman aşımına uğradı.'));
++      }, timeoutMs);
++    }
++
++    pendingRequests.set(id, { resolve, reject, cleanup });
++
++    try {
++      worker.postMessage({ id, type, payload });
++    } catch {
++      pendingRequests.delete(id);
++      cleanup();
++      reject(createNerError('POST_FAILED', 'Türkçe NER worker isteği gönderilemedi.'));
++    }
++  });
++}
++
++export async function ensureTurkishNerLoaded({
++  modelBaseUrl,
++  ortBaseUrl,
++  expectedModelId = NER_MODEL_ID,
++  expectedModelSha256 = NER_MODEL_SHA256,
++  timeoutMs = DEFAULT_LOAD_TIMEOUT_MS,
++  signal,
++  numThreads = 1,
++} = {}) {
++  const paths = getTurkishNerLocalPaths();
++  return postNerRequest(
++    'init',
++    {
++      modelBaseUrl: modelBaseUrl || paths.modelBaseUrl,
++      ortBaseUrl: ortBaseUrl || paths.ortBaseUrl,
++      expectedModelId,
++      expectedModelSha256,
++      numThreads,
++    },
++    { timeoutMs, signal }
++  );
++}
++
++export async function detectTurkishNerPersonsInPage(
++  joinedText,
++  {
++    modelBaseUrl,
++    ortBaseUrl,
++    expectedModelId = NER_MODEL_ID,
++    expectedModelSha256 = NER_MODEL_SHA256,
++    minScore = 0.0,
++    maxContentTokens,
++    overlapTokens,
++    timeoutMs,
++    signal,
++    numThreads = 1,
++  } = {}
++) {
++  assertNotAborted(signal);
++  const paths = getTurkishNerLocalPaths();
++  const effectiveTimeout =
++    timeoutMs ?? (isTurkishNerLoaded() ? DEFAULT_INFER_TIMEOUT_MS : DEFAULT_LOAD_TIMEOUT_MS + DEFAULT_INFER_TIMEOUT_MS);
++
++  return postNerRequest(
++    'detect',
++    {
++      modelBaseUrl: modelBaseUrl || paths.modelBaseUrl,
++      ortBaseUrl: ortBaseUrl || paths.ortBaseUrl,
++      expectedModelId,
++      expectedModelSha256,
++      numThreads,
++      text: String(joinedText || ''),
++      options: {
++        minScore,
++        maxContentTokens,
++        overlapTokens,
++      },
++    },
++    { timeoutMs: effectiveTimeout, signal }
++  );
++}
+diff --git a/src/pages/DocumentStudio.css b/src/pages/DocumentStudio.css
+index 83d1f01..b1aa03b 100644
+--- a/src/pages/DocumentStudio.css
++++ b/src/pages/DocumentStudio.css
+@@ -729,6 +729,42 @@
+   margin-top: 6px;
+ }
+ 
++.ner-status-banner {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++  flex-wrap: wrap;
++  font-size: 0.82rem;
++}
++
++.ner-status-banner.is-busy,
++.ner-status-banner.is-info {
++  background-color: var(--bg-info);
++  border-color: var(--border-info);
++  color: var(--accent);
++}
++
++.ner-status-banner.is-active {
++  background-color: var(--bg-success);
++  border-color: var(--border-success);
++  color: var(--success-text);
++}
++
++.ner-unmapped-warning {
++  background-color: var(--bg-warning, #fef3c7);
++  border-color: var(--border-warning, #f59e0b);
++  color: var(--text-primary);
++  font-size: 0.82rem;
++}
++
++.ner-review-chip {
++  background-color: #fef3c7;
++  color: #92400e;
++  border: 1px solid #f59e0b;
++  font-weight: 700;
++}
++
+ @media (max-width: 720px) {
+   .studio-container {
+     padding: 22px 16px;
+diff --git a/src/pages/DocumentStudio.jsx b/src/pages/DocumentStudio.jsx
+index 93b9140..bfd93e1 100644
+--- a/src/pages/DocumentStudio.jsx
++++ b/src/pages/DocumentStudio.jsx
+@@ -38,7 +38,8 @@ import {
+   recognizePdfOcr,
+   renderPdfPagePreview,
+ } from '../engines/ocrEngine';
+-import { detectPiiInOcrResult } from '../engines/piiDetector';
++import { detectPiiInOcrResultWithNer } from '../engines/piiDetector';
++import { releaseTurkishNerWorker } from '../engines/turkishNerEngine';
+ import { redactImageDocument, redactPdfDocument } from '../engines/redactionEngine';
+ import CornerEditor from '../components/CornerEditor';
+ import { InputMetadataAudit, OutputVerificationPanel } from '../components/MetadataAuditPanel';
+@@ -148,7 +149,13 @@ function DocumentStudio({ onStateChange }) {
+ 
+   // Faz 4: Otomatik PII tespiti ve kalıcı redaksiyon durumu
+   const [piiFindings, setPiiFindings] = useState([]);
++  const [unmappedPiiFindings, setUnmappedPiiFindings] = useState([]);
+   const [includeContextualPii, setIncludeContextualPii] = useState(true);
++  // Deneysel Türkçe NER modeli başlangıçta KAPALI olarak gelir (v2.4 protokolü).
++  const [enableTurkishNer, setEnableTurkishNer] = useState(false);
++  const [piiBusy, setPiiBusy] = useState(false);
++  const [piiProgress, setPiiProgress] = useState(null);
++  const [nerStatus, setNerStatus] = useState(null);
+   const [redactionStyle, setRedactionStyle] = useState('black');
+   const [redactionFormat, setRedactionFormat] = useState('pdf');
+   const [redactionBusy, setRedactionBusy] = useState(false);
+@@ -161,9 +168,11 @@ function DocumentStudio({ onStateChange }) {
+   const redactionSectionRef = useRef(null);
+   const abortRef = useRef(null);
+   const ocrAbortRef = useRef(null);
++  const piiAbortRef = useRef(null);
+   const redactionAbortRef = useRef(null);
+   const pagePreviewAbortRef = useRef(null);
+   const pdfPagePreviewUrlsRef = useRef({});
++  const rejectedFindingKeysRef = useRef(new Set());
+   const sessionTokenRef = useRef(0);
+ 
+   const isPdfDoc = Boolean(sourceFile && isPdfFile(sourceFile));
+@@ -185,6 +194,7 @@ function DocumentStudio({ onStateChange }) {
+       sessionTokenRef.current += 1;
+       abortRef.current?.abort();
+       ocrAbortRef.current?.abort();
++      piiAbortRef.current?.abort();
+       redactionAbortRef.current?.abort();
+       pagePreviewAbortRef.current?.abort();
+       for (const url of Object.values(pdfPagePreviewUrlsRef.current)) {
+@@ -218,6 +228,141 @@ function DocumentStudio({ onStateChange }) {
+     };
+   }, [scanResult]);
+ 
++  const makeFindingKey = useCallback((item) => {
++    const pageNum = Number(item?.pageNumber) || 1;
++    const cat = item?.category || 'OTHER';
++    const boxSig = (item?.boxes || [])
++      .map((b) => `${Math.round(b.x0)}:${Math.round(b.y0)}:${Math.round(b.x1)}:${Math.round(b.y1)}`)
++      .join('|');
++    return `${pageNum}:${cat}:${boxSig}`;
++  }, []);
++
++  const handleFindingsChange = useCallback(
++    (nextFindings) => {
++      // Kullanıcının elle kapattığı önerileri belge oturumu boyunca hatırla ki
++      // yeniden tarama veya anahtar değişiminde sessizce tekrar açılmasınlar.
++      const prevMap = new Map(piiFindings.map((it) => [it.id, it]));
++      for (const item of nextFindings) {
++        if (item.manual) continue;
++        const prev = prevMap.get(item.id);
++        const key = makeFindingKey(item);
++        if (prev && prev.enabled !== false && item.enabled === false) {
++          rejectedFindingKeysRef.current.add(key);
++        } else if (prev && prev.enabled === false && item.enabled !== false) {
++          rejectedFindingKeysRef.current.delete(key);
++        }
++      }
++      setPiiFindings(nextFindings);
++      setRedactionResult(null);
++    },
++    [makeFindingKey, piiFindings]
++  );
++
++  const runPiiDetection = useCallback(
++    async (
++      ocrOutput,
++      {
++        includeContextual = includeContextualPii,
++        enableNer = enableTurkishNer,
++        preserveManual = true,
++        token = sessionTokenRef.current,
++        externalSignal = null,
++      } = {}
++    ) => {
++      if (!ocrOutput) return null;
++
++      piiAbortRef.current?.abort();
++      const localController = new AbortController();
++      piiAbortRef.current = localController;
++
++      const onExternalAbort = () => localController.abort();
++      if (externalSignal) {
++        if (externalSignal.aborted) {
++          localController.abort();
++        } else {
++          externalSignal.addEventListener('abort', onExternalAbort, { once: true });
++        }
++      }
++
++      if (enableNer) {
++        setPiiBusy(true);
++        setPiiProgress({ stage: 'ner_running', pageNumber: 1, totalPages: ocrOutput.pages?.length || 1, progress: 0 });
++        setNerStatus({
++          enabled: true,
++          status: 'loading',
++          message: 'Türkçe NER modeli yükleniyor ve belge yerel olarak analiz ediliyor...',
++          fallbackOccurred: false,
++        });
++      }
++
++      try {
++        const detected = await detectPiiInOcrResultWithNer(ocrOutput, {
++          includeContextual,
++          enableTurkishNer: enableNer,
++          rejectedKeys: rejectedFindingKeysRef.current,
++          signal: localController.signal,
++          onProgress: (info) => {
++            if (!localController.signal.aborted && sessionTokenRef.current === token) {
++              setPiiProgress(info);
++            }
++          },
++        });
++
++        if (localController.signal.aborted || sessionTokenRef.current !== token) {
++          return null;
++        }
++
++        const rejectedSet = rejectedFindingKeysRef.current;
++        const normalizedFindings = detected.findings.map((f) => {
++          const key = makeFindingKey(f);
++          if (rejectedSet.has(key)) {
++            return { ...f, enabled: false };
++          }
++          return f;
++        });
++
++        setPiiFindings((prev) => {
++          const manualItems = preserveManual ? prev.filter((item) => item.manual) : [];
++          return [...normalizedFindings, ...manualItems];
++        });
++        setUnmappedPiiFindings(detected.unmappedFindings || []);
++        setNerStatus(detected.nerMeta || null);
++        setRedactionResult(null);
++        return { ...detected, findings: normalizedFindings };
++      } catch (err) {
++        if (err?.name === 'AbortError' || localController.signal.aborted) {
++          return null;
++        }
++        throw err;
++      } finally {
++        if (externalSignal) {
++          externalSignal.removeEventListener('abort', onExternalAbort);
++        }
++        if (piiAbortRef.current === localController) {
++          piiAbortRef.current = null;
++        }
++        if (sessionTokenRef.current === token) {
++          setPiiBusy(false);
++          setPiiProgress(null);
++        }
++      }
++    },
++    [enableTurkishNer, includeContextualPii, makeFindingKey]
++  );
++
++  const handleCancelPii = useCallback(() => {
++    piiAbortRef.current?.abort();
++    releaseTurkishNerWorker();
++    setPiiBusy(false);
++    setPiiProgress(null);
++    setNerStatus({
++      enabled: enableTurkishNer,
++      status: 'cancelled',
++      message: 'Türkçe NER analizi iptal edildi. Kural tabanlı bulgular korundu.',
++      fallbackOccurred: false,
++    });
++  }, [enableTurkishNer]);
++
+   const loadEngineIfNeeded = useCallback(async (signal) => {
+     if (isScanEngineLoaded()) {
+       setEngineReady(true);
+@@ -252,10 +397,12 @@ function DocumentStudio({ onStateChange }) {
+ 
+       abortRef.current?.abort();
+       ocrAbortRef.current?.abort();
++      piiAbortRef.current?.abort();
+       redactionAbortRef.current?.abort();
+       const controller = new AbortController();
+       abortRef.current = controller;
+       const token = ++sessionTokenRef.current;
++      rejectedFindingKeysRef.current = new Set();
+ 
+       setErrorMsg('');
+       setScanResult(null);
+@@ -268,6 +415,10 @@ function DocumentStudio({ onStateChange }) {
+       setOcrProgress(null);
+       setOcrBusy(false);
+       setPiiFindings([]);
++      setUnmappedPiiFindings([]);
++      setPiiBusy(false);
++      setPiiProgress(null);
++      setNerStatus(null);
+       setRedactionResult(null);
+       setRedactionError('');
+       setRedactionBusy(false);
+@@ -416,6 +567,7 @@ function DocumentStudio({ onStateChange }) {
+ 
+   const handleCancel = () => {
+     abortRef.current?.abort();
++    piiAbortRef.current?.abort();
+     cancelScan();
+     if (busyStage === 'pipeline_scan' || busyStage === 'pipeline_ocr') {
+       ocrAbortRef.current?.abort();
+@@ -423,6 +575,8 @@ function DocumentStudio({ onStateChange }) {
+       setOcrBusy(false);
+       setOcrProgress(null);
+     }
++    setPiiBusy(false);
++    setPiiProgress(null);
+     setEngineReady(false);
+     setEngineLoading(false);
+     setBusyStage('');
+@@ -451,7 +605,9 @@ function DocumentStudio({ onStateChange }) {
+     if (redactionBusy) {
+       handleCancelRedaction();
+     }
++    piiAbortRef.current?.abort();
+     sessionTokenRef.current += 1;
++    rejectedFindingKeysRef.current = new Set();
+     setSourceFile(null);
+     setPreparedDoc(null);
+     setCorners(null);
+@@ -465,6 +621,10 @@ function DocumentStudio({ onStateChange }) {
+     setOcrError('');
+     setOcrProgress(null);
+     setPiiFindings([]);
++    setUnmappedPiiFindings([]);
++    setPiiBusy(false);
++    setPiiProgress(null);
++    setNerStatus(null);
+     setRedactionResult(null);
+     setRedactionError('');
+     setRedactionProgress(0);
+@@ -481,6 +641,7 @@ function DocumentStudio({ onStateChange }) {
+     setOcrTarget('scanned');
+     setForcePdfOcr(false);
+     setIncludeContextualPii(true);
++    setEnableTurkishNer(false);
+     setRedactionStyle('black');
+     setRedactionFormat('pdf');
+   };
+@@ -630,6 +791,7 @@ function DocumentStudio({ onStateChange }) {
+ 
+     abortRef.current?.abort();
+     ocrAbortRef.current?.abort();
++    piiAbortRef.current?.abort();
+     const controller = new AbortController();
+     abortRef.current = controller;
+     ocrAbortRef.current = controller;
+@@ -743,11 +905,20 @@ function DocumentStudio({ onStateChange }) {
+       }
+ 
+       const detectedPii = await telemetry.measureStage('pii_detect', () =>
+-        detectPiiInOcrResult(ocrOutput, {
++        runPiiDetection(ocrOutput, {
+           includeContextual: includeContextualPii,
++          enableNer: enableTurkishNer,
++          preserveManual: false,
++          token,
++          externalSignal: controller.signal,
+         })
+       );
+ 
++      if (!detectedPii || controller.signal.aborted || sessionTokenRef.current !== token) {
++        telemetry.finalize({ outputSize: 0, status: 'cancelled' });
++        return;
++      }
++
+       const telemetryRecord = telemetry.finalize({
+         outputSize: exported.blob.size,
+         status: 'success',
+@@ -760,6 +931,7 @@ function DocumentStudio({ onStateChange }) {
+           totalWords: ocrOutput.totalWords,
+           averageConfidence: ocrOutput.averageConfidence,
+           piiFindingCount: detectedPii.findings.length,
++          turkishNerStatus: detectedPii.nerMeta?.status || 'disabled',
+         },
+       });
+ 
+@@ -789,7 +961,6 @@ function DocumentStudio({ onStateChange }) {
+       setOcrResult(ocrOutput);
+       setOcrResultSource('scanned');
+       setOcrTelemetry(telemetryRecord);
+-      setPiiFindings(detectedPii.findings);
+ 
+       if (isHistoryEnabled()) {
+         try {
+@@ -866,6 +1037,7 @@ function DocumentStudio({ onStateChange }) {
+     if (!sourceFile || ocrBusy) return;
+ 
+     ocrAbortRef.current?.abort();
++    piiAbortRef.current?.abort();
+     const controller = new AbortController();
+     ocrAbortRef.current = controller;
+     const token = sessionTokenRef.current;
+@@ -948,14 +1120,17 @@ function DocumentStudio({ onStateChange }) {
+       setOcrResult(result);
+       setOcrResultSource(targetKind);
+       setOcrTelemetry(telemetryRecord);
++      setRedactionResult(null);
++      setRedactionError('');
+ 
+-      // OCR tamamlandığında otomatik olarak yerel PII tespiti çalıştır
+-      const detectedPii = detectPiiInOcrResult(result, {
++      // OCR tamamlandığında ortak işlev üzerinden yerel PII (+ isteğe bağlı Türkçe NER) çalıştır
++      await runPiiDetection(result, {
+         includeContextual: includeContextualPii,
++        enableNer: enableTurkishNer,
++        preserveManual: false,
++        token,
++        externalSignal: controller.signal,
+       });
+-      setPiiFindings(detectedPii.findings);
+-      setRedactionResult(null);
+-      setRedactionError('');
+ 
+       if (isHistoryEnabled()) {
+         try {
+@@ -1039,16 +1214,39 @@ function DocumentStudio({ onStateChange }) {
+   const handleToggleContextualPii = (nextEnabled) => {
+     setIncludeContextualPii(nextEnabled);
+     if (!ocrResult) return;
+-    const redetected = detectPiiInOcrResult(ocrResult, { includeContextual: nextEnabled });
+-    setPiiFindings((prev) => {
+-      const manualItems = prev.filter((item) => item.manual);
+-      return [...redetected.findings, ...manualItems];
++    runPiiDetection(ocrResult, {
++      includeContextual: nextEnabled,
++      enableNer: enableTurkishNer,
++      preserveManual: true,
++      token: sessionTokenRef.current,
++    });
++  };
++
++  const handleToggleTurkishNer = (nextEnabled) => {
++    setEnableTurkishNer(nextEnabled);
++    if (!ocrResult) {
++      setNerStatus(
++        nextEnabled
++          ? {
++              enabled: true,
++              status: 'ready_pending',
++              message: 'Türkçe NER etkinleştirildi. OCR/metin çıkarımı tamamlandığında çalışacaktır.',
++              fallbackOccurred: false,
++            }
++          : null
++      );
++      return;
++    }
++    runPiiDetection(ocrResult, {
++      includeContextual: includeContextualPii,
++      enableNer: nextEnabled,
++      preserveManual: true,
++      token: sessionTokenRef.current,
+     });
+-    setRedactionResult(null);
+   };
+ 
+   const handleApplyRedaction = async () => {
+-    if (!sourceFile || !ocrResult || redactionBusy) return;
++    if (!sourceFile || !ocrResult || redactionBusy || piiBusy) return;
+ 
+     redactionAbortRef.current?.abort();
+     const controller = new AbortController();
+@@ -1265,6 +1463,15 @@ function DocumentStudio({ onStateChange }) {
+       hasNumericProgress = true;
+       completionLabel = 'Kalıcı redaksiyon tamamlandı';
+       errorLabel = 'Redaksiyon başarısız oldu';
++    } else if (piiBusy) {
++      active = true;
++      activeKind = 'pii_ner';
++      stageLabel = 'Türkçe NER kişi adı analizi çalışıyor';
++      badge = 'Türkçe NER';
++      progress = Number.isFinite(piiProgress?.progress) ? piiProgress.progress : 0;
++      hasNumericProgress = true;
++      completionLabel = 'Türkçe NER analizi tamamlandı';
++      errorLabel = 'Türkçe NER başarısız oldu';
+     } else if (busyStage === 'pipeline_ocr' || ocrBusy) {
+       active = true;
+       activeKind = busyStage === 'pipeline_ocr' ? 'pipeline_ocr' : 'ocr';
+@@ -1346,6 +1553,8 @@ function DocumentStudio({ onStateChange }) {
+     engineProgress,
+     ocrBusy,
+     ocrProgress,
++    piiBusy,
++    piiProgress,
+     redactionBusy,
+     redactionProgress,
+     errorMsg,
+@@ -1940,12 +2149,16 @@ function DocumentStudio({ onStateChange }) {
+                 ocrResult={ocrResult}
+                 previewUrl={ocrPreviewUrl}
+                 findings={piiFindings}
+-                onChangeFindings={(nextFindings) => {
+-                  setPiiFindings(nextFindings);
+-                  setRedactionResult(null);
+-                }}
++                unmappedFindings={unmappedPiiFindings}
++                onChangeFindings={handleFindingsChange}
+                 includeContextual={includeContextualPii}
+                 onChangeIncludeContextual={handleToggleContextualPii}
++                enableTurkishNer={enableTurkishNer}
++                onChangeEnableTurkishNer={handleToggleTurkishNer}
++                piiBusy={piiBusy}
++                piiProgress={piiProgress}
++                nerStatus={nerStatus}
++                onCancelPii={handleCancelPii}
+                 redactionStyle={redactionStyle}
+                 onChangeStyle={setRedactionStyle}
+                 redactionFormat={redactionFormat}
+diff --git a/src/sw.js b/src/sw.js
+index 84344c4..3bb4f5b 100644
+--- a/src/sw.js
++++ b/src/sw.js
+@@ -12,6 +12,8 @@ const DIRECT_FETCH_HEADER = 'x-wasmdoc-direct-fetch';
+ const FFMPEG_PREFIX = `${import.meta.env.BASE_URL}ffmpeg/`;
+ const OPENCV_PREFIX = `${import.meta.env.BASE_URL}opencv/`;
+ const TESSERACT_PREFIX = `${import.meta.env.BASE_URL}tesseract/`;
++const NER_PREFIX = `${import.meta.env.BASE_URL}ner/`;
++const ORT_PREFIX = `${import.meta.env.BASE_URL}ort/`;
+ const NULL_BODY_STATUSES = new Set([204, 205, 304]);
+ 
+ // Tüm önbellek silindiğinde aktif SW henüz sekmeden ayrılmamışken dahi
+@@ -117,7 +119,9 @@ registerRoute(
+     request.headers.get(DIRECT_FETCH_HEADER) !== '1' &&
+     (url.pathname.startsWith(FFMPEG_PREFIX) ||
+       url.pathname.startsWith(OPENCV_PREFIX) ||
+-      url.pathname.startsWith(TESSERACT_PREFIX)),
++      url.pathname.startsWith(TESSERACT_PREFIX) ||
++      url.pathname.startsWith(NER_PREFIX) ||
++      url.pathname.startsWith(ORT_PREFIX)),
+   new CacheFirst({
+     cacheName: ENGINE_CACHE_NAME,
+     plugins: [coiHeaderPlugin],
+diff --git a/src/utils/__tests__/offlinePacks.test.js b/src/utils/__tests__/offlinePacks.test.js
+index b66e666..bb0fe40 100644
+--- a/src/utils/__tests__/offlinePacks.test.js
++++ b/src/utils/__tests__/offlinePacks.test.js
+@@ -127,20 +127,24 @@ function createMockNavigator({
+ }
+ 
+ describe('offlinePacks', () => {
+-  it('builds 4 modular packs with normalized base URLs and removable flags', () => {
++  it('builds 5 modular packs (including optional ner_tr) with normalized base URLs and removable flags', () => {
+     const rootPacks = buildOfflinePacks('/');
+-    expect(rootPacks.map((p) => p.id)).toEqual(['pdf', 'opencv', 'ocr', 'ffmpeg']);
++    expect(rootPacks.map((p) => p.id)).toEqual(['pdf', 'opencv', 'ocr', 'ffmpeg', 'ner_tr']);
+     expect(rootPacks.find((p) => p.id === 'pdf').removable).toBe(false);
+     expect(rootPacks.find((p) => p.id === 'opencv').removable).toBe(true);
+     expect(rootPacks.find((p) => p.id === 'ocr').assets).toContain(
+       '/tesseract/lang-data/tur.traineddata.gz'
+     );
+     expect(rootPacks.find((p) => p.id === 'ffmpeg').category).toBe('media');
++    expect(rootPacks.find((p) => p.id === 'ner_tr').optional).toBe(true);
++    expect(rootPacks.find((p) => p.id === 'ner_tr').removable).toBe(true);
++    expect(rootPacks.find((p) => p.id === 'ner_tr').category).toBe('ner');
+ 
+     const subPathPacks = buildOfflinePacks('/wasmdoc');
+     expect(subPathPacks.find((p) => p.id === 'opencv').assets).toEqual([
+       '/wasmdoc/opencv/opencv.js',
+     ]);
++    expect(subPathPacks.find((p) => p.id === 'ner_tr').assets.every((a) => a.startsWith('/wasmdoc/'))).toBe(true);
+   });
+ 
+   it('inspects precache, engine cache, document suite readiness and storage quota', async () => {
+@@ -239,6 +243,7 @@ describe('offlinePacks', () => {
+ 
+     expect(fetchedPaths).toHaveLength(7); // 1 opencv + 6 ocr (pdf already precached)
+     expect(fetchedPaths.some((p) => p.includes('/ffmpeg/'))).toBe(false);
++    expect(fetchedPaths.some((p) => p.includes('/ner/') || p.includes('/ort/'))).toBe(false);
+     expect(fetchInitCalls.every((init) => init?.cache === 'no-store')).toBe(true);
+     expect(fetchInitCalls.every((init) => init?.headers?.[DIRECT_FETCH_HEADER] === '1')).toBe(true);
+     expect(updated.documentSuiteReady).toBe(true);
+diff --git a/src/utils/offlinePacks.js b/src/utils/offlinePacks.js
+index c8c9bed..6905e9b 100644
+--- a/src/utils/offlinePacks.js
++++ b/src/utils/offlinePacks.js
+@@ -8,6 +8,7 @@ export const ENGINE_CACHE_NAME = 'wasm-engines-v1';
+ export const OFFLINE_DISABLED_STORAGE_KEY = 'wasmdoc_offline_cache_disabled_v1';
+ export const PURGE_COMPLETED_SESSION_KEY = 'wasmdoc_purge_completed_v1';
+ export const DIRECT_FETCH_HEADER = 'X-WasmDoc-Direct-Fetch';
++export const NER_TR_PACK_VERSION = 'bert-tr-cased-ner-int8-v1';
+ 
+ const OCR_INDEXED_DB_NAMES = ['keyval-store', 'tesseract'];
+ const STATIC_CACHE_INDEXED_DB_NAMES = [
+@@ -212,6 +213,26 @@ export function buildOfflinePacks(baseUrl = '/') {
+         `${base}ffmpeg/st/ffmpeg-core.wasm`,
+       ],
+     },
++    {
++      id: 'ner_tr',
++      name: 'Türkçe NER Modeli (İsteğe Bağlı)',
++      description: `ONNX Runtime Web WASM + INT8 Türkçe BERT kişi adı tanıma (${NER_TR_PACK_VERSION})`,
++      category: 'ner',
++      optional: true,
++      version: NER_TR_PACK_VERSION,
++      estimatedBytes: Math.round(126.0 * 1024 * 1024),
++      removable: true,
++      assets: [
++        `${base}ner/${NER_TR_PACK_VERSION}/manifest.json`,
++        `${base}ner/${NER_TR_PACK_VERSION}/config.json`,
++        `${base}ner/${NER_TR_PACK_VERSION}/vocab.txt`,
++        `${base}ner/${NER_TR_PACK_VERSION}/tokenizer_config.json`,
++        `${base}ner/${NER_TR_PACK_VERSION}/special_tokens_map.json`,
++        `${base}ner/${NER_TR_PACK_VERSION}/model.onnx`,
++        `${base}ort/ort-wasm-simd-threaded.mjs`,
++        `${base}ort/ort-wasm-simd-threaded.wasm`,
++      ],
++    },
+   ];
+ }
+ 
+@@ -402,21 +423,25 @@ export async function inspectOfflinePacks({
+     };
+   });
+ 
++  const corePacks = packs.filter((p) => !p.optional);
++  const missingCoreAssets = corePacks.flatMap((p) => p.missingAssets);
++  const coreTotalCount = corePacks.reduce((sum, p) => sum + p.totalCount, 0);
++  const coreCachedCount = coreTotalCount - missingCoreAssets.length;
+   const missingEngineAssets = packs.flatMap((p) => p.missingAssets);
+-  const engineTotalCount = packs.reduce((sum, p) => sum + p.totalCount, 0);
+-  const engineCachedCount = engineTotalCount - missingEngineAssets.length;
+   const documentSuiteReady = packs
+     .filter((p) => p.category === 'document')
+     .every((p) => p.ready);
++  const optionalPacksReady = packs.filter((p) => p.optional).every((p) => p.ready);
+ 
+   return {
+     shellReady: hasShellCached && hasController,
+     hasShellCached,
+     hasController,
+     documentSuiteReady,
+-    allEnginesReady: missingEngineAssets.length === 0,
+-    engineCachedCount,
+-    engineTotalCount,
++    allEnginesReady: missingCoreAssets.length === 0,
++    optionalPacksReady,
++    engineCachedCount: coreCachedCount,
++    engineTotalCount: coreTotalCount,
+     missingEngineAssets,
+     actualCacheBytes,
+     cacheEntryCount,
+@@ -538,10 +563,12 @@ export async function cacheOfflinePacks(
+   const current = await inspectOfflinePacks({ baseUrl, cacheApi, nav });
+   const targetPacks =
+     targetId === 'all'
+-      ? current.packs
+-      : targetId === 'document_suite'
+-        ? current.packs.filter((p) => p.category === 'document')
+-        : current.packs.filter((p) => p.id === targetId);
++      ? current.packs.filter((p) => !p.optional)
++      : targetId === 'all_with_optional'
++        ? current.packs
++        : targetId === 'document_suite'
++          ? current.packs.filter((p) => p.category === 'document')
++          : current.packs.filter((p) => p.id === targetId);
+ 
+   const assetsToCache = targetPacks.flatMap((p) => p.missingAssets);
+   if (assetsToCache.length === 0) {
+diff --git a/src/workers/turkishNerWorker.js b/src/workers/turkishNerWorker.js
+new file mode 100644
+index 0000000..757ebc5
+--- /dev/null
++++ b/src/workers/turkishNerWorker.js
+@@ -0,0 +1,388 @@
++import * as ort from 'onnxruntime-web/wasm';
++import {
++  buildTokenWindows,
++  collectWindowPredictions,
++  decodePerEntitiesFromPredictions,
++  parseVocabTxt,
++  tokenizeText,
++} from '../engines/bertWordPieceTokenizer';
++
++let sessionInstance = null;
++let loadedModelMeta = null;
++let loadedVocab = null;
++let loadedConfig = null;
++let loadPromise = null;
++let ortConfigured = false;
++let inferenceCounter = 0;
++
++function makeCodedError(code, message) {
++  const err = new Error(message);
++  err.code = code;
++  return err;
++}
++
++async function sha256Hex(arrayBuffer) {
++  if (!self.crypto?.subtle?.digest) {
++    throw makeCodedError('CRYPTO_UNAVAILABLE', 'Tarayıcı SHA-256 doğrulamasını desteklemiyor.');
++  }
++  const hashBuf = await self.crypto.subtle.digest('SHA-256', arrayBuffer);
++  return Array.from(new Uint8Array(hashBuf))
++    .map((b) => b.toString(16).padStart(2, '0'))
++    .join('');
++}
++
++async function fetchLocalAsset(url) {
++  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
++  let response = null;
++
++  if (typeof caches !== 'undefined') {
++    const absUrl = new URL(url, self.location.origin).href;
++    const cached =
++      (await caches.match(absUrl, { ignoreSearch: true })) ||
++      (await caches.match(url, { ignoreSearch: true }));
++    if (cached && cached.ok) {
++      response = cached;
++    }
++  }
++
++  if (!response && !isOffline) {
++    try {
++      const fetched = await fetch(url, { credentials: 'same-origin' });
++      if (fetched.ok) {
++        response = fetched;
++      } else if (fetched.status === 404) {
++        throw makeCodedError('MODEL_MISSING', 'Yerel Türkçe NER paket dosyası bulunamadı.');
++      }
++    } catch (err) {
++      if (err?.code === 'MODEL_MISSING') throw err;
++    }
++  }
++
++  if (!response) {
++    throw makeCodedError(
++      'MODEL_MISSING',
++      'Türkçe NER modeli yerel olarak veya çevrimdışı önbellekte bulunamadı.'
++    );
++  }
++
++  return response;
++}
++
++async function fetchVerifiedBytes(url, expectedSpec, label) {
++  const response = await fetchLocalAsset(url);
++  const buffer = await response.arrayBuffer();
++  if (expectedSpec?.bytes && buffer.byteLength !== expectedSpec.bytes) {
++    throw makeCodedError(
++      'MODEL_CORRUPTED',
++      `Türkçe NER paket dosyası bütünlük doğrulamasından geçemedi (boyut uyuşmazlığı: ${label}).`
++    );
++  }
++  if (expectedSpec?.sha256) {
++    const actualSha = await sha256Hex(buffer);
++    if (actualSha !== expectedSpec.sha256) {
++      throw makeCodedError(
++        'MODEL_CORRUPTED',
++        `Türkçe NER paket dosyası bütünlük doğrulamasından geçemedi (SHA-256 uyuşmazlığı: ${label}).`
++      );
++    }
++  }
++  return buffer;
++}
++
++function configureOrt(ortBaseUrl, numThreads = 1) {
++  if (ortConfigured) return;
++  const safeBase = ortBaseUrl.endsWith('/') ? ortBaseUrl : `${ortBaseUrl}/`;
++  ort.env.wasm.wasmPaths = safeBase;
++  ort.env.wasm.proxy = false;
++  // Tek iş parçacıklı WASM, COOP/COEP geçişleri ve Worker içi iç içe pthread
++  // sızıntılarına karşı deterministik ve kararlı çalışır.
++  const threads =
++    self.crossOriginIsolated && Number.isFinite(numThreads) && numThreads > 1
++      ? Math.min(2, Math.floor(numThreads))
++      : 1;
++  ort.env.wasm.numThreads = threads;
++  ort.env.wasm.simd = true;
++  ortConfigured = true;
++}
++
++async function ensureModelReady({
++  modelBaseUrl,
++  ortBaseUrl,
++  expectedModelId,
++  expectedModelSha256,
++  numThreads = 1,
++}) {
++  if (sessionInstance && loadedModelMeta && loadedVocab && loadedConfig) {
++    if (expectedModelId && loadedModelMeta.modelId !== expectedModelId) {
++      throw makeCodedError(
++        'VERSION_MISMATCH',
++        'Yüklü Türkçe NER model sürümü beklenen sürümle eşleşmiyor.'
++      );
++    }
++    return loadedModelMeta;
++  }
++
++  if (loadPromise) return loadPromise;
++
++  const base = modelBaseUrl.endsWith('/') ? modelBaseUrl : `${modelBaseUrl}/`;
++
++  loadPromise = (async () => {
++    const t0 = performance.now();
++    configureOrt(ortBaseUrl, numThreads);
++
++    // 1) Manifest dosyasını yükle ve model sürümünü doğrula
++    const manifestResp = await fetchLocalAsset(`${base}manifest.json`);
++    let manifest;
++    try {
++      manifest = await manifestResp.json();
++    } catch {
++      throw makeCodedError('MODEL_CORRUPTED', 'Türkçe NER manifest dosyası okunamadı.');
++    }
++
++    if (!manifest?.modelId || !manifest?.files?.['model.onnx']) {
++      throw makeCodedError('MODEL_CORRUPTED', 'Türkçe NER manifest şeması geçersiz.');
++    }
++    if (expectedModelId && manifest.modelId !== expectedModelId) {
++      throw makeCodedError(
++        'VERSION_MISMATCH',
++        'Türkçe NER paket sürümü uygulamanın beklediği sürümle uyuşmuyor.'
++      );
++    }
++    if (
++      expectedModelSha256 &&
++      manifest.files['model.onnx'].sha256 !== expectedModelSha256
++    ) {
++      throw makeCodedError(
++        'VERSION_MISMATCH',
++        'Türkçe NER model özeti beklenen sürüm manifestiyle uyuşmuyor.'
++      );
++    }
++
++    // 2) Yapılandırma, sözlük ve model ağırlıklarını SHA-256 doğrulamasıyla oku
++    const [configBuf, vocabBuf, modelBuf] = await Promise.all([
++      fetchVerifiedBytes(`${base}config.json`, manifest.files['config.json'], 'config.json'),
++      fetchVerifiedBytes(`${base}vocab.txt`, manifest.files['vocab.txt'], 'vocab.txt'),
++      fetchVerifiedBytes(`${base}model.onnx`, manifest.files['model.onnx'], 'model.onnx'),
++    ]);
++
++    const decoder = new TextDecoder('utf-8');
++    let configJson;
++    try {
++      configJson = JSON.parse(decoder.decode(configBuf));
++    } catch {
++      throw makeCodedError('MODEL_CORRUPTED', 'Türkçe NER config.json dosyası bozuk.');
++    }
++
++    const vocabText = decoder.decode(vocabBuf);
++    const vocab = parseVocabTxt(vocabText);
++    if (vocab.size < 1000) {
++      throw makeCodedError('MODEL_CORRUPTED', 'Türkçe NER sözlük dosyası (vocab.txt) eksik.');
++    }
++
++    // 3) ONNX Runtime WASM oturumunu oluştur ve model tamponunu serbest bırak
++    let session;
++    try {
++      const modelBytes = new Uint8Array(modelBuf);
++      session = await ort.InferenceSession.create(modelBytes, {
++        executionProviders: ['wasm'],
++        graphOptimizationLevel: 'all',
++      });
++    } catch (err) {
++      const msg = String(err?.message || err || '').toLowerCase();
++      if (msg.includes('memory') || msg.includes('oom') || msg.includes('allocate')) {
++        throw makeCodedError(
++          'OUT_OF_MEMORY',
++          'Türkçe NER modeli için tarayıcı belleği yetersiz kaldı.'
++        );
++      }
++      throw makeCodedError(
++        'MODEL_LOAD_FAILED',
++        'Türkçe NER modeli ONNX Runtime WASM ile başlatılamadı.'
++      );
++    }
++
++    const id2label = configJson.id2label || manifest.id2label;
++    const numLabels = Object.keys(id2label || {}).length;
++    if (numLabels < 3 || !Object.values(id2label).includes('B-PER')) {
++      throw makeCodedError('MODEL_CORRUPTED', 'Model etiket haritası B-PER etiketini içermiyor.');
++    }
++
++    const loadMs = Math.round((performance.now() - t0) * 100) / 100;
++    sessionInstance = session;
++    loadedVocab = vocab;
++    loadedConfig = {
++      id2label,
++      numLabels,
++      maxContentTokens: manifest.runtime?.defaultMaxContentTokens || 384,
++      overlapTokens: manifest.runtime?.defaultOverlapTokens || 64,
++      inputNames: session.inputNames,
++      outputName: session.outputNames[0],
++    };
++    loadedModelMeta = {
++      modelId: manifest.modelId,
++      modelSha256: manifest.files['model.onnx'].sha256,
++      modelBytes: manifest.files['model.onnx'].bytes,
++      sourceRepo: manifest.sourceRepo,
++      sourceRevision: manifest.sourceRevision,
++      license: manifest.license,
++      executionProvider: 'wasm',
++      numThreads: ort.env.wasm.numThreads,
++      simd: Boolean(ort.env.wasm.simd),
++      loadMs,
++    };
++    return loadedModelMeta;
++  })().catch((err) => {
++    loadPromise = null;
++    sessionInstance = null;
++    loadedVocab = null;
++    loadedConfig = null;
++    loadedModelMeta = null;
++    throw err;
++  });
++
++  return loadPromise;
++}
++
++async function runNerOnText(text, options = {}) {
++  if (!sessionInstance || !loadedVocab || !loadedConfig || !loadedModelMeta) {
++    throw makeCodedError('MODEL_NOT_LOADED', 'Türkçe NER modeli henüz yüklenmedi.');
++  }
++
++  const src = String(text || '');
++  if (!src.trim()) {
++    return {
++      spans: [],
++      windowCount: 0,
++      inferenceCalls: 0,
++      tokenCount: 0,
++      elapsedMs: 0,
++      modelMeta: loadedModelMeta,
++    };
++  }
++
++  const t0 = performance.now();
++  const tokenized = tokenizeText(src, loadedVocab);
++  const windows = buildTokenWindows(tokenized, {
++    maxContentTokens: options.maxContentTokens || loadedConfig.maxContentTokens,
++    overlapTokens: options.overlapTokens || loadedConfig.overlapTokens,
++  });
++
++  if (windows.length === 0) {
++    return {
++      spans: [],
++      windowCount: 0,
++      inferenceCalls: 0,
++      tokenCount: 0,
++      elapsedMs: Math.round((performance.now() - t0) * 100) / 100,
++      modelMeta: loadedModelMeta,
++    };
++  }
++
++  const tokenPredictions = new Array(tokenized.tokens.length);
++  const inputSet = new Set(loadedConfig.inputNames);
++  let calls = 0;
++
++  for (const win of windows) {
++    const feeds = {};
++    if (inputSet.has('input_ids')) {
++      feeds.input_ids = new ort.Tensor('int64', win.inputIds, [1, win.seqLen]);
++    }
++    if (inputSet.has('attention_mask')) {
++      feeds.attention_mask = new ort.Tensor('int64', win.attentionMask, [1, win.seqLen]);
++    }
++    if (inputSet.has('token_type_ids')) {
++      feeds.token_type_ids = new ort.Tensor('int64', win.tokenTypeIds, [1, win.seqLen]);
++    }
++
++    let results;
++    try {
++      results = await sessionInstance.run(feeds);
++    } catch (err) {
++      const msg = String(err?.message || err || '').toLowerCase();
++      if (msg.includes('memory') || msg.includes('oom') || msg.includes('allocate')) {
++        throw makeCodedError('OUT_OF_MEMORY', 'NER çıkarımı sırasında bellek yetersiz kaldı.');
++      }
++      throw makeCodedError('INFERENCE_FAILED', 'Türkçe NER çıkarımı tamamlanamadı.');
++    }
++
++    calls += 1;
++    inferenceCounter += 1;
++    const logitsTensor = results[loadedConfig.outputName];
++    const logitsData = logitsTensor?.data;
++    if (!logitsData) {
++      throw makeCodedError('INFERENCE_FAILED', 'Model çıktısı okunamadı.');
++    }
++
++    collectWindowPredictions(logitsData, loadedConfig.numLabels, win, tokenPredictions);
++
++    // Explicitly dispose WASM tensors if supported
++    for (const key of Object.keys(feeds)) {
++      feeds[key]?.dispose?.();
++    }
++    logitsTensor?.dispose?.();
++  }
++
++  const spans = decodePerEntitiesFromPredictions(src, tokenized, tokenPredictions, {
++    id2label: loadedConfig.id2label,
++    minScore: Number.isFinite(options.minScore) ? options.minScore : 0.0,
++    stopAtNewline: options.stopAtNewline !== false,
++  });
++
++  return {
++    spans,
++    windowCount: windows.length,
++    inferenceCalls: calls,
++    totalInferenceCalls: inferenceCounter,
++    tokenCount: tokenized.tokens.length,
++    elapsedMs: Math.round((performance.now() - t0) * 100) / 100,
++    modelMeta: loadedModelMeta,
++  };
++}
++
++self.onmessage = async (event) => {
++  const { id, type, payload } = event.data || {};
++  if (!id || !type) return;
++
++  try {
++    if (type === 'init') {
++      const meta = await ensureModelReady(payload || {});
++      self.postMessage({ id, type: 'result', data: meta });
++      return;
++    }
++
++    if (type === 'detect') {
++      await ensureModelReady(payload || {});
++      const out = await runNerOnText(payload.text, payload.options || {});
++      self.postMessage({ id, type: 'result', data: out });
++      return;
++    }
++
++    if (type === 'release') {
++      if (sessionInstance?.release) {
++        try {
++          await sessionInstance.release();
++        } catch {
++          // yoksay
++        }
++      }
++      sessionInstance = null;
++      loadedVocab = null;
++      loadedConfig = null;
++      loadedModelMeta = null;
++      loadPromise = null;
++      inferenceCounter = 0;
++      self.postMessage({ id, type: 'result', data: { released: true } });
++      return;
++    }
++
++    throw makeCodedError('UNKNOWN_COMMAND', 'Bilinmeyen NER worker komutu.');
++  } catch (err) {
++    self.postMessage({
++      id,
++      type: 'error',
++      code: err?.code || 'NER_ERROR',
++      // Hata mesajına asla ham belge metni ekleme
++      error: err?.message || 'Türkçe NER işlemi sırasında hata oluştu.',
++    });
++  }
++};
+diff --git a/vite.config.js b/vite.config.js
+index 362c377..8a164cb 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -42,7 +42,7 @@ export default defineConfig({
+       },
+       injectManifest: {
+         globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico,json}'],
+-        globIgnores: ['ffmpeg/**', 'opencv/**', 'tesseract/**'],
++        globIgnores: ['ffmpeg/**', 'opencv/**', 'tesseract/**', 'ner/**', 'ort/**', 'assets/ort-wasm-*.wasm'],
+         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+         globDirectory: 'dist',
+       },
+@@ -50,7 +50,7 @@ export default defineConfig({
+   ],
+   base: BASE_PATH,
+   optimizeDeps: {
+-    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
++    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'onnxruntime-web'],
+   },
+   build: {
+     outDir: 'dist',
+@@ -74,5 +74,12 @@ export default defineConfig({
+   },
+   test: {
+     environment: 'node',
++    exclude: [
++      '**/node_modules/**',
++      '**/dist/**',
++      '**/.venv/**',
++      '**/research/v24/work/**',
++      '**/research/v23/work/**',
++    ],
+   },
+ });

@@ -1,0 +1,30 @@
+diff --git a/benchmarks/paper_upgrades/holdout_kvkk/generate_holdout_kvkk.mjs b/benchmarks/paper_upgrades/holdout_kvkk/generate_holdout_kvkk.mjs
+index 45a7c74..1485a55 100644
+--- a/benchmarks/paper_upgrades/holdout_kvkk/generate_holdout_kvkk.mjs
++++ b/benchmarks/paper_upgrades/holdout_kvkk/generate_holdout_kvkk.mjs
+@@ -16,8 +16,8 @@ const {
+ } = await importRepoModule('src/engines/piiDetector.js');
+ 
+ export const HOLDOUT_SEED = 20261220;
+-export const HOLDOUT_IMG_DIR = '/tmp/wasmdoc_synth_kvkk_holdout';
+-export const HOLDOUT_RESULTS_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/holdout_kvkk');
++export const HOLDOUT_IMG_DIR = process.env.WASMDOC_HOLDOUT_OUT_DIR || path.join(REPO_ROOT, 'research/v23/work/legacy_holdout_kvkk/images');
++export const HOLDOUT_RESULTS_DIR = process.env.WASMDOC_HOLDOUT_RESULTS_DIR || path.join(REPO_ROOT, 'research/v23/work/legacy_holdout_kvkk/results');
+ export const HOLDOUT_MANIFEST_PATH = path.join(HOLDOUT_RESULTS_DIR, 'ground_truth_manifest.json');
+ export const HOLDOUT_FULL_CORPUS_PATH = path.join(HOLDOUT_IMG_DIR, 'corpus_ground_truth_full.json');
+ 
+diff --git a/benchmarks/paper_upgrades/synth_kvkk/generate_synth_kvkk.mjs b/benchmarks/paper_upgrades/synth_kvkk/generate_synth_kvkk.mjs
+index 3af52cf..aa2802f 100644
+--- a/benchmarks/paper_upgrades/synth_kvkk/generate_synth_kvkk.mjs
++++ b/benchmarks/paper_upgrades/synth_kvkk/generate_synth_kvkk.mjs
+@@ -16,8 +16,8 @@ const {
+ } = await importRepoModule('src/engines/piiDetector.js');
+ 
+ export const SEED = 20261216;
+-export const IMG_OUT_DIR = '/tmp/wasmdoc_synth_kvkk_160';
+-export const RESULTS_DIR = path.join(REPO_ROOT, 'benchmarks/results/paper_upgrades/synth_kvkk');
++export const IMG_OUT_DIR = process.env.WASMDOC_SYNTH_OUT_DIR || path.join(REPO_ROOT, 'research/v23/work/legacy_synth_kvkk/images');
++export const RESULTS_DIR = process.env.WASMDOC_SYNTH_RESULTS_DIR || path.join(REPO_ROOT, 'research/v23/work/legacy_synth_kvkk/results');
+ export const MANIFEST_PATH = path.join(RESULTS_DIR, 'ground_truth_manifest.json');
+ export const FULL_CORPUS_TMP_PATH = path.join(IMG_OUT_DIR, 'corpus_ground_truth_full.json');
+ 

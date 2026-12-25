@@ -1,0 +1,9 @@
+work/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.log
+*.tmp
+__pycache__/
+*.pyc
